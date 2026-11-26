@@ -34,6 +34,7 @@ import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 import { usePortalMount } from "./portal-mount.js";
 import { SelectionHighlight, SelectionScope } from "./selection.js";
+import { DEPRECATED_CONTENT_PROPS, type DeprecatedMenuContentProps } from "./menu-deprecated.js";
 
 /* The panel without its motion: DropdownMenu morphs out of its trigger,
  * ContextMenu unfolds from the pointer. */
@@ -80,70 +81,6 @@ export function createMenuLevel(options: MenuOptions, parent?: MenuLevel): MenuL
   const [contentId, setContentId] = createSignal<string>();
   return { menu, parent, triggerId, setTriggerId, contentId, setContentId };
 }
-
-/** @deprecated Ignored options; removed in 2.0.0. */
-export interface DeprecatedMenuRootProps {
-  /** @deprecated Ignored; removed in 2.0.0. */
-  modal?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  preventScroll?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  id?: string;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  forceMount?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  orientation?: "horizontal" | "vertical";
-  /** @deprecated Ignored; removed in 2.0.0. */
-  value?: string;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  shift?: number;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  flip?: boolean | string;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  slide?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  overlap?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  sameWidth?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  fitViewport?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  hideWhenDetached?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  detachedPadding?: number;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  arrowPadding?: number;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  overflowPadding?: number;
-}
-
-/** @deprecated Ignored callbacks; removed in 2.0.0. */
-export interface DeprecatedMenuContentProps {
-  /** @deprecated Ignored; removed in 2.0.0. */
-  forceMount?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  onOpenAutoFocus?: (event: Event) => void;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  onCloseAutoFocus?: (event: Event) => void;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  onEscapeKeyDown?: (event: KeyboardEvent) => void;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  onPointerDownOutside?: (event: Event) => void;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  onFocusOutside?: (event: Event) => void;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  onInteractOutside?: (event: Event) => void;
-}
-
-const DEPRECATED_CONTENT_PROPS = [
-  "forceMount",
-  "onOpenAutoFocus",
-  "onCloseAutoFocus",
-  "onEscapeKeyDown",
-  "onPointerDownOutside",
-  "onFocusOutside",
-  "onInteractOutside",
-] as const;
 
 export type MenuContentProps = Omit<ComponentProps<"div">, "role"> & DeprecatedMenuContentProps;
 
