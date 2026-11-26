@@ -74,7 +74,8 @@ export function DashboardPreview(props: {
                     srcset={tile.srcset}
                     sizes={
                       tile.srcset
-                        ? `calc(${props.boardWidth ?? "100vw"} * ${(span(tile.w, CELL.w) / width()).toFixed(4)})`
+                        ? // ui-text-ok: a CSS length for sizes
+                          `calc(${props.boardWidth ?? "100vw"} * ${(span(tile.w, CELL.w) / width()).toFixed(4)})`
                         : undefined
                     }
                     alt={tile.label}
