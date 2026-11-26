@@ -483,6 +483,7 @@ const Dock: Component<DockProps> = (props) => {
             watch(el);
           }}
           data-slot="dock-bar"
+          data-paged={needsScroll() ? "" : undefined}
           data-reordering={reorder.dragId() ? "" : undefined}
           onScroll={() => {
             if (containerRef) setPage(pageOf(scrollPos(containerRef), viewportSpan()));
