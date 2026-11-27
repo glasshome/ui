@@ -403,6 +403,12 @@ html[data-motion="live"] [data-motion-reader] {
   body {
     @apply bg-background text-foreground relative m-0 min-h-screen min-w-[320px];
   }
+  :is(h1, h2, h3, h4, h5, h6) {
+    text-wrap: balance;
+  }
+  :is(p, li, dd, figcaption, blockquote) {
+    text-wrap: pretty;
+  }
   /* Tailwind v4 Preflight drops the old cursor:pointer default on buttons, so
 	 * native interactive elements (raw <button>, role=button, <summary>, control
 	 * labels, <select>) show the arrow. Restore the pointer affordance for every
