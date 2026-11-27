@@ -150,8 +150,16 @@ export const ANCHORED_PANEL = `${OVERLAY_SURFACE} ${ANCHORED_MOTION} fixed flex 
 
 export const MODAL_SCRIM = `${SCRIM_MOTION} fixed inset-0 ${Z_CLASS.overlay} ${SCRIM_CLASS} ${SCRIM_CONTAIN}`;
 
-const MODAL_HEADER =
-  "flex shrink-0 items-start gap-4 px-6 pt-6 pb-3 in-data-[slot=bottom-sheet-content]:px-4 [[data-slot=bottom-sheet-handle]+&]:pt-1";
+const MODAL_HEADER_INSET =
+  "shrink-0 px-6 pt-6 pb-3 in-data-[slot=bottom-sheet-content]:px-4 [[data-slot=bottom-sheet-handle]+&]:pt-1";
+const MODAL_HEADER = `flex items-start gap-4 ${MODAL_HEADER_INSET}`;
+/* A head's line runs under the action: the action centres on the title row and its
+ * negative margins keep that row as tall as the title. */
+const MODAL_HEADER_GRID = `grid items-start gap-x-4 gap-y-1.5 ${MODAL_HEADER_INSET}`;
+const MODAL_HEADER_GRID_ACTION = "self-center -my-3";
+/* The title takes the first cell; the line, last, spans the row under the action. */
+const MODAL_HEADER_GRID_TEXT =
+  "row-[1/3] grid min-w-0 grid-cols-subgrid grid-rows-subgrid text-left *:col-start-1 *:min-w-0 [&>:last-child]:col-[1/-1] [&>:last-child]:row-start-2";
 const MODAL_HEADER_MEDIA = "flex shrink-0 items-center";
 /* `grow`, not `flex-1`: a zero basis would make the text column shrink to a
  * word per line beside a wide action instead of pushing it onto the next line
@@ -183,6 +191,8 @@ export type ModalHeaderProps = ComponentProps<"div"> & {
   /** Avatar or icon, rendered ahead of the title column. */
   media?: JSX.Element;
   action?: JSX.Element;
+  /** The line under the title; it takes the width under the action too. */
+  line?: JSX.Element;
   /** Lets a wide action (a tab row) drop below the title instead of squeezing
    *  it; a phone has no room for both on one line. */
   wrap?: boolean;
@@ -200,25 +210,47 @@ export interface ModalParts {
 
 export function createModalParts(slot: string): ModalParts {
   const Header: Component<ModalHeaderProps> = (props) => {
-    const rest = omit(props, "class", "media", "action", "wrap", "children");
+    const rest = omit(props, "class", "media", "action", "line", "wrap", "children");
     const media = children(() => props.media);
     const action = children(() => props.action);
+    const line = children(() => props.line);
+    const grid = () => Boolean(line()) && !props.wrap;
+    const layout = () =>
+      grid()
+        ? cn(
+            MODAL_HEADER_GRID,
+            media() ? "grid-cols-[auto_minmax(0,1fr)_auto]" : "grid-cols-[minmax(0,1fr)_auto]",
+          )
+        : cn(MODAL_HEADER, props.wrap && "flex-wrap");
     return (
-      <div
-        data-slot={`${slot}-header`}
-        class={cn(MODAL_HEADER, props.wrap && "flex-wrap", props.class)}
-        {...rest}
-      >
+      <div data-slot={`${slot}-header`} class={cn(layout(), props.class)} {...rest}>
         <Show when={media()}>
-          <div data-slot={`${slot}-header-media`} class={MODAL_HEADER_MEDIA}>
+          <div
+            data-slot={`${slot}-header-media`}
+            class={cn(MODAL_HEADER_MEDIA, grid() && "row-span-2")}
+          >
             {media()}
           </div>
         </Show>
-        <div data-slot={`${slot}-header-text`} class={MODAL_HEADER_TEXT}>
+        <div
+          data-slot={`${slot}-header-text`}
+          class={cn(
+            MODAL_HEADER_TEXT,
+            grid() && MODAL_HEADER_GRID_TEXT,
+            grid() && (media() ? "col-[2/-1]" : "col-[1/-1]"),
+          )}
+        >
           {props.children}
+          {line()}
         </div>
         <Show when={action()}>
-          <div data-slot={`${slot}-header-action`} class={MODAL_HEADER_ACTION}>
+          <div
+            data-slot={`${slot}-header-action`}
+            class={cn(
+              MODAL_HEADER_ACTION,
+              grid() && `${MODAL_HEADER_GRID_ACTION} col-[-2/-1] row-start-1`,
+            )}
+          >
             {action()}
           </div>
         </Show>
@@ -315,16 +347,17 @@ export function createModalHead<P extends ModalHeadProps = ModalHeadProps>(
         wrap={props.wrap}
         action={props.action}
         media={props.avatar ?? <SectionIcon icon={props.icon} tone={props.tone} size="md" />}
+        line={line() ? <Description>{line()}</Description> : undefined}
       >
         <Title
-          class={cn(status() && "flex items-center gap-2", props.mono && "font-mono break-all")}
+          class={cn(
+            status() && "flex flex-wrap items-center gap-x-2 gap-y-1",
+            props.mono && "font-mono break-all",
+          )}
         >
           {props.title}
           {status()}
         </Title>
-        <Show when={line()}>
-          <Description>{line()}</Description>
-        </Show>
       </Header>
     );
   };
