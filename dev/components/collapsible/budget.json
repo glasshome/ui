@@ -27,12 +27,12 @@
     "steps": {
       "0": {
         "elementsRestyled": {
-          "max": 9,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 12,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 5,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 6,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
         },
         "layouts": {
           "max": 1,
@@ -65,12 +65,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 15,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 18,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 4,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 5,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
         },
         "layouts": {
           "max": 6,
@@ -79,12 +79,12 @@
       },
       "2": {
         "elementsRestyled": {
-          "max": 13,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 14,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 4,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 5,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
         },
         "layouts": {
           "max": 6,
@@ -92,7 +92,7 @@
         }
       }
     },
-    "mainThreadMotion": ["height"],
+    "mainThreadMotion": ["gridTemplateRows"],
     "guest": {
       "workUnits": {
         "max": 18,
@@ -156,12 +156,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 17,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 19,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 4,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 5,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
         },
         "layouts": {
           "max": 6,
@@ -169,6 +169,6 @@
         }
       }
     },
-    "mainThreadMotion": ["height"]
+    "mainThreadMotion": ["gridTemplateRows"]
   }
 }

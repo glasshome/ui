@@ -147,6 +147,8 @@ function toneStyle(tone: string | undefined) {
 
 interface RowOwnProps {
   disabled?: boolean;
+  /** The work this row's press started is running: it ignores presses and keeps focus, and the menu stays open. */
+  busy?: boolean;
   closeOnSelect?: boolean;
   onSelect?: () => void;
 }
@@ -210,6 +212,7 @@ function MenuRow(props: MenuRowPartProps): JSX.Element {
     "style",
     "children",
     "disabled",
+    "busy",
     "closeOnSelect",
     "onSelect",
     "checked",
@@ -218,6 +221,7 @@ function MenuRow(props: MenuRowPartProps): JSX.Element {
   );
   const key = untrack(() => props.id) ?? createUniqueId();
   const disabled = () => props.disabled ?? false;
+  const busy = () => props.busy ?? false;
   const checked = () => props.checked ?? false;
   const indeterminate = () => props.indeterminate ?? false;
   const checkable = kind === "checkbox" || kind === "radio";
@@ -225,8 +229,9 @@ function MenuRow(props: MenuRowPartProps): JSX.Element {
 
   menu.register(key, {
     disabled,
-    closeOnSelect: () => props.closeOnSelect ?? kind === "item",
+    closeOnSelect: () => !busy() && (props.closeOnSelect ?? kind === "item"),
     onSelect: () => {
+      if (busy()) return;
       props.onSelect?.();
       props.choose?.();
     },
@@ -274,7 +279,10 @@ function MenuRow(props: MenuRowPartProps): JSX.Element {
           return indeterminate() ? "mixed" : checked() ? "true" : "false";
         },
         get "aria-disabled"() {
-          return disabled() ? "true" : undefined;
+          return disabled() || busy() ? "true" : undefined;
+        },
+        get "aria-busy"() {
+          return busy() ? "true" : undefined;
         },
         "aria-haspopup": submenu ? "true" : undefined,
         get "aria-expanded"() {

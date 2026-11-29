@@ -35,8 +35,8 @@
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 0,
@@ -193,8 +193,8 @@
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 0,
@@ -279,8 +279,8 @@
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 0,
@@ -365,8 +365,8 @@
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 0,
@@ -481,8 +481,8 @@
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 0,

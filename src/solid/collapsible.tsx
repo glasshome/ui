@@ -19,7 +19,7 @@ import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
 import { createPresence } from "../lib/behavior/presence.js";
 import { callEventHandler, forwardRef } from "../lib/behavior/solid.js";
-import { MOTION_EXIT_MS } from "../lib/motion-classes.js";
+import { DISCLOSURE_MOTION, MOTION_EXIT_MS } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
 
 type CollapsibleProps = Omit<ComponentProps<"div">, "onChange"> & {
@@ -266,16 +266,15 @@ const CollapsibleTrigger: Component<CollapsibleTriggerProps> = (props) => {
 };
 
 const CollapsibleContent: Component<CollapsibleContentProps> = (props) => {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   return (
     <CollapsibleContentRoot
       data-slot="collapsible-content"
-      class={cn(
-        "data-closed:animate-collapsible-up data-expanded:animate-collapsible-down overflow-hidden",
-        props.class,
-      )}
+      class={cn(DISCLOSURE_MOTION, props.class)}
       {...rest}
-    />
+    >
+      <div class="min-h-0">{props.children}</div>
+    </CollapsibleContentRoot>
   );
 };
 

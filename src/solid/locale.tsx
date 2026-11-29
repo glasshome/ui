@@ -32,15 +32,16 @@ export function LocaleProvider(props: {
   language: string;
   formatting: string;
   catalog?: UiCatalogLoader;
+  messages?: CompiledCatalog;
   children: JSX.Element;
 }): JSX.Element {
   const [loaded, setLoaded] = createSignal<{ catalog: CompiledCatalog | undefined }>();
   createEffect(
-    () => props.language,
+    () => (props.messages ? undefined : props.language),
     (language) => {
       let live = true;
       setLoaded(undefined);
-      if (language !== "en") {
+      if (language && language !== "en") {
         (props.catalog ?? loadUiCatalog)(language).then(
           (catalog) => live && setLoaded({ catalog }),
           () => {},
@@ -52,7 +53,7 @@ export function LocaleProvider(props: {
     },
   );
   const current = createMemo((): UiLocale => {
-    const catalog = loaded()?.catalog;
+    const catalog = props.messages ?? loaded()?.catalog;
     return {
       text: catalog
         ? translator(catalog, props.language, props.formatting)

@@ -27,6 +27,11 @@ export const MORPH_MOTION =
 export const ANCHORED_MOTION =
   "data-[expanded]:animate-anchored-in data-[closed]:animate-morph-out";
 
+/* Content that opens in place under its trigger (collapsible, accordion): its one
+ * child wrapper rides a grid row from 0fr to 1fr and back. */
+export const DISCLOSURE_MOTION =
+  "grid overflow-hidden data-[expanded]:animate-disclosure-open data-[closed]:animate-disclosure-close";
+
 /* An exit that holds its last frame: a closed surface still mounted (kept, or waiting
  * for its unmount) rests invisible instead of snapping back. */
 const REST_CLOSED = "data-[closed]:fill-mode-forwards";

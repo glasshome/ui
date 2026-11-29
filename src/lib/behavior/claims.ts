@@ -9,6 +9,7 @@ import { createEffect } from "solid-js";
  */
 const CLAIM_ATTR = "data-claim";
 
+// ui-text-ok: a KeyboardEvent key name inside a claim token
 const KEY_NAMES: Record<string, string> = { " ": "Space" };
 
 const claimAs = (kind: string, keys: Iterable<string>): string =>
