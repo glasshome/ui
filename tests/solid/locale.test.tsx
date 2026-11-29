@@ -1,8 +1,9 @@
 import { cleanup, render } from "@solidjs/testing-library";
+import { untrack } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import frCatalog from "../../src/locales/compiled/fr.js";
 import fr from "../../src/locales/fr.json";
-import { LocaleProvider, type UiCatalogLoader } from "../../src/solid/locale.js";
+import { LocaleProvider, type UiCatalogLoader, useUiText } from "../../src/solid/locale.js";
 import { NumberField } from "../../src/solid/number-field.js";
 import { Spinner } from "../../src/solid/spinner.js";
 
@@ -62,6 +63,31 @@ describe("LocaleProvider", () => {
     ));
     expect(spinnerLabel(container)).toBe(fr["ui.spinner.label"]);
     expect(loads).toEqual([]);
+  });
+
+  it("locale messages paint synchronously", () => {
+    const pending: string[] = [];
+    let firstRead: string | undefined;
+    const FirstRead = () => {
+      const text = useUiText();
+      firstRead = untrack(() => text("ui.spinner.label"));
+      return null;
+    };
+    render(() => (
+      <LocaleProvider
+        language="fr"
+        formatting="fr-FR"
+        messages={frCatalog}
+        catalog={(language) => {
+          pending.push(language);
+          return new Promise(() => {});
+        }}
+      >
+        <FirstRead />
+      </LocaleProvider>
+    ));
+    expect(firstRead).toBe(fr["ui.spinner.label"]);
+    expect(pending).toEqual([]);
   });
 
   it("stays English when the catalog fails to load", async () => {
