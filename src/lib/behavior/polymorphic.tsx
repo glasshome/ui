@@ -1,8 +1,9 @@
-import { isStatic, merge, omit, untrack } from "solid-js";
+import { isHydrating, isStatic, merge, omit, untrack } from "solid-js";
 import {
   type ComponentProps,
   createComponent,
   dynamic,
+  isServer,
   type JSX,
   type ValidComponent,
 } from "@solidjs/web";
@@ -14,8 +15,11 @@ export type PolymorphicProps<D extends ValidComponent> = {
 
 export function Polymorphic<D extends ValidComponent>(props: PolymorphicProps<D>): JSX.Element {
   const tag = () => props.as ?? props.defaultAs;
-  // isStatic on a memo-backed merge reads its memo; a reactive source answers false either way.
-  const fixed = untrack(() => isStatic(props, "as") && isStatic(props, "defaultAs"));
+  // The server and a hydrating client describe the same props differently; the static path would split their hydration keys.
+  const fixed =
+    !isServer &&
+    !isHydrating() &&
+    untrack(() => isStatic(props, "as") && isStatic(props, "defaultAs"));
   const Tag = dynamic(tag, { static: fixed });
   const rest = omit(props as PolymorphicProps<ValidComponent>, "as", "defaultAs");
   // A button defaults to type="button", so it never submits a form around it.
