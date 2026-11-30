@@ -1,12 +1,4 @@
-import {
-  type Accessor,
-  createSignal,
-  onCleanup,
-  untrack,
-  createEffect,
-  flush,
-  onFlush,
-} from "solid-js";
+import { type Accessor, onCleanup, untrack, createEffect, flush, onFlush } from "solid-js";
 import type { Align, Side } from "../anchor-placement.js";
 import type { Box } from "../anchor-placement.js";
 import { type AnchorLike, createAnchored } from "./anchored.js";
@@ -70,6 +62,7 @@ export interface Menu {
   /** Where the open panel sits, as it was placed. */
   placed: () => Box | undefined;
   setContent: (el: HTMLElement | undefined) => void;
+  releaseContent: (el: HTMLElement) => void;
   trigger: Accessor<HTMLElement | undefined>;
   setTrigger: (el: HTMLElement | undefined) => void;
   releaseTrigger: (el: HTMLElement) => void;
@@ -129,7 +122,7 @@ function graceArea(exit: Point, panel: Box, side: "left" | "right"): Point[] {
 
 export function createMenu(options: MenuOptions): Menu {
   const parent = options.parent;
-  const [content, setContent] = createSignal<HTMLElement>();
+  const [content, setContent, releaseContent] = createSlot<HTMLElement>();
   const [trigger, setTrigger, releaseTrigger] = createSlot<HTMLElement>();
   const [active, setActive, releaseActive] = createSlot<string>();
   const entries = new Map<string, MenuItemEntry>();
@@ -235,6 +228,7 @@ export function createMenu(options: MenuOptions): Menu {
     content,
     placed: () => anchored.placed(),
     setContent,
+    releaseContent,
     trigger,
     setTrigger,
     releaseTrigger,

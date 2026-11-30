@@ -46,6 +46,7 @@ interface HoverCardContextValue {
   releaseTrigger: (el: HTMLElement) => void;
   card: Accessor<HTMLElement | undefined>;
   setCard: (el: HTMLElement | undefined) => void;
+  releaseCard: (el: HTMLElement) => void;
   side: Accessor<Side>;
   align: Accessor<Align>;
   gutter: Accessor<number>;
@@ -74,7 +75,7 @@ const HoverCardRoot: Component<HoverCardProps> = (props) => {
     onChange: (next) => props.onOpenChange?.(next),
   });
   const [trigger, setTrigger, releaseTrigger] = createSlot<HTMLElement>();
-  const [card, setCard] = createSignal<HTMLElement>();
+  const [card, setCard, releaseCard] = createSlot<HTMLElement>();
   const placement = () => (props.placement ?? "bottom").split("-") as [Side, Align?];
   let timer: ReturnType<typeof setTimeout> | undefined;
   const hold = () => clearTimeout(timer);
@@ -91,7 +92,8 @@ const HoverCardRoot: Component<HoverCardProps> = (props) => {
     setTrigger,
     releaseTrigger,
     card,
-    setCard: (el) => setCard(el),
+    setCard,
+    releaseCard,
     side: () => placement()[0],
     align: () => placement()[1] ?? "center",
     gutter: () => props.gutter ?? 0,
@@ -216,11 +218,15 @@ const HoverCardContent: Component<HoverCardContentProps> = (props) => {
 
   const portalMount = usePortalMount();
   const Card: Component = () => {
-    onCleanup(() => ctx.setCard(undefined));
+    let own: HTMLElement | undefined;
+    onCleanup(() => {
+      if (own) ctx.releaseCard(own);
+    });
     return (
       <div
         {...others}
         ref={(el) => {
+          own = el;
           ctx.setCard(el);
           forwardRef(() => props.ref, el);
         }}

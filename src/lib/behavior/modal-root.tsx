@@ -59,6 +59,7 @@ export interface ModalContext {
   releaseTriggerRef: (el: HTMLElement) => void;
   panel: Accessor<HTMLElement | undefined>;
   setPanel: (el: HTMLElement | undefined) => void;
+  releasePanel: (el: HTMLElement) => void;
 }
 
 const ModalContextValue = createContext<ModalContext | null>(null);
@@ -92,7 +93,7 @@ export function ModalRoot(props: ModalRootProps): JSX.Element {
   const [descriptionId, registerDescription] = createRegistry();
   const [contentId, registerContent] = createRegistry();
   const [triggerRef, setTriggerRef, releaseTriggerRef] = createSlot<HTMLElement>();
-  const [panel, setPanel] = createSignal<HTMLElement>();
+  const [panel, setPanel, releasePanel] = createSlot<HTMLElement>();
   // ModalFrame binds its presence from its own body.
   const [dormantSource, setDormantSource] = createSignal(
     { read: (): boolean => false },
@@ -119,7 +120,8 @@ export function ModalRoot(props: ModalRootProps): JSX.Element {
     setTriggerRef,
     releaseTriggerRef,
     panel,
-    setPanel: (el) => setPanel(el),
+    setPanel,
+    releasePanel,
   };
   return <ModalContextValue value={context}>{props.children}</ModalContextValue>;
 }
@@ -406,7 +408,10 @@ export function ModalFrame(props: ModalFrameProps): JSX.Element {
   return (
     <Show when={presence.mounted()}>
       {(_) => {
-        onCleanup(() => ctx.setPanel(undefined));
+        let own: HTMLElement | undefined;
+        onCleanup(() => {
+          if (own) ctx.releasePanel(own);
+        });
         const [container, setContainer] = createSignal<HTMLDivElement>();
         createRenderEffect(
           () => [container(), presence.dormant()] as const,
@@ -433,6 +438,7 @@ export function ModalFrame(props: ModalFrameProps): JSX.Element {
               defaultAs="div"
               as={props.as}
               ref={(el: HTMLElement) => {
+                own = el;
                 ctx.setPanel(el);
                 forwardRef(() => props.ref, el);
               }}

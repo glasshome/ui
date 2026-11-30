@@ -83,6 +83,7 @@ interface PopoverContextValue {
   gutter: Accessor<number>;
   anchor: Accessor<HTMLElement | undefined>;
   setAnchor: (el: HTMLElement | undefined) => void;
+  releaseAnchor: (el: HTMLElement) => void;
   trigger: Accessor<HTMLElement | undefined>;
   setTrigger: (el: HTMLElement | undefined) => void;
   releaseTrigger: (el: HTMLElement) => void;
@@ -107,7 +108,7 @@ const PopoverRoot: Component<PopoverProps> = (props) => {
     defaultValue: () => props.defaultOpen ?? false,
     onChange: (next) => props.onOpenChange?.(next),
   });
-  const [anchor, setAnchor] = createSignal<HTMLElement>();
+  const [anchor, setAnchor, releaseAnchor] = createSlot<HTMLElement>();
   const [trigger, setTrigger, releaseTrigger] = createSlot<HTMLElement>();
   const [contentId, setContentId] = createSignal<string>();
   const [titleId, setTitleId] = createSignal<string>();
@@ -122,7 +123,8 @@ const PopoverRoot: Component<PopoverProps> = (props) => {
     align: () => placement()[1] ?? "center",
     gutter: () => props.gutter ?? 0,
     anchor: () => props.anchorRef?.() ?? anchor(),
-    setAnchor: (el) => setAnchor(el),
+    setAnchor,
+    releaseAnchor,
     trigger,
     setTrigger,
     releaseTrigger,
@@ -200,7 +202,10 @@ const AnchorTriggerContext = createContext<((el: HTMLElement) => void) | null>(n
 function PopoverAnchor<T extends ValidComponent = "div">(props: PartProps<T>): JSX.Element {
   const ctx = usePopover();
   const rest = omit(props as PartProps<ValidComponent>, "as", "ref");
-  onCleanup(() => ctx.setAnchor(undefined));
+  let own: HTMLElement | undefined;
+  onCleanup(() => {
+    if (own) ctx.releaseAnchor(own);
+  });
   return (
     <AnchorTriggerContext value={ctx.setTrigger}>
       <Polymorphic
@@ -208,6 +213,7 @@ function PopoverAnchor<T extends ValidComponent = "div">(props: PartProps<T>): J
           as: props.as,
           defaultAs: "div" as ValidComponent,
           ref: (el: HTMLElement) => {
+            own = el;
             ctx.setAnchor(el);
             forwardRef(() => props.ref, el);
           },

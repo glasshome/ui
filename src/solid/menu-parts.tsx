@@ -84,11 +84,15 @@ export const MenuContentPart: Component<MenuContentPartProps> = (props) => {
 
   const portalMount = usePortalMount();
   const Panel: Component = () => {
-    onCleanup(() => menu.setContent(undefined));
+    let own: HTMLElement | undefined;
+    onCleanup(() => {
+      if (own) menu.releaseContent(own);
+    });
     return (
       <div
         {...rest}
         ref={(el) => {
+          own = el;
           menu.setContent(el);
           props.onPanel?.(el);
           forwardRef(() => props.ref, el);

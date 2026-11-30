@@ -24,6 +24,7 @@ import { SEGMENT_ITEM, SEGMENT_RADIUS } from "../lib/segment-classes.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 import { SelectionHighlight, SelectionScope } from "./selection.js";
+import { createSlot } from "../lib/behavior/slot.js";
 import { forwardRef } from "../lib/behavior/solid.js";
 
 /** `split`: the root is `display: contents`, so a host (a modal panel) lays the
@@ -57,6 +58,7 @@ interface TabsContextValue {
   automatic: Accessor<boolean>;
   collection: Collection;
   setList: (el: HTMLElement | undefined) => void;
+  releaseList: (el: HTMLElement) => void;
   register: (part: "trigger" | "content", value: string, id: string | undefined) => () => void;
   triggerId: (value: string) => string;
   contentId: (value: string) => string;
@@ -95,7 +97,7 @@ const Tabs: Component<TabsProps> = (props) => {
     defaultValue: () => props.defaultValue,
     onChange: (next) => next !== undefined && props.onChange?.(next),
   });
-  const [list, setList] = createSignal<HTMLElement>();
+  const [list, setList, releaseList] = createSlot<HTMLElement>();
   const [triggerIds, setTriggerIds] = createSignal<Ids>({});
   const [contentIds, setContentIds] = createSignal<Ids>({});
   // With no tab matching the value, the first enabled tab shows; the value stays the caller's.
@@ -145,6 +147,7 @@ const Tabs: Component<TabsProps> = (props) => {
     automatic: () => (props.activationMode ?? "automatic") === "automatic",
     collection,
     setList,
+    releaseList,
     register,
     triggerId: (key) => triggerIds()[key] ?? `${id()}-trigger-${key}`,
     contentId: (key) => contentIds()[key] ?? `${id()}-content-${key}`,
@@ -181,7 +184,10 @@ const TabsList: Component<TabsListProps> = (props) => {
   const others = omit(props, "class", "children", "ref", "as");
   const [el, setEl] = createSignal<HTMLElement>();
   trackScroll(el, "[data-selected]", ctx.value);
-  onCleanup(() => ctx.setList(undefined));
+  let own: HTMLElement | undefined;
+  onCleanup(() => {
+    if (own) ctx.releaseList(own);
+  });
 
   createEffect(el, (node) => {
     if (!node) return;
@@ -201,6 +207,7 @@ const TabsList: Component<TabsListProps> = (props) => {
         defaultAs: "div" as ValidComponent,
         ref: (node: HTMLElement) => {
           setEl(node);
+          own = node;
           ctx.setList(node);
           forwardRef(() => props.ref, node);
         },
