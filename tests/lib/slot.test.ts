@@ -13,6 +13,28 @@ describe("createSlot", () => {
     expect(value()).toBe("new");
   });
 
+  it("keeps the new holder when the old one releases first in the same tick", () => {
+    const [value, set, release] = createSlot<string>();
+    set("old");
+    flush();
+    release("old");
+    set("new");
+    flush();
+    expect(value()).toBe("new");
+  });
+
+  it("changes nothing when a part that no longer holds it releases", () => {
+    const [value, set, release] = createSlot<string>();
+    set("old");
+    flush();
+    set("new");
+    flush();
+    release("old");
+    release("never");
+    flush();
+    expect(value()).toBe("new");
+  });
+
   it("clears when its holder releases", () => {
     const [value, set, release] = createSlot<string>();
     set("only");
