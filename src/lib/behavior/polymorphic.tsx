@@ -15,7 +15,7 @@ export type PolymorphicProps<D extends ValidComponent> = {
 
 export function Polymorphic<D extends ValidComponent>(props: PolymorphicProps<D>): JSX.Element {
   const tag = () => props.as ?? props.defaultAs;
-  // The server and a hydrating client describe the same props differently; the static path would split their hydration keys.
+  // Server props read as data, hydrating props as accessors; the static path splits their hydration keys.
   const fixed =
     !isServer &&
     !isHydrating() &&
