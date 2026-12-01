@@ -18,7 +18,6 @@ import { MOTION_EXIT_MS, OVERLAY_MOTION } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
 import {
   createMenuLevel,
-  type DeprecatedMenuRootProps,
   MenuArrow,
   type MenuCheckboxItemProps,
   MenuCheckboxItemPart,
@@ -45,6 +44,7 @@ import {
   parsePlacement,
   useMenuLevel,
 } from "./menu-parts.js";
+import type { DeprecatedMenuRootProps } from "./menu-deprecated.js";
 
 interface ContextMenuRootProps extends DeprecatedMenuRootProps {
   onOpenChange?: (open: boolean) => void;

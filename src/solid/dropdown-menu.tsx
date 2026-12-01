@@ -17,7 +17,6 @@ import { MORPH_MOTION, MOTION_EXIT_MS } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
 import {
   createMenuLevel,
-  type DeprecatedMenuRootProps,
   MenuArrow,
   type MenuCheckboxItemProps,
   MenuCheckboxItemPart,
@@ -44,6 +43,7 @@ import {
   parsePlacement,
   useMenuLevel,
 } from "./menu-parts.js";
+import type { DeprecatedMenuRootProps } from "./menu-deprecated.js";
 import { controlRadius } from "../lib/anchor-placement.js";
 
 type AnchorRect = { x?: number; y?: number; width?: number; height?: number };
