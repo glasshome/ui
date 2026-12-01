@@ -18,6 +18,13 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [1.47.0](https://github.com/glasshome/ui/compare/v1.46.0...v1.47.0) (2026-12-01)
+
+
+### Features
+
+* LocaleProvider takes a catalog in hand; catalogs use the contract's build door ([f9cf52e](https://github.com/glasshome/ui/commit/f9cf52e38a0d5c6bf164d2e62e07cdd7a4a10b56))
+
 ## [1.46.0](https://github.com/glasshome/ui/compare/v1.45.0...v1.46.0) (2026-11-26)
 
 
