@@ -211,7 +211,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | tinted text alone | `glassToneText(tone)` | ad-hoc color-mix |
 | a metallic tier chip | `<TierBadge>` | gradients by hand |
 | the ambient motion window | `startMotionWindow()` | an app-local timer writing `data-motion` |
-| weather drifting behind content (snow) | `<AmbientScene scene intensity>` from `AMBIENT_SCENE_IDS`, as the first child of a positioned parent: it moves inside the motion window and rests still under reduced motion, `.reduce-blur` and a still preview | a falling-flake keyframe loop or a canvas in the app |
+| weather drifting behind content (snow) | `<AmbientScene scene intensity>` from `AMBIENT_SCENE_IDS`, mounted last in a positioned parent, above the backdrop layers and below the content; the snow is white, so it needs a dark or photo backdrop: it moves inside the motion window and rests still under reduced motion, `.reduce-blur` and a still preview | a falling-flake keyframe loop or a canvas in the app |
 | a press-and-hold | `createHold({ onHold, onArm, onDisarm })`, its `down`, `move`, `up`, `cancel` on the pointer handlers (it spends the press and its release) | a `setTimeout` beside a `pointerdown`; `HOLD_MS` or `spendLongPress` by hand |
 | copying text or an image | `<CopyButton>`, `useCopyText()`, `copyText()` / `copyImage()` (from the click; text still loading goes in as a promise) | `navigator.clipboard`, `document.execCommand("copy")` |
 | a built-in wallpaper | `GEOMETRIC_HOUSES_SVG` from `@glasshome/ui/backgrounds` | an app's own copy of the SVG |
