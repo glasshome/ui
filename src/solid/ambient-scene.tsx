@@ -1,4 +1,5 @@
 import type { Component } from "solid-js";
+// solid-reactivity-ok: Dynamic picks a component from the scene table
 import { Dynamic } from "solid-js/web";
 import type { AmbientSceneId } from "../lib/ambient-scenes.js";
 import { cn } from "../lib/utils.js";
