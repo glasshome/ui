@@ -1010,3 +1010,39 @@ svg[data-slot="icon"] {
     }
   }
 }
+
+/* AmbientScene (solid/ambient-scene.tsx). Keyframe values stay literal: a var() in one keeps the loop off the compositor. */
+[data-slot="ambient-scene-flake"] {
+  position: absolute;
+  top: -6px;
+  bottom: -2%;
+  rotate: var(--ambient-tilt);
+  transform-origin: 50% 0;
+  animation: ambient-fall linear infinite;
+  animation-delay: var(--ambient-delay);
+  animation-play-state: var(--motion-play, paused);
+}
+[data-slot="ambient-scene-flake"]::before {
+  content: "";
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+}
+/* Without the loop a flake rests at its inline transform, where the paused loop holds it. */
+:is(.reduce-blur, .reduce-motion, [data-motion="still"]) [data-slot="ambient-scene-flake"] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="ambient-scene-flake"] {
+    animation: none;
+  }
+}
+@keyframes ambient-fall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}

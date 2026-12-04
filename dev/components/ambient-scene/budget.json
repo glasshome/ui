@@ -1,0 +1,50 @@
+{
+  "behind-a-widget": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 105,
+          "reason": "baseline 2026-12-04: the mount's one recalc, each of 36 flakes and its dot plus the stage, 84 in each of 3 runs, plus 25% on elements restyled; the paused loop restyles nothing after it"
+        },
+        "largestRecalc": {
+          "max": 84,
+          "reason": "baseline 2026-12-04: the mount's one recalc; max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2026-12-04: the mount's one layout; max of 3 runs"
+        }
+      }
+    },
+    "guest": {
+      "workUnits": {
+        "max": 9,
+        "reason": "baseline 2026-12-04, measured 7 in the realm, plus 25% and at least one"
+      }
+    }
+  },
+  "heaviest": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 165,
+          "reason": "baseline 2026-12-04: the mount's one recalc, each of 60 flakes and its dot plus the stage, 132 in each of 3 runs, plus 25% on elements restyled; the paused loop restyles nothing after it"
+        },
+        "largestRecalc": {
+          "max": 132,
+          "reason": "baseline 2026-12-04: the mount's one recalc; max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2026-12-04: the mount's one layout; max of 3 runs"
+        }
+      }
+    },
+    "guest": {
+      "workUnits": {
+        "max": 12,
+        "reason": "baseline 2026-12-04, measured 9 in the realm, plus 25% and at least one"
+      }
+    }
+  }
+}
