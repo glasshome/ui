@@ -3,6 +3,8 @@
  * build scripts, and non-Solid renderers.
  */
 
+import type { AmbientSceneId } from "../lib/ambient-scenes.js";
+
 export interface ThemeColors {
   primary: string;
   accent: string;
@@ -38,8 +40,16 @@ export interface BackgroundLayer {
 /** The picture alone; visibility and softness belong to the theme, the same in both modes. */
 export type BackgroundImage = Pick<BackgroundLayer, "type" | "id" | "fit">;
 
+export interface AmbientConfig {
+  scene: AmbientSceneId;
+  /** 0 to 1. */
+  intensity: number;
+}
+
 export interface BackgroundConfig extends BackgroundLayer {
   themed: boolean;
+  /** Falling scene drawn over the wallpaper, behind the widgets. */
+  ambient?: AmbientConfig;
   url?: string;
   /** Shown in dark mode instead of the top-level picture. */
   dark?: BackgroundImage;
