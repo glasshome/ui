@@ -12,19 +12,25 @@ afterEach(async () => {
   await commands.emulateMedia({ reducedMotion: "no-preference" });
 });
 
-const flakes = () => [
-  ...document.querySelectorAll<HTMLElement>('[data-slot="ambient-scene-flake"]'),
+const layers = () => [
+  ...document.querySelectorAll<HTMLElement>('[data-slot="ambient-scene-layer"]'),
 ];
-const loopOf = (flake: HTMLElement) => {
-  const [loop, ...more] = flake.getAnimations();
-  if (!loop || more.length) throw new Error(`a flake runs ${more.length + (loop ? 1 : 0)} loops`);
+const loopOf = (layer: HTMLElement) => {
+  const [loop, ...more] = layer.getAnimations();
+  if (!loop || more.length) throw new Error(`a layer runs ${more.length + (loop ? 1 : 0)} loops`);
   return loop;
 };
-const playStates = () => new Set(flakes().map((flake) => loopOf(flake).playState));
-/** How far down its column a flake sits, 0 at the top and 1 at the bottom. */
-const fallOf = (flake: HTMLElement) =>
-  new DOMMatrixReadOnly(getComputedStyle(flake).transform).m42 / flake.offsetHeight;
-const falls = () => flakes().map(fallOf);
+const playStates = () => new Set(layers().map((layer) => loopOf(layer).playState));
+const tileHeightOf = (layer: HTMLElement) =>
+  parseFloat(getComputedStyle(layer).backgroundSize.split(" ")[1] ?? "");
+/** How far down one tile a layer has fallen along its own axis, 0 at rest and 1 a whole tile. */
+const fallOf = (layer: HTMLElement) =>
+  new DOMMatrixReadOnly(getComputedStyle(layer).transform).m42 / tileHeightOf(layer);
+const falls = () => layers().map(fallOf);
+const rounded = ({ a, b, c, d, e, f }: DOMMatrixReadOnly) =>
+  [a, b, c, d, e, f].map((value) => Math.round(value * 1000) / 1000 + 0);
+const rests = () =>
+  layers().map((layer) => rounded(new DOMMatrixReadOnly(getComputedStyle(layer).transform)));
 
 function live(): void {
   afterTest(startMotionWindow());
@@ -41,12 +47,38 @@ function keyframesNamed(name: string): CSSKeyframesRule | undefined {
 
 const ANIMATED_KEYS = new Set(["offset", "computedOffset", "easing", "composite"]);
 
+/** The stage corners a layer's transformed box misses, read in the layer's own frame. */
+function cornersMissed(layer: HTMLElement): string[] {
+  const stage = layer.parentElement;
+  if (!stage) throw new Error("no stage");
+  const style = getComputedStyle(layer);
+  const [originX = 0, originY = 0] = style.transformOrigin.split(" ").map(parseFloat);
+  const inverse = new DOMMatrixReadOnly(style.transform).inverse();
+  const missed: string[] = [];
+  for (const [x, y] of [
+    [0, 0],
+    [stage.clientWidth, 0],
+    [0, stage.clientHeight],
+    [stage.clientWidth, stage.clientHeight],
+  ] as const) {
+    const local = inverse.transformPoint(
+      new DOMPoint(x - layer.offsetLeft - originX, y - layer.offsetTop - originY),
+    );
+    const u = local.x + originX;
+    const v = local.y + originY;
+    const inside =
+      u >= -0.5 && u <= layer.offsetWidth + 0.5 && v >= -0.5 && v <= layer.offsetHeight + 0.5;
+    if (!inside) missed.push(`${layer.dataset.depth} misses (${x}, ${y})`);
+  }
+  return missed;
+}
+
 describe("AmbientScene contract", () => {
-  it("AS1 outside the motion window every flake holds one paused transform loop, spread over the layer", async () => {
+  it("AS1 outside the motion window three layers each hold one paused transform loop that moves one tile down its own axis", async () => {
     await mountScenario("AmbientScene", "behind-a-widget");
-    expect(flakes().length).toBeGreaterThan(0);
-    for (const flake of flakes()) {
-      const loop = loopOf(flake);
+    expect(layers().map((layer) => layer.dataset.depth)).toEqual(["far", "mid", "near"]);
+    for (const layer of layers()) {
+      const loop = loopOf(layer);
       expect(loop.playState).toBe("paused");
       expect(loop.effect?.getComputedTiming().iterations).toBe(Infinity);
       const frames = loop.effect instanceof KeyframeEffect ? loop.effect.getKeyframes() : [];
@@ -55,25 +87,34 @@ describe("AmbientScene contract", () => {
       const keyframes = keyframesNamed(loop instanceof CSSAnimation ? loop.animationName : "");
       expect(keyframes?.cssText ?? "").toMatch(/^@keyframes /);
       expect(keyframes?.cssText).not.toContain("var(");
+      const [first, last] = [frames[0], frames.at(-1)].map(
+        (frame) => new DOMMatrixReadOnly(String(frame?.transform)),
+      );
+      const step = first?.inverse().multiply(last ?? new DOMMatrixReadOnly());
+      expect(step && rounded(step), layer.dataset.depth).toEqual([
+        1,
+        0,
+        0,
+        1,
+        0,
+        tileHeightOf(layer),
+      ]);
     }
-    const spread = falls();
-    expect(Math.min(...spread)).toBeLessThan(0.2);
-    expect(Math.max(...spread)).toBeGreaterThan(0.8);
   });
 
-  it("AS2 while the motion window is live every flake falls", async () => {
+  it("AS2 while the motion window is live every layer falls", async () => {
     await mountScenario("AmbientScene", "behind-a-widget");
     live();
     expect(playStates()).toEqual(new Set(["running"]));
   });
 
-  it("AS3 when the window ends every flake pauses where it fell and stays", async () => {
+  it("AS3 when the window ends every layer pauses where it fell and stays", async () => {
     await mountScenario("AmbientScene", "behind-a-widget");
     const atRest = falls();
     const stop = startMotionWindow();
     afterTest(stop);
-    for (const flake of flakes()) {
-      const loop = loopOf(flake);
+    for (const layer of layers()) {
+      const loop = loopOf(layer);
       loop.currentTime = Number(loop.currentTime ?? 0) + 2_500;
     }
     const fell = falls();
@@ -82,16 +123,16 @@ describe("AmbientScene contract", () => {
     expect(playStates()).toEqual(new Set(["paused"]));
     const held = falls();
     held.forEach((at, i) => {
-      expect(Math.abs(at - (fell[i] ?? 0)), `flake ${i}`).toBeLessThan(0.02);
-      expect(Math.abs(at - (atRest[i] ?? 0)), `flake ${i}`).toBeGreaterThan(0.05);
+      expect(Math.abs(at - (fell[i] ?? 0)), `layer ${i}`).toBeLessThan(0.02);
+      expect(Math.abs(at - (atRest[i] ?? 0)), `layer ${i}`).toBeGreaterThan(0.05);
     });
     await settle();
     expect(falls()).toEqual(held);
   });
 
-  it("AS4 under reduced motion, reduce-motion, reduce-blur or a still preview no flake animates and each rests where the paused loop holds it", async () => {
+  it("AS4 under reduced motion, reduce-motion, reduce-blur or a still preview no layer animates and each rests where the paused loop holds it", async () => {
     await mountScenario("AmbientScene", "behind-a-widget");
-    const paused = falls();
+    const paused = rests();
     const html = document.documentElement;
     const stage = document.querySelector<HTMLElement>('[data-slot="ambient-scene"]')?.parentElement;
     if (!stage) throw new Error("no stage around the ambient layer");
@@ -123,15 +164,13 @@ describe("AmbientScene contract", () => {
     ];
     for (const [condition, set] of STILL) {
       await set(true);
-      for (const flake of flakes()) expect(flake.getAnimations(), condition).toEqual([]);
-      falls().forEach((at, i) => {
-        expect(Math.abs(at - (paused[i] ?? 0)), `${condition} flake ${i}`).toBeLessThan(0.002);
-      });
+      for (const layer of layers()) expect(layer.getAnimations(), condition).toEqual([]);
+      expect(rests(), condition).toEqual(paused);
       await set(false);
     }
   });
 
-  it("AS5 an open modal over the page pauses every flake, the window live", async () => {
+  it("AS5 an open modal over the page pauses every layer, the window live", async () => {
     render(() => (
       <div data-page="" data-covered="" style={{ position: "relative", height: "240px" }}>
         <AmbientScene scene="snow" />
@@ -140,5 +179,32 @@ describe("AmbientScene contract", () => {
     await settle();
     live();
     expect(playStates()).toEqual(new Set(["paused"]));
+  });
+
+  it("AS6 every layer covers its stage at every point of its loop, on a wide, a tall and a small stage", async () => {
+    render(() => (
+      <>
+        {[
+          [1440, 900],
+          [390, 844],
+          [320, 200],
+        ].map(([width, height]) => (
+          <div style={{ position: "relative", width: `${width}px`, height: `${height}px` }}>
+            <AmbientScene scene="snow" />
+          </div>
+        ))}
+      </>
+    ));
+    await settle();
+    expect(layers()).toHaveLength(9);
+    const missed: string[] = [];
+    for (const at of [0, 0.5, 0.999]) {
+      for (const layer of layers()) {
+        const loop = loopOf(layer);
+        loop.currentTime = Number(loop.effect?.getComputedTiming().duration ?? 0) * at;
+        missed.push(...cornersMissed(layer).map((corner) => `${corner} at ${at}`));
+      }
+    }
+    expect(missed).toEqual([]);
   });
 });

@@ -1012,37 +1012,77 @@ svg[data-slot="icon"] {
 }
 
 /* AmbientScene (solid/ambient-scene.tsx). Keyframe values stay literal: a var() in one keeps the loop off the compositor. */
-[data-slot="ambient-scene-flake"] {
+[data-slot="ambient-scene"] {
+  container-type: size;
+}
+/* A loop moves its layer one tile down its skewed axis, so its last frame draws its first; the side overhang is height x tan(skew). */
+[data-slot="ambient-scene-layer"] {
   position: absolute;
-  top: -6px;
-  bottom: -2%;
-  rotate: var(--ambient-tilt);
-  transform-origin: 50% 0;
-  animation: ambient-fall linear infinite;
-  animation-delay: var(--ambient-delay);
+  bottom: 0;
+  background-image: var(--ambient-flakes);
+  animation: linear infinite;
   animation-play-state: var(--motion-play, paused);
+  &[data-depth="far"] {
+    top: -304px;
+    right: 0;
+    left: calc(-5.25cqh - 1px);
+    transform-origin: 100% 100%;
+    background-size: 320px 304px;
+    transform: skewX(-3deg);
+    animation-name: ambient-snow-far;
+    animation-duration: 8s;
+  }
+  &[data-depth="mid"] {
+    top: -368px;
+    right: calc(-7cqh - 1px);
+    left: 0;
+    transform-origin: 0 100%;
+    background-size: 384px 368px;
+    transform: skewX(4deg);
+    animation-name: ambient-snow-mid;
+    animation-duration: 6.5s;
+  }
+  &[data-depth="near"] {
+    top: -432px;
+    right: calc(-12.3cqh - 1px);
+    left: 0;
+    transform-origin: 0 100%;
+    background-size: 448px 432px;
+    transform: skewX(7deg);
+    animation-name: ambient-snow-near;
+    animation-duration: 5s;
+  }
 }
-[data-slot="ambient-scene-flake"]::before {
-  content: "";
-  display: block;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: white;
-}
-/* Without the loop a flake rests at its inline transform, where the paused loop holds it. */
-:is(.reduce-blur, .reduce-motion, [data-motion="still"]) [data-slot="ambient-scene-flake"] {
-  animation: none;
+/* Stays after the depth rules, which it ties on specificity; a still layer rests where the paused loop holds it at mount. */
+:is(.reduce-blur, .reduce-motion, [data-motion="still"]) [data-slot="ambient-scene-layer"] {
+  animation-name: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="ambient-scene-flake"] {
-    animation: none;
+  [data-slot="ambient-scene-layer"][data-depth] {
+    animation-name: none;
   }
 }
-@keyframes ambient-fall {
+@keyframes ambient-snow-far {
   from {
-    transform: translate3d(0, 0, 0);
+    transform: skewX(-3deg) translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(0, 100%, 0);
+    transform: skewX(-3deg) translate3d(0, 304px, 0);
+  }
+}
+@keyframes ambient-snow-mid {
+  from {
+    transform: skewX(4deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: skewX(4deg) translate3d(0, 368px, 0);
+  }
+}
+@keyframes ambient-snow-near {
+  from {
+    transform: skewX(7deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: skewX(7deg) translate3d(0, 432px, 0);
   }
 }

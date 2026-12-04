@@ -7,16 +7,35 @@ import { input } from "../harness/input";
 
 afterEach(cleanup);
 
-const CAP = 60;
+const CAPS = { far: 8, mid: 8, near: 7 };
 
-const flakesIn = (root: ParentNode) => [
-  ...root.querySelectorAll<HTMLElement>('[data-slot="ambient-scene-flake"]'),
+const layersIn = (root: ParentNode) => [
+  ...root.querySelectorAll<HTMLElement>('[data-slot="ambient-scene-layer"]'),
 ];
-const layout = (root: ParentNode) => flakesIn(root).map((flake) => flake.getAttribute("style"));
+const flakesOn = (layer: HTMLElement) =>
+  getComputedStyle(layer).backgroundImage.match(/radial-gradient\(/g)?.length ?? 0;
+const perTile = (root: ParentNode) =>
+  Object.fromEntries(layersIn(root).map((layer) => [layer.dataset.depth, flakesOn(layer)]));
+const tileOf = (layer: HTMLElement) => {
+  const [width = 0, height = 0] = getComputedStyle(layer).backgroundSize.split(" ").map(parseFloat);
+  return { width, height };
+};
 
-function Wall(props: { intensity?: number; onPress?: () => void }) {
+function Wall(props: {
+  intensity?: number;
+  width?: number;
+  height?: number;
+  onPress?: () => void;
+}) {
   return (
-    <div data-testid="wall" style={{ position: "relative", width: "320px", height: "240px" }}>
+    <div
+      data-testid="wall"
+      style={{
+        position: "relative",
+        width: `${props.width ?? 320}px`,
+        height: `${props.height ?? 240}px`,
+      }}
+    >
       <button type="button" style={{ width: "100%", height: "100%" }} onClick={props.onPress}>
         Hallway light
       </button>
@@ -26,28 +45,32 @@ function Wall(props: { intensity?: number; onPress?: () => void }) {
 }
 
 describe("AmbientScene", () => {
-  it("the flake count follows the intensity and never passes the cap", () => {
+  it("draws three layers whose tiles carry flakes by the intensity, never past their caps", () => {
     const [intensity, setIntensity] = createSignal<number>();
     render(() => <Wall intensity={intensity()} />);
-    expect(flakesIn(document)).toHaveLength(36);
-    for (const [value, count] of [
-      [0, 0],
-      [0.25, 15],
-      [1, CAP],
-      [4, CAP],
-      [-1, 0],
+    expect(perTile(document)).toEqual({ far: 5, mid: 5, near: 4 });
+    for (const [value, counts] of [
+      [0, { far: 0, mid: 0, near: 0 }],
+      [0.25, { far: 2, mid: 2, near: 2 }],
+      [1, CAPS],
+      [4, CAPS],
+      [-1, { far: 0, mid: 0, near: 0 }],
     ] as const) {
       setIntensity(value);
-      expect(flakesIn(document), `intensity ${value}`).toHaveLength(count);
+      expect(perTile(document), `intensity ${value}`).toEqual(counts);
     }
   });
 
-  it("raising the intensity adds flakes and keeps every flake already falling", () => {
+  it("raising the intensity keeps every layer and every flake already falling", () => {
     const [intensity, setIntensity] = createSignal(0.25);
     render(() => <Wall intensity={intensity()} />);
-    const light = flakesIn(document);
+    const layers = layersIn(document);
+    const light = layers.map((layer) => getComputedStyle(layer).backgroundImage);
     setIntensity(1);
-    expect(flakesIn(document).slice(0, light.length)).toEqual(light);
+    expect(layersIn(document)).toEqual(layers);
+    layers.forEach((layer, i) => {
+      expect(getComputedStyle(layer).backgroundImage.startsWith(`${light[i]}, `)).toBe(true);
+    });
   });
 
   it("the same props lay the same flakes out twice, each flake its own", () => {
@@ -57,10 +80,36 @@ describe("AmbientScene", () => {
         <Wall intensity={0.8} />
       </>
     ));
-    const [first, second] = screen.getAllByTestId("wall").map(layout);
-    expect(first).toHaveLength(48);
+    const [first, second] = screen
+      .getAllByTestId("wall")
+      .map((wall) => layersIn(wall).map((layer) => getComputedStyle(layer).backgroundImage));
+    expect(first).toHaveLength(3);
     expect(second).toEqual(first);
-    expect(new Set(first).size).toBe(first?.length);
+    for (const image of first ?? []) {
+      const flakes = image.split(/,\s*(?=radial-gradient\()/);
+      expect(new Set(flakes).size).toBe(flakes.length);
+    }
+  });
+
+  it("a card and a dashboard share each tile, so the snow per square of screen is the same, and a full dashboard carries a snowfall", () => {
+    render(() => (
+      <>
+        <Wall intensity={1} width={320} height={200} />
+        <Wall intensity={1} width={1440} height={900} />
+      </>
+    ));
+    const [card, dashboard] = screen.getAllByTestId("wall").map(layersIn);
+    const look = (layer: HTMLElement) => [
+      getComputedStyle(layer).backgroundImage,
+      getComputedStyle(layer).backgroundSize,
+    ];
+    expect(card?.map(look)).toEqual(dashboard?.map(look));
+    const flakes = (dashboard ?? []).reduce((sum, layer) => {
+      const tile = tileOf(layer);
+      return sum + (flakesOn(layer) * (1440 * 900)) / (tile.width * tile.height);
+    }, 0);
+    expect(flakes).toBeGreaterThan(150);
+    expect(flakes).toBeLessThan(250);
   });
 
   it("the layer fills its parent, hidden from assistive technology, and a press reaches the content beneath", async () => {
@@ -93,10 +142,11 @@ describe("AmbientScene", () => {
         )}
       </For>
     ));
-    const drawn = screen
-      .getAllByTestId("scene")
-      .map((box) => box.querySelector('[data-slot="ambient-scene"]')?.childElementCount ?? 0);
+    const drawn = screen.getAllByTestId("scene").map((box) => layersIn(box).map(flakesOn));
     expect(drawn).toHaveLength(AMBIENT_SCENE_IDS.length);
-    for (const count of drawn) expect(count).toBeGreaterThan(0);
+    for (const layers of drawn) {
+      expect(layers.length).toBeGreaterThan(0);
+      for (const count of layers) expect(count).toBeGreaterThan(0);
+    }
   });
 });

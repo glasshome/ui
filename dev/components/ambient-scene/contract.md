@@ -1,11 +1,12 @@
 # AmbientScene: behaviour contract
 
-Each line is one browser test in `tests/contracts/ambient-scene.contract.test.tsx`, named by its id. Tests read animations and computed transforms, never classes.
+Each line is one browser test in `tests/contracts/ambient-scene.contract.test.tsx`, named by its id. Tests read animations, computed transforms and box geometry, never classes.
 
 | id | when | then |
 |---|---|---|
-| AS1 | mounted outside the motion window | every flake carries one infinite animation of `transform` alone, with literal keyframes, paused, and the flakes rest at heights spread over the whole layer |
-| AS2 | the motion window is live (`html[data-motion="live"]`) | every flake's animation runs |
-| AS3 | the motion window ends | every flake pauses where it fell, never back at the top, and stays there |
-| AS4 | under `prefers-reduced-motion`, `.reduce-motion`, `.reduce-blur` or a still preview (`[data-motion="still"]`) | no flake animates, and each rests where the paused loop holds it |
-| AS5 | an open modal covers the page (`[data-page][data-covered]`), the window live | every flake pauses |
+| AS1 | mounted outside the motion window | three layers (far, mid, near) each carry one infinite animation of `transform` alone, with literal keyframes, paused, and its last frame is its first moved exactly one tile height down the layer's own axis |
+| AS2 | the motion window is live (`html[data-motion="live"]`) | every layer's animation runs |
+| AS3 | the motion window ends | every layer pauses where it fell, never back at rest, and stays there |
+| AS4 | under `prefers-reduced-motion`, `.reduce-motion`, `.reduce-blur` or a still preview (`[data-motion="still"]`) | no layer animates, and each rests where the paused loop holds it |
+| AS5 | an open modal covers the page (`[data-page][data-covered]`), the window live | every layer pauses |
+| AS6 | the loop at its start, middle and end, on a wide, a tall and a small stage | every layer covers all four corners of its stage |
