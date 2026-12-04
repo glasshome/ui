@@ -16,6 +16,8 @@ const AmbientScene: Component<{ scene: AmbientSceneId; intensity?: number; class
 ) => (
   <div
     data-slot="ambient-scene"
+    data-scene={props.scene}
+    data-intensity={props.intensity ?? DEFAULT_INTENSITY}
     data-motion-reader=""
     aria-hidden="true"
     class={cn("pointer-events-none absolute inset-0 overflow-hidden", props.class)}
