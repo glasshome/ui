@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./theme.css";
-@import "./ambient-frost.css";
 
 @source "../";
 /* npm consumers resolve components from dist/, not src/; without this their

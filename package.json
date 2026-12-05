@@ -59,6 +59,7 @@
     "./styles": "./src/styles/globals.css",
     "./package.json": "./package.json",
     "./styles/theme": "./src/styles/theme.css",
+    "./styles/ambient-frost": "./src/styles/ambient-frost.css",
     "./scripts/*": "./scripts/*",
     "./testing": {
       "@glasshome/source": "./src/testing/index.ts",
