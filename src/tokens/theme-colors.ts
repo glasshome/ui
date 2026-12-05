@@ -44,12 +44,12 @@ export interface AmbientConfig {
   scene: AmbientSceneId;
   /** 0 to 1. */
   intensity: number;
+  /** One value until a trigger ships, so an older reader drops a triggered scene whole instead of showing it always. */
+  when: "always";
 }
 
 export interface BackgroundConfig extends BackgroundLayer {
   themed: boolean;
-  /** Falling scene drawn over the wallpaper, behind the widgets. */
-  ambient?: AmbientConfig;
   url?: string;
   /** Shown in dark mode instead of the top-level picture. */
   dark?: BackgroundImage;
