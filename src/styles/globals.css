@@ -1031,57 +1031,6 @@ html[data-motion="live"] [data-slot="ambient-scene"][data-plane="front"] {
     display: none;
   }
 }
-/* Frost on a pane: ferns in each corner, larger at the bottom, over a frosted band at the edge. Still, so it costs nothing at rest. */
-[data-slot="ambient-scene-frost"] {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: calc(var(--_ambient-frost, 0.65) * 0.4);
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: rgb(232 243 255);
-    opacity: 0.32;
-    mask-image:
-      radial-gradient(70px 56px at 0% 100%, #000, transparent),
-      radial-gradient(70px 56px at 100% 100%, #000, transparent),
-      radial-gradient(40px 32px at 0% 0%, #000, transparent),
-      radial-gradient(40px 32px at 100% 0%, #000, transparent),
-      linear-gradient(to top, #000, transparent 7px),
-      linear-gradient(to right, #000, transparent 4px),
-      linear-gradient(to left, #000, transparent 4px);
-  }
-  & > [data-corner] {
-    position: absolute;
-    width: calc(min(200px, 50%) * var(--_frost-scale, 1));
-    aspect-ratio: 4 / 3;
-    background: var(--_frost-fern, var(--_frost-fern-0)) no-repeat 0 0 / 100% 100%;
-  }
-  & > [data-corner="bl"] {
-    left: 0;
-    bottom: 0;
-  }
-  & > [data-corner="br"] {
-    right: 0;
-    bottom: 0;
-    transform: scaleX(-1);
-  }
-  & > [data-corner="tl"],
-  & > [data-corner="tr"] {
-    top: 0;
-    width: calc(min(110px, 30%) * var(--_frost-scale, 1));
-  }
-  & > [data-corner="tl"] {
-    left: 0;
-    transform: scaleY(-1);
-  }
-  & > [data-corner="tr"] {
-    right: 0;
-    transform: scale(-1);
-  }
-}
 /* A quarter tile, so a loop still moves its layer a whole number of tiles. */
 [data-slot="ambient-scene"][data-swatch] {
   --_ambient-tile: 0.25;
