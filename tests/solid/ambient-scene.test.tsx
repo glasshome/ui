@@ -136,6 +136,29 @@ describe("AmbientScene", () => {
     expect(flakesIn(swatch)).toBeGreaterThan(12);
   });
 
+  it("a pane plane frosts the four corners, falls no snow, and frosts more the heavier the snow", () => {
+    const [intensity, setIntensity] = createSignal(1);
+    render(() => (
+      <div style={{ position: "relative", width: "300px", height: "160px" }}>
+        <AmbientScene scene="snow" intensity={intensity()} plane="pane" />
+      </div>
+    ));
+    const frost = document.querySelector<HTMLElement>('[data-slot="ambient-scene-frost"]');
+    if (!frost) throw new Error("no frost");
+    expect(layersIn(document)).toEqual([]);
+    const corners = [...frost.querySelectorAll<HTMLElement>("[data-corner]")];
+    expect(corners.map((corner) => corner.dataset.corner)).toEqual(["bl", "br", "tl", "tr"]);
+    for (const corner of corners) {
+      expect(getComputedStyle(corner).backgroundImage).toMatch(/^url\("data:image\/svg\+xml/);
+    }
+    const heavy = Number(getComputedStyle(frost).opacity);
+    setIntensity(0.35);
+    const light = Number(getComputedStyle(frost).opacity);
+    expect(heavy).toBeGreaterThan(0);
+    expect(heavy).toBeLessThanOrEqual(0.5);
+    expect(light).toBeLessThan(heavy);
+  });
+
   it("the layer fills its parent, hidden from assistive technology, and a press reaches the content beneath", async () => {
     let presses = 0;
     render(() => <Wall intensity={1} onPress={() => (presses += 1)} />);

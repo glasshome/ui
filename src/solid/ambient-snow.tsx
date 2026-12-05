@@ -1,4 +1,4 @@
-import { type Component, createMemo, For } from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 import type { AmbientPlane } from "../lib/ambient-scenes.js";
 
 type Range = readonly [min: number, max: number];
@@ -85,9 +85,19 @@ function tileImage(flakes: readonly string[], intensity: number): string {
 const PLANES: Record<AmbientPlane, readonly Depth["name"][]> = {
   back: ["far", "mid"],
   front: ["near"],
+  pane: [],
 };
 
-export const SnowScene: Component<{ intensity: number; plane?: AmbientPlane }> = (props) => (
+const CORNERS = ["bl", "br", "tl", "tr"] as const;
+
+/** Ice ferns in a pane's corners, the stronger the heavier the snow. */
+const Frost: Component<{ intensity: number }> = (props) => (
+  <div data-slot="ambient-scene-frost" style={{ "--_ambient-frost": props.intensity }}>
+    <For each={CORNERS}>{(corner) => <div data-corner={corner} />}</For>
+  </div>
+);
+
+const Fall: Component<{ intensity: number; plane?: AmbientPlane }> = (props) => (
   <For each={SHEETS.filter((sheet) => !props.plane || PLANES[props.plane].includes(sheet.depth))}>
     {(sheet) => {
       const image = createMemo(() => tileImage(sheet.flakes, props.intensity));
@@ -101,4 +111,13 @@ export const SnowScene: Component<{ intensity: number; plane?: AmbientPlane }> =
       );
     }}
   </For>
+);
+
+export const SnowScene: Component<{ intensity: number; plane?: AmbientPlane }> = (props) => (
+  <Show
+    when={props.plane === "pane"}
+    fallback={<Fall intensity={props.intensity} plane={props.plane} />}
+  >
+    <Frost intensity={props.intensity} />
+  </Show>
 );
