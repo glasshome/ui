@@ -133,11 +133,6 @@
       "what": "ui Switch props become a union requiring aria-label or aria-labelledby; owner-chosen release carries it (restated :41)"
     },
     {
-      "id": "L-W-034",
-      "targets": ["ui@2.0.1"],
-      "what": "SDK 2 transition: dual-ship, announce before, degrade visibly"
-    },
-    {
       "id": "L-W-064",
       "targets": ["ui@2.0.1"],
       "what": "--material-* readable by widgets; retired pre-1.21 names removed in SDK 2.0"
