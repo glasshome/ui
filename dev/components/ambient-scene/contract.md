@@ -10,3 +10,4 @@ Each line is one browser test in `tests/contracts/ambient-scene.contract.test.ts
 | AS4 | under `prefers-reduced-motion`, `.reduce-motion`, `.reduce-blur` or a still preview (`[data-motion="still"]`) | no layer animates, and each rests where the paused loop holds it |
 | AS5 | an open modal covers the page (`[data-page][data-covered]`), the window live | every layer pauses |
 | AS6 | the loop at its start, middle and end, on a wide, a tall and a small stage | every layer covers all four corners of its stage |
+| AS7 | a back and a front plane over one stage, the window live, then ended, then under `.reduce-blur` | the back plane draws far and mid, the front plane near; the front shows while the window is live, fades out when it ends, and is gone under reduce-blur and reduced motion |

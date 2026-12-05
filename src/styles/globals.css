@@ -1015,6 +1015,22 @@ svg[data-slot="icon"] {
 [data-slot="ambient-scene"] {
   container-type: size;
 }
+/* The front plane shows only while the window is live, so no flake rests on a widget. */
+[data-slot="ambient-scene"][data-plane="front"] {
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+html[data-motion="live"] [data-slot="ambient-scene"][data-plane="front"] {
+  opacity: 1;
+}
+:is(.reduce-blur, .reduce-motion) [data-slot="ambient-scene"][data-plane="front"] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="ambient-scene"][data-plane="front"] {
+    display: none;
+  }
+}
 /* A quarter tile, so a loop still moves its layer a whole number of tiles. */
 [data-slot="ambient-scene"][data-swatch] {
   --_ambient-tile: 0.25;

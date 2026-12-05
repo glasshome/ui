@@ -207,4 +207,40 @@ describe("AmbientScene contract", () => {
     }
     expect(missed).toEqual([]);
   });
+  it("AS7 a front plane draws the near flakes only while the window is live, and the back plane the rest", async () => {
+    render(() => (
+      <div style={{ position: "relative", height: "240px", width: "320px" }}>
+        <AmbientScene scene="snow" intensity={1} plane="back" />
+        <AmbientScene scene="snow" intensity={1} plane="front" />
+      </div>
+    ));
+    const planeOf = (name: string) => {
+      const scene = document.querySelector<HTMLElement>(`[data-plane="${name}"]`);
+      if (!scene) throw new Error(`no ${name} plane`);
+      return scene;
+    };
+    const depths = (name: string) =>
+      [...planeOf(name).querySelectorAll<HTMLElement>('[data-slot="ambient-scene-layer"]')].map(
+        (layer) => layer.dataset.depth,
+      );
+    expect(depths("back")).toEqual(["far", "mid"]);
+    expect(depths("front")).toEqual(["near"]);
+    const front = planeOf("front");
+    const opacity = () => {
+      for (const fade of front.getAnimations()) fade.finish();
+      return getComputedStyle(front).opacity;
+    };
+    expect(opacity()).toBe("0");
+    const stop = startMotionWindow();
+    afterTest(stop);
+    expect(opacity()).toBe("1");
+    expect(getComputedStyle(planeOf("back")).opacity).toBe("1");
+    stop();
+    expect(opacity()).toBe("0");
+    const html = document.documentElement;
+    afterTest(() => html.classList.remove("reduce-blur"));
+    afterTest(startMotionWindow());
+    html.classList.add("reduce-blur");
+    expect(getComputedStyle(front).display).toBe("none");
+  });
 });

@@ -17,7 +17,7 @@ export {
   alertIconBgStyle,
   alertIconFill,
 } from "./lib/alert-tones.js";
-export { AMBIENT_SCENE_IDS, type AmbientSceneId } from "./lib/ambient-scenes.js";
+export { AMBIENT_SCENE_IDS, type AmbientPlane, type AmbientSceneId } from "./lib/ambient-scenes.js";
 export {
   BUTTON_DEFAULT_CLASS,
   BUTTON_OUTLINE_CLASS,

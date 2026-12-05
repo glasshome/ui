@@ -1,4 +1,5 @@
 import { type Component, createMemo, For } from "solid-js";
+import type { AmbientPlane } from "../lib/ambient-scenes.js";
 
 type Range = readonly [min: number, max: number];
 type Point = readonly [x: number, y: number];
@@ -81,8 +82,13 @@ function tileImage(flakes: readonly string[], intensity: number): string {
   return count > 0 ? flakes.slice(0, count).join(", ") : "none";
 }
 
-export const SnowScene: Component<{ intensity: number }> = (props) => (
-  <For each={SHEETS}>
+const PLANES: Record<AmbientPlane, readonly Depth["name"][]> = {
+  back: ["far", "mid"],
+  front: ["near"],
+};
+
+export const SnowScene: Component<{ intensity: number; plane?: AmbientPlane }> = (props) => (
+  <For each={SHEETS.filter((sheet) => !props.plane || PLANES[props.plane].includes(sheet.depth))}>
     {(sheet) => {
       const image = createMemo(() => tileImage(sheet.flakes, props.intensity));
       return (
