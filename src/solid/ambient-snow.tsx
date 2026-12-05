@@ -17,8 +17,8 @@ const DEPTHS: readonly Depth[] = [
   { name: "near", cap: 7, diameter: [3.3, 4.5], alpha: [0.75, 0.95] },
 ];
 
-// A gradient stops at its tile's edge, so every flake keeps clear of it on the smallest tile.
-const EDGE = 0.015;
+// A gradient stops at its tile's edge, so every flake keeps clear of it on the smallest tile, a swatch's far one.
+const EDGE = 0.03;
 const CANDIDATES = 12;
 
 function seededSequence(seed: number): () => number {

@@ -1015,6 +1015,10 @@ svg[data-slot="icon"] {
 [data-slot="ambient-scene"] {
   container-type: size;
 }
+/* A quarter tile, so a loop still moves its layer a whole number of tiles. */
+[data-slot="ambient-scene"][data-swatch] {
+  --_ambient-tile: 0.25;
+}
 /* A loop moves its layer one tile down its skewed axis, so its last frame draws its first; the side overhang is height x tan(skew). */
 [data-slot="ambient-scene-layer"] {
   position: absolute;
@@ -1027,7 +1031,7 @@ svg[data-slot="icon"] {
     right: 0;
     left: calc(-5.25cqh - 1px);
     transform-origin: 100% 100%;
-    background-size: 320px 304px;
+    background-size: calc(320px * var(--_ambient-tile, 1)) calc(304px * var(--_ambient-tile, 1));
     transform: skewX(-3deg);
     animation-name: ambient-snow-far;
     animation-duration: 8s;
@@ -1037,7 +1041,7 @@ svg[data-slot="icon"] {
     right: calc(-7cqh - 1px);
     left: 0;
     transform-origin: 0 100%;
-    background-size: 384px 368px;
+    background-size: calc(384px * var(--_ambient-tile, 1)) calc(368px * var(--_ambient-tile, 1));
     transform: skewX(4deg);
     animation-name: ambient-snow-mid;
     animation-duration: 6.5s;
@@ -1047,7 +1051,7 @@ svg[data-slot="icon"] {
     right: calc(-12.3cqh - 1px);
     left: 0;
     transform-origin: 0 100%;
-    background-size: 448px 432px;
+    background-size: calc(448px * var(--_ambient-tile, 1)) calc(432px * var(--_ambient-tile, 1));
     transform: skewX(7deg);
     animation-name: ambient-snow-near;
     animation-duration: 5s;

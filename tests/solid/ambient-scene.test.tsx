@@ -25,6 +25,7 @@ function Wall(props: {
   intensity?: number;
   width?: number;
   height?: number;
+  swatch?: boolean;
   onPress?: () => void;
 }) {
   return (
@@ -39,7 +40,7 @@ function Wall(props: {
       <button type="button" style={{ width: "100%", height: "100%" }} onClick={props.onPress}>
         Hallway light
       </button>
-      <AmbientScene scene="snow" intensity={props.intensity} />
+      <AmbientScene scene="snow" intensity={props.intensity} swatch={props.swatch} />
     </div>
   );
 }
@@ -110,6 +111,29 @@ describe("AmbientScene", () => {
     }, 0);
     expect(flakes).toBeGreaterThan(150);
     expect(flakes).toBeLessThan(250);
+  });
+
+  it("a swatch packs each tile four times tighter each way, so a thumbnail carries a snowfall", () => {
+    render(() => (
+      <>
+        <Wall intensity={1} width={105} height={65} />
+        <Wall intensity={1} width={105} height={65} swatch />
+      </>
+    ));
+    const [full, swatch] = screen.getAllByTestId("wall").map(layersIn);
+    const flakesIn = (layers: HTMLElement[] = []) =>
+      layers.reduce((sum, layer) => {
+        const tile = tileOf(layer);
+        return sum + (flakesOn(layer) * (105 * 65)) / (tile.width * tile.height);
+      }, 0);
+    swatch?.forEach((layer, i) => {
+      const whole = full?.[i];
+      if (!whole) throw new Error("no full layer");
+      expect(tileOf(layer).width * 4).toBeCloseTo(tileOf(whole).width);
+      expect(tileOf(layer).height * 4).toBeCloseTo(tileOf(whole).height);
+    });
+    expect(flakesIn(full)).toBeLessThan(2);
+    expect(flakesIn(swatch)).toBeGreaterThan(12);
   });
 
   it("the layer fills its parent, hidden from assistive technology, and a press reaches the content beneath", async () => {
