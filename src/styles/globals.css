@@ -1056,9 +1056,9 @@ html[data-motion="live"] [data-slot="ambient-scene"][data-plane="front"] {
   }
   & > [data-corner] {
     position: absolute;
-    width: min(200px, 50%);
+    width: calc(min(200px, 50%) * var(--_frost-scale, 1));
     aspect-ratio: 4 / 3;
-    background: var(--_frost-fern) no-repeat 0 0 / 100% 100%;
+    background: var(--_frost-fern, var(--_frost-fern-0)) no-repeat 0 0 / 100% 100%;
   }
   & > [data-corner="bl"] {
     left: 0;
@@ -1072,7 +1072,7 @@ html[data-motion="live"] [data-slot="ambient-scene"][data-plane="front"] {
   & > [data-corner="tl"],
   & > [data-corner="tr"] {
     top: 0;
-    width: min(110px, 30%);
+    width: calc(min(110px, 30%) * var(--_frost-scale, 1));
   }
   & > [data-corner="tl"] {
     left: 0;

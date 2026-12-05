@@ -147,7 +147,8 @@ describe("AmbientScene", () => {
     if (!frost) throw new Error("no frost");
     expect(layersIn(document)).toEqual([]);
     const corners = [...frost.querySelectorAll<HTMLElement>("[data-corner]")];
-    expect(corners.map((corner) => corner.dataset.corner)).toEqual(["bl", "br", "tl", "tr"]);
+    expect(corners.map((corner) => corner.dataset.corner).slice(0, 2)).toEqual(["bl", "br"]);
+    expect(corners.length).toBeGreaterThanOrEqual(3);
     for (const corner of corners) {
       expect(getComputedStyle(corner).backgroundImage).toMatch(/^url\("data:image\/svg\+xml/);
     }
@@ -157,6 +158,29 @@ describe("AmbientScene", () => {
     expect(heavy).toBeGreaterThan(0);
     expect(heavy).toBeLessThanOrEqual(0.5);
     expect(light).toBeLessThan(heavy);
+  });
+
+  it("each seed grows its own frost, and the same seed grows the same frost again", () => {
+    const panes = [1, 2, 3, 4, 5, 6, 1];
+    render(() => (
+      <For each={panes}>
+        {(seed) => (
+          <div data-testid="pane" style={{ position: "relative", width: "300px", height: "160px" }}>
+            <AmbientScene scene="snow" intensity={1} plane="pane" seed={seed} />
+          </div>
+        )}
+      </For>
+    ));
+    const looks = screen.getAllByTestId("pane").map((pane) =>
+      [...pane.querySelectorAll<HTMLElement>("[data-corner]")]
+        .map((corner) => {
+          const style = getComputedStyle(corner);
+          return `${corner.dataset.corner} ${style.width} ${style.opacity} ${style.backgroundImage.length}`;
+        })
+        .join("|"),
+    );
+    expect(looks[6]).toBe(looks[0]);
+    expect(new Set(looks.slice(0, 6)).size).toBe(6);
   });
 
   it("the layer fills its parent, hidden from assistive technology, and a press reaches the content beneath", async () => {

@@ -5,7 +5,10 @@ import type { AmbientPlane, AmbientSceneId } from "../lib/ambient-scenes.js";
 import { cn } from "../lib/utils.js";
 import { SnowScene } from "./ambient-snow.js";
 
-const SCENES: Record<AmbientSceneId, Component<{ intensity: number; plane?: AmbientPlane }>> = {
+const SCENES: Record<
+  AmbientSceneId,
+  Component<{ intensity: number; plane?: AmbientPlane; seed?: number }>
+> = {
   snow: SnowScene,
 };
 
@@ -13,12 +16,14 @@ const DEFAULT_INTENSITY = 0.6;
 
 /** Fills its positioned parent; moves only inside the motion window, still under reduced motion and reduce-blur.
  *  `swatch` packs the scene four times tighter each way, so a thumbnail of it shows what a screen of it looks like.
- *  `plane` draws only the scene's back or front layers; without it, all of them. */
+ *  `plane` draws only the scene's back or front layers; without it, all of them.
+ *  `seed` varies what a pane plane leaves, so neighbouring panes differ and each keeps its own. */
 const AmbientScene: Component<{
   scene: AmbientSceneId;
   intensity?: number;
   swatch?: boolean;
   plane?: AmbientPlane;
+  seed?: number;
   class?: string;
 }> = (props) => (
   <div
@@ -35,6 +40,7 @@ const AmbientScene: Component<{
       component={SCENES[props.scene]}
       intensity={props.intensity ?? DEFAULT_INTENSITY}
       plane={props.plane}
+      seed={props.seed}
     />
   </div>
 );

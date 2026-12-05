@@ -89,11 +89,42 @@ const PLANES: Record<AmbientPlane, readonly Depth["name"][]> = {
 };
 
 const CORNERS = ["bl", "br", "tl", "tr"] as const;
+const FERN_VARIANTS = 3;
+
+interface Growth {
+  corner: (typeof CORNERS)[number];
+  fern: number;
+  scale: number;
+  strength: number;
+}
+
+/** Each pane grows its own frost from its seed: which ferns, how far, how thick, and a top corner sometimes bare. */
+function growth(seed: number): Growth[] {
+  const next = seededSequence(seed);
+  const bareTop = next() < 0.5 ? (next() < 0.5 ? "tl" : "tr") : null;
+  return CORNERS.filter((corner) => corner !== bareTop).map((corner) => ({
+    corner,
+    fern: Math.floor(next() * FERN_VARIANTS),
+    scale: round(0.7 + next() * 0.55, 2),
+    strength: round(0.6 + next() * 0.4, 2),
+  }));
+}
 
 /** Ice ferns in a pane's corners, the stronger the heavier the snow. */
-const Frost: Component<{ intensity: number }> = (props) => (
+const Frost: Component<{ intensity: number; seed: number }> = (props) => (
   <div data-slot="ambient-scene-frost" style={{ "--_ambient-frost": props.intensity }}>
-    <For each={CORNERS}>{(corner) => <div data-corner={corner} />}</For>
+    <For each={growth(props.seed)}>
+      {(grown) => (
+        <div
+          data-corner={grown.corner}
+          style={{
+            "--_frost-fern": `var(--_frost-fern-${grown.fern})`,
+            "--_frost-scale": grown.scale,
+            opacity: grown.strength,
+          }}
+        />
+      )}
+    </For>
   </div>
 );
 
@@ -113,11 +144,13 @@ const Fall: Component<{ intensity: number; plane?: AmbientPlane }> = (props) => 
   </For>
 );
 
-export const SnowScene: Component<{ intensity: number; plane?: AmbientPlane }> = (props) => (
+export const SnowScene: Component<{ intensity: number; plane?: AmbientPlane; seed?: number }> = (
+  props,
+) => (
   <Show
     when={props.plane === "pane"}
     fallback={<Fall intensity={props.intensity} plane={props.plane} />}
   >
-    <Frost intensity={props.intensity} />
+    <Frost intensity={props.intensity} seed={props.seed ?? 0} />
   </Show>
 );
