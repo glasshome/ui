@@ -18,7 +18,7 @@ async function outletAt(width: number) {
   await setViewportWidth(width);
   render(() => <Toaster />);
   toast("Hello");
-  await screen.findByText("Hello");
+  await expect.poll(() => screen.queryByText("Hello")).not.toBeNull();
   const outlet = document.querySelector<HTMLElement>("[data-sonner-toaster]");
   if (!outlet) throw new Error("toast outlet did not render");
   return `${outlet.dataset.yPosition}-${outlet.dataset.xPosition}`;
@@ -42,15 +42,16 @@ describe("toast surface", () => {
   it("shows an error description once, in an alert", async () => {
     render(() => <Toaster />);
     toast.error("Saved nothing", { description: "Offline" });
-    expect(await screen.findAllByText("Offline")).toHaveLength(1);
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    await expect.poll(() => screen.queryAllByText("Offline")).toHaveLength(1);
+    expect(screen.getByRole("alert")).toBeTruthy();
   });
 
   it("runs the action and dismisses the toast", async () => {
     render(() => <Toaster />);
     let ran = 0;
     toast.info("Moved", { action: { label: "Undo", onClick: () => ran++ } });
-    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    await expect.poll(() => screen.queryByRole("button", { name: "Undo" })).not.toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(ran).toBe(1);
     await expect.poll(() => screen.queryByText("Moved")).toBeNull();
   });
@@ -58,7 +59,10 @@ describe("toast surface", () => {
   it("offers a labelled close button when the outlet asks for one", async () => {
     render(() => <Toaster closeButton />);
     toast.success("Saved");
-    await userEvent.click(await screen.findByRole("button", { name: "Close notification" }));
+    await expect
+      .poll(() => screen.queryByRole("button", { name: "Close notification" }))
+      .not.toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Close notification" }));
     await expect.poll(() => screen.queryByText("Saved")).toBeNull();
   });
 
@@ -69,7 +73,9 @@ describe("toast surface", () => {
       </LocaleProvider>
     ));
     toast("Bonjour");
-    expect(await screen.findByRole("button", { name: "Fermer la notification" })).toBeTruthy();
+    await expect
+      .poll(() => screen.queryByRole("button", { name: "Fermer la notification" }))
+      .not.toBeNull();
   });
 
   describe("how long a toast stays", () => {
@@ -100,7 +106,7 @@ describe("toast surface", () => {
   it("dismisses by id", async () => {
     render(() => <Toaster />);
     const id = toast("Gone soon");
-    await screen.findByText("Gone soon");
+    await expect.poll(() => screen.queryByText("Gone soon")).not.toBeNull();
     toast.dismiss(id);
     await expect.poll(() => screen.queryByText("Gone soon")).toBeNull();
   });
