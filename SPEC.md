@@ -202,7 +202,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | an editor that leaves the page live behind it | `<DockedPanel>` + its Header, Body, Footer | a `<Sheet>` with its scrim hidden |
 | tabs above a stack of toggle groups | `<TabsTrigger icon>` | an `<Icon>` placed inside the trigger by hand |
 | a tab row on its own, a glyph beside each word | `<TabsTrigger icon inline>` | an `<Icon>` placed inside the trigger by hand |
-| picking one area, or several | `<AreaPicker>` (`values` + `onValuesChange` for multi) | a hand-rolled checkbox list of areas |
+| picking one area, or several | `<AreaPicker>` (`multiple` with `value: string[]` + `onChange` for several) | a hand-rolled checkbox list of areas |
 | a field-shaped picker's trigger | `<PickerTrigger>` (chevron, clear button, expanded state) | a `PICKER_TRIGGER` button with its own chevron |
 | a table that can grow past a screenful | `createTableWindow(rows, { resetOn })` + `<TableLoadMore>` at its end | every row rendered at once; an `IntersectionObserver` by hand |
 | position inside a multi-step flow | `<StepIndicator count index>` | a hand-rolled row of dots |
@@ -333,6 +333,10 @@ gets any motion of its own; a motion need none of them covers is added to
 - `size` — one scale: `sm`, `md`, `lg`. `md` is the middle step and the
   default on every sized control (`Button` adds `icon`, `xl`, `none`;
   `Alert` has `sm` and `md`). `CONTROL_H` keys are `sm`, `md`, `lg`.
+- `value` + `onChange` — every value control (`InputOTP`, `PickerSearch`,
+  `AreaPicker`, `EntitySelector`, `Select`, `Tabs`, `Slider`, ...) takes the
+  current `value` and reports the next one through `onChange(value)`. A control
+  that holds several takes `multiple` and a `value` array, never a second prop name.
 - `as` — polymorphic element/component. Never `component`.
 - `variant` — cva **style** axis only. Layout choices get their own prop
   (`WidgetCard.layout = "row" | "tile"`).

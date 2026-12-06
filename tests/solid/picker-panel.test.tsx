@@ -115,7 +115,7 @@ describe("PickerSearch", () => {
       <Popover surface="field" defaultOpen>
         <PopoverAnchor as="div">anchor</PopoverAnchor>
         <PopoverContent>
-          <PickerSearch value="" onValueChange={() => {}} aria-label="Search areas" />
+          <PickerSearch value="" onChange={() => {}} aria-label="Search areas" />
         </PopoverContent>
       </Popover>
     ));
@@ -138,7 +138,7 @@ describe("PickerSearch", () => {
     const view = render(() => (
       <PickerSearch
         value={value()}
-        onValueChange={setValue}
+        onChange={setValue}
         clearLabel="Clear search"
         aria-label="Search"
       />
@@ -153,10 +153,7 @@ describe("picker triggers", () => {
   const cases: Array<[string, () => JSX.Element]> = [
     ["AreaPicker", () => <AreaPicker value="" onChange={() => {}} />],
     ["IconPicker", () => <IconPicker value="" onChange={() => {}} />],
-    [
-      "EntitySelector",
-      () => <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} />,
-    ],
+    ["EntitySelector", () => <EntitySelector domain="light" value={[]} onChange={() => {}} />],
     [
       "ImagePicker",
       () => (
@@ -212,7 +209,7 @@ describe("picker triggers", () => {
 describe("EntitySelector rows", () => {
   it("uses the package Checkbox in multiple mode", async () => {
     const { container } = withData(() => (
-      <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} />
+      <EntitySelector domain="light" value={[]} onChange={() => {}} />
     ));
     await press(firstButton(container));
     await waitFor(() => expect(document.querySelector('[data-slot="checkbox"]')).not.toBeNull());
@@ -220,7 +217,7 @@ describe("EntitySelector rows", () => {
 
   it("shows no checkbox in single mode", async () => {
     const { container } = withData(() => (
-      <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} multiple={false} />
+      <EntitySelector domain="light" value={[]} onChange={() => {}} multiple={false} />
     ));
     await press(firstButton(container));
     await waitFor(() => expect(document.querySelector('[role="option"]')).not.toBeNull());
@@ -233,7 +230,7 @@ describe("AreaPicker indicator", () => {
     const [values, setValues] = createSignal<string[]>(["bedroom"]);
     const { container } = render(() => (
       <EntityDataContext value={adapter}>
-        <AreaPicker values={values()} onValuesChange={setValues} />
+        <AreaPicker multiple value={values()} onChange={setValues} />
       </EntityDataContext>
     ));
     await press(firstButton(container));
@@ -261,7 +258,7 @@ describe("AreaPicker indicator", () => {
 describe("EntitySelector listbox wiring", () => {
   it("names the highlighted row on the search input", async () => {
     const { container } = withData(() => (
-      <EntitySelector domain="light" entityIds={["light.counter"]} onEntityIdsChange={() => {}} />
+      <EntitySelector domain="light" value={["light.counter"]} onChange={() => {}} />
     ));
     await press(firstButton(container));
     await waitFor(() => expect(document.querySelector('[role="option"]')).not.toBeNull());
@@ -279,7 +276,7 @@ describe("EntitySelector listbox wiring", () => {
 
   it("keeps the option rows a direct concern of the listbox", async () => {
     const { container } = withData(() => (
-      <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} />
+      <EntitySelector domain="light" value={[]} onChange={() => {}} />
     ));
     await press(firstButton(container));
     await waitFor(() => expect(document.querySelector('[role="option"]')).not.toBeNull());

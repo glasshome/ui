@@ -402,7 +402,7 @@ export function IconPicker(props: IconPickerProps) {
               searchRef = el;
             }}
             value={search()}
-            onValueChange={typeSearch}
+            onChange={typeSearch}
             placeholder={text("ui.icon-picker.search-placeholder")}
             aria-label={text("ui.icon-picker.search")}
           />

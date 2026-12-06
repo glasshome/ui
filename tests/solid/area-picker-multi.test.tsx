@@ -56,11 +56,23 @@ afterEach(() => {
 });
 
 describe("AreaPicker multi mode", () => {
+  it("reports the whole set through onChange", async () => {
+    const seen: string[][] = [];
+    const { container } = render(() => (
+      <EntityDataContext value={adapter}>
+        <AreaPicker multiple value={["kitchen"]} onChange={(v) => seen.push(v)} />
+      </EntityDataContext>
+    ));
+    await userEvent.click(triggerOf(container));
+    await userEvent.click(row("Bedroom"));
+    expect(seen).toEqual([["kitchen", "bedroom"]]);
+  });
+
   it("toggles ids in pick order and stays open", async () => {
     const [values, setValues] = createSignal<string[]>([]);
     const { container } = render(() => (
       <EntityDataContext value={adapter}>
-        <AreaPicker values={values()} onValuesChange={setValues} placeholder="Whole home" />
+        <AreaPicker multiple value={values()} onChange={setValues} placeholder="Whole home" />
       </EntityDataContext>
     ));
 
@@ -80,7 +92,7 @@ describe("AreaPicker multi mode", () => {
     const [values, setValues] = createSignal<string[]>([]);
     const { container } = render(() => (
       <EntityDataContext value={adapter}>
-        <AreaPicker values={values()} onValuesChange={setValues} placeholder="Whole home" />
+        <AreaPicker multiple value={values()} onChange={setValues} placeholder="Whole home" />
       </EntityDataContext>
     ));
 
@@ -101,7 +113,7 @@ describe("AreaPicker multi mode", () => {
     const [values, setValues] = createSignal<string[]>(["ghost_room", "kitchen"]);
     const { container } = render(() => (
       <EntityDataContext value={adapter}>
-        <AreaPicker values={values()} onValuesChange={setValues} placeholder="Whole home" />
+        <AreaPicker multiple value={values()} onChange={setValues} placeholder="Whole home" />
       </EntityDataContext>
     ));
 
@@ -123,7 +135,7 @@ describe("AreaPicker disabled", () => {
     const [values, setValues] = createSignal<string[]>(["kitchen"]);
     const { container } = render(() => (
       <EntityDataContext value={adapter}>
-        <AreaPicker values={values()} onValuesChange={setValues} disabled />
+        <AreaPicker multiple value={values()} onChange={setValues} disabled />
       </EntityDataContext>
     ));
 

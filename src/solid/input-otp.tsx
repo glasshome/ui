@@ -25,7 +25,7 @@ const InputOTP: ParentComponent<
   ComponentProps<"div"> & {
     maxLength: number;
     value?: string;
-    onValueChange?: (value: string) => void;
+    onChange?: (value: string) => void;
     onComplete?: (value: string) => void;
     containerClass?: string;
     pattern?: string;
@@ -37,7 +37,7 @@ const InputOTP: ParentComponent<
     "children",
     "maxLength",
     "value",
-    "onValueChange",
+    "onChange",
     "onComplete",
     "containerClass",
     "pattern",
@@ -60,7 +60,7 @@ const InputOTP: ParentComponent<
         .join("");
     }
     setInternalValue(newValue);
-    props.onValueChange?.(newValue);
+    props.onChange?.(newValue);
     setActiveIndex(newValue.length);
     if (newValue.length === props.maxLength) {
       props.onComplete?.(newValue);
@@ -73,7 +73,7 @@ const InputOTP: ParentComponent<
       if (val.length > 0) {
         const newValue = val.slice(0, -1);
         setInternalValue(newValue);
-        props.onValueChange?.(newValue);
+        props.onChange?.(newValue);
         setActiveIndex(newValue.length);
       }
       e.preventDefault();

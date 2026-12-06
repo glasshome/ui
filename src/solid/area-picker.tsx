@@ -24,17 +24,15 @@ interface AreaPickerBaseProps {
 }
 
 interface AreaPickerSingleProps extends AreaPickerBaseProps {
+  multiple?: false;
   value: string;
   onChange: (value: string) => void;
-  values?: undefined;
-  onValuesChange?: undefined;
 }
 
 interface AreaPickerMultiProps extends AreaPickerBaseProps {
-  values: string[];
-  onValuesChange: (values: string[]) => void;
-  value?: undefined;
-  onChange?: undefined;
+  multiple: true;
+  value: string[];
+  onChange: (value: string[]) => void;
 }
 
 type AreaPickerProps = AreaPickerSingleProps | AreaPickerMultiProps;
@@ -65,25 +63,26 @@ export function AreaPicker(props: AreaPickerProps) {
     );
   });
 
-  const multi = () => props.values !== undefined;
+  const multi = () => props.multiple === true;
+  const picked = () => (props.multiple === true ? props.value : []);
+  const single = () => (props.multiple === true ? "" : props.value);
   // Only ids the home still has: a stale grant shows as its own greyed row and
   // leaves the value on the next toggle.
   const selected = createMemo(() => {
-    const ids = props.values ?? [];
-    return ids.filter((id) => areaList().some((a) => a.id === id));
+    return picked().filter((id) => areaList().some((a) => a.id === id));
   });
   const missing = createMemo(() => {
     const q = search().trim().toLowerCase();
-    return (props.values ?? [])
+    return picked()
       .filter((id) => !areaList().some((a) => a.id === id))
       .filter((id) => !q || id.toLowerCase().includes(q));
   });
   const isSelected = (areaId: string) =>
-    multi() ? selected().includes(areaId) : props.value === areaId;
+    multi() ? selected().includes(areaId) : single() === areaId;
 
   const triggerArea = createMemo(() => {
     if (!multi()) {
-      const v = props.value;
+      const v = single();
       return v ? areaList().find((a) => a.id === v) : undefined;
     }
     const only = selected();
@@ -94,7 +93,7 @@ export function AreaPicker(props: AreaPickerProps) {
   const [hovered, setHovered] = createSignal<string | null>(null);
   const restingId = createMemo(() => {
     const list = filtered();
-    if (!multi()) return list.some((a) => a.id === props.value) ? (props.value ?? null) : null;
+    if (!multi()) return list.some((a) => a.id === single()) ? single() : null;
     const ids = selected();
     return list.find((a) => ids.includes(a.id))?.id ?? null;
   });
@@ -108,22 +107,24 @@ export function AreaPicker(props: AreaPickerProps) {
       setOpen(false);
       setSearch("");
     });
-    props.onChange?.(areaId === props.value && props.allowClear !== false ? "" : areaId);
+    if (props.multiple === true) return;
+    props.onChange(areaId === props.value && props.allowClear !== false ? "" : areaId);
   };
 
   const showTriggerClear = () =>
-    props.allowClear !== false && (multi() ? selected().length > 0 : Boolean(props.value));
+    props.allowClear !== false && (multi() ? selected().length > 0 : Boolean(single()));
 
   const clearSelection = () => {
     if (props.disabled) return;
-    props.onChange?.("");
-    props.onValuesChange?.([]);
+    if (props.multiple === true) props.onChange([]);
+    else props.onChange("");
   };
 
   const toggleArea = (areaId: string) => {
     if (props.disabled) return;
+    if (props.multiple !== true) return;
     const current = selected();
-    props.onValuesChange?.(
+    props.onChange(
       current.includes(areaId) ? current.filter((id) => id !== areaId) : [...current, areaId],
     );
   };
@@ -193,7 +194,7 @@ export function AreaPicker(props: AreaPickerProps) {
               searchRef = el;
             }}
             value={search()}
-            onValueChange={setSearch}
+            onChange={setSearch}
             placeholder={text("ui.area-picker.search-placeholder")}
             aria-label={text("ui.area-picker.search")}
           />

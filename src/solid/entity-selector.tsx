@@ -49,8 +49,8 @@ import { Popover, PopoverAnchor, PopoverContent } from "./popover.js";
 import { SelectionScope } from "./selection.js";
 
 interface EntitySelectorProps {
-  entityIds: string[];
-  onEntityIdsChange: (ids: string[]) => void;
+  value: string[];
+  onChange: (value: string[]) => void;
   domain: string;
   /** Restrict the list to entities of this device_class (with a
    *  unit-of-measurement fallback for power/energy sensors that lack one). */
@@ -81,11 +81,11 @@ export function EntitySelector(props: EntitySelectorProps) {
   const [viewportHeight, setViewportHeight] = createSignal(320);
 
   const domainEntityIds = createMemo(() => data.entityIdsByDomain()[props.domain] ?? []);
-  const subscribedIds = createMemo(() => (listing() ? domainEntityIds() : props.entityIds));
+  const subscribedIds = createMemo(() => (listing() ? domainEntityIds() : props.value));
   const allViews = data.useEntities(subscribedIds);
   const areas = data.useAreas();
   const areaNameById = createMemo(() => new Map(areas().map((a) => [a.id, a.name])));
-  const selectedSet = createMemo(() => new Set(props.entityIds));
+  const selectedSet = createMemo(() => new Set(props.value));
 
   const usableViews = createMemo(() => allViews().filter((v) => !v.isHidden && !v.isDisabled));
 
@@ -231,19 +231,19 @@ export function EntitySelector(props: EntitySelectorProps) {
     if (props.multiple === false) {
       // Its own flush: async work the change starts would hold a close written beside it.
       onFlush(closePicker);
-      props.onEntityIdsChange(props.entityIds.includes(entityId) ? [] : [entityId]);
+      props.onChange(props.value.includes(entityId) ? [] : [entityId]);
       return;
     }
-    const current = props.entityIds;
+    const current = props.value;
     if (current.includes(entityId)) {
-      props.onEntityIdsChange(current.filter((id) => id !== entityId));
+      props.onChange(current.filter((id) => id !== entityId));
     } else {
-      props.onEntityIdsChange([...current, entityId]);
+      props.onChange([...current, entityId]);
     }
   };
 
   const removeEntity = (entityId: string) => {
-    props.onEntityIdsChange(props.entityIds.filter((id) => id !== entityId));
+    props.onChange(props.value.filter((id) => id !== entityId));
   };
 
   const handleKeyDown = (e: KeyboardEvent) => {
@@ -277,10 +277,10 @@ export function EntitySelector(props: EntitySelectorProps) {
   };
 
   const triggerLabel = () => {
-    const count = props.entityIds.length;
+    const count = props.value.length;
     if (count === 0) return null;
     if (count === 1) {
-      const id = props.entityIds[0] ?? "";
+      const id = props.value[0] ?? "";
       const view = data.getEntityView(id);
       return view?.friendlyName ?? id;
     }
@@ -288,16 +288,16 @@ export function EntitySelector(props: EntitySelectorProps) {
   };
 
   const triggerIcon = () => {
-    if (props.entityIds.length !== 1) return null;
-    const id = props.entityIds[0] ?? "";
+    if (props.value.length !== 1) return null;
+    const id = props.value[0] ?? "";
     return data.getEntityView(id)?.icon ?? null;
   };
 
   const isSingle = () => props.multiple === false;
-  const showTriggerClear = () => props.entityIds.length > 0;
+  const showTriggerClear = () => props.value.length > 0;
 
   const clearSelection = () => {
-    props.onEntityIdsChange([]);
+    props.onChange([]);
   };
 
   const TriggerButton = (p: { onClick: () => void }) => (
@@ -379,7 +379,7 @@ export function EntitySelector(props: EntitySelectorProps) {
         aria-activedescendant={activeOptionId()}
         placeholder={text("ui.entity-selector.search-placeholder")}
         value={search()}
-        onValueChange={setSearch}
+        onChange={setSearch}
         onKeyDown={handleKeyDown}
         clearLabel={text("ui.entity-selector.clear-search")}
         size={isMobile() ? "touch" : "md"}
@@ -563,8 +563,8 @@ export function EntitySelector(props: EntitySelectorProps) {
           <PickerContent />
         </ContentHost>
       </Popover>
-      <Show when={!isSingle() && props.entityIds.length > 0}>
-        <EntityChips ids={props.entityIds} onRemove={removeEntity} />
+      <Show when={!isSingle() && props.value.length > 0}>
+        <EntityChips ids={props.value} onRemove={removeEntity} />
       </Show>
     </div>
   );

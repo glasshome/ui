@@ -212,7 +212,7 @@ const FIXTURES: Record<string, Fixture> = {
   DropdownMenuTrigger: { wrap: inDropdown },
   EntitySelector: {
     wrap: inEntityData,
-    props: { domain: "light", entityIds: [], onEntityIdsChange: noop },
+    props: { domain: "light", value: [], onChange: noop },
   },
   HeroAction: {
     props: {

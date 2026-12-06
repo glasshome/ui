@@ -85,7 +85,7 @@ describe("picker highlight", () => {
 
   it("EntitySelector rows carry their own highlight", async () => {
     const { container } = withData(() => (
-      <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} />
+      <EntitySelector domain="light" value={[]} onChange={() => {}} />
     ));
     const trigger = container.querySelector("button");
     if (!trigger) throw new Error("no trigger");

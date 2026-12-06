@@ -136,12 +136,7 @@ describe("picker deselect", () => {
       const [ids, setIds] = createSignal(initial);
       render(() => (
         <EntityDataContext value={adapter}>
-          <EntitySelector
-            domain="light"
-            multiple={false}
-            entityIds={ids()}
-            onEntityIdsChange={setIds}
-          />
+          <EntitySelector domain="light" multiple={false} value={ids()} onChange={setIds} />
         </EntityDataContext>
       ));
       return ids;
@@ -164,7 +159,7 @@ describe("picker deselect", () => {
       const [ids, setIds] = createSignal([ENTITY.id]);
       render(() => (
         <EntityDataContext value={adapter}>
-          <EntitySelector domain="light" entityIds={ids()} onEntityIdsChange={setIds} />
+          <EntitySelector domain="light" value={ids()} onChange={setIds} />
         </EntityDataContext>
       ));
       await press(clearButton() as HTMLButtonElement);

@@ -108,7 +108,7 @@ const CASES: Record<string, () => JSX.Element> = {
   BarList: () => <BarList class="probe" items={[{ label: "Lamp", value: 2 }]} />,
   EntitySelector: () => (
     <solid.EntityDataContext value={stubEntityData}>
-      <EntitySelector class="probe" entityIds={[]} onEntityIdsChange={noop} domain="light" />
+      <EntitySelector class="probe" value={[]} onChange={noop} domain="light" />
     </solid.EntityDataContext>
   ),
   LabeledIconPicker: () => (

@@ -289,8 +289,9 @@ function DisplayCard() {
           <Field>
             <FieldTitle id="display-rooms">Rooms on this display</FieldTitle>
             <AreaPicker
-              values={rooms()}
-              onValuesChange={setRooms}
+              multiple
+              value={rooms()}
+              onChange={setRooms}
               aria-labelledby="display-rooms"
               placeholder="The whole house"
             />

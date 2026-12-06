@@ -215,8 +215,8 @@ describe("a choice that starts async work closes its overlay on the next flush",
         <EntitySelector
           domain="light"
           multiple={false}
-          entityIds={save.value()}
-          onEntityIdsChange={save.start}
+          value={save.value()}
+          onChange={save.start}
         />
       </EntityDataContext>
     ));

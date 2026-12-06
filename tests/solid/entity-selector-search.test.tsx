@@ -42,7 +42,7 @@ describe("EntitySelector search", () => {
   it("a new query names its first match on the input in one write", async () => {
     const { container } = render(() => (
       <EntityDataContext value={adapter}>
-        <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} />
+        <EntitySelector domain="light" value={[]} onChange={() => {}} />
       </EntityDataContext>
     ));
     const trigger = container.querySelector("button");

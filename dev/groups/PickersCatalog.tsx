@@ -160,7 +160,7 @@ export function PickersCatalog() {
           </Axis>
           <Axis of="values">
             <div class="w-full max-w-sm">
-              <AreaPicker values={rooms()} onValuesChange={setRooms} placeholder="Whole home" />
+              <AreaPicker multiple value={rooms()} onChange={setRooms} placeholder="Whole home" />
             </div>
           </Axis>
         </Specimen>
@@ -168,11 +168,7 @@ export function PickersCatalog() {
         <Specimen name="EntitySelector" try="Select light entities..." span={2}>
           <Axis of="domain">
             <div class="w-full max-w-sm">
-              <EntitySelector
-                domain="light"
-                entityIds={lightIds()}
-                onEntityIdsChange={setLightIds}
-              />
+              <EntitySelector domain="light" value={lightIds()} onChange={setLightIds} />
             </div>
           </Axis>
         </Specimen>

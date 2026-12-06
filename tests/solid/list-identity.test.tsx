@@ -88,7 +88,7 @@ describe("a list handed fresh objects keeps the rows it already shows", () => {
     };
     render(() => (
       <EntityDataContext value={adapter}>
-        <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} />
+        <EntitySelector domain="light" value={[]} onChange={() => {}} />
       </EntityDataContext>
     ));
     await press(document.querySelector('[data-slot="entity-selector-trigger"]') as HTMLElement);

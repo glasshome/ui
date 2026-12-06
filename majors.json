@@ -23,11 +23,6 @@
       "what": "ui dead families and parts"
     },
     {
-      "id": "D-68",
-      "targets": ["ui@2.0.1"],
-      "what": "One change handler per control"
-    },
-    {
       "id": "D-72",
       "targets": ["ui@2.0.1"],
       "what": "App code and CSS leave ui"

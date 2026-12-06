@@ -47,29 +47,20 @@ describe("Avatar contract", () => {
   });
 
   it("AV3 a photo that fails keeps the fallback", async () => {
-    const heard: string[] = [];
     render(() => (
-      <Avatar onLoadingStatusChange={(s) => heard.push(s)}>
+      <Avatar>
         <AvatarImage src={BROKEN} alt="Ada Lovelace" />
         <AvatarFallback>AL</AvatarFallback>
       </Avatar>
     ));
-    await until(() => heard.includes("error"));
+    await new Promise<void>((done) => {
+      const probe = new Image();
+      probe.onerror = () => done();
+      probe.src = BROKEN;
+    });
     await settle();
     expect(fallback()?.textContent).toBe("AL");
     expect(image()).toBeNull();
-  });
-
-  it("AV5 onLoadingStatusChange hears loading, then loaded", async () => {
-    const heard: string[] = [];
-    render(() => (
-      <Avatar onLoadingStatusChange={(s) => heard.push(s)}>
-        <AvatarImage src={PHOTO} alt="Ada Lovelace" />
-        <AvatarFallback>AL</AvatarFallback>
-      </Avatar>
-    ));
-    await until(() => heard.includes("loaded"));
-    expect(heard).toEqual(["loading", "loaded"]);
   });
 
   it("AV6 a new source brings the fallback back until it loads", async () => {

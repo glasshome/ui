@@ -352,8 +352,8 @@ function FieldControl(props: FieldProps) {
       <Match when={kind() === "entities"}>
         <EntitySelector
           aria-labelledby={props.labelledBy}
-          entityIds={(current() as string[]) ?? []}
-          onEntityIdsChange={(ids) => props.onChange(ids)}
+          value={(current() as string[]) ?? []}
+          onChange={(ids) => props.onChange(ids)}
           domain={props.prop.domain ?? ""}
           deviceClass={props.prop.deviceClass}
           multiple={props.prop.singleSelect !== true}

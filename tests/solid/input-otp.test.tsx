@@ -44,4 +44,22 @@ describe("InputOTP", () => {
     expect(slots(container)).toEqual(["7", "8"]);
     expect(onComplete).toHaveBeenCalledWith("78");
   });
+
+  it("reports each edit through onChange", async () => {
+    const onChange = vi.fn();
+    const { container } = render(() => (
+      <InputOTP maxLength={4} onChange={onChange}>
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTP>
+    ));
+    const input = container.querySelector("input");
+    if (!input) throw new Error("no input");
+    input.focus();
+    await userEvent.keyboard("1234");
+    expect(onChange).toHaveBeenLastCalledWith("1234");
+    expect(onChange).toHaveBeenCalledTimes(4);
+  });
 });

@@ -13,13 +13,7 @@ import { cn } from "../lib/utils.js";
 
 type LoadingStatus = "idle" | "loading" | "loaded" | "error";
 
-type AvatarProps = ComponentProps<"span"> & {
-  fallbackDelay?: number;
-  onLoadingStatusChange?: (status: LoadingStatus) => void;
-};
-
 interface AvatarContextValue {
-  fallbackDelay: Accessor<number | undefined>;
   status: Accessor<LoadingStatus>;
   report: (status: LoadingStatus) => void;
 }
@@ -31,16 +25,12 @@ function useAvatar(): AvatarContextValue {
   return ctx;
 }
 
-const Avatar: Component<AvatarProps> = (props) => {
-  const rest = omit(props, "class", "fallbackDelay", "onLoadingStatusChange");
+const Avatar: Component<ComponentProps<"span">> = (props) => {
+  const rest = omit(props, "class");
   const [status, setStatus] = createSignal<LoadingStatus>("idle");
   const ctx: AvatarContextValue = {
-    fallbackDelay: () => props.fallbackDelay,
     status,
-    report: (next) => {
-      setStatus(next);
-      props.onLoadingStatusChange?.(next);
-    },
+    report: setStatus,
   };
   return (
     <AvatarContext value={ctx}>
@@ -91,14 +81,8 @@ const AvatarImage: Component<ComponentProps<"img">> = (props) => {
 const AvatarFallback: Component<ComponentProps<"span">> = (props) => {
   const ctx = useAvatar();
   const rest = omit(props, "class");
-  const [due, setDue] = createSignal(ctx.fallbackDelay() === undefined);
-  createEffect(ctx.fallbackDelay, (delay) => {
-    if (delay === undefined) return;
-    const timer = setTimeout(() => setDue(true), delay);
-    return () => clearTimeout(timer);
-  });
   return (
-    <Show when={due() && ctx.status() !== "loaded"}>
+    <Show when={ctx.status() !== "loaded"}>
       <span
         data-slot="avatar-fallback"
         class={cn(
