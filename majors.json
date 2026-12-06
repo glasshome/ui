@@ -23,11 +23,6 @@
       "what": "ui 2.0.1 leftovers"
     },
     {
-      "id": "D-6",
-      "targets": ["ui@2.0.1"],
-      "what": "ui --kb-* names and data-kb-top-layer"
-    },
-    {
       "id": "D-63",
       "targets": ["ui@2.0.1"],
       "what": "ui: one entry per name"
@@ -101,26 +96,6 @@
       "id": "L-C-009",
       "targets": ["ui@2.0.1"],
       "what": "`watchMarker` and the `getComputedStyle` read go; `SelectionScope.radius` becomes required"
-    },
-    {
-      "id": "L-C-010",
-      "targets": ["ui@2.0.1"],
-      "what": "`--kb-collapsible-content-*` and `--kb-accordion-content-*` go"
-    },
-    {
-      "id": "L-C-011",
-      "targets": ["ui@2.0.1"],
-      "what": "`--kb-popper-anchor-width` becomes an owned name"
-    },
-    {
-      "id": "L-C-012",
-      "targets": ["ui@2.0.1"],
-      "what": "`--kb-popper-content-transform-origin` and its `origin-(...)` utility go, with no replacement"
-    },
-    {
-      "id": "L-C-013",
-      "targets": ["ui@2.0.1"],
-      "what": "`data-kb-top-layer` becomes an owned marker"
     },
     {
       "id": "L-C-045",

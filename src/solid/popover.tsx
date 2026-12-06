@@ -49,12 +49,12 @@ import { usePortalMount } from "./portal-mount.js";
 type PopoverSurface = "overlay" | "field";
 type Placement = Side | `${Side}-${Exclude<Align, "center">}`;
 
-const ANCHOR_WIDTH = "--kb-popper-anchor-width";
+const ANCHOR_WIDTH = "--popover-anchor-width";
 
 /* The expanding field panel: opaque (the trigger sits underneath it), bound to
  * the anchor width and radius, and padded by whatever part needs padding, never
  * by the panel, so the panel edge and the trigger edge are one rectangle. */
-const FIELD_PANEL = `${INPUT_SURFACE} ${FIELD_MOTION} relative ${Z_CLASS.overlay} w-[var(--kb-popper-anchor-width)] overflow-hidden rounded-md text-popover-foreground outline-hidden`;
+const FIELD_PANEL = `${INPUT_SURFACE} ${FIELD_MOTION} relative ${Z_CLASS.overlay} w-[var(--popover-anchor-width)] overflow-hidden rounded-md text-popover-foreground outline-hidden`;
 
 const OVERLAY_PANEL = `${FLOATING_PANEL} ${MORPH_MOTION} w-72 p-4`;
 

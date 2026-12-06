@@ -127,7 +127,7 @@ describe("layer-stack contract", () => {
 
   it("LS7 a press on a marked top-layer element is inside, and the sheet stays open", async () => {
     const marked = document.body.appendChild(document.createElement("div"));
-    marked.dataset.kbTopLayer = "";
+    marked.dataset.topLayer = "";
     marked.style.cssText = "position:fixed;top:0;left:0;width:60px;height:60px;z-index:99999";
     const lone = mounted({ kind: "popover", escape: () => true });
     expect(lone.handle.containsPath([marked, document.body])).toBe(true);

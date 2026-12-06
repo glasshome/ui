@@ -67,7 +67,7 @@ describe("floating panel recipe", () => {
 
 describe("motion vocabulary", () => {
   it("arrives by growing, leaves faster, on theme tokens only", () => {
-    expect(OVERLAY_MOTION).toContain("origin-(--kb-popper-content-transform-origin)");
+    expect(MORPH_MOTION).toContain("min-w-[var(--popover-anchor-width)]");
     expect(OVERLAY_MOTION).toContain("data-[expanded]:zoom-in-90");
     expect(MODAL_MOTION).toContain("data-[expanded]:zoom-in-[0.94]");
     expect(MODAL_MOTION).toContain("data-[expanded]:slide-in-from-bottom-2");

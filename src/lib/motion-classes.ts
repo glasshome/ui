@@ -9,7 +9,7 @@ const LEAVE =
 
 /* Anchored panels (menu, popover, tooltip, hover card): unfold from the
  * trigger edge; each panel sets its origin from data-side or the pointer. */
-export const OVERLAY_MOTION = `origin-(--kb-popper-content-transform-origin) ${ARRIVE} data-[expanded]:fade-in-0 data-[expanded]:zoom-in-90 ${LEAVE} data-[closed]:fade-out-0 data-[closed]:zoom-out-95`;
+export const OVERLAY_MOTION = `${ARRIVE} data-[expanded]:fade-in-0 data-[expanded]:zoom-in-90 ${LEAVE} data-[closed]:fade-out-0 data-[closed]:zoom-out-95`;
 
 /* Field pickers: the clip-path reveal is what makes the panel read as the
  * field expanding, not a box dropping in. */
@@ -20,7 +20,7 @@ export const FIELD_MOTION = "data-[closed]:animate-select-out data-[expanded]:an
  * trigger's box; the content writes --morph-h/--morph-radius from the
  * trigger it replaces, --morph-w is the anchor width the menu writes. */
 export const MORPH_MOTION =
-  "[--morph-w:var(--kb-popper-anchor-width)] min-w-[var(--kb-popper-anchor-width)] data-[expanded]:animate-morph-in data-[closed]:animate-morph-out";
+  "[--morph-w:var(--popover-anchor-width)] min-w-[var(--popover-anchor-width)] data-[expanded]:animate-morph-in data-[closed]:animate-morph-out";
 
 /* A dialog anchored on the element that opened it (a tile): it unrolls out of
  * that element's box and rolls back into it, on MORPH_MOTION's keyframes. */

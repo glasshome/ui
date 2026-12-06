@@ -90,7 +90,7 @@ describe("PopoverContent surface", () => {
     expect(content).not.toBeNull();
     expect(content?.dataset.surface).toBe("field");
     expect(content?.className).toContain("glass-sink");
-    expect(content?.className).toContain("w-[var(--kb-popper-anchor-width)]");
+    expect(content?.className).toContain("w-[var(--popover-anchor-width)]");
     expect(content?.className).not.toContain("backdrop-blur");
     expect(PADDING.test(content?.className ?? "")).toBe(false);
   });

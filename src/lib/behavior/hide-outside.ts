@@ -1,7 +1,7 @@
 import { type Accessor, onCleanup, createEffect } from "solid-js";
 import type { LayerHandle } from "./layer-stack.js";
 
-const KEPT = '[aria-live], [role="status"], [role="alert"], [data-kb-top-layer]';
+const KEPT = '[aria-live], [role="status"], [role="alert"], [data-top-layer]';
 const ELEMENT = 1;
 const DOCUMENT = 9;
 const FRAGMENT = 11;

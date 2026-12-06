@@ -68,10 +68,6 @@
   --animate-disclosure-open: disclosure-open var(--duration-expand) ease-out;
   --animate-disclosure-close: disclosure-close var(--duration-expand) ease-out;
 
-  /* Select "native expand": the panel unfolds out of the trigger edge. Kobalte
-	 * exposes no data-side, only --kb-select-content-transform-origin (set to the
-	 * trigger edge per placement), so a scaleY from that origin grows the panel
-	 * down when it opens below and up when above, no direction class needed. */
   --animate-select-in: select-in var(--duration-expand) var(--ease-expand) both;
   --animate-select-out: select-out var(--duration-micro) var(--ease-contract) both;
 

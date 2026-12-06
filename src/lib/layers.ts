@@ -13,5 +13,5 @@ export const Z_CLASS = {
 
 /** Kobalte's hide-outside of a modal below walks every portal that mounts later and hides it, a focused list included, unless the content carries its top-layer marker. */
 export const nestedLayerAttrs = (modal: boolean) => ({
-  "data-kb-top-layer": modal ? undefined : "",
+  "data-top-layer": modal ? undefined : "",
 });

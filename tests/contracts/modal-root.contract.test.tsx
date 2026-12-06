@@ -333,9 +333,9 @@ describe("modal root contract", () => {
     toast.dismiss();
   });
 
-  it("MR11 a data-kb-top-layer button outside an open modal stays in the AX tree", async () => {
+  it("MR11 a data-top-layer button outside an open modal stays in the AX tree", async () => {
     const wake = document.body.appendChild(document.createElement("button"));
-    wake.setAttribute("data-kb-top-layer", "");
+    wake.setAttribute("data-top-layer", "");
     wake.textContent = "Wake screen";
     render(() => (
       <Dialog open>
@@ -470,9 +470,9 @@ describe("modal root contract", () => {
     expect(open()).toBe(false);
   });
 
-  it("MR16 Escape with focus on a data-kb-top-layer button outside the modal closes it, and of two stacked modals only the top", async () => {
+  it("MR16 Escape with focus on a data-top-layer button outside the modal closes it, and of two stacked modals only the top", async () => {
     const wake = document.body.appendChild(document.createElement("button"));
-    wake.setAttribute("data-kb-top-layer", "");
+    wake.setAttribute("data-top-layer", "");
     wake.textContent = "Wake screen";
     const [lower, setLower] = createSignal(true);
     const [upper, setUpper] = createSignal(false);

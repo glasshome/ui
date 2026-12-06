@@ -250,8 +250,6 @@ const AccordionTriggerRoot: Component<AccordionTriggerProps> = (props) => {
 const CONTENT_VARS = {
   "--accordion-content-height": "var(--collapsible-content-height)",
   "--accordion-content-width": "var(--collapsible-content-width)",
-  "--kb-accordion-content-height": "var(--kb-collapsible-content-height)",
-  "--kb-accordion-content-width": "var(--kb-collapsible-content-width)",
 };
 
 const CONTENT_VARS_CSS = Object.entries(CONTENT_VARS)

@@ -7,7 +7,7 @@ export { focusedIn };
 export const CANDIDATES =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])';
 
-const MARKED_LAYER = "[data-kb-top-layer]";
+const MARKED_LAYER = "[data-top-layer]";
 
 function within(ancestor: Element | undefined, node: Node): boolean {
   const hosted = typeof ShadowRoot !== "undefined";

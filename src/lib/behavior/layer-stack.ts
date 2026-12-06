@@ -157,7 +157,7 @@ export function registerLayer(options: LayerOptions): LayerHandle {
       return path.some(
         (node) =>
           own.includes(node as Element) ||
-          (node instanceof Element && node.hasAttribute("data-kb-top-layer")),
+          (node instanceof Element && node.hasAttribute("data-top-layer")),
       );
     },
   };

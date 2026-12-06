@@ -56,8 +56,8 @@ export function useCollapsible(): CollapsibleContextValue {
 }
 
 const SIZE_VARS = {
-  height: ["--collapsible-content-height", "--kb-collapsible-content-height"],
-  width: ["--collapsible-content-width", "--kb-collapsible-content-width"],
+  height: ["--collapsible-content-height"],
+  width: ["--collapsible-content-width"],
 } as const;
 
 function freeze(node: HTMLElement, still: boolean) {

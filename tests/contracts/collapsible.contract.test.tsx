@@ -117,7 +117,7 @@ describe("Collapsible contract", () => {
     const panel = content() as HTMLElement;
     const height = panel.getBoundingClientRect().height;
     expect(height).toBeGreaterThan(0);
-    for (const name of ["--collapsible-content-height", "--kb-collapsible-content-height"])
+    for (const name of ["--collapsible-content-height"])
       expect(panel.style.getPropertyValue(name), name).toBe(`${height}px`);
   });
 

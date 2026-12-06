@@ -191,7 +191,7 @@ function DropdownMenuTrigger<T extends ValidComponent = "button">(
 function writeMorphStart(trigger: HTMLElement | undefined, el: HTMLElement) {
   if (!trigger) return;
   const box = trigger.getBoundingClientRect();
-  el.style.setProperty("--kb-popper-anchor-width", `${box.width}px`);
+  el.style.setProperty("--popover-anchor-width", `${box.width}px`);
   el.style.setProperty("--morph-h", `${box.height}px`);
   el.style.setProperty("--morph-radius", controlRadius(box.height));
 }
