@@ -18,7 +18,7 @@ import { Button } from "./button.js";
 import { Card } from "./card.js";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.js";
 import { EntitySelector } from "./entity-selector.js";
-import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from "./field.js";
+import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "./field.js";
 import { Icon } from "./icon.js";
 import { IconPicker } from "./icon-picker.js";
 import { ImagePicker } from "./image-picker.js";
@@ -176,6 +176,8 @@ interface SchemaFormProps {
   data: Record<string, unknown>;
   onChange: (data: Record<string, unknown>) => void;
   errors?: string[];
+  /** One line under the control of the top-level property it is keyed by. */
+  fieldErrors?: Readonly<Record<string, string>>;
   class?: string;
 }
 
@@ -203,6 +205,7 @@ export function SchemaForm(props: SchemaFormProps) {
             name={key}
             prop={prop}
             value={props.data[key]}
+            error={props.fieldErrors?.[key]}
             onChange={(value) => updateField(key, value)}
           />
         )}
@@ -227,6 +230,8 @@ interface FieldProps {
   prop: ExtendedJSONSchema;
   value: unknown;
   onChange: (value: unknown) => void;
+  /** A problem with this field's value, drawn under its control. */
+  error?: string;
   /** Id of the FieldLabel naming this control, for the kinds that render no
    *  element carrying `id`. */
   labelledBy?: string;
@@ -306,7 +311,15 @@ function LabeledField(props: FieldProps) {
   const labelId = () => `${props.id}-label`;
   const target = () => LABEL_TARGET[kind()];
   return (
-    <Show when={kind() !== "group"} fallback={<FieldControl {...props} />}>
+    <Show
+      when={kind() !== "group"}
+      fallback={
+        <>
+          <FieldControl {...props} />
+          <Show when={props.error}>{(error) => <FieldError>{error()}</FieldError>}</Show>
+        </>
+      }
+    >
       <Field>
         <FieldLabel id={labelId()} for={target() === "for" ? props.id : undefined}>
           {props.prop.title || props.name}
@@ -315,6 +328,7 @@ function LabeledField(props: FieldProps) {
           {(description) => <FieldDescription>{description()}</FieldDescription>}
         </Show>
         <FieldControl {...props} labelledBy={target() === "labelledby" ? labelId() : undefined} />
+        <Show when={props.error}>{(error) => <FieldError>{error()}</FieldError>}</Show>
       </Field>
     </Show>
   );
