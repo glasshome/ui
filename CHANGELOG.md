@@ -18,6 +18,31 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [1.48.0](https://github.com/glasshome/ui/compare/v1.47.0...v1.48.0) (2026-12-06)
+
+
+### Features
+
+* **ambient-scene:** a pane plane draws what the scene leaves on each glass pane, and snow leaves frost in the corners ([2a1968f](https://github.com/glasshome/ui/commit/2a1968f85b9ac90b76b241ad0d6c13206faf02ad))
+* **ambient-scene:** a scene splits into a back and a front plane, and the front shows only while it falls ([fb434ef](https://github.com/glasshome/ui/commit/fb434ef333bb2b3205b3ac5da4aa73dcfd079426))
+* **ambient-scene:** a swatch packs the scene four times tighter, so a thumbnail of it shows the snow ([d7525eb](https://github.com/glasshome/ui/commit/d7525eb0b70ba1d5b6ab3b65c6ef210892192fe4))
+* **ambient-scene:** AmbientScene draws seeded snow behind content, falling only inside the motion window ([139002b](https://github.com/glasshome/ui/commit/139002bd6639b8c5fd5d73b7e9ccd6bb6b1725db))
+* **ambient-scene:** each pane grows its own frost from a seed ([7bf4722](https://github.com/glasshome/ui/commit/7bf4722088fde3233bf9b524a616f21c831c8fdc))
+* **ambient-scene:** snow scene with frost, played in its own scene window ([3915862](https://github.com/glasshome/ui/commit/3915862dddd713562af9eeae46fd68a40f25f066))
+* **motion:** ambient scenes move in their own scene window, opened on load and return, never by a touch ([1b3f4fc](https://github.com/glasshome/ui/commit/1b3f4fc7d775681ab4ad27e0d37d0aa69ef7db50))
+* **theme-colors:** BackgroundConfig carries an optional ambient scene ([ed442d8](https://github.com/glasshome/ui/commit/ed442d86cc8f3cfa5e38f6df2abde1b5698050b7))
+* **theme-recipe:** a theme carries its ambient scene beside its material, with a when that names its trigger ([b5cd694](https://github.com/glasshome/ui/commit/b5cd694230c77b02c7d125b28926072c2de6dc5e))
+* **ui:** AmbientScene names its scene and intensity as data attributes ([ad62830](https://github.com/glasshome/ui/commit/ad62830446a4adc072a9854fd97d4635af34325b))
+* **ui:** Button current marks the choice already in effect without claiming work runs ([9d265bd](https://github.com/glasshome/ui/commit/9d265bd8df89bc13ecc13d6a7e59bc6e3914cbf9))
+
+
+### Bug Fixes
+
+* **ambient-scene:** snow falls as three tiled layers, so the flakes per square of screen match on a card and a dashboard ([2ea6102](https://github.com/glasshome/ui/commit/2ea6102513a494ced555b32707070b43e8075b17))
+* **styles:** the frost ferns move to their own stylesheet, @glasshome/ui/styles/ambient-frost ([a8bca5e](https://github.com/glasshome/ui/commit/a8bca5e67056dbc64125f2bfd627a14a1308d70e))
+* **styles:** the frost rules travel with the fern art in ambient-frost.css ([14e349b](https://github.com/glasshome/ui/commit/14e349be57928222318a01fb0ac07750cd491dd4))
+* **ui:** the types check skips the ambient-frost stylesheet export, which carries no types ([1360976](https://github.com/glasshome/ui/commit/136097632296ada09bad43f1c1f6833e5abed3c5))
+
 ## [1.47.0](https://github.com/glasshome/ui/compare/v1.46.0...v1.47.0) (2026-12-01)
 
 
