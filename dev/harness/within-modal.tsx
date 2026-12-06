@@ -1,17 +1,17 @@
 import { type JSX } from "@solidjs/web";
-import { Dialog, DialogContent, DialogTitle } from "../../src/solid/dialog.js";
+import { Dialog, DialogContent, DialogHead } from "../../src/solid/dialog.js";
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogContent,
-  ResponsiveDialogTitle,
+  ResponsiveDialogHead,
 } from "../../src/solid/responsive-dialog.js";
 
 export function InDialog(props: { children: JSX.Element }) {
   return (
     <Dialog defaultOpen>
       <DialogContent>
-        <DialogTitle>Scenario</DialogTitle>
+        <DialogHead icon="mdi:cog" title="Scenario" />
         {props.children}
       </DialogContent>
     </Dialog>
@@ -23,7 +23,7 @@ export function InSheet(props: { children: JSX.Element }) {
     <ResponsiveDialog defaultOpen>
       <ResponsiveDialogContent>
         <ResponsiveDialogBody>
-          <ResponsiveDialogTitle>Scenario</ResponsiveDialogTitle>
+          <ResponsiveDialogHead icon="mdi:cog" title="Scenario" />
           {props.children}
         </ResponsiveDialogBody>
       </ResponsiveDialogContent>

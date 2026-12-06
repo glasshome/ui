@@ -3,7 +3,7 @@ import { Show, createSignal } from "solid-js";
 import { afterEach, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Button } from "../../src/solid/button.js";
-import { Dialog, DialogContent, DialogTitle } from "../../src/solid/dialog.js";
+import { Dialog, DialogContent, DialogHead } from "../../src/solid/dialog.js";
 
 afterEach(cleanup);
 
@@ -18,13 +18,13 @@ it("Tab stays in a kept dialog whose content swapped as it reopened", async () =
         when={!sheet()}
         fallback={
           <DialogContent>
-            <DialogTitle>Sheet</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Sheet" />
             <Button>Dim</Button>
           </DialogContent>
         }
       >
         <DialogContent>
-          <DialogTitle>Edit</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Edit" />
           <Button>Save</Button>
         </DialogContent>
       </Show>

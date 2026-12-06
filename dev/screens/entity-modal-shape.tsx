@@ -35,15 +35,13 @@ import {
   ResponsiveDialogBody,
   ResponsiveDialogClose,
   ResponsiveDialogContent,
-  ResponsiveDialogDescription,
   ResponsiveDialogFooter,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
   SectionCard,
   SectionIcon,
   SectionRowSkeletons,
   Slider,
   Switch,
+  ResponsiveDialogHead,
 } from "../../src/solid";
 import { DEMO_AREAS, DEMO_BY_ID, DEMO_PEOPLE, DemoHost } from "../fixtures";
 
@@ -101,21 +99,13 @@ export function ModalForm(props: {
   return (
     <ResponsiveDialog open={props.open} onOpenChange={props.onOpenChange}>
       <ResponsiveDialogContent size="lg">
-        <ResponsiveDialogHeader
-          media={
-            <SectionIcon
-              icon={props.entity.icon ?? "mdi:lightbulb"}
-              size="md"
-              tone="var(--primary)"
-            />
-          }
+        <ResponsiveDialogHead
+          icon={props.entity.icon ?? "mdi:lightbulb"}
+          tone="var(--primary)"
           action={<Badge tone="var(--success)">{stateLabel(props.entity)}</Badge>}
-        >
-          <ResponsiveDialogTitle>{props.entity.name}</ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>
-            Signify Hue White · last seen a moment ago
-          </ResponsiveDialogDescription>
-        </ResponsiveDialogHeader>
+          title={props.entity.name}
+          line="Signify Hue White · last seen a moment ago"
+        />
 
         <ResponsiveDialogBody
           as="form"

@@ -4,8 +4,35 @@ import { Avatar, AvatarFallback } from "../../src/solid/avatar.js";
 import { ConfirmDialog } from "../../src/solid/confirm-dialog.js";
 import { DialogContent, Dialog, DialogHead } from "../../src/solid/dialog.js";
 import { press } from "../press.js";
+import { setViewportWidth } from "../viewport.js";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogHead,
+} from "../../src/solid/responsive-dialog.js";
 
-afterEach(cleanup);
+afterEach(async () => {
+  cleanup();
+  await setViewportWidth(1280);
+});
+
+describe("the responsive modal head", () => {
+  it("names the dialog and carries its line on the dialog and the sheet", async () => {
+    for (const width of [1280, 390]) {
+      await setViewportWidth(width);
+      render(() => (
+        <ResponsiveDialog open>
+          <ResponsiveDialogContent>
+            <ResponsiveDialogHead icon="mdi:door" title="Porch" line="Front door" />
+          </ResponsiveDialogContent>
+        </ResponsiveDialog>
+      ));
+      expect(await screen.findByRole("dialog", { name: "Porch" })).toBeTruthy();
+      expect(screen.getByText("Front door").tagName).toBe("P");
+      cleanup();
+    }
+  });
+});
 
 describe("the modal head", () => {
   it("renders a toned icon, the title and one line, in that order", () => {

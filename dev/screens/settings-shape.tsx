@@ -7,11 +7,7 @@ import {
   AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
   AreaPicker,
   Avatar,
   AvatarFallback,
@@ -36,6 +32,7 @@ import {
   SwitchRow,
   ToggleGroup,
   ToggleGroupItem,
+  AlertDialogHead,
 } from "../../src/solid";
 import { DEMO_AREAS, DEMO_ENTITIES, DEMO_PEOPLE, DemoHost } from "../fixtures";
 
@@ -69,6 +66,7 @@ export function DangerZone(props: {
   confirmLabel: string;
   onConfirm: () => void;
 }) {
+  const [confirming, setConfirming] = createSignal(false);
   return (
     <SectionCard icon="lucide:triangle-alert" title={props.title} subtitle={props.subtitle}>
       <div class="flex flex-col gap-3">
@@ -76,16 +74,17 @@ export function DangerZone(props: {
           {props.detail}
         </Alert>
         <div class="flex justify-end">
-          <AlertDialog>
-            <AlertDialogTrigger as={Button} variant="destructive">
+          <AlertDialog open={confirming()} onOpenChange={setConfirming}>
+            <Button variant="destructive" onClick={() => setConfirming(true)}>
               <Icon icon="lucide:trash-2" width={16} height={16} />
               {props.actionLabel}
-            </AlertDialogTrigger>
+            </Button>
             <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{props.confirmTitle}</AlertDialogTitle>
-                <AlertDialogDescription>{props.confirmDescription}</AlertDialogDescription>
-              </AlertDialogHeader>
+              <AlertDialogHead
+                icon="lucide:trash-2"
+                title={props.confirmTitle}
+                line={props.confirmDescription}
+              />
               <AlertDialogBody>
                 <FieldDescription>{props.confirmDetail}</FieldDescription>
               </AlertDialogBody>

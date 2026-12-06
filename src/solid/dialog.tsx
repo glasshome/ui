@@ -35,11 +35,7 @@ import { forwardRef } from "../lib/behavior/solid.js";
 
 const Dialog = createModalRootSkin("dialog");
 
-const {
-  Trigger: DialogTrigger,
-  Title: DialogTitle,
-  Description: DialogDescription,
-} = createModalTextParts("dialog");
+const { Title: DialogTitle, Description: DialogDescription } = createModalTextParts("dialog");
 
 type DialogCloseProps = ModalDismissProps &
   Partial<Pick<VariantProps<typeof buttonVariants>, "variant" | "size">>;
@@ -159,15 +155,4 @@ const DialogHead = createModalHead(
   DialogDescription as Component<ComponentProps<"p">>,
 );
 
-export {
-  Dialog,
-  DialogBody,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHead,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-};
+export { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHead };

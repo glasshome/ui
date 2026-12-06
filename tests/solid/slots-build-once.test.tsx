@@ -169,10 +169,7 @@ const FIXTURES: Record<string, Fixture> = {
   AlertDialogAction: { wrap: inAlertDialog },
   AlertDialogCancel: { wrap: inAlertDialog },
   AlertDialogContent: { wrap: inAlertDialog },
-  AlertDialogDescription: { wrap: inAlertDialog },
   AlertDialogHead: { wrap: inAlertDialog, props: { ...head, line: "One line." } },
-  AlertDialogTitle: { wrap: inAlertDialog },
-  AlertDialogTrigger: { wrap: inAlertDialog },
   AreaChart: { props: { data: [] } },
   AreaPicker: { wrap: inEntityData, props: { value: "", onChange: noop } },
   AvatarFallback: { wrap: inAvatar },
@@ -200,10 +197,7 @@ const FIXTURES: Record<string, Fixture> = {
   DashboardPreview: { props: { columns: 12, tiles: [] } },
   DialogClose: { wrap: inDialog },
   DialogContent: { wrap: inDialog },
-  DialogDescription: { wrap: inDialog },
   DialogHead: { wrap: inDialog, props: head },
-  DialogTitle: { wrap: inDialog },
-  DialogTrigger: { wrap: inDialog },
   Dock: { props: { items: [] } },
   DockedPanel: { props: { open: true } },
   DropdownMenuCheckboxItem: { wrap: inDropdownContent },
@@ -268,10 +262,7 @@ const FIXTURES: Record<string, Fixture> = {
   RangeToggle: { props: { value: 7, onChange: noop } },
   ResponsiveDialogClose: { wrap: inResponsive },
   ResponsiveDialogContent: { wrap: inResponsive },
-  ResponsiveDialogDescription: { wrap: inResponsive },
   ResponsiveDialogHead: { wrap: inResponsive, props: head },
-  ResponsiveDialogTitle: { wrap: inResponsive },
-  ResponsiveDialogTrigger: { wrap: inResponsive },
   SchemaForm: { props: { schema: { type: "object", properties: {} }, data: {}, onChange: noop } },
   Select: { props: { options: [] } },
   SelectContent: { wrap: inSelect },
@@ -373,7 +364,7 @@ describe("slot props build once", { shuffle: false }, () => {
   // Slotless components (charts, skeletons, inputs) and parts closed in their fixture read
   // no slot; the floor keeps the harness from going quietly vacuous.
   it("reaches a slot in most components", () => {
-    // test-change-ok the floor drops with the removed deprecated components
-    expect(reached.size).toBeGreaterThanOrEqual(227);
+    // test-change-ok the floor drops with the removed dialog head parts
+    expect(reached.size).toBeGreaterThanOrEqual(218);
   });
 });

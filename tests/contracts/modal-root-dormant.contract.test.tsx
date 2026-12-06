@@ -2,7 +2,7 @@ import { cleanup, render } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { Button, Dialog, DialogContent, DialogTitle } from "../../src/solid";
+import { Button, Dialog, DialogContent, DialogHead } from "../../src/solid";
 import { settle } from "../harness/mount";
 
 declare global {
@@ -44,7 +44,7 @@ describe("kept modal contract, dormant content", () => {
     render(() => (
       <Dialog keep open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Kept climate</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Kept climate" />
           <p>{TEXT}</p>
           <Button>Kept warmer</Button>
         </DialogContent>

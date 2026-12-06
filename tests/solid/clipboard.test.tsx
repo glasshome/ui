@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { copyImage, copyText } from "../../src/lib/clipboard.js";
 import { CopyButton } from "../../src/solid/copy-button.js";
-import { Dialog, DialogBody, DialogContent, DialogTitle } from "../../src/solid/dialog.js";
+import { Dialog, DialogBody, DialogContent, DialogHead } from "../../src/solid/dialog.js";
 
 function setClipboard(value: unknown) {
   Object.defineProperty(navigator, "clipboard", { value, configurable: true });
@@ -77,7 +77,7 @@ describe("copyText", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogTitle>Report</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Report" />
           <DialogBody>
             <button type="button">Inside</button>
           </DialogBody>

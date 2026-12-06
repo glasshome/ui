@@ -1,4 +1,5 @@
 import "../real-time-animations";
+import { ModalTrigger } from "../../src/lib/behavior/modal-root.js";
 import { cleanup, render } from "@solidjs/testing-library";
 import { createEffect, createSignal, flush } from "solid-js";
 import { type JSX } from "@solidjs/web";
@@ -16,17 +17,12 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
   Popover,
   PopoverContent,
   PopoverTrigger,
   ResponsiveDialog,
   ResponsiveDialogClose,
   ResponsiveDialogContent,
-  ResponsiveDialogTitle,
-  ResponsiveDialogTrigger,
   Select,
   SelectContent,
   SelectItem,
@@ -34,6 +30,8 @@ import {
   SelectValue,
   Toaster,
   toast,
+  DialogHead,
+  ResponsiveDialogHead,
 } from "../../src/solid";
 import { useFakeTime } from "../../src/testing";
 import { input } from "../harness/input";
@@ -65,8 +63,7 @@ describe("modal root contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent ariaLabel="Fallback">
-          <DialogTitle>Rename board</DialogTitle>
-          <DialogDescription>Pick a new name.</DialogDescription>
+          <DialogHead icon="mdi:cog" title="Rename board" line="Pick a new name." />
         </DialogContent>
       </Dialog>
     ));
@@ -91,9 +88,9 @@ describe("modal root contract", () => {
   it("MR2 the trigger says it opens a dialog, whether it is open, and which panel it controls while open", async () => {
     render(() => (
       <Dialog>
-        <DialogTrigger as={Button}>Open</DialogTrigger>
+        <ModalTrigger as={Button}>Open</ModalTrigger>
         <DialogContent>
-          <DialogTitle>Opened</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Opened" />
         </DialogContent>
       </Dialog>
     ));
@@ -115,9 +112,9 @@ describe("modal root contract", () => {
     const changes: boolean[] = [];
     render(() => (
       <Dialog defaultOpen onOpenChange={(open) => changes.push(open)}>
-        <DialogTrigger as={Button}>Open</DialogTrigger>
+        <ModalTrigger as={Button}>Open</ModalTrigger>
         <DialogContent>
-          <DialogTitle>Opened</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Opened" />
           <DialogClose>Done</DialogClose>
         </DialogContent>
       </Dialog>
@@ -141,7 +138,7 @@ describe("modal root contract", () => {
           onEscapeKeyDown={(e: Event) => e.preventDefault()}
           onInteractOutside={(e: Event) => e.preventDefault()}
         >
-          <DialogTitle>Notice</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Notice" />
           <Button>Inside</Button>
         </DialogContent>
       </Dialog>
@@ -165,7 +162,7 @@ describe("modal root contract", () => {
           data-testid="panel"
           onKeyDown={(e: KeyboardEvent) => keys.push(e.key)}
         >
-          <DialogTitle>Edit</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Edit" />
           <Button>Inside</Button>
         </DialogContent>
       </Dialog>
@@ -184,7 +181,7 @@ describe("modal root contract", () => {
       <ClosedShadowRoot>
         <Dialog open>
           <DialogContent>
-            <DialogTitle>Sealed</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Sealed" />
           </DialogContent>
         </Dialog>
       </ClosedShadowRoot>
@@ -198,7 +195,7 @@ describe("modal root contract", () => {
     const onPage = page(() => (
       <Dialog open>
         <DialogContent>
-          <DialogTitle>Page</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Page" />
         </DialogContent>
       </Dialog>
     ));
@@ -212,7 +209,7 @@ describe("modal root contract", () => {
     render(() => (
       <Dialog open={dialog()} onOpenChange={setDialog}>
         <DialogContent>
-          <DialogTitle>Pick</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Pick" />
           <Select
             options={["Apple", "Banana"]}
             open={list()}
@@ -250,7 +247,7 @@ describe("modal root contract", () => {
         </Popover>
         <Dialog open={dialog()} onOpenChange={setDialog}>
           <DialogContent>
-            <DialogTitle>Remove photo</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Remove photo" />
             <Button onClick={() => pressed.push("Confirm")}>Confirm</Button>
             <DialogClose>Keep</DialogClose>
           </DialogContent>
@@ -274,7 +271,7 @@ describe("modal root contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogTitle>Modal</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Modal" />
         </DialogContent>
       </Dialog>
     ));
@@ -287,7 +284,7 @@ describe("modal root contract", () => {
     render(() => (
       <Dialog open modal={false}>
         <DialogContent>
-          <DialogTitle>Loose</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Loose" />
         </DialogContent>
       </Dialog>
     ));
@@ -301,7 +298,7 @@ describe("modal root contract", () => {
       <ClosedShadowRoot>
         <Dialog open>
           <DialogContent>
-            <DialogTitle>Sealed</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Sealed" />
           </DialogContent>
         </Dialog>
       </ClosedShadowRoot>
@@ -318,7 +315,7 @@ describe("modal root contract", () => {
         <Toaster />
         <Dialog open>
           <DialogContent>
-            <DialogTitle>Busy</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Busy" />
           </DialogContent>
         </Dialog>
       </>
@@ -340,7 +337,7 @@ describe("modal root contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogTitle>Asleep</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Asleep" />
         </DialogContent>
       </Dialog>
     ));
@@ -363,7 +360,7 @@ describe("modal root contract", () => {
             sibling.focus();
           }}
         >
-          <DialogTitle>Moved</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Moved" />
           <Button>Inside</Button>
         </DialogContent>
       </Dialog>
@@ -397,7 +394,7 @@ describe("modal root contract", () => {
           onPointerDownOutside={record("pointer")}
           onInteractOutside={record("interact")}
         >
-          <DialogTitle>Outside</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Outside" />
         </DialogContent>
       </Dialog>
     ));
@@ -426,7 +423,7 @@ describe("modal root contract", () => {
             e.preventDefault();
           }}
         >
-          <DialogTitle>Keys</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Keys" />
           <Button>Inside</Button>
         </DialogContent>
       </Dialog>
@@ -449,7 +446,7 @@ describe("modal root contract", () => {
     render(() => (
       <Dialog open={open()} onOpenChange={setOpen}>
         <DialogContent onPointerDownOutside={(e) => menus.push(e.detail.isContextMenu)}>
-          <DialogTitle>Menu</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Menu" />
         </DialogContent>
       </Dialog>
     ));
@@ -480,12 +477,12 @@ describe("modal root contract", () => {
       <>
         <Dialog open={lower()} onOpenChange={setLower}>
           <DialogContent>
-            <DialogTitle>Lower</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Lower" />
           </DialogContent>
         </Dialog>
         <Dialog open={upper()} onOpenChange={setUpper}>
           <DialogContent>
-            <DialogTitle>Upper</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Upper" />
           </DialogContent>
         </Dialog>
       </>
@@ -520,12 +517,12 @@ describe("modal root contract", () => {
       <>
         <Dialog open={lower()} onOpenChange={setLower}>
           <DialogContent>
-            <DialogTitle>Lower</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Lower" />
           </DialogContent>
         </Dialog>
         <Dialog open={upper()} onOpenChange={setUpper}>
           <DialogContent onEscapeKeyDown={(e) => veto() && e.preventDefault()}>
-            <DialogTitle>Upper</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Upper" />
             <Button>Inside</Button>
           </DialogContent>
         </Dialog>
@@ -570,9 +567,9 @@ describe("modal root contract", () => {
     const [open, setOpen] = createSignal(false);
     render(() => (
       <Dialog open={open()} onOpenChange={(next) => refuse() || setOpen(next)} modal={false}>
-        <DialogTrigger as={Button}>Open</DialogTrigger>
+        <ModalTrigger as={Button}>Open</ModalTrigger>
         <DialogContent>
-          <DialogTitle>Loose</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Loose" />
           <DialogClose>Done</DialogClose>
         </DialogContent>
       </Dialog>
@@ -638,7 +635,7 @@ describe("kept modal contract", () => {
     render(() => (
       <Dialog keep open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Climate</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Climate" />
           <Button>Warmer</Button>
         </DialogContent>
       </Dialog>
@@ -680,7 +677,7 @@ describe("kept modal contract", () => {
     render(() => (
       <Dialog keep open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Kept climate</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Kept climate" />
           <Button>Kept warmer</Button>
         </DialogContent>
       </Dialog>
@@ -703,7 +700,7 @@ describe("kept modal contract", () => {
     render(() => (
       <Dialog keep open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Climate</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Climate" />
         </DialogContent>
       </Dialog>
     ));
@@ -740,16 +737,16 @@ describe("kept modal contract", () => {
             setKept(next);
           }}
         >
-          <DialogTrigger as={Button}>Climate</DialogTrigger>
+          <ModalTrigger as={Button}>Climate</ModalTrigger>
           <DialogContent>
-            <DialogTitle>Climate</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Climate" />
             <Button>Warmer</Button>
             <DialogClose>Done</DialogClose>
           </DialogContent>
         </Dialog>
         <Dialog open={top()} onOpenChange={setTop}>
           <DialogContent>
-            <DialogTitle>Rename</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Rename" />
             <Button>Save</Button>
           </DialogContent>
         </Dialog>
@@ -863,9 +860,9 @@ describe("kept modal contract", () => {
   it("DK7 a kept Dialog reopens on the same panel and scrim, adding no node inside them", async () => {
     render(() => (
       <Dialog keep>
-        <DialogTrigger as={Button}>Climate</DialogTrigger>
+        <ModalTrigger as={Button}>Climate</ModalTrigger>
         <DialogContent>
-          <DialogTitle>Climate</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Climate" />
           <Button>Warmer</Button>
           <DialogClose>Done</DialogClose>
         </DialogContent>
@@ -884,9 +881,9 @@ describe("kept modal contract", () => {
   it("DK7 a kept ResponsiveDialog reopens on the same panel and scrim", async () => {
     render(() => (
       <ResponsiveDialog keep>
-        <ResponsiveDialogTrigger as={Button}>Climate</ResponsiveDialogTrigger>
+        <ModalTrigger as={Button}>Climate</ModalTrigger>
         <ResponsiveDialogContent>
-          <ResponsiveDialogTitle>Climate</ResponsiveDialogTitle>
+          <ResponsiveDialogHead icon="mdi:cog" title="Climate" />
           <ResponsiveDialogClose>Done</ResponsiveDialogClose>
         </ResponsiveDialogContent>
       </ResponsiveDialog>
@@ -904,7 +901,7 @@ describe("kept modal contract", () => {
     render(() => (
       <Dialog keep open={dialog()} onOpenChange={setDialog}>
         <DialogContent>
-          <DialogTitle>Pick</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Pick" />
           <Select
             options={["Apple", "Banana"]}
             open={list()}

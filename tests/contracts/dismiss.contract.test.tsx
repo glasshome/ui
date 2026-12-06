@@ -5,12 +5,7 @@ import { commands } from "vitest/browser";
 import { findAll } from "../../dev/harness/steps";
 import { createDismiss, type DismissReason } from "../../src/lib/behavior/dismiss";
 import { type LayerKind, registerLayer } from "../../src/lib/behavior/layer-stack";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from "../../src/solid";
+import { AlertDialog, AlertDialogContent, AlertDialogHead } from "../../src/solid";
 import {
   BottomSheet,
   BottomSheetContent,
@@ -219,8 +214,7 @@ describe("dismiss contract", () => {
         </BottomSheet>
         <AlertDialog open={notice()}>
           <AlertDialogContent onEscapeKeyDown={(e: Event) => e.preventDefault()}>
-            <AlertDialogTitle>Notice</AlertDialogTitle>
-            <AlertDialogDescription>Stay</AlertDialogDescription>
+            <AlertDialogHead icon="mdi:cog" title="Notice" line="Stay" />
           </AlertDialogContent>
         </AlertDialog>
       </>

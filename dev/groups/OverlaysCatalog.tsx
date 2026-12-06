@@ -6,7 +6,6 @@ import {
   AlertDialogContent,
   AlertDialogFooter,
   AlertDialogHead,
-  AlertDialogTrigger,
   Avatar,
   AvatarFallback,
   Button,
@@ -33,12 +32,8 @@ import {
   DialogBody,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHead,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
   DockedPanel,
   DockedPanelBody,
   DockedPanelFooter,
@@ -63,7 +58,6 @@ import {
   ResponsiveDialogContent,
   ResponsiveDialogFooter,
   ResponsiveDialogHead,
-  ResponsiveDialogTrigger,
   Sheet,
   SheetBody,
   SheetClose,
@@ -137,6 +131,8 @@ export function OverlaysCatalog() {
   const [docked, setDocked] = createSignal(false);
   const [dockedCollapsed, setDockedCollapsed] = createSignal(false);
   const [tabsOpen, setTabsOpen] = usePersistentOpen("dialog-header-tabs");
+  const [alertOpen, setAlertOpen] = createSignal(false);
+  const [responsiveOpen, setResponsiveOpen] = createSignal(false);
   const [tab, setTab] = createSignal("controls");
   const [confirmOpen, setConfirmOpen] = createSignal(false);
   const [anchorOpen, setAnchorOpen] = createSignal(false);
@@ -147,9 +143,9 @@ export function OverlaysCatalog() {
     <CatalogGroup id="cat-overlays" title="Overlays">
       <Specimen name="Dialog" try="Open dialog">
         <Dialog open={dialogOpen()} onOpenChange={setDialogOpen}>
-          <DialogTrigger as={Button} variant="outline">
+          <Button variant="outline" onClick={() => setDialogOpen(true)}>
             Open dialog
-          </DialogTrigger>
+          </Button>
           <DialogContent>
             <DialogHead
               avatar={
@@ -173,10 +169,10 @@ export function OverlaysCatalog() {
       </Specimen>
 
       <Specimen name="AlertDialog" try="Delete widget">
-        <AlertDialog>
-          <AlertDialogTrigger as={Button} variant="destructive">
+        <AlertDialog open={alertOpen()} onOpenChange={setAlertOpen}>
+          <Button variant="destructive" onClick={() => setAlertOpen(true)}>
             Delete widget
-          </AlertDialogTrigger>
+          </Button>
           <AlertDialogContent>
             <AlertDialogHead
               icon="lucide:trash-2"
@@ -433,15 +429,18 @@ export function OverlaysCatalog() {
         </Collapsible>
       </Specimen>
 
-      <Specimen name="DialogHeader" try="Open tabbed dialog">
+      <Specimen name="DialogHead" try="Open tabbed dialog">
         <Dialog open={tabsOpen()} onOpenChange={setTabsOpen}>
-          <DialogTrigger as={Button} variant="outline">
+          <Button variant="outline" onClick={() => setTabsOpen(true)}>
             Open tabbed dialog
-          </DialogTrigger>
+          </Button>
           <DialogContent size="xl">
             <Tabs value={tab()} onChange={setTab} layout="split">
-              <DialogHeader
+              <DialogHead
+                icon="lucide:lamp"
                 wrap
+                title="Living room lamp"
+                line="The tab row rides the header action slot."
                 action={
                   <TabsList class="w-auto">
                     <TabsTrigger value="controls">
@@ -458,10 +457,7 @@ export function OverlaysCatalog() {
                     </TabsTrigger>
                   </TabsList>
                 }
-              >
-                <DialogTitle>Living room lamp</DialogTitle>
-                <DialogDescription>The tab row rides the header action slot.</DialogDescription>
-              </DialogHeader>
+              />
               <DialogBody>
                 <TabsContent value="controls">
                   <DemoRows count={12} />
@@ -498,10 +494,10 @@ export function OverlaysCatalog() {
       </Specimen>
 
       <Specimen name="ResponsiveDialog" try="Open responsive">
-        <ResponsiveDialog>
-          <ResponsiveDialogTrigger class={buttonVariants({ variant: "outline" })}>
+        <ResponsiveDialog open={responsiveOpen()} onOpenChange={setResponsiveOpen}>
+          <Button variant="outline" onClick={() => setResponsiveOpen(true)}>
             Open responsive
-          </ResponsiveDialogTrigger>
+          </Button>
           <ResponsiveDialogContent>
             <ResponsiveDialogHead
               icon="lucide:smartphone"

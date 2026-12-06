@@ -139,28 +139,9 @@ const CASES: Record<string, () => JSX.Element> = {
       </solid.AccordionItem>
     </solid.Accordion>
   ),
-  AlertDialogTrigger: () => (
-    <solid.AlertDialog>
-      <solid.AlertDialogTrigger class="probe">open</solid.AlertDialogTrigger>
-    </solid.AlertDialog>
-  ),
   AlertDialogContent: () => (
     <solid.AlertDialog open>
       <solid.AlertDialogContent class="probe">c</solid.AlertDialogContent>
-    </solid.AlertDialog>
-  ),
-  AlertDialogTitle: () => (
-    <solid.AlertDialog open>
-      <solid.AlertDialogContent>
-        <solid.AlertDialogTitle class="probe">t</solid.AlertDialogTitle>
-      </solid.AlertDialogContent>
-    </solid.AlertDialog>
-  ),
-  AlertDialogDescription: () => (
-    <solid.AlertDialog open>
-      <solid.AlertDialogContent>
-        <solid.AlertDialogDescription class="probe">d</solid.AlertDialogDescription>
-      </solid.AlertDialogContent>
     </solid.AlertDialog>
   ),
   AlertDialogAction: () => (
@@ -345,28 +326,9 @@ const CASES: Record<string, () => JSX.Element> = {
       </solid.ContextMenuContent>
     </solid.ContextMenu>
   ),
-  DialogTrigger: () => (
-    <solid.Dialog>
-      <solid.DialogTrigger class="probe">open</solid.DialogTrigger>
-    </solid.Dialog>
-  ),
   DialogContent: () => (
     <solid.Dialog open>
       <solid.DialogContent class="probe">c</solid.DialogContent>
-    </solid.Dialog>
-  ),
-  DialogTitle: () => (
-    <solid.Dialog open>
-      <solid.DialogContent>
-        <solid.DialogTitle class="probe">t</solid.DialogTitle>
-      </solid.DialogContent>
-    </solid.Dialog>
-  ),
-  DialogDescription: () => (
-    <solid.Dialog open>
-      <solid.DialogContent>
-        <solid.DialogDescription class="probe">d</solid.DialogDescription>
-      </solid.DialogContent>
     </solid.Dialog>
   ),
   DialogClose: () => (
@@ -572,11 +534,6 @@ const CASES: Record<string, () => JSX.Element> = {
       <solid.RadioGroupItem class="probe" value="a" />
     </solid.RadioGroup>
   ),
-  ResponsiveDialogTrigger: () => (
-    <solid.ResponsiveDialog>
-      <solid.ResponsiveDialogTrigger class="probe">open</solid.ResponsiveDialogTrigger>
-    </solid.ResponsiveDialog>
-  ),
   ResponsiveDialogContent: () => (
     <solid.ResponsiveDialog open>
       <solid.ResponsiveDialogContent class="probe">c</solid.ResponsiveDialogContent>
@@ -586,20 +543,6 @@ const CASES: Record<string, () => JSX.Element> = {
     <solid.ResponsiveDialog open>
       <solid.ResponsiveDialogContent>
         <solid.ResponsiveDialogClose class="probe">x</solid.ResponsiveDialogClose>
-      </solid.ResponsiveDialogContent>
-    </solid.ResponsiveDialog>
-  ),
-  ResponsiveDialogTitle: () => (
-    <solid.ResponsiveDialog open>
-      <solid.ResponsiveDialogContent>
-        <solid.ResponsiveDialogTitle class="probe">t</solid.ResponsiveDialogTitle>
-      </solid.ResponsiveDialogContent>
-    </solid.ResponsiveDialog>
-  ),
-  ResponsiveDialogDescription: () => (
-    <solid.ResponsiveDialog open>
-      <solid.ResponsiveDialogContent>
-        <solid.ResponsiveDialogDescription class="probe">d</solid.ResponsiveDialogDescription>
       </solid.ResponsiveDialogContent>
     </solid.ResponsiveDialog>
   ),

@@ -2,9 +2,9 @@ import { cleanup, render } from "@solidjs/testing-library";
 import { createEffect, createSignal } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
-import { AlertDialog, AlertDialogContent, AlertDialogTitle } from "../../src/solid/alert-dialog.js";
+import { AlertDialog, AlertDialogContent, AlertDialogHead } from "../../src/solid/alert-dialog.js";
 import { Button } from "../../src/solid/button.js";
-import { Dialog, DialogContent, DialogTitle } from "../../src/solid/dialog.js";
+import { Dialog, DialogContent, DialogHead } from "../../src/solid/dialog.js";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -91,7 +91,7 @@ const alone: Record<string, () => JSX.Element> = {
   dialog: () => (
     <Dialog open>
       <DialogContent>
-        <DialogTitle>Edit</DialogTitle>
+        <DialogHead icon="mdi:cog" title="Edit" />
         <Button>Save</Button>
       </DialogContent>
     </Dialog>
@@ -107,7 +107,7 @@ const alone: Record<string, () => JSX.Element> = {
   alertDialog: () => (
     <AlertDialog open>
       <AlertDialogContent>
-        <AlertDialogTitle>Sure?</AlertDialogTitle>
+        <AlertDialogHead icon="mdi:cog" title="Sure?" line="This cannot be undone." />
         <Button>Yes</Button>
       </AlertDialogContent>
     </AlertDialog>
@@ -144,7 +144,7 @@ const stacked: Record<string, (inner: () => boolean) => JSX.Element> = {
   "dialog over a select": (inner) => (
     <Dialog open>
       <DialogContent>
-        <DialogTitle>Edit</DialogTitle>
+        <DialogHead icon="mdi:cog" title="Edit" />
         <Select
           options={fruit}
           open={inner()}
@@ -159,7 +159,7 @@ const stacked: Record<string, (inner: () => boolean) => JSX.Element> = {
   "dialog over a popover": (inner) => (
     <Dialog open>
       <DialogContent>
-        <DialogTitle>Edit</DialogTitle>
+        <DialogHead icon="mdi:cog" title="Edit" />
         <Popover open={inner()}>
           <PopoverTrigger as={Button}>Open</PopoverTrigger>
           <PopoverContent>
@@ -172,7 +172,7 @@ const stacked: Record<string, (inner: () => boolean) => JSX.Element> = {
   "dialog over a menu": (inner) => (
     <Dialog open>
       <DialogContent>
-        <DialogTitle>Edit</DialogTitle>
+        <DialogHead icon="mdi:cog" title="Edit" />
         <DropdownMenu open={inner()}>
           <DropdownMenuTrigger as={Button}>Open</DropdownMenuTrigger>
           <DropdownMenuContent>
@@ -188,7 +188,7 @@ const stacked: Record<string, (inner: () => boolean) => JSX.Element> = {
         <SheetTitle>Details</SheetTitle>
         <AlertDialog open={inner()}>
           <AlertDialogContent>
-            <AlertDialogTitle>Sure?</AlertDialogTitle>
+            <AlertDialogHead icon="mdi:cog" title="Sure?" line="This cannot be undone." />
             <Button>Yes</Button>
           </AlertDialogContent>
         </AlertDialog>
@@ -204,13 +204,13 @@ const stacked: Record<string, (inner: () => boolean) => JSX.Element> = {
       <>
         <Dialog open={which() === "a"}>
           <DialogContent>
-            <DialogTitle>A</DialogTitle>
+            <DialogHead icon="mdi:cog" title="A" />
             <Button>A button</Button>
           </DialogContent>
         </Dialog>
         <Dialog open={which() === "b"}>
           <DialogContent>
-            <DialogTitle>B</DialogTitle>
+            <DialogHead icon="mdi:cog" title="B" />
             <Button>B button</Button>
           </DialogContent>
         </Dialog>
@@ -275,7 +275,7 @@ describe("a modal in the page while a seat holds focus in a closed shadow root",
     render(() => (
       <Dialog open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Edit</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Edit" />
           <Button>Save</Button>
         </DialogContent>
       </Dialog>

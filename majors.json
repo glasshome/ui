@@ -38,11 +38,6 @@
       "what": "ui dead families and parts"
     },
     {
-      "id": "D-66",
-      "targets": ["ui@2.0.1"],
-      "what": "One modal head door (*Head)"
-    },
-    {
       "id": "D-67",
       "targets": ["ui@2.0.1"],
       "what": "Owned toast surface"

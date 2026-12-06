@@ -1,4 +1,5 @@
 import "../real-time-animations";
+import { ModalTrigger } from "../../src/lib/behavior/modal-root.js";
 import { cleanup, render, screen } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -8,10 +9,8 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+  AlertDialogHead,
 } from "../../src/solid/alert-dialog.js";
 import {
   BottomSheet,
@@ -25,11 +24,8 @@ import {
   DialogBody,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
+  DialogHead,
 } from "../../src/solid/dialog.js";
 import { Sheet, SheetBody, SheetClose, SheetContent, SheetTitle } from "../../src/solid/sheet.js";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../src/solid/tabs.js";
@@ -45,7 +41,7 @@ const panel = () => {
 
 const scrollers = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>("*")).filter((el) =>
-    el.className.includes("overflow-y-auto"),
+    (el.getAttribute("class") ?? "").includes("overflow-y-auto"),
   );
 
 describe("Dialog scroll contract", () => {
@@ -53,9 +49,7 @@ describe("Dialog scroll contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
           <DialogBody>body</DialogBody>
           <DialogFooter>footer</DialogFooter>
         </DialogContent>
@@ -76,9 +70,7 @@ describe("Dialog scroll contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
           <DialogBody>body</DialogBody>
           <DialogFooter>footer</DialogFooter>
         </DialogContent>
@@ -117,9 +109,7 @@ describe("Dialog scroll contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
           <DialogBody>body</DialogBody>
           <DialogFooter>footer</DialogFooter>
         </DialogContent>
@@ -151,10 +141,12 @@ describe("Dialog header action", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader action={<Button>Reset</Button>}>
-            <DialogTitle>Title</DialogTitle>
-            <DialogDescription>Description</DialogDescription>
-          </DialogHeader>
+          <DialogHead
+            icon="mdi:cog"
+            action={<Button>Reset</Button>}
+            title="Title"
+            line="Description"
+          />
           <DialogBody>body</DialogBody>
         </DialogContent>
       </Dialog>
@@ -166,7 +158,7 @@ describe("Dialog header action", () => {
     // whether or not the header also carries media.
     expect(header.querySelector('[data-slot="dialog-header-text"]')?.className).toContain("grow");
     const parts = Array.from(header.children).map((el) => el.getAttribute("data-slot"));
-    expect(parts).toEqual(["dialog-header-text", "dialog-header-action"]);
+    expect(parts).toEqual(["dialog-header-media", "dialog-header-text", "dialog-header-action"]);
     expect(header.querySelector('[data-slot="dialog-header-action"]')?.textContent).toBe("Reset");
   });
 
@@ -174,9 +166,7 @@ describe("Dialog header action", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
         </DialogContent>
       </Dialog>
     ));
@@ -223,10 +213,7 @@ describe("Dialog labelling", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Rename dashboard</DialogTitle>
-            <DialogDescription>Pick a new name.</DialogDescription>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Rename dashboard" line={<>Pick a new name.</>} />
         </DialogContent>
       </Dialog>
     ));
@@ -243,10 +230,11 @@ describe("Dialog labelling", () => {
     render(() => (
       <AlertDialog open>
         <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Add clock</AlertDialogTitle>
-            <AlertDialogDescription>Appears on every screen size.</AlertDialogDescription>
-          </AlertDialogHeader>
+          <AlertDialogHead
+            icon="mdi:cog"
+            title="Add clock"
+            line={<>Appears on every screen size.</>}
+          />
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction>Add</AlertDialogAction>
@@ -305,9 +293,9 @@ describe("Dialog trigger", () => {
   it("renders one button for Trigger as={Button} and opens on click", async () => {
     render(() => (
       <Dialog>
-        <DialogTrigger as={Button}>Open</DialogTrigger>
+        <ModalTrigger as={Button}>Open</ModalTrigger>
         <DialogContent>
-          <DialogTitle>Opened</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Opened" />
         </DialogContent>
       </Dialog>
     ));
@@ -407,7 +395,11 @@ describe("modal close buttons", () => {
     render(() => (
       <AlertDialog open>
         <AlertDialogContent>
-          <AlertDialogTitle>Delete this widget?</AlertDialogTitle>
+          <AlertDialogHead
+            icon="mdi:cog"
+            title="Delete this widget?"
+            line="This cannot be undone."
+          />
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction>Delete</AlertDialogAction>
         </AlertDialogContent>
@@ -496,7 +488,7 @@ describe("modal labelling precedence", () => {
     render(() => (
       <Dialog open>
         <DialogContent ariaLabel="Quick actions">
-          <DialogTitle>Rename dashboard</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Rename dashboard" />
         </DialogContent>
       </Dialog>
     ));
@@ -523,7 +515,11 @@ describe("modal labelling precedence", () => {
     render(() => (
       <AlertDialog open>
         <AlertDialogContent ariaLabel="Quick actions">
-          <AlertDialogTitle>Delete this widget?</AlertDialogTitle>
+          <AlertDialogHead
+            icon="mdi:cog"
+            title="Delete this widget?"
+            line="This cannot be undone."
+          />
         </AlertDialogContent>
       </AlertDialog>
     ));
@@ -578,10 +574,12 @@ describe("modal header media", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader media={<span>avatar</span>} action={<Button>Reset</Button>}>
-            <DialogTitle>Ada Lovelace</DialogTitle>
-            <DialogDescription>Home Assistant account</DialogDescription>
-          </DialogHeader>
+          <DialogHead
+            avatar={<span>avatar</span>}
+            action={<Button>Reset</Button>}
+            title="Ada Lovelace"
+            line="Home Assistant account"
+          />
         </DialogContent>
       </Dialog>
     ));
@@ -594,20 +592,6 @@ describe("modal header media", () => {
       "dialog-header-action",
     ]);
     expect(header.querySelector('[data-slot="dialog-header-media"]')?.textContent).toBe("avatar");
-  });
-
-  it("omits the media node when no media is passed", () => {
-    render(() => (
-      <Dialog open>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>
-    ));
-
-    expect(document.querySelector('[data-slot="dialog-header-media"]')).toBeNull();
   });
 });
 
@@ -659,7 +643,8 @@ describe("a tab row hosted by the modal Header", () => {
       <Dialog open>
         <DialogContent>
           <Tabs value="a" layout="split">
-            <DialogHeader
+            <DialogHead
+              icon="mdi:cog"
               wrap
               action={
                 <TabsList>
@@ -667,9 +652,8 @@ describe("a tab row hosted by the modal Header", () => {
                   <TabsTrigger value="b">Edit</TabsTrigger>
                 </TabsList>
               }
-            >
-              <DialogTitle>Living room lamp</DialogTitle>
-            </DialogHeader>
+              title="Living room lamp"
+            />
             <DialogBody>
               <TabsContent value="a">controls</TabsContent>
               <TabsContent value="b">edit</TabsContent>
@@ -790,7 +774,7 @@ describe("Dialog body gutter", () => {
       render(() => (
         <Dialog open>
           <DialogContent>
-            <DialogTitle>Title</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Title" />
             <DialogBody>Body</DialogBody>
           </DialogContent>
         </Dialog>
@@ -807,7 +791,7 @@ describe("Dialog scrim", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogTitle>Title</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Title" />
         </DialogContent>
       </Dialog>
     ));
@@ -851,7 +835,7 @@ describe("Page cover", () => {
     render(() => (
       <Dialog open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Title</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Title" />
         </DialogContent>
       </Dialog>
     ));
@@ -876,7 +860,7 @@ describe("Page cover", () => {
     render(() => (
       <Dialog open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Title</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Title" />
         </DialogContent>
       </Dialog>
     ));
@@ -930,12 +914,12 @@ describe("Page cover", () => {
       <>
         <Dialog open={first()} onOpenChange={setFirst}>
           <DialogContent>
-            <DialogTitle>One</DialogTitle>
+            <DialogHead icon="mdi:cog" title="One" />
           </DialogContent>
         </Dialog>
         <AlertDialog open={second()} onOpenChange={setSecond}>
           <AlertDialogContent>
-            <AlertDialogTitle>Two</AlertDialogTitle>
+            <AlertDialogHead icon="mdi:cog" title="Two" line="This cannot be undone." />
           </AlertDialogContent>
         </AlertDialog>
       </>

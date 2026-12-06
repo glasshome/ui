@@ -4,25 +4,36 @@ import {
   ResponsiveDialogBody,
   ResponsiveDialogClose,
   ResponsiveDialogContent,
-  ResponsiveDialogTitle,
-  ResponsiveDialogTrigger,
+  ResponsiveDialogHead,
 } from "../../../src/solid";
+import { createSignal } from "solid-js";
 import { defineScenarios } from "../../harness/types";
 import { Fruit, FRUIT_TRIGGER } from "../select/scenarios";
 
 /** The sheet a widget reaches: a ResponsiveDialog below `sm`. */
-const Sheet = (props: { fruit?: boolean }) => (
-  <ResponsiveDialog>
-    <ResponsiveDialogTrigger as={Button}>Open sheet</ResponsiveDialogTrigger>
-    <ResponsiveDialogContent>
-      <ResponsiveDialogBody>
-        <ResponsiveDialogTitle>Sheet</ResponsiveDialogTitle>
-        {props.fruit ? <Fruit /> : <p>Something to read.</p>}
-        <ResponsiveDialogClose variant="default">Done</ResponsiveDialogClose>
-      </ResponsiveDialogBody>
-    </ResponsiveDialogContent>
-  </ResponsiveDialog>
-);
+const Sheet = (props: { fruit?: boolean }) => {
+  const [open, setOpen] = createSignal(false);
+  return (
+    <ResponsiveDialog open={open()} onOpenChange={setOpen}>
+      <Button
+        aria-haspopup="dialog"
+        aria-expanded={open() ? "true" : "false"}
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        Open sheet
+      </Button>
+      <ResponsiveDialogContent>
+        <ResponsiveDialogBody>
+          <ResponsiveDialogHead icon="mdi:cog" title="Sheet" />
+          {props.fruit ? <Fruit /> : <p>Something to read.</p>}
+          <ResponsiveDialogClose variant="default">Done</ResponsiveDialogClose>
+        </ResponsiveDialogBody>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
+  );
+};
 
 const OUTSIDE = { x: 8, y: 8 };
 const OPEN = { press: { role: "button", name: "Open sheet" } };

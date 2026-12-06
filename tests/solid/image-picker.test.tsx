@@ -3,13 +3,7 @@ import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "../../src/solid/dialog.js";
+import { Dialog, DialogBody, DialogContent, DialogHead } from "../../src/solid/dialog.js";
 import { ImagePicker } from "../../src/solid/image-picker.jsx";
 import {
   MEDIA_PAGE_SIZE,
@@ -354,9 +348,7 @@ describe("ImagePicker", () => {
       withStore(store, () => (
         <Dialog open>
           <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Room</DialogTitle>
-            </DialogHeader>
+            <DialogHead icon="mdi:cog" title="Room" />
             <DialogBody>
               <input aria-label="Title" />
               <ImagePicker value="" onChange={() => {}} />

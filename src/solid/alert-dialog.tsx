@@ -26,11 +26,8 @@ import { forwardRef } from "../lib/behavior/solid.js";
 
 const AlertDialog = createModalRootSkin("alertdialog");
 
-const {
-  Trigger: AlertDialogTrigger,
-  Title: AlertDialogTitle,
-  Description: AlertDialogDescription,
-} = createModalTextParts("alert-dialog");
+const { Title: AlertDialogTitle, Description: AlertDialogDescription } =
+  createModalTextParts("alert-dialog");
 
 type AlertDialogContentProps = ModalContentProps & {
   size?: ModalSize;
@@ -124,10 +121,6 @@ export {
   AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHead,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
 };

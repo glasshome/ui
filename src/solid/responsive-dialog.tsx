@@ -1,6 +1,6 @@
 import { type Component, createContext, type ParentComponent, Show, omit } from "solid-js";
 import { useRequired } from "../lib/context.js";
-import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
+import { type ComponentProps, type JSX } from "@solidjs/web";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { createIsMobile } from "../lib/use-is-mobile.js";
 import {
@@ -11,18 +11,24 @@ import {
   BottomSheetOverlay,
   BottomSheetPortal,
   BottomSheetTitle,
-  BottomSheetTrigger,
 } from "./bottom-sheet/index.js";
 import { Button } from "./button.js";
 import { useUiText } from "./locale.js";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./dialog.js";
-import { createModalHead, createModalParts, type ModalSize } from "./dialog-parts.js";
+import { Dialog, DialogContent } from "./dialog.js";
+import {
+  createModalHead,
+  createModalParts,
+  createModalTextParts,
+  type ModalSize,
+} from "./dialog-parts.js";
 
 interface ResponsiveDialogContextValue {
   open: () => boolean;
   setOpen: (open: boolean) => void;
   isMobile: () => boolean;
 }
+
+const { Title: DialogTitle, Description: DialogDescription } = createModalTextParts("dialog");
 
 const ResponsiveDialogContext = createContext<ResponsiveDialogContextValue>();
 
@@ -66,17 +72,6 @@ const ResponsiveDialog: ParentComponent<ResponsiveDialogProps> = (props) => {
         </BottomSheet>
       </Show>
     </ResponsiveDialogContext>
-  );
-};
-
-const ResponsiveDialogTrigger: ParentComponent<
-  ComponentProps<"button"> & { as?: ValidComponent }
-> = (props) => {
-  const ctx = useResponsiveDialogContext();
-  return (
-    <Show when={ctx.isMobile()} fallback={<DialogTrigger {...props} />}>
-      <BottomSheetTrigger {...props} />
-    </Show>
   );
 };
 
@@ -176,10 +171,6 @@ export {
   ResponsiveDialogBody,
   ResponsiveDialogClose,
   ResponsiveDialogContent,
-  ResponsiveDialogDescription,
   ResponsiveDialogFooter,
   ResponsiveDialogHead,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-  ResponsiveDialogTrigger,
 };

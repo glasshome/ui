@@ -25,12 +25,8 @@ export {
   AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHead,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
 } from "./alert-dialog.js";
 export { AreaPicker } from "./area-picker.js";
 export { AspectRatio } from "./aspect-ratio.js";
@@ -131,12 +127,8 @@ export {
   DialogBody,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHead,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
 } from "./dialog.js";
 export { useDialogDormant } from "../lib/behavior/modal-root.js";
 export { useRequired } from "../lib/context.js";
@@ -305,12 +297,8 @@ export {
   ResponsiveDialogBody,
   ResponsiveDialogClose,
   ResponsiveDialogContent,
-  ResponsiveDialogDescription,
   ResponsiveDialogFooter,
   ResponsiveDialogHead,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-  ResponsiveDialogTrigger,
 } from "./responsive-dialog.js";
 export { type ExtendedJSONSchema, SCHEMA_FORM_FORM_TYPES, SchemaForm } from "./schema-form.js";
 export { ScopeIndicator } from "./scope-indicator.js";

@@ -6,14 +6,14 @@ import {
   DialogContent,
   DialogFooter,
   DialogHead,
-  DialogTrigger,
 } from "../../../src/solid";
+import { ModalTrigger } from "../../../src/lib/behavior/modal-root";
 import { defineScenarios } from "../../harness/types";
 import { Fruit, FRUIT_TRIGGER } from "../select/scenarios";
 
 const Panel = (props: { fruit?: boolean }) => (
   <Dialog>
-    <DialogTrigger as={Button}>Open dialog</DialogTrigger>
+    <ModalTrigger as={Button}>Open dialog</ModalTrigger>
     <DialogContent>
       <DialogHead icon="lucide:inbox" title="Dialog" line="Something to confirm" />
       <DialogBody>{props.fruit ? <Fruit /> : <p>Something to read.</p>}</DialogBody>

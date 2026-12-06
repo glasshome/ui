@@ -10,7 +10,7 @@ import {
   BottomSheetTitle,
 } from "../../src/solid/bottom-sheet/index.js";
 import { Button } from "../../src/solid/button.js";
-import { Dialog, DialogContent, DialogTitle } from "../../src/solid/dialog.js";
+import { Dialog, DialogContent, DialogHead } from "../../src/solid/dialog.js";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -126,7 +126,7 @@ describe("a portal mount inside a closed shadow root", () => {
         <PortalMountContext value={mount}>
           <Dialog open={open()} onOpenChange={setOpen}>
             <DialogContent>
-              <DialogTitle>Edit</DialogTitle>
+              <DialogHead icon="mdi:cog" title="Edit" />
               <Button data-testid="inside">Save</Button>
             </DialogContent>
           </Dialog>
@@ -155,7 +155,7 @@ describe("a portal mount inside a closed shadow root", () => {
           <PortalMountContext value={mount}>
             <Dialog open={open()} onOpenChange={setOpen}>
               <DialogContent>
-                <DialogTitle>Edit</DialogTitle>
+                <DialogHead icon="mdi:cog" title="Edit" />
               </DialogContent>
             </Dialog>
           </PortalMountContext>
@@ -179,7 +179,7 @@ describe("a portal mount inside a closed shadow root", () => {
         <PortalMountContext value={mount}>
           <Dialog open={open()} onOpenChange={setOpen}>
             <DialogContent>
-              <DialogTitle>Edit</DialogTitle>
+              <DialogHead icon="mdi:cog" title="Edit" />
               <Button data-testid="inside">Save</Button>
             </DialogContent>
           </Dialog>
@@ -201,7 +201,7 @@ describe("a portal mount inside a closed shadow root", () => {
         <PortalMountContext value={mount}>
           <Dialog open>
             <DialogContent>
-              <DialogTitle>Edit</DialogTitle>
+              <DialogHead icon="mdi:cog" title="Edit" />
               <Button data-testid="first">One</Button>
               <Button data-testid="last">Two</Button>
             </DialogContent>
@@ -310,7 +310,7 @@ describe("layers stacked inside a closed shadow root", () => {
         <PortalMountContext value={mount}>
           <Dialog open={dialog()} onOpenChange={setDialog}>
             <DialogContent>
-              <DialogTitle>Edit</DialogTitle>
+              <DialogHead icon="mdi:cog" title="Edit" />
               <input data-testid="field" />
               {icon}
               <Popover open={popover()} onOpenChange={setPopover}>
@@ -381,7 +381,7 @@ describe("focus in a dialog inside a closed shadow root", () => {
         <PortalMountContext value={mount}>
           <Dialog open={open()} onOpenChange={setOpen}>
             <DialogContent>
-              <DialogTitle>Edit</DialogTitle>
+              <DialogHead icon="mdi:cog" title="Edit" />
               <Button data-testid="first">One</Button>
               <Button data-testid="last">Two</Button>
             </DialogContent>

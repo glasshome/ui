@@ -5,9 +5,8 @@ import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogTitle,
+  AlertDialogHead,
 } from "../../src/solid/alert-dialog.js";
 
 afterEach(cleanup);
@@ -20,8 +19,7 @@ describe("AlertDialogAction busy", () => {
     render(() => (
       <AlertDialog open={open()} onOpenChange={setOpen}>
         <AlertDialogContent>
-          <AlertDialogTitle>Remove</AlertDialogTitle>
-          <AlertDialogDescription>Gone for good.</AlertDialogDescription>
+          <AlertDialogHead icon="mdi:cog" title="Remove" line="Gone for good." />
           <AlertDialogFooter>
             <AlertDialogAction busy={busy()} onClick={onClick}>
               Remove
