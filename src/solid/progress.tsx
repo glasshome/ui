@@ -6,8 +6,8 @@ import { useUiFormat } from "./locale.js";
 
 type ProgressProps = Omit<ComponentProps<"div">, "children"> & {
   value?: number;
-  minValue?: number;
-  maxValue?: number;
+  min?: number;
+  max?: number;
   indeterminate?: boolean;
   getValueLabel?: (params: { value: number; min: number; max: number }) => string;
   tone?: string;
@@ -19,14 +19,14 @@ const Progress: Component<ProgressProps> = (props) => {
     props,
     "class",
     "value",
-    "minValue",
-    "maxValue",
+    "min",
+    "max",
     "indeterminate",
     "getValueLabel",
     "tone",
   );
-  const min = () => props.minValue ?? 0;
-  const max = () => props.maxValue ?? 100;
+  const min = () => props.min ?? 0;
+  const max = () => props.max ?? 100;
   const value = () => Math.min(Math.max(props.value ?? 0, min()), max());
   const share = () => (value() - min()) / (max() - min());
   const format = useUiFormat();
@@ -85,7 +85,7 @@ const Progress: Component<ProgressProps> = (props) => {
           class="glass glass-tint transition-glass h-full w-full flex-1"
           style={{
             "--glass-tone": props.tone ?? "var(--primary)",
-            transform: `translateX(-${100 - (props.value || 0)}%)`,
+            transform: `translateX(-${100 - share() * 100}%)`,
           }}
         />
       </div>

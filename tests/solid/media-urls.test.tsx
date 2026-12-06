@@ -7,7 +7,7 @@ import {
   type MediaStore,
   MediaStoreContext,
   MediaUrlsContext,
-  mediaUrl,
+  imageUrl,
   provideMediaStore,
   provideMediaUrls,
 } from "../../src/solid/media-store.js";
@@ -28,8 +28,8 @@ afterEach(() => {
 
 it("resolves an uploaded id through the url source when no store is provided", () => {
   provideMediaUrls({ url: (id) => (id === "abc" ? `${PIXEL}#abc` : undefined) });
-  expect(mediaUrl("abc")).toBe(`${PIXEL}#abc`);
-  expect(mediaUrl("zzz")).toBeUndefined();
+  expect(imageUrl("abc")).toBe(`${PIXEL}#abc`);
+  expect(imageUrl("zzz")).toBeUndefined();
 });
 
 it("shows the current upload and says uploading is unavailable, beside the built-ins", async () => {
@@ -49,7 +49,7 @@ it("still resolves urls in a tree whose store is withheld", () => {
   render(() => (
     <MediaStoreContext value={null}>
       {(() => {
-        resolved = mediaUrl("abc");
+        resolved = imageUrl("abc");
         return null;
       })()}
     </MediaStoreContext>
@@ -80,7 +80,7 @@ it("a tree's own url source wins over the one the host provided", () => {
   render(() => (
     <MediaUrlsContext value={{ url: (id) => `${PIXEL}#tree-${id}` }}>
       {(() => {
-        resolved = mediaUrl("abc");
+        resolved = imageUrl("abc");
         return null;
       })()}
     </MediaUrlsContext>

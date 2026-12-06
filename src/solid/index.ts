@@ -178,7 +178,6 @@ export {
   type MediaUrls,
   MediaUrlsContext,
   type MediaVariant,
-  mediaUrl,
   presetValue,
   provideMediaStore,
   provideMediaUrls,
