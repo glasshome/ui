@@ -19,8 +19,8 @@ afterEach(cleanup);
 
 describe("SectionCard surface", () => {
   it("a section card wears the card surface with no injection", () => {
-    const { getByText } = render(() => <SectionCard title="Rooms">x</SectionCard>);
-    expect(getByText("Rooms").closest('[data-slot="section-card"]')?.className).toContain(
+    const view = render(() => <SectionCard title="Rooms">x</SectionCard>);
+    expect(view.getByText("Rooms").closest('[data-slot="section-card"]')?.className).toContain(
       CARD_BLUR,
     );
   });
