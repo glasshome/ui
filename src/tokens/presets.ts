@@ -21,10 +21,6 @@ export interface ThemePreset {
 
 export const DEFAULT_THEME_ID = "midnight-glass";
 
-/** Font stacks as shipped in styles/theme.css. */
-export const FONT_SANS = '"Geist Variable", ui-sans-serif, system-ui, sans-serif';
-export const FONT_MONO = '"GeistMono Variable", "JetBrains Mono", "Fira Code", Consolas, monospace';
-
 function bg(
   id: string,
   options?: {

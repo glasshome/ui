@@ -31,15 +31,11 @@
   --color-primary-tint-foreground: var(--primary-tint-foreground);
   --color-accent-tint-foreground: var(--accent-tint-foreground);
   --color-warning-tint-foreground: var(--warning-tint-foreground);
-  --color-love: var(--love);
   --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
   --font-caveat: var(--font-caveat);
   --font-bebas: var(--font-bebas);
 
@@ -54,7 +50,6 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 16px);
 
-  --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
   --shadow: var(--shadow);
@@ -230,7 +225,6 @@
   --primary-tint-foreground: oklch(0.42 0.2 215.221);
   --accent-tint-foreground: oklch(0.46 0.16 195);
   --warning-tint-foreground: oklch(0.52 0.11 70);
-  --love: oklch(0.66 0.22 16);
   --destructive: oklch(0.54 0.19 23.0704);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.855 0.014 250);
@@ -254,12 +248,9 @@
 	 * (--material-control-knob) on its accent track. */
   --thumb-face-off: oklch(0.62 0.015 250);
   --chart-1: oklch(0.7459 0.1483 156.4499);
-  --chart-2: oklch(0.48 0.2 215.221);
   --chart-3: oklch(0.7336 0.1758 50.5517);
   --chart-4: oklch(0.5828 0.1809 259.7276);
-  --chart-5: oklch(0.559 0 0);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "GeistMono Variable", "JetBrains Mono", "Fira Code", Consolas, monospace;
   --font-caveat: "Caveat Variable", cursive;
   --font-bebas: "Bebas Neue", ui-sans-serif, system-ui, sans-serif;
@@ -316,7 +307,6 @@
   --shadow-spread: 0px;
   --shadow-opacity: 0.16;
   --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-sm: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
   --shadow: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
@@ -386,7 +376,6 @@ html[data-motion="live"] [data-motion-reader] {
   --primary-tint-foreground: oklch(0.78 0.16 215.221);
   --accent-tint-foreground: oklch(0.8 0.14 195);
   --warning-tint-foreground: oklch(0.82 0.13 85);
-  --love: oklch(0.72 0.19 14);
   --destructive: oklch(0.7106 0.1661 22.2162);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.26 0.012 250);
@@ -403,12 +392,9 @@ html[data-motion="live"] [data-motion-reader] {
   --field-edge: color-mix(in srgb, var(--border) 60%, transparent);
   --thumb-face-off: oklch(0.45 0.015 250);
   --chart-1: oklch(0.8003 0.1821 151.711);
-  --chart-2: oklch(0.48 0.2 215.221);
   --chart-3: oklch(0.8077 0.1035 19.5706);
   --chart-4: oklch(0.6691 0.1569 260.1063);
-  --chart-5: oklch(0.7058 0 0);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "GeistMono Variable", "JetBrains Mono", "Fira Code", Consolas, monospace;
   --font-caveat: "Caveat Variable", cursive;
   --font-bebas: "Bebas Neue", ui-sans-serif, system-ui, sans-serif;
@@ -419,7 +405,6 @@ html[data-motion="live"] [data-motion-reader] {
   --shadow-spread: 0px;
   --shadow-opacity: 0.16;
   --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-sm: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
   --shadow: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);

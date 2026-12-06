@@ -8,11 +8,6 @@
       "what": "ui 2.0.1 leftovers"
     },
     {
-      "id": "D-73",
-      "targets": ["ui@2.0.1"],
-      "what": "Unused theme tokens"
-    },
-    {
       "id": "L-W-064",
       "targets": ["ui@2.0.1"],
       "what": "--material-* readable by widgets; retired pre-1.21 names removed in SDK 2.0"
