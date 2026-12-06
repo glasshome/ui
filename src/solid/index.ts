@@ -268,6 +268,6 @@ export { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
 export { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.js";
 export { FollowTooltip, type FollowPoint, type FollowTooltipProps } from "./follow-tooltip.js";
 export { trusted } from "./icon-nodes.js";
-export { WidgetIdentity, WidgetMeta, type WidgetSummary, widgetHref } from "./widget-identity.js";
+export { WidgetIdentity, WidgetMeta, type WidgetSummary } from "./widget-identity.js";
 export { SourceMarks } from "./source-marks.js";
 export { WidgetTrustBadge } from "./widget-trust-badge.js";

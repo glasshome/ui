@@ -8,11 +8,6 @@
       "what": "ui 2.0.1 leftovers"
     },
     {
-      "id": "D-72",
-      "targets": ["ui@2.0.1"],
-      "what": "App code and CSS leave ui"
-    },
-    {
       "id": "D-73",
       "targets": ["ui@2.0.1"],
       "what": "Unused theme tokens"

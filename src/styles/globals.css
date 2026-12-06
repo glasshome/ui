@@ -710,9 +710,6 @@
 [data-page][data-covered] .glass-edge-orbit {
   --_orbit-play: paused;
 }
-[data-page][data-covered] :is(.animate-spin-slow, .animate-float) {
-  animation-play-state: paused;
-}
 
 /**
  * Consistent, theme-aware overlay scrollbar across browsers. Firefox uses

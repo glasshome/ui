@@ -35,11 +35,6 @@ export interface WidgetSummary {
   ownerType?: "personal" | "organization";
 }
 
-/** Canonical public detail URL for a widget (`/widgets/@scope/name`). */
-export function widgetHref(w: { scope: string; name: string }): string {
-  return `/widgets/@${w.scope}/${w.name}`;
-}
-
 const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 
 /** Compact download/count formatting, shared by every surface. */
