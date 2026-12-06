@@ -1,17 +1,8 @@
 import { cva } from "cva";
-import {
-  children,
-  type Component,
-  createMemo,
-  For,
-  type ParentComponent,
-  Show,
-  omit,
-} from "solid-js";
+import { children, type Component, createMemo, For, Show, omit } from "solid-js";
 import { type ComponentProps } from "@solidjs/web";
 import { cn } from "../lib/utils.js";
 import { Label } from "./label.js";
-import { Separator } from "./separator.js";
 
 const FieldSet: Component<ComponentProps<"fieldset">> = (props) => {
   const rest = omit(props, "class");
@@ -172,29 +163,6 @@ const FieldSubGroup: Component<ComponentProps<"div">> = (props) => {
   );
 };
 
-const FieldSeparator: ParentComponent<ComponentProps<"div">> = (props) => {
-  const rest = omit(props, "children", "class");
-  const content = children(() => props.children);
-  return (
-    <div
-      data-slot="field-separator"
-      data-content={!!content()}
-      class={cn("relative h-5 text-sm", props.class)}
-      {...rest}
-    >
-      <Separator class="absolute inset-0 top-1/2" />
-      <Show when={content()}>
-        <span
-          class="bg-card text-muted-foreground relative mx-auto block w-fit px-2"
-          data-slot="field-separator-content"
-        >
-          {content()}
-        </span>
-      </Show>
-    </div>
-  );
-};
-
 const FieldError: Component<
   ComponentProps<"div"> & {
     errors?: Array<{ message?: string } | undefined>;
@@ -252,7 +220,6 @@ export {
   FieldGroup,
   FieldLabel,
   FieldLegend,
-  FieldSeparator,
   FieldSet,
   FieldSubGroup,
   FieldTitle,

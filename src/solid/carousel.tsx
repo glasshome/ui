@@ -25,8 +25,6 @@ import {
 } from "../lib/carousel-classes.js";
 import { claimKeys } from "../lib/behavior/claims.js";
 import { cn } from "../lib/utils.js";
-import { Button } from "./button.js";
-import { Icon } from "./icon.js";
 import { useUiText } from "./locale.js";
 
 const CAROUSEL_CLAIM = claimKeys(["ArrowLeft", "ArrowRight"]);
@@ -36,8 +34,6 @@ interface CarouselContextProps {
   api: Accessor<EmblaCarouselType | undefined>;
   scrollPrev: () => void;
   scrollNext: () => void;
-  canScrollPrev: Accessor<boolean>;
-  canScrollNext: Accessor<boolean>;
   orientation: Accessor<"horizontal" | "vertical">;
   transition: Accessor<CarouselTransition>;
   selected: Accessor<number>;
@@ -83,8 +79,6 @@ const Carousel: ParentComponent<
   const text = useUiText();
   const [viewportEl, setViewportEl] = createSignal<HTMLDivElement>();
   const [api, setApi] = createSignal<EmblaCarouselType>();
-  const [canScrollPrev, setCanScrollPrev] = createSignal(false);
-  const [canScrollNext, setCanScrollNext] = createSignal(false);
   const [selected, setSelected] = createSignal(0);
   const [slideCount, setSlideCount] = createSignal(0);
 
@@ -129,8 +123,6 @@ const Carousel: ParentComponent<
 
     let previous = -1;
     const onSelect = () => {
-      setCanScrollPrev(embla.canScrollPrev());
-      setCanScrollNext(embla.canScrollNext());
       setSelected(embla.selectedScrollSnap());
       setSlideCount(embla.scrollSnapList().length);
       // Slides carry their own selected state so CSS (wipe) can key off it;
@@ -182,8 +174,6 @@ const Carousel: ParentComponent<
         api,
         scrollPrev,
         scrollNext,
-        canScrollPrev,
-        canScrollNext,
         orientation,
         transition,
         selected,
@@ -264,66 +254,4 @@ const CarouselDots: Component<ComponentProps<"div">> = (props) => {
   );
 };
 
-const CarouselPrevious: Component<ComponentProps<typeof Button>> = (props) => {
-  const rest = omit(props, "class", "variant", "size");
-  const { orientation, scrollPrev, canScrollPrev } = useCarousel();
-  const text = useUiText();
-
-  return (
-    <Button
-      data-slot="carousel-previous"
-      variant={props.variant ?? "outline"}
-      size={props.size ?? "icon"}
-      class={cn(
-        "absolute size-8",
-        orientation() === "horizontal"
-          ? "top-1/2 -left-12 -translate-y-1/2"
-          : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
-        props.class,
-      )}
-      disabled={!canScrollPrev()}
-      onClick={scrollPrev}
-      {...rest}
-    >
-      <Icon icon="lucide:arrow-left" width={16} height={16} />
-      <span class="sr-only">{text("ui.carousel.previous")}</span>
-    </Button>
-  );
-};
-
-const CarouselNext: Component<ComponentProps<typeof Button>> = (props) => {
-  const rest = omit(props, "class", "variant", "size");
-  const { orientation, scrollNext, canScrollNext } = useCarousel();
-  const text = useUiText();
-
-  return (
-    <Button
-      data-slot="carousel-next"
-      variant={props.variant ?? "outline"}
-      size={props.size ?? "icon"}
-      class={cn(
-        "absolute size-8",
-        orientation() === "horizontal"
-          ? "top-1/2 -right-12 -translate-y-1/2"
-          : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
-        props.class,
-      )}
-      disabled={!canScrollNext()}
-      onClick={scrollNext}
-      {...rest}
-    >
-      <Icon icon="lucide:arrow-right" width={16} height={16} />
-      <span class="sr-only">{text("ui.carousel.next")}</span>
-    </Button>
-  );
-};
-
-export {
-  Carousel,
-  CarouselContent,
-  CarouselDots,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-  type CarouselTransition,
-};
+export { Carousel, CarouselContent, CarouselDots, CarouselItem, type CarouselTransition };

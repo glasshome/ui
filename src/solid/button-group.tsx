@@ -1,9 +1,7 @@
 import { cva } from "cva";
 import { type Component, omit } from "solid-js";
-import { type ComponentProps, type ValidComponent } from "@solidjs/web";
-import { Polymorphic } from "../lib/behavior/polymorphic.js";
+import { type ComponentProps } from "@solidjs/web";
 import { cn } from "../lib/utils.js";
-import { Separator } from "./separator.js";
 
 const buttonGroupVariants: (props?: {
   orientation?: "horizontal" | "vertical";
@@ -37,34 +35,4 @@ const ButtonGroup: Component<
   );
 };
 
-const ButtonGroupText: Component<ComponentProps<"div"> & { as?: ValidComponent }> = (props) => {
-  const rest = omit(props, "class", "as");
-  return (
-    <Polymorphic
-      defaultAs="div"
-      as={props.as}
-      class={cn(
-        "glass text-muted-foreground flex items-center gap-2 rounded-md px-4 text-sm font-medium [--glass-edge:var(--border)] [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-        props.class,
-      )}
-      {...rest}
-    />
-  );
-};
-
-const ButtonGroupSeparator: Component<ComponentProps<typeof Separator>> = (props) => {
-  const rest = omit(props, "class", "orientation");
-  return (
-    <Separator
-      data-slot="button-group-separator"
-      orientation={props.orientation ?? "vertical"}
-      class={cn(
-        "bg-input relative !m-0 self-stretch data-[orientation=vertical]:h-auto",
-        props.class,
-      )}
-      {...rest}
-    />
-  );
-};
-
-export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText };
+export { ButtonGroup };

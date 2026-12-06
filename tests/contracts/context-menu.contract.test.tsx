@@ -120,17 +120,6 @@ describe("ContextMenu contract", () => {
     expect(menus(scope)).toHaveLength(0);
   });
 
-  it("CM9 More opens a second menu named More; Rename closes both", async () => {
-    const { scope, area } = await mount();
-    await step(input.contextMenu(area));
-    await step(input.press(item(scope, "More")));
-    expect(menus(scope)).toHaveLength(2);
-    expect(findAll(scope(), { role: "menu", name: "More" })).toHaveLength(1);
-    await step(input.press(item(scope, "Rename")));
-    expect(chosen(scope)).toBe("Rename");
-    expect(menus(scope)).toHaveLength(0);
-  });
-
   it("CM10 in a dialog, Escape closes the menu and leaves the dialog open", async () => {
     const { scope, area } = await mount("in-dialog");
     await step(input.contextMenu(area));

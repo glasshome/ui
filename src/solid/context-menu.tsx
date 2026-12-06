@@ -17,24 +17,12 @@ import { createHold } from "../lib/hold.js";
 import { MOTION_EXIT_MS, OVERLAY_MOTION } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
 import {
-  type MenuCheckboxItemProps,
-  MenuCheckboxItemPart,
   MenuContentPart,
   type MenuContentProps,
-  MenuGroup,
   MenuItemIndicator,
   type MenuItemProps,
   MenuItemPart,
-  type MenuLabelProps,
-  MenuLabelPart,
-  MenuRadioGroup,
-  type MenuRadioItemProps,
-  MenuRadioItemPart,
   MenuSeparatorPart,
-  MenuSub,
-  MenuSubContentPart,
-  type MenuSubTriggerProps,
-  MenuSubTriggerPart,
 } from "./menu-parts.js";
 import {
   createMenuLevel,
@@ -250,96 +238,23 @@ function ContextMenuItem<T extends ValidComponent = "div">(props: MenuItemProps<
   );
 }
 
-function ContextMenuSubTrigger<T extends ValidComponent = "div">(
-  props: MenuSubTriggerProps<T>,
-): JSX.Element {
-  return (
-    <MenuSubTriggerPart
-      slotName="context-menu-sub-trigger"
-      {...(props as MenuSubTriggerProps<ValidComponent>)}
-    />
-  );
-}
-
-const ContextMenuSubContent: Component<MenuContentProps> = (props) => (
-  <MenuSubContentPart slotName="context-menu-sub-content" {...props} />
-);
-
-function ContextMenuCheckboxItem<T extends ValidComponent = "div">(
-  props: MenuCheckboxItemProps<T>,
-): JSX.Element {
-  return (
-    <MenuCheckboxItemPart
-      slotName="context-menu-checkbox-item"
-      {...(props as MenuCheckboxItemProps<ValidComponent>)}
-    />
-  );
-}
-
-function ContextMenuRadioItem<T extends ValidComponent = "div">(
-  props: MenuRadioItemProps<T>,
-): JSX.Element {
-  return (
-    <MenuRadioItemPart
-      slotName="context-menu-radio-item"
-      {...(props as MenuRadioItemProps<ValidComponent>)}
-    />
-  );
-}
-
-const ContextMenuLabel: Component<MenuLabelProps> = (props) => (
-  <MenuLabelPart slotName="context-menu-label" {...props} />
-);
-
 const ContextMenuSeparator: Component<ComponentProps<"hr">> = (props) => (
   <MenuSeparatorPart slotName="context-menu-separator" {...props} />
 );
-
-const ContextMenuShortcut: Component<ComponentProps<"span">> = (props) => {
-  const rest = omit(props, "class");
-  return (
-    <span
-      data-slot="context-menu-shortcut"
-      class={cn("text-muted-foreground ml-auto text-xs tracking-widest", props.class)}
-      {...rest}
-    />
-  );
-};
-
-const ContextMenuGroup = MenuGroup;
-const ContextMenuSub = MenuSub;
-const ContextMenuRadioGroup = MenuRadioGroup;
 
 const ContextMenu = Object.assign(ContextMenuRoot, {
   Root: ContextMenuRoot,
   Trigger: ContextMenuTrigger,
   Content: ContextMenuContent,
   Item: ContextMenuItem,
-  CheckboxItem: ContextMenuCheckboxItem,
-  RadioGroup: ContextMenuRadioGroup,
-  RadioItem: ContextMenuRadioItem,
-  Group: ContextMenuGroup,
-  GroupLabel: ContextMenuLabel,
   Separator: ContextMenuSeparator,
-  Sub: ContextMenuSub,
-  SubTrigger: ContextMenuSubTrigger,
-  SubContent: ContextMenuSubContent,
   ItemIndicator: MenuItemIndicator,
 });
 
 export {
   ContextMenu,
-  ContextMenuCheckboxItem,
   ContextMenuContent,
-  ContextMenuGroup,
   ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
   ContextMenuTrigger,
 };

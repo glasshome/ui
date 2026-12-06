@@ -43,14 +43,6 @@
     "source": "675c2b4165b5aaea",
     "value": "cae750d0b11e460f"
   },
-  "ui.carousel.next": {
-    "source": "6c786a1e5d1d098d",
-    "value": "08c662ce4f115bff"
-  },
-  "ui.carousel.previous": {
-    "source": "d42c04af7e5cf2f2",
-    "value": "dbe8b92fc28e784a"
-  },
   "ui.carousel.role": {
     "source": "cc48ab522b3216e2",
     "value": "84c4560bdafe059f"
@@ -595,22 +587,6 @@
     "source": "50ba3e4f1de31ed8",
     "value": "61f1caee40f2d75a"
   },
-  "ui.row-actions.delete": {
-    "source": "9b3d949c5147d3c3",
-    "value": "6c2d352161df5809"
-  },
-  "ui.row-actions.delete-named": {
-    "source": "44f115e1430b8870",
-    "value": "47c77a8fdf1d713f"
-  },
-  "ui.row-actions.edit": {
-    "source": "aadce3374a597204",
-    "value": "84e45ee7341134db"
-  },
-  "ui.row-actions.edit-named": {
-    "source": "f15c1692569e1b39",
-    "value": "7f7bb6b7ad6b4cb5"
-  },
   "ui.schema-form.add-item": {
     "source": "d6ba95769c1fc624",
     "value": "54aa839ca6ec5f1c"
@@ -650,14 +626,6 @@
   "ui.schema-form.unknown": {
     "source": "cce92c49aef3c39e",
     "value": "6de0b52d8bef35e0"
-  },
-  "ui.scope-indicator.org": {
-    "source": "c90f91de76574bb8",
-    "value": "350be3643ce78043"
-  },
-  "ui.scope-indicator.personal": {
-    "source": "ecdef4472026a68e",
-    "value": "7dad0d9d765d65b1"
   },
   "ui.settings-row.add": {
     "source": "eada026f1b4f7106",

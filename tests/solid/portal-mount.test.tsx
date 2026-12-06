@@ -15,9 +15,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "../../src/solid/dropdown-menu.js";
 import { Popover, PopoverContent, PopoverTrigger } from "../../src/solid/popover.js";
@@ -101,12 +98,6 @@ function corner<K extends keyof HTMLElementTagNameMap>(tag: K): HTMLElementTagNa
   const el = document.createElement(tag);
   el.style.cssText = "position: fixed; top: 0; right: 0; width: 40px; height: 40px;";
   return el;
-}
-
-function subTriggerIn(root: ShadowRoot): Element {
-  const trigger = root.querySelector('[data-slot="dropdown-menu-sub-trigger"]');
-  if (!trigger) throw new Error("no submenu trigger");
-  return trigger;
 }
 
 const dispatchPress = (target: Element) => {
@@ -415,41 +406,6 @@ describe("focus in a dialog inside a closed shadow root", () => {
 });
 
 describe("the rest of the shadow-root review's cases", () => {
-  it("a press inside an open submenu keeps the menu and the submenu open", async () => {
-    const { root, mount } = closedRoot();
-    const [menu, setMenu] = createSignal(true);
-    const [sub, setSub] = createSignal(false);
-    render(
-      () => (
-        <PortalMountContext value={mount}>
-          <DropdownMenu open={menu()} onOpenChange={setMenu}>
-            <DropdownMenuTrigger>Open</DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuSub onOpenChange={setSub}>
-                <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuItem data-testid="nested" closeOnSelect={false}>
-                    Nested
-                  </DropdownMenuItem>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </PortalMountContext>
-      ),
-      { container: mount },
-    );
-    await layersListening();
-    await press(subTriggerIn(root));
-    await layersListening();
-    const nested = root.querySelector<HTMLElement>('[data-testid="nested"]');
-    if (!nested) throw new Error("no submenu item");
-    nested.focus();
-    await press(nested);
-    await layersListening();
-    expect([menu(), sub()]).toEqual([true, true]);
-  });
-
   it("a touch that starts outside a popover closes it on its click, never on the touch alone", async () => {
     const { root, mount } = closedRoot();
     const outside = document.createElement("div");
@@ -640,37 +596,6 @@ describe("the second shadow-root review's cases", () => {
     );
     await layersListening();
     expect(holder.getAttribute("aria-hidden")).toBeNull();
-  });
-
-  it("one press outside a menu and its open submenu closes both", async () => {
-    const { root, mount } = closedRoot();
-    const outside = corner("div");
-    root.appendChild(outside);
-    const [menu, setMenu] = createSignal(true);
-    render(
-      () => (
-        <PortalMountContext value={mount}>
-          <DropdownMenu open={menu()} onOpenChange={setMenu}>
-            <DropdownMenuTrigger>Open</DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuItem>Nested</DropdownMenuItem>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </PortalMountContext>
-      ),
-      { container: mount },
-    );
-    await layersListening();
-    await press(subTriggerIn(root));
-    await layersListening();
-    expect(root.querySelector('[data-slot="dropdown-menu-sub-content"]')).not.toBeNull();
-    await press(outside);
-    expect(menu()).toBe(false);
   });
 
   it("a bottom sheet in a realm that sits inside a page dialog still closes on a press elsewhere in the realm", async () => {

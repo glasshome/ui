@@ -39,11 +39,3 @@ export const CARD_INTERACTIVE =
 /* A row that activates as a whole. Two focus selectors, one look: the row may
  * be focusable itself, or hold an absolutely-positioned overlay button. */
 export const SECTION_ROW_INTERACTIVE = `${CARD_INTERACTIVE} ${PRESS_DIP} outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50`;
-
-export const CARD_HEADER_CLASS =
-  "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 has-data-[slot=card-action]:grid-cols-[1fr_auto]";
-export const CARD_TITLE_CLASS = "font-semibold leading-none";
-export const CARD_DESCRIPTION_CLASS = "text-muted-foreground text-sm";
-export const CARD_ACTION_CLASS = "col-start-2 row-span-2 row-start-1 self-start justify-self-end";
-export const CARD_CONTENT_CLASS = "min-w-0";
-export const CARD_FOOTER_CLASS = "flex items-center";

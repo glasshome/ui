@@ -112,20 +112,6 @@ const InputGroupButton: Component<
   );
 };
 
-const InputGroupText: Component<ComponentProps<"span">> = (props) => {
-  const rest = omit(props, "class");
-  return (
-    <span
-      data-slot="input-group-text"
-      class={cn(
-        "text-muted-foreground flex items-center gap-2 text-sm [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-        props.class,
-      )}
-      {...rest}
-    />
-  );
-};
-
 // The control inside a group is SURFACELESS — the <InputGroup> owns the border,
 // background, height and focus state. So these are bare <input>/<textarea>, not
 // the glass <Input>/<Textarea>: routing through those paints the `.glass`
@@ -145,25 +131,4 @@ const InputGroupInput: Component<ComponentProps<"input">> = (props) => {
   );
 };
 
-const InputGroupTextarea: Component<ComponentProps<"textarea">> = (props) => {
-  const rest = omit(props, "class");
-  return (
-    <textarea
-      data-slot="input-group-control"
-      class={cn(
-        `field-sizing-content min-h-16 w-full flex-1 resize-none rounded-none border-0 bg-transparent px-3 py-2 ${FIELD_TEXT} placeholder:text-muted-foreground shadow-none outline-none disabled:cursor-not-allowed disabled:opacity-50`,
-        props.class,
-      )}
-      {...rest}
-    />
-  );
-};
-
-export {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  InputGroupText,
-  InputGroupTextarea,
-};
+export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput };

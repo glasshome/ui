@@ -9,8 +9,4 @@ export const ALLOW: Array<[name: string, reason: string]> = [
     "Logo",
     "Its mark loads /assets/glasshome_logo.png, which dev/ does not serve, so a specimen 404s and gallery:shots fails on the console error (GALLERY-PLAN.md gap 4).",
   ],
-  [
-    "SectionRowSkeleton",
-    "The one row SectionRowSkeletons repeats. Nothing renders it alone, and the SectionRowSkeletons specimen is exactly these pixels.",
-  ],
 ];

@@ -5,7 +5,7 @@ import {
   ItemDescription,
   ItemGroup,
   ItemMedia,
-  ItemSeparator,
+  Separator,
   ItemTitle,
   Overlay,
   SectionIcon,
@@ -55,7 +55,7 @@ export function GlassCatalog() {
                   <ItemDescription>12 active, 3 paused</ItemDescription>
                 </ItemContent>
               </Item>
-              <ItemSeparator class="mx-4" />
+              <Separator class="mx-4" />
               <Item>
                 <ItemMedia>
                   <SectionIcon icon="lucide:zap" size="sm" />

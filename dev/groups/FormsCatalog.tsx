@@ -3,24 +3,19 @@ import type { ExtendedJSONSchema } from "../../src/solid";
 import {
   Checkbox,
   Field,
-  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
   FieldLegend,
-  FieldSeparator,
   FieldSet,
   FieldSubGroup,
   FieldTitle,
-  HeroAction,
   Input,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-  InputGroupText,
-  InputGroupTextarea,
   InputOTP,
   InputOTPGroup,
   InputOTPSeparator,
@@ -143,12 +138,11 @@ export function FormsCatalog() {
               <Input id="fld-name" placeholder="Ada Lovelace" />
               <FieldDescription>Shown on your public profile.</FieldDescription>
             </Field>
-            <FieldSeparator>then</FieldSeparator>
             <Field orientation="horizontal">
-              <FieldContent>
+              <div data-slot="field-content" class="flex flex-1 flex-col gap-1.5 leading-snug">
                 <FieldTitle>Notifications</FieldTitle>
                 <FieldDescription>Email me about account activity.</FieldDescription>
-              </FieldContent>
+              </div>
               <Switch
                 aria-label="Notifications"
                 checked={fieldSwitch()}
@@ -191,19 +185,9 @@ export function FormsCatalog() {
           </InputGroup>
           <InputGroup>
             <InputGroupAddon>
-              <InputGroupText>https://</InputGroupText>
+              <span class="text-muted-foreground text-sm">https://</span>
             </InputGroupAddon>
             <InputGroupInput placeholder="glasshome.app" />
-          </InputGroup>
-          <InputGroup>
-            <InputGroupTextarea placeholder="Leave a note…" />
-            <InputGroupAddon align="block-end">
-              <InputGroupText>0 / 280</InputGroupText>
-              <InputGroupButton class="ml-auto">
-                Send
-                <Icon icon="lucide:arrow-right" width={16} height={16} />
-              </InputGroupButton>
-            </InputGroupAddon>
           </InputGroup>
         </Axis>
       </Specimen>
@@ -275,27 +259,6 @@ export function FormsCatalog() {
             disabled
           />
         </OptionCardGroup>
-      </Specimen>
-
-      <Specimen name="HeroAction" span={2}>
-        <Axis of="recommended">
-          <HeroAction
-            icon="simple-icons:homeassistant"
-            title="Home Assistant"
-            description="Sign in once. We never store your password."
-            accentVar="oklch(0.75 0.13 226)"
-            recommended
-            recommendedHint="Works best when you're home"
-            onClick={() => {}}
-          />
-          <HeroAction
-            icon="mdi:play-circle"
-            title="Demo mode"
-            description="Sample devices, no setup needed."
-            accentVar="var(--primary)"
-            onClick={() => {}}
-          />
-        </Axis>
       </Specimen>
 
       <Specimen name="Switch" state={switchOn() ? "on" : "off"}>

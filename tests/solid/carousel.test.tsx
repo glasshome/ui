@@ -5,13 +5,7 @@ import { userEvent } from "vitest/browser";
 
 import { carouselItem, carouselTrack } from "../../src/lib/carousel-classes.js";
 import { press } from "../press.js";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselDots,
-  CarouselItem,
-  CarouselNext,
-} from "../../src/solid/carousel.js";
+import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "../../src/solid/carousel.js";
 import { useFakeTime } from "../../src/testing/index.js";
 
 describe("carousel class recipes", () => {
@@ -107,7 +101,6 @@ const threeSlides = (props: () => { autoplay?: number; loop?: boolean }) => (
       <CarouselItem>c</CarouselItem>
     </CarouselContent>
     <CarouselDots />
-    <CarouselNext />
   </Carousel>
 );
 
@@ -162,11 +155,12 @@ describe("autoplay is reactive", () => {
 });
 
 describe("loop and keyboard", () => {
-  it("wraps next from the last slide to the first when it loops", async () => {
+  it("wraps ArrowRight from the last slide to the first when it loops", async () => {
     render(() => threeSlides(() => ({ loop: true })));
     await press(dots()[2] as HTMLElement);
     await expect.poll(current).toBe(2);
-    await press(screen.getByRole("button", { name: /next/i }));
+    dots()[2]?.focus();
+    await userEvent.keyboard("{ArrowRight}");
     await expect.poll(current).toBe(0);
   });
 
@@ -174,9 +168,9 @@ describe("loop and keyboard", () => {
     render(() => threeSlides(() => ({})));
     await press(dots()[2] as HTMLElement);
     await expect.poll(current).toBe(2);
-    expect((screen.getByRole("button", { name: /next/i }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    dots()[2]?.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(current()).toBe(2);
   });
 
   it("moves with ArrowRight and ArrowLeft", async () => {

@@ -36,8 +36,6 @@ const catalog = {
       arg: "index",
     },
   ],
-  "ui.carousel.next": ["Next slide"],
-  "ui.carousel.previous": ["Previous slide"],
   "ui.carousel.role": ["carousel"],
   "ui.carousel.slide-role": ["slide"],
   "ui.chart.no-data": ["No data"],
@@ -442,20 +440,6 @@ const catalog = {
   "ui.password-input.hide": ["Hide password"],
   "ui.password-input.show": ["Show password"],
   "ui.picker-trigger.clear": ["Clear selection"],
-  "ui.row-actions.delete": ["Delete"],
-  "ui.row-actions.delete-named": [
-    "Delete ",
-    {
-      arg: "name",
-    },
-  ],
-  "ui.row-actions.edit": ["Edit"],
-  "ui.row-actions.edit-named": [
-    "Edit ",
-    {
-      arg: "name",
-    },
-  ],
   "ui.schema-form.add-item": ["Add item"],
   "ui.schema-form.disabled": ["Disabled"],
   "ui.schema-form.enabled": ["Enabled"],
@@ -501,8 +485,6 @@ const catalog = {
   ],
   "ui.schema-form.string-list-placeholder": ["Type and press Enter to add"],
   "ui.schema-form.unknown": ["This setting needs a newer dashboard version to be edited here."],
-  "ui.scope-indicator.org": ["org"],
-  "ui.scope-indicator.personal": ["personal"],
   "ui.settings-row.add": ["Add"],
   "ui.source-marks.built-in": ["Built in"],
   "ui.spinner.label": ["Loading"],

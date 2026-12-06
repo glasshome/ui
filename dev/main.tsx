@@ -9,7 +9,6 @@ import { cn } from "../src/lib/utils.js";
 import {
   Button,
   Card,
-  CardTitle,
   Dock,
   Empty,
   EmptyDescription,
@@ -50,7 +49,7 @@ function AreaIndex() {
             class="gap-5 py-8"
           >
             <Icon icon={area.icon} width="32" height="32" class="text-primary" />
-            <CardTitle class="text-lg">{area.title}</CardTitle>
+            <div class="text-lg leading-none font-semibold">{area.title}</div>
           </Card>
         )}
       </For>

@@ -16,38 +16,13 @@ export {
   AlertDialogHead,
 } from "./alert-dialog.js";
 export { AreaPicker } from "./area-picker.js";
-export { AspectRatio } from "./aspect-ratio.js";
 export { Avatar, AvatarFallback, AvatarImage } from "./avatar.js";
 export { Badge, TierBadge } from "./badge.js";
-export {
-  Breadcrumb,
-  BreadcrumbEllipsis,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "./breadcrumb.js";
 export { Button, ButtonWell } from "./button.js";
-export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "./button-group.js";
-export {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "./card.js";
+export { ButtonGroup } from "./button-group.js";
+export { Card } from "./card.js";
 // Wave 5: React-Library Alternatives - Complex
-export {
-  Carousel,
-  CarouselContent,
-  CarouselDots,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "./carousel.js";
+export { Carousel, CarouselContent, CarouselDots, CarouselItem } from "./carousel.js";
 export {
   AreaChart,
   BarList,
@@ -63,18 +38,9 @@ export { ColorSlider } from "./color-slider.js";
 export { ColorWheel } from "./color-wheel.js";
 export {
   ContextMenu,
-  ContextMenuCheckboxItem,
   ContextMenuContent,
-  ContextMenuGroup,
   ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "./context-menu.js";
 export { CopyButton } from "./copy-button.js";
@@ -109,7 +75,6 @@ export {
   DialogFooter,
   DialogHead,
 } from "./dialog.js";
-export { useDialogDormant } from "../lib/behavior/modal-root.js";
 export { useRequired } from "../lib/context.js";
 export { Layer, type LayerProps } from "../lib/behavior/layer.js";
 export { ConfirmDialog, type ConfirmDialogProps } from "./confirm-dialog.js";
@@ -125,7 +90,6 @@ export {
 } from "./docked-panel.js";
 export {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -133,10 +97,6 @@ export {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./dropdown-menu.js";
 export {
@@ -161,45 +121,32 @@ export {
 export { EntitySelector } from "./entity-selector.js";
 export {
   Field,
-  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
   FieldLegend,
-  FieldSeparator,
   FieldSet,
   FieldSubGroup,
   FieldTitle,
 } from "./field.js";
-export { HeroAction } from "./hero-action.js";
 export { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card.js";
 // One door for icons: an inline <svg> fed by the host's icon source.
 export { Icon, type IconData, type IconProps, type IconSource, provideIcons } from "./icon.js";
 export { IconPicker, type IconPickerProps } from "./icon-picker.js";
 export { Input } from "./input.js";
-export {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  InputGroupText,
-  InputGroupTextarea,
-} from "./input-group.js";
+export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group.js";
 export { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "./input-otp.js";
 export {
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
-  ItemFooter,
   ItemGroup,
-  ItemHeader,
   ItemMedia,
-  ItemSeparator,
   ItemTitle,
 } from "./item.js";
-export { Kbd, KbdGroup } from "./kbd.js";
+export { Kbd } from "./kbd.js";
 export { Label } from "./label.js";
 export {
   LocaleProvider,
@@ -247,21 +194,18 @@ export { PageHeader } from "./page-header.js";
 export {
   Pagination,
   PaginationContent,
-  PaginationEllipsis,
   PaginationItem,
-  PaginationLink,
   PaginationNext,
   PaginationPrevious,
 } from "./pagination.js";
 export { PasswordInput } from "./password-input.js";
 export { PickerSearch, type PickerSearchProps } from "./picker-search.js";
 export { PickerTrigger, type PickerTriggerProps } from "./picker-trigger.js";
-export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./popover.js";
+export { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 export { PortalMountContext } from "./portal-mount.js";
 export { PreviewTile, PreviewTileAction, PreviewTileGroup } from "./preview-tile.js";
 export { Progress } from "./progress.js";
 export { RadioGroup, RadioGroupItem } from "./radio-group.js";
-export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "./resizable.js";
 // Wave 6: Compound Components
 export {
   ResponsiveDialog,
@@ -272,7 +216,6 @@ export {
   ResponsiveDialogHead,
 } from "./responsive-dialog.js";
 export { type ExtendedJSONSchema, SchemaForm } from "./schema-form.js";
-export { ScopeIndicator } from "./scope-indicator.js";
 export { ScrollArea } from "./scroll-area.js";
 export {
   FactRow,
@@ -283,7 +226,6 @@ export {
   SectionIcon,
   SectionMeta,
   SectionRow,
-  SectionRowSkeleton,
   SectionRowSkeletons,
   SectionTitle,
 } from "./section-card.js";
@@ -292,24 +234,11 @@ export { Select, type SelectOption, type SelectProps } from "./select.js";
 export { Separator } from "./separator.js";
 export {
   LabeledField,
-  LabeledIconPicker,
   LabeledInput,
-  RowActions,
   SectionAddButton,
   SectionEmpty,
   SwitchRow,
 } from "./settings-row.js";
-export {
-  Sheet,
-  SheetBody,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "./sheet.js";
 export { Skeleton } from "./skeleton.js";
 export { SlotButton, type SlotButtonProps } from "./slot-button.js";
 export { Slider } from "./slider.js";
@@ -339,7 +268,6 @@ export { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
 export { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.js";
 export { FollowTooltip, type FollowPoint, type FollowTooltipProps } from "./follow-tooltip.js";
 export { trusted } from "./icon-nodes.js";
-export { WidgetCard } from "./widget-card.js";
 export { WidgetIdentity, WidgetMeta, type WidgetSummary, widgetHref } from "./widget-identity.js";
 export { SourceMarks } from "./source-marks.js";
 export { WidgetTrustBadge } from "./widget-trust-badge.js";

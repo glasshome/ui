@@ -5,7 +5,6 @@ import { cn } from "../lib/utils.js";
 import { Badge } from "./badge.js";
 import { Icon } from "./icon.js";
 import { useUiFormat, useUiText } from "./locale.js";
-import { ScopeIndicator } from "./scope-indicator.js";
 import { SectionIcon, SectionHeading } from "./section-card.js";
 import { WidgetTrustBadge } from "./widget-trust-badge.js";
 
@@ -62,8 +61,6 @@ type WidgetIdentityProps = {
   iconTone?: string;
   /** Append `v{latestVersion}` next to the name. Default true. */
   showVersionInline?: boolean;
-  /** Show the (personal/org) scope pill after the @scope/name line. */
-  showScopeIndicator?: boolean;
   class?: string;
 };
 
@@ -100,12 +97,6 @@ export function WidgetIdentity(_props: WidgetIdentityProps) {
           <span class="text-muted-foreground truncate font-mono text-xs">
             @{props.widget.scope}/{props.widget.name}
           </span>
-          <Show when={props.showScopeIndicator}>
-            <ScopeIndicator
-              scope={props.widget.scope}
-              type={props.widget.ownerType ?? "personal"}
-            />
-          </Show>
         </div>
       </div>
     </div>

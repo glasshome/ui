@@ -10,7 +10,6 @@ import { LayoutCatalog } from "./groups/LayoutCatalog";
 import { NavCatalog } from "./groups/NavCatalog";
 import { OverlaysCatalog } from "./groups/OverlaysCatalog";
 import { PickersCatalog } from "./groups/PickersCatalog";
-import { WidgetCardCatalog } from "./groups/WidgetCardCatalog";
 
 /* The components area (`#/components/all`) and the shoot-everything route
  * (`#/all`). Each group is wrapped in an ErrorBoundary so one component that
@@ -36,7 +35,6 @@ const GROUPS: Array<[string, Component]> = [
   ["Actions", ActionsCatalog],
   ["Forms", FormsCatalog],
   ["Data", DataCatalog],
-  ["Widget card", WidgetCardCatalog],
   ["Feedback", FeedbackCatalog],
   ["Navigation", NavCatalog],
   ["Overlays", OverlaysCatalog],

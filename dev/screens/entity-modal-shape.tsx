@@ -21,7 +21,6 @@ import {
   EmptyTitle,
   type EntityViewLike,
   Field,
-  FieldContent,
   FieldDescription,
   FieldGroup,
   FieldLabel,
@@ -127,12 +126,12 @@ export function ModalForm(props: {
             </Field>
 
             <Field orientation="horizontal">
-              <FieldContent>
+              <div data-slot="field-content" class="flex flex-1 flex-col gap-1.5 leading-snug">
                 <FieldTitle>Show on the dashboard</FieldTitle>
                 <FieldDescription>
                   Off keeps it working, and takes its tile off the home screen.
                 </FieldDescription>
-              </FieldContent>
+              </div>
               <Switch
                 aria-label="Show on the dashboard"
                 checked={onDashboard()}
@@ -142,9 +141,9 @@ export function ModalForm(props: {
 
             <FieldSubGroup>
               <Field orientation="horizontal">
-                <FieldContent>
+                <div data-slot="field-content" class="flex flex-1 flex-col gap-1.5 leading-snug">
                   <FieldTitle>Count it in the room summary</FieldTitle>
-                </FieldContent>
+                </div>
                 <Switch aria-label="Count it in the room summary" defaultChecked />
               </Field>
             </FieldSubGroup>

@@ -3,13 +3,10 @@ import { SelectionHighlight, SelectionScope } from "../../src/solid/selection.js
 import {
   Button,
   ButtonGroup,
-  ButtonGroupSeparator,
-  ButtonGroupText,
   ButtonWell,
   CopyButton,
   Dock,
   Kbd,
-  KbdGroup,
   Toggle,
   ToggleGroup,
   ToggleGroupItem,
@@ -56,12 +53,7 @@ export function ActionsCatalog() {
         <ButtonGroup>
           <Button variant="outline">Copy</Button>
           <Button variant="outline">Paste</Button>
-          <ButtonGroupSeparator />
           <Button variant="outline">Cut</Button>
-        </ButtonGroup>
-        <ButtonGroup>
-          <ButtonGroupText>https://</ButtonGroupText>
-          <Button variant="outline">glasshome.app</Button>
         </ButtonGroup>
       </Specimen>
 
@@ -116,15 +108,8 @@ export function ActionsCatalog() {
 
       <Specimen name="Kbd">
         <Kbd>Esc</Kbd>
-        <KbdGroup>
-          <Kbd>⌘</Kbd>
-          <Kbd>K</Kbd>
-        </KbdGroup>
-        <KbdGroup>
-          <Kbd>Ctrl</Kbd>
-          <Kbd>⇧</Kbd>
-          <Kbd>P</Kbd>
-        </KbdGroup>
+        <Kbd>⌘ K</Kbd>
+        <Kbd>Ctrl ⇧ P</Kbd>
       </Specimen>
 
       <Specimen name="Dock" state={dock()} span={2}>

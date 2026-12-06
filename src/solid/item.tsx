@@ -4,7 +4,6 @@ import { type ComponentProps, type ValidComponent } from "@solidjs/web";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
 import { ICON_PILL } from "../lib/pill-classes.js";
 import { cn } from "../lib/utils.js";
-import { Separator } from "./separator.js";
 
 const ItemGroup: Component<ComponentProps<"ul">> = (props) => {
   const rest = omit(props, "class");
@@ -12,18 +11,6 @@ const ItemGroup: Component<ComponentProps<"ul">> = (props) => {
     <ul
       data-slot="item-group"
       class={cn("group/item-group flex flex-col", props.class)}
-      {...rest}
-    />
-  );
-};
-
-const ItemSeparator: Component<ComponentProps<typeof Separator>> = (props) => {
-  const rest = omit(props, "class");
-  return (
-    <Separator
-      data-slot="item-separator"
-      orientation="horizontal"
-      class={cn("my-0", props.class)}
       {...rest}
     />
   );
@@ -147,37 +134,4 @@ const ItemActions: Component<ComponentProps<"div">> = (props) => {
   );
 };
 
-const ItemHeader: Component<ComponentProps<"div">> = (props) => {
-  const rest = omit(props, "class");
-  return (
-    <div
-      data-slot="item-header"
-      class={cn("flex basis-full items-center justify-between gap-2", props.class)}
-      {...rest}
-    />
-  );
-};
-
-const ItemFooter: Component<ComponentProps<"div">> = (props) => {
-  const rest = omit(props, "class");
-  return (
-    <div
-      data-slot="item-footer"
-      class={cn("flex basis-full items-center justify-between gap-2", props.class)}
-      {...rest}
-    />
-  );
-};
-
-export {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemFooter,
-  ItemGroup,
-  ItemHeader,
-  ItemMedia,
-  ItemSeparator,
-  ItemTitle,
-};
+export { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle };

@@ -23,7 +23,6 @@ import {
   Icon,
   ListRow,
   PageHeader,
-  RowActions,
   SectionCard,
   SectionIcon,
   SectionMeta,
@@ -203,9 +202,6 @@ function HouseholdCard() {
                 <Show when={index() === 0}>
                   <Badge>Owner</Badge>
                 </Show>
-              }
-              actions={
-                <RowActions onEdit={() => {}} onDelete={() => {}} showDelete={index() > 0} />
               }
             />
           )}

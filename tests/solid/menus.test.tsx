@@ -1,10 +1,9 @@
 /* DropdownMenu and ContextMenu share one menu block, so their Content,
- * Item, Sub* and Checkbox/Radio parts are built once in menu-parts.tsx.
+ * Item and Radio parts are built once in menu-parts.tsx.
  * These tests pin the shared surface (FLOATING_PANEL classes, one selection
  * scope per content) and the destructive tone (no `!`, tone flows through
  * --selection-tone instead of a variant color axis). */
 import { cleanup, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { press } from "../press.js";
 
@@ -18,12 +17,10 @@ import {
 } from "../../src/solid/context-menu.js";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "../../src/solid/dropdown-menu.js";
 
@@ -87,57 +84,6 @@ describe("DropdownMenuContent", () => {
         /^(none|presentation)$/,
       );
     }
-  });
-
-  it("gives DropdownMenuSub a SubContent that wraps its items in a selection scope", async () => {
-    const { container } = render(() => (
-      <DropdownMenu>
-        <DropdownMenuTrigger as={Button}>Open</DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem>Nested</DropdownMenuItem>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    ));
-
-    await press(container.querySelector("button") as HTMLElement);
-    const subTrigger = document.querySelector<HTMLElement>(
-      '[data-slot="dropdown-menu-sub-trigger"]',
-    );
-    if (!subTrigger) throw new Error("no sub trigger rendered");
-    await press(subTrigger);
-
-    const subContent = document.querySelector('[data-slot="dropdown-menu-sub-content"]');
-    expectFloatingPanel(subContent);
-    const indicator = selectionScopeOf(subContent);
-    expect(indicator).not.toBeNull();
-    expect(indicator?.querySelector('[data-slot="dropdown-menu-item"]')?.textContent).toBe(
-      "Nested",
-    );
-  });
-
-  it("renders a checkbox item with a data-slot and a toggleable indicator", async () => {
-    const [checked, setChecked] = createSignal(false);
-    const { container } = render(() => (
-      <DropdownMenu>
-        <DropdownMenuTrigger as={Button}>Open</DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuCheckboxItem checked={checked()} onChange={setChecked}>
-            Show archived
-          </DropdownMenuCheckboxItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    ));
-
-    await press(container.querySelector("button") as HTMLElement);
-    const item = document.querySelector<HTMLElement>('[data-slot="dropdown-menu-checkbox-item"]');
-    if (!item) throw new Error("no checkbox item rendered");
-    await press(item);
-    expect(checked()).toBe(true);
   });
 });
 
@@ -213,25 +159,24 @@ describe("ContextMenuContent", () => {
     expect(tokens).not.toContain("[&_svg:not([class*='text-'])]:text-muted-foreground");
   });
 
-  it("gives every row its own highlight, checkbox and radio rows included", async () => {
+  it("gives every row its own highlight, radio rows included", async () => {
     const { container } = render(() => (
       <DropdownMenu>
         <DropdownMenuTrigger as={Button}>Open</DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem>One</DropdownMenuItem>
-          <DropdownMenuCheckboxItem checked={false}>Two</DropdownMenuCheckboxItem>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
-          </DropdownMenuSub>
+          <DropdownMenuRadioGroup value="a">
+            <DropdownMenuRadioItem value="a">Two</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
     ));
     await press(container.querySelector("button") as HTMLElement);
 
     const rows = document.querySelectorAll<HTMLElement>(
-      '[data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-sub-trigger"]',
+      '[data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-radio-item"]',
     );
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(2);
     for (const row of rows) {
       expect(row.firstElementChild?.getAttribute("data-on")).toBe("highlighted");
     }

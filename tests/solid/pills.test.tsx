@@ -14,7 +14,6 @@ import { Dock } from "../../src/solid/dock.js";
 import { ItemMedia } from "../../src/solid/item.js";
 import { Kbd } from "../../src/solid/kbd.js";
 import { Progress } from "../../src/solid/progress.js";
-import { ScopeIndicator } from "../../src/solid/scope-indicator.js";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../src/solid/tooltip.js";
 
 afterEach(() => {
@@ -47,14 +46,6 @@ describe("one tinted material", () => {
     expectChipMaterial(pill);
     expect(pill.className).toContain("tabular-nums");
     expect(pill.getAttribute("style")).toContain("var(--muted-foreground)");
-  });
-
-  it("ScopeIndicator is a mono Badge", () => {
-    const { container } = render(() => <ScopeIndicator scope="ihsen" type="personal" />);
-    const pill = slot(container, "badge");
-    expectChipMaterial(pill);
-    expect(pill.className).toContain("font-mono");
-    expect(pill.textContent).toContain("@ihsen");
   });
 
   it("ItemMedia takes the icon well from a media prop", () => {

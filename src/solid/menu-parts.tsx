@@ -30,7 +30,7 @@ import {
 import { FLOATING_PANEL } from "../lib/overlay-classes.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
-import { createMenuLevel, MenuLevelProvider, useMenuLevel } from "./menu-level.js";
+import { useMenuLevel } from "./menu-level.js";
 import { usePortalMount } from "./portal-mount.js";
 import { SelectionHighlight, SelectionScope } from "./selection.js";
 import { forwardRef } from "../lib/behavior/solid.js";
@@ -117,28 +117,6 @@ export const MenuContentPart: Component<MenuContentPartProps> = (props) => {
       <Panel />
     </Layer>
   );
-};
-
-export interface MenuSubProps {
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  gutter?: number;
-  children?: JSX.Element;
-}
-
-export const MenuSub: Component<MenuSubProps> = (props) => {
-  const parent = useMenuLevel();
-  const [open, setOpen] = createControllableSignal<boolean>({
-    value: () => props.open,
-    defaultValue: () => props.defaultOpen ?? false,
-    onChange: (next) => props.onOpenChange?.(next),
-  });
-  const level = createMenuLevel(
-    { open, onOpenChange: setOpen, offset: () => props.gutter ?? 0 },
-    parent,
-  );
-  return <MenuLevelProvider value={level}>{props.children}</MenuLevelProvider>;
 };
 
 type ToneProps = {
@@ -485,74 +463,6 @@ export const MenuSeparatorPart: Component<MenuSeparatorProps> = (props) => {
     />
   );
 };
-
-type SubTriggerOwnProps = Omit<RowOwnProps, "closeOnSelect" | "onSelect"> & { inset?: boolean };
-
-export type MenuSubTriggerProps<T extends ValidComponent = "div"> = MenuRowProps<
-  T,
-  SubTriggerOwnProps
->;
-
-export function MenuSubTriggerPart(
-  props: MenuSubTriggerProps<ValidComponent> & { slotName: string },
-) {
-  const rest = omit(props as RowInput, "children");
-  return (
-    <MenuRow kind="sub" {...rest}>
-      {props.children}
-      <Icon icon="lucide:chevron-right" width={16} height={16} class="ml-auto" />
-    </MenuRow>
-  );
-}
-
-export const MenuSubContentPart: Component<MenuContentProps & { slotName: string }> = (props) => (
-  <MenuContentPart exitMs={0} {...props} />
-);
-
-type CheckboxOwnProps = Omit<RowOwnProps, "closeOnSelect"> & {
-  closeOnSelect?: boolean;
-  checked?: boolean;
-  defaultChecked?: boolean;
-  onChange?: (checked: boolean) => void;
-  indeterminate?: boolean;
-};
-
-export type MenuCheckboxItemProps<T extends ValidComponent = "div"> = MenuRowProps<
-  T,
-  CheckboxOwnProps
->;
-
-export function MenuCheckboxItemPart(
-  props: MenuCheckboxItemProps<ValidComponent> & { slotName: string },
-) {
-  const rest = omit(
-    props as RowInput & CheckboxOwnProps,
-    "children",
-    "checked",
-    "defaultChecked",
-    "onChange",
-  );
-  const [checked, setChecked] = createControllableSignal<boolean>({
-    value: () => props.checked,
-    defaultValue: () => props.defaultChecked ?? false,
-    onChange: (next) => props.onChange?.(next),
-  });
-  return (
-    <MenuRow
-      kind="checkbox"
-      {...rest}
-      checked={checked()}
-      choose={() => setChecked(!untrack(checked))}
-    >
-      <span class="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
-        <MenuItemIndicator>
-          <Icon icon="lucide:check" width={16} height={16} class="size-4" />
-        </MenuItemIndicator>
-      </span>
-      {props.children}
-    </MenuRow>
-  );
-}
 
 type RadioOwnProps = Omit<RowOwnProps, "closeOnSelect"> & {
   closeOnSelect?: boolean;

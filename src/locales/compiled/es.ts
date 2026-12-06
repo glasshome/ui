@@ -36,8 +36,6 @@ const catalog: CompiledCatalog = {
       arg: "index",
     },
   ],
-  "ui.carousel.next": ["Diapositiva siguiente"],
-  "ui.carousel.previous": ["Diapositiva anterior"],
   "ui.carousel.role": ["carrusel"],
   "ui.carousel.slide-role": ["diapositiva"],
   "ui.chart.no-data": ["Sin datos"],
@@ -447,20 +445,6 @@ const catalog: CompiledCatalog = {
   "ui.password-input.hide": ["Ocultar contraseña"],
   "ui.password-input.show": ["Mostrar contraseña"],
   "ui.picker-trigger.clear": ["Borrar selección"],
-  "ui.row-actions.delete": ["Eliminar"],
-  "ui.row-actions.delete-named": [
-    "Eliminar ",
-    {
-      arg: "name",
-    },
-  ],
-  "ui.row-actions.edit": ["Editar"],
-  "ui.row-actions.edit-named": [
-    "Editar ",
-    {
-      arg: "name",
-    },
-  ],
   "ui.schema-form.add-item": ["Añadir elemento"],
   "ui.schema-form.disabled": ["Desactivado"],
   "ui.schema-form.enabled": ["Activado"],
@@ -508,8 +492,6 @@ const catalog: CompiledCatalog = {
   "ui.schema-form.unknown": [
     "Este ajuste necesita una versión más reciente del panel para editarse aquí.",
   ],
-  "ui.scope-indicator.org": ["org"],
-  "ui.scope-indicator.personal": ["personal"],
   "ui.settings-row.add": ["Añadir"],
   "ui.source-marks.built-in": ["Integrado"],
   "ui.spinner.label": ["Cargando"],

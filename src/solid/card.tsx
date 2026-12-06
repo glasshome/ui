@@ -2,16 +2,10 @@ import { type Component, Show, omit } from "solid-js";
 import { type ComponentProps, type ValidComponent } from "@solidjs/web";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
 import {
-  CARD_ACTION_CLASS,
-  CARD_CONTENT_CLASS,
-  CARD_DESCRIPTION_CLASS,
-  CARD_FOOTER_CLASS,
-  CARD_HEADER_CLASS,
   CARD_INTERACTIVE,
   CARD_PADDING,
   CARD_SURFACE,
   CARD_SURFACE_OPAQUE,
-  CARD_TITLE_CLASS,
   type CardPadding,
 } from "../lib/card-classes.js";
 import { cn } from "../lib/utils.js";
@@ -64,36 +58,4 @@ const Card: Component<CardProps> = (props) => {
   );
 };
 
-const CardHeader: Component<ComponentProps<"div">> = (props) => {
-  const others = omit(props, "class");
-  return <div data-slot="card-header" class={cn(CARD_HEADER_CLASS, props.class)} {...others} />;
-};
-
-const CardTitle: Component<ComponentProps<"div">> = (props) => {
-  const others = omit(props, "class");
-  return <div data-slot="card-title" class={cn(CARD_TITLE_CLASS, props.class)} {...others} />;
-};
-
-const CardDescription: Component<ComponentProps<"div">> = (props) => {
-  const others = omit(props, "class");
-  return (
-    <div data-slot="card-description" class={cn(CARD_DESCRIPTION_CLASS, props.class)} {...others} />
-  );
-};
-
-const CardAction: Component<ComponentProps<"div">> = (props) => {
-  const others = omit(props, "class");
-  return <div data-slot="card-action" class={cn(CARD_ACTION_CLASS, props.class)} {...others} />;
-};
-
-const CardContent: Component<ComponentProps<"div">> = (props) => {
-  const others = omit(props, "class");
-  return <div data-slot="card-content" class={cn(CARD_CONTENT_CLASS, props.class)} {...others} />;
-};
-
-const CardFooter: Component<ComponentProps<"div">> = (props) => {
-  const others = omit(props, "class");
-  return <div data-slot="card-footer" class={cn(CARD_FOOTER_CLASS, props.class)} {...others} />;
-};
-
-export { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };
+export { Card };

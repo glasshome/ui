@@ -89,28 +89,4 @@ const PaginationNext: Component<PaginationLinkProps> = (props) => {
   );
 };
 
-const PaginationEllipsis: Component<ComponentProps<"span">> = (props) => {
-  const rest = omit(props, "class");
-  const text = useUiText();
-  return (
-    <span
-      aria-hidden="true"
-      data-slot="pagination-ellipsis"
-      class={cn("flex size-9 items-center justify-center", props.class)}
-      {...rest}
-    >
-      <Icon icon="lucide:ellipsis" width={16} height={16} class="size-4" />
-      <span class="sr-only">{text("ui.pagination.more")}</span>
-    </span>
-  );
-};
-
-export {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-};
+export { Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious };

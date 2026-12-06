@@ -14,7 +14,6 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "../../src/solid/popover.js";
 import { PortalMountContext } from "../../src/solid/portal-mount.js";
 import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
-import { Sheet, SheetContent, SheetTitle } from "../../src/solid/sheet.js";
 import { openClosedRoot, settle } from "../harness/mount";
 
 afterEach(() => {
@@ -96,14 +95,6 @@ const alone: Record<string, () => JSX.Element> = {
       </DialogContent>
     </Dialog>
   ),
-  sheet: () => (
-    <Sheet open>
-      <SheetContent>
-        <SheetTitle>Details</SheetTitle>
-        <Button>Save</Button>
-      </SheetContent>
-    </Sheet>
-  ),
   alertDialog: () => (
     <AlertDialog open>
       <AlertDialogContent>
@@ -181,19 +172,6 @@ const stacked: Record<string, (inner: () => boolean) => JSX.Element> = {
         </DropdownMenu>
       </DialogContent>
     </Dialog>
-  ),
-  "sheet over an alert dialog": (inner) => (
-    <Sheet open>
-      <SheetContent>
-        <SheetTitle>Details</SheetTitle>
-        <AlertDialog open={inner()}>
-          <AlertDialogContent>
-            <AlertDialogHead icon="mdi:cog" title="Sure?" line="This cannot be undone." />
-            <Button>Yes</Button>
-          </AlertDialogContent>
-        </AlertDialog>
-      </SheetContent>
-    </Sheet>
   ),
   "dialog handing off to a dialog": (inner) => {
     const [which, setWhich] = createSignal<"a" | "b" | null>("a");

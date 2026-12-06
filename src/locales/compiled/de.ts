@@ -37,8 +37,6 @@ const catalog: CompiledCatalog = {
     },
     " wechseln",
   ],
-  "ui.carousel.next": ["Nächste Folie"],
-  "ui.carousel.previous": ["Vorherige Folie"],
   "ui.carousel.role": ["Karussell"],
   "ui.carousel.slide-role": ["Folie"],
   "ui.chart.no-data": ["Keine Daten"],
@@ -447,20 +445,6 @@ const catalog: CompiledCatalog = {
   "ui.password-input.hide": ["Passwort verbergen"],
   "ui.password-input.show": ["Passwort anzeigen"],
   "ui.picker-trigger.clear": ["Auswahl löschen"],
-  "ui.row-actions.delete": ["Löschen"],
-  "ui.row-actions.delete-named": [
-    {
-      arg: "name",
-    },
-    " löschen",
-  ],
-  "ui.row-actions.edit": ["Bearbeiten"],
-  "ui.row-actions.edit-named": [
-    {
-      arg: "name",
-    },
-    " bearbeiten",
-  ],
   "ui.schema-form.add-item": ["Eintrag hinzufügen"],
   "ui.schema-form.disabled": ["Deaktiviert"],
   "ui.schema-form.enabled": ["Aktiviert"],
@@ -508,8 +492,6 @@ const catalog: CompiledCatalog = {
   "ui.schema-form.unknown": [
     "Diese Einstellung erfordert eine neuere Dashboard-Version, um hier bearbeitet zu werden.",
   ],
-  "ui.scope-indicator.org": ["Organisation"],
-  "ui.scope-indicator.personal": ["persönlich"],
   "ui.settings-row.add": ["Hinzufügen"],
   "ui.source-marks.built-in": ["Integriert"],
   "ui.spinner.label": ["Wird geladen"],

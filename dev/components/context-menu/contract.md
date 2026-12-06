@@ -12,6 +12,5 @@ Each line is one browser test in `tests/contracts/context-menu.contract.test.tsx
 | CM6 | a second secondary press elsewhere on the area while open | the menu moves to the new point; one `menu` remains |
 | CM7 | a press outside the area and the menu | the menu closes |
 | CM8 | the trigger is `disabled`; a consumer's `onContextMenu` calls `preventDefault` | no `menu` opens, and in the disabled case the browser's own `contextmenu` is left alone |
-| CM9 | More is pressed, then Rename | a second `menu` named "More" opens; choosing Rename closes both |
 | CM10 | open inside a dialog; Escape | Escape closes the menu alone and the dialog stays open |
 | CM11 | area inside a closed shadow root | the menu opens at the pointer in the same root and an item chooses |

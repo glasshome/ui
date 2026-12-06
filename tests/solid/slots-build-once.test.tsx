@@ -89,7 +89,6 @@ const inside =
 
 const inDialog = inside(ui.Dialog as never, { open: true });
 const inAlertDialog = inside(ui.AlertDialog as never, { open: true });
-const inSheet = inside(ui.Sheet as never, { open: true });
 const inResponsive = inside(ui.ResponsiveDialog as never, { open: true });
 const inPopover = inside(ui.Popover as never, { open: true });
 const inHoverCard = inside(ui.HoverCard as never, { open: true });
@@ -131,20 +130,12 @@ const inDropdownRadio = (child: () => JSX.Element) =>
   inDropdownContent(() => (
     <ui.DropdownMenuRadioGroup value="a">{child()}</ui.DropdownMenuRadioGroup>
   ));
-const inDropdownSub = (child: () => JSX.Element) =>
-  inDropdownContent(() => <ui.DropdownMenuSub open>{child()}</ui.DropdownMenuSub>);
 const inContextMenu = inside(ui.ContextMenu as never);
 const inContextContent = (child: () => JSX.Element) => (
   <ui.ContextMenu>
     <ui.ContextMenuContent>{child()}</ui.ContextMenuContent>
   </ui.ContextMenu>
 );
-const inContextGroup = (child: () => JSX.Element) =>
-  inContextContent(() => <ui.ContextMenuGroup>{child()}</ui.ContextMenuGroup>);
-const inContextRadio = (child: () => JSX.Element) =>
-  inContextContent(() => <ui.ContextMenuRadioGroup value="a">{child()}</ui.ContextMenuRadioGroup>);
-const inContextSub = (child: () => JSX.Element) =>
-  inContextContent(() => <ui.ContextMenuSub>{child()}</ui.ContextMenuSub>);
 
 const head = { icon: "lucide:check", title: "Title" };
 const widget = { scope: "glasshome", name: "clock" };
@@ -177,21 +168,11 @@ const FIXTURES: Record<string, Fixture> = {
   CarouselContent: { wrap: inCarousel },
   CarouselDots: { wrap: inCarousel },
   CarouselItem: { wrap: inCarousel },
-  CarouselNext: { wrap: inCarousel },
-  CarouselPrevious: { wrap: inCarousel },
   CollapsibleContent: { wrap: inCollapsible },
   CollapsibleTrigger: { wrap: inCollapsible },
   ColorSlider: { props: { channel: "hue", defaultValue: parseColor("hsl(200, 98%, 39%)") } },
-  ContextMenuCheckboxItem: { wrap: inContextContent },
   ContextMenuContent: { wrap: inContextMenu },
-  ContextMenuGroup: { wrap: inContextContent },
   ContextMenuItem: { wrap: inContextContent },
-  ContextMenuLabel: { wrap: inContextGroup },
-  ContextMenuRadioGroup: { wrap: inContextContent },
-  ContextMenuRadioItem: { wrap: inContextRadio, props: { value: "a" } },
-  ContextMenuSub: { wrap: inContextContent },
-  ContextMenuSubContent: { wrap: inContextSub },
-  ContextMenuSubTrigger: { wrap: inContextSub },
   ContextMenuTrigger: { wrap: inContextMenu },
   DashboardPreview: { props: { columns: 12, tiles: [] } },
   DialogClose: { wrap: inDialog },
@@ -199,34 +180,20 @@ const FIXTURES: Record<string, Fixture> = {
   DialogHead: { wrap: inDialog, props: head },
   Dock: { props: { items: [] } },
   DockedPanel: { props: { open: true } },
-  DropdownMenuCheckboxItem: { wrap: inDropdownContent },
   DropdownMenuContent: { wrap: inDropdown },
   DropdownMenuGroup: { wrap: inDropdownContent },
   DropdownMenuItem: { wrap: inDropdownContent },
   DropdownMenuLabel: { wrap: inDropdownGroup },
   DropdownMenuRadioGroup: { wrap: inDropdownContent },
   DropdownMenuRadioItem: { wrap: inDropdownRadio, props: { value: "a" } },
-  DropdownMenuSub: { wrap: inDropdownContent },
-  DropdownMenuSubContent: { wrap: inDropdownSub },
-  DropdownMenuSubTrigger: { wrap: inDropdownSub },
   DropdownMenuTrigger: { wrap: inDropdown },
   EntitySelector: {
     wrap: inEntityData,
     props: { domain: "light", value: [], onChange: noop },
   },
-  HeroAction: {
-    props: {
-      icon: "lucide:play",
-      title: "t",
-      description: "d",
-      accentVar: "var(--primary)",
-      onClick: noop,
-    },
-  },
   HoverCardContent: { wrap: inHoverCard },
   HoverCardTrigger: { wrap: inHoverCard },
   IconPicker: { props: { value: "", onChange: noop } },
-  LabeledIconPicker: { props: { label: "Icon", value: "", onChange: noop } },
   MediaTile: {
     props: {
       item: { id: "a", mimeType: "image/png", width: 1, height: 1, size: 1, usedBy: 0 },
@@ -247,7 +214,6 @@ const FIXTURES: Record<string, Fixture> = {
       )),
     props: { value: "b", label: "l" },
   },
-  PopoverAnchor: { wrap: inPopover },
   PopoverContent: { wrap: inPopover },
   PopoverTrigger: { wrap: inPopover },
   PreviewTile: { wrap: inRadioGroup, props: { value: "a", label: "l" } },
@@ -264,11 +230,6 @@ const FIXTURES: Record<string, Fixture> = {
   ResponsiveDialogHead: { wrap: inResponsive, props: head },
   SchemaForm: { props: { schema: { type: "object", properties: {} }, data: {}, onChange: noop } },
   Select: { props: { options: [], value: undefined, onChange: noop } },
-  SheetClose: { wrap: inSheet },
-  SheetContent: { wrap: inSheet },
-  SheetDescription: { wrap: inSheet },
-  SheetTitle: { wrap: inSheet },
-  SheetTrigger: { wrap: inSheet },
   StackedBar: { props: { segments: [] } },
   TableFilterSelect: {
     props: { options: [], value: "", onChange: noop, label: (v: string) => v, "aria-label": "a" },
@@ -281,7 +242,6 @@ const FIXTURES: Record<string, Fixture> = {
   ToggleGroupItem: { wrap: inToggleGroup, props: { value: "a" } },
   TooltipContent: { wrap: inTooltip },
   TooltipTrigger: { wrap: inTooltip },
-  WidgetCard: { props: { widget } },
   WidgetIdentity: { props: { widget } },
   WidgetMeta: { props: { widget } },
 };
@@ -357,7 +317,7 @@ describe("slot props build once", { shuffle: false }, () => {
   // Slotless components (charts, skeletons, inputs) and parts closed in their fixture read
   // no slot; the floor keeps the harness from going quietly vacuous.
   it("reaches a slot in most components", () => {
-    // test-change-ok the floor drops with the removed dialog head parts, the Select parts, the Table parts, ImagePicker and PickerRow that left the barrel
-    expect(reached.size).toBeGreaterThanOrEqual(202);
+    // test-change-ok the floor drops with the 58 dead families and parts that left the barrel
+    expect(reached.size).toBeGreaterThanOrEqual(159);
   });
 });

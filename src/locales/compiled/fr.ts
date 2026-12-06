@@ -36,8 +36,6 @@ const catalog: CompiledCatalog = {
       arg: "index",
     },
   ],
-  "ui.carousel.next": ["Diapositive suivante"],
-  "ui.carousel.previous": ["Diapositive précédente"],
   "ui.carousel.role": ["carrousel"],
   "ui.carousel.slide-role": ["diapositive"],
   "ui.chart.no-data": ["Aucune donnée"],
@@ -448,20 +446,6 @@ const catalog: CompiledCatalog = {
   "ui.password-input.hide": ["Masquer le mot de passe"],
   "ui.password-input.show": ["Afficher le mot de passe"],
   "ui.picker-trigger.clear": ["Effacer la sélection"],
-  "ui.row-actions.delete": ["Supprimer"],
-  "ui.row-actions.delete-named": [
-    "Supprimer ",
-    {
-      arg: "name",
-    },
-  ],
-  "ui.row-actions.edit": ["Modifier"],
-  "ui.row-actions.edit-named": [
-    "Modifier ",
-    {
-      arg: "name",
-    },
-  ],
   "ui.schema-form.add-item": ["Ajouter un élément"],
   "ui.schema-form.disabled": ["Désactivé"],
   "ui.schema-form.enabled": ["Activé"],
@@ -509,8 +493,6 @@ const catalog: CompiledCatalog = {
   "ui.schema-form.unknown": [
     "Ce paramètre nécessite une version plus récente du tableau de bord pour être modifié ici.",
   ],
-  "ui.scope-indicator.org": ["org"],
-  "ui.scope-indicator.personal": ["personnel"],
   "ui.settings-row.add": ["Ajouter"],
   "ui.source-marks.built-in": ["Intégré"],
   "ui.spinner.label": ["Chargement"],

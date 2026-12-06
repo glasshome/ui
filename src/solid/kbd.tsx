@@ -17,15 +17,4 @@ const Kbd: Component<ComponentProps<"kbd">> = (props) => {
   );
 };
 
-const KbdGroup: Component<ComponentProps<"kbd">> = (props) => {
-  const rest = omit(props, "class");
-  return (
-    <kbd
-      data-slot="kbd-group"
-      class={cn("inline-flex items-center gap-1", props.class)}
-      {...rest}
-    />
-  );
-};
-
-export { Kbd, KbdGroup };
+export { Kbd };

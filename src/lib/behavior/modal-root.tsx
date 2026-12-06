@@ -9,7 +9,6 @@ import {
   omit,
   onFlush,
   untrack,
-  useContext,
   createEffect,
   merge,
 } from "solid-js";
@@ -67,11 +66,6 @@ const ModalContextValue = createContext<ModalContext | null>(null);
 export function useDialogContext(): ModalContext {
   const context = useRequired(ModalContextValue, "Dialog parts", "Dialog");
   return context;
-}
-
-/** Whether the modal around the caller is closed and kept; false outside one, so a ticker inside can pause. */
-export function useDialogDormant(): Accessor<boolean> {
-  return useContext(ModalContextValue)?.dormant ?? (() => false);
 }
 
 function createRegistry(): [Accessor<string | undefined>, (id: string) => () => void] {

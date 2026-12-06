@@ -27,7 +27,6 @@ import {
   DialogFooter,
   DialogHead,
 } from "../../src/solid/dialog.js";
-import { Sheet, SheetBody, SheetClose, SheetContent, SheetTitle } from "../../src/solid/sheet.js";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../src/solid/tabs.js";
 import { afterTest } from "../harness/leaks";
 
@@ -269,16 +268,6 @@ describe("modal role", () => {
     cleanup();
 
     render(() => (
-      <Sheet open>
-        <SheetContent aria-label="b">b</SheetContent>
-      </Sheet>
-    ));
-    expect(document.querySelector('[data-slot="sheet-content"]')?.getAttribute("role")).toBe(
-      "dialog",
-    );
-    cleanup();
-
-    render(() => (
       <AlertDialog open>
         <AlertDialogContent aria-label="c">c</AlertDialogContent>
       </AlertDialog>
@@ -338,58 +327,6 @@ describe("page cover", () => {
   });
 });
 
-describe("Sheet", () => {
-  it("gives the side sheet the same Body scroller", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent side="right">
-          <SheetTitle>Settings</SheetTitle>
-          <SheetBody>rows</SheetBody>
-        </SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    if (!content) throw new Error("no sheet content");
-    expect(content.className).toContain("overflow-hidden");
-    const found = scrollers(content);
-    expect(found).toHaveLength(1);
-    expect(found[0]?.getAttribute("data-slot")).toBe("sheet-body");
-  });
-
-  it("keeps the Body's own inset when an `above` node precedes it", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent side="right" above={<span>toolbar</span>}>
-          <SheetBody>rows</SheetBody>
-        </SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    const slots = Array.from(content?.children ?? [])
-      .map((el) => el.getAttribute("data-slot"))
-      .filter(Boolean);
-    expect(slots).toEqual(["sheet-content-above", "sheet-body"]);
-    const body = content?.querySelector<HTMLElement>('[data-slot="sheet-body"]');
-    expect(body?.className).toContain("pt-6");
-    expect(body?.className).toContain("pb-6");
-    expect(body?.className).not.toContain("first-of-type");
-  });
-
-  it("slides from an edge, never from the bottom", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent aria-label="s">rows</SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    expect(content?.className).toContain("slide-in-from-right");
-    expect(document.querySelector("[data-sheet-content]")).toBeNull();
-  });
-});
-
 describe("modal close buttons", () => {
   it("lets the visible text name an AlertDialog action and its cancel", () => {
     render(() => (
@@ -410,7 +347,7 @@ describe("modal close buttons", () => {
     expect(screen.getByRole("button", { name: "Cancel" }).dataset.slot).toBe("alert-dialog-cancel");
   });
 
-  it("lets the visible text name DialogClose and SheetClose", () => {
+  it("lets the visible text name DialogClose", () => {
     render(() => (
       <Dialog open>
         <DialogContent aria-label="d">
@@ -419,16 +356,6 @@ describe("modal close buttons", () => {
       </Dialog>
     ));
     expect(screen.getByRole("button", { name: "Not now" }).dataset.slot).toBe("dialog-close");
-    cleanup();
-
-    render(() => (
-      <Sheet open>
-        <SheetContent aria-label="s">
-          <SheetClose>Dismiss panel</SheetClose>
-        </SheetContent>
-      </Sheet>
-    ));
-    expect(screen.getByRole("button", { name: "Dismiss panel" }).dataset.slot).toBe("sheet-close");
   });
 
   it("keeps an explicit aria-label for an icon-only close", () => {
@@ -495,20 +422,6 @@ describe("modal labelling precedence", () => {
 
     expect(panel().getAttribute("aria-label")).toBeNull();
     expect(screen.getByRole("dialog", { name: "Rename dashboard" })).toBe(panel());
-  });
-
-  it("names a titled Sheet by its Title even when aria-label is passed", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent aria-label="Quick actions">
-          <SheetTitle>Widget settings</SheetTitle>
-        </SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    expect(content?.getAttribute("aria-label")).toBeNull();
-    expect(screen.getByRole("dialog", { name: "Widget settings" })).toBe(content);
   });
 
   it("names a titled AlertDialog by its Title even when aria-label is passed", () => {

@@ -43,16 +43,13 @@ const NOT_PROBED: Record<string, string> = {
   // Renderless roots / portals
   AlertDialog: "renderless context root (kobalte Dialog), no DOM element of its own",
   ContextMenu: "renderless context root (kobalte Menu), no DOM element of its own",
-  ContextMenuSub: "renderless sub-menu context root, no DOM element of its own",
   Dialog: "renderless context root (kobalte Dialog), no DOM element of its own",
   DropdownMenu: "renderless context root (kobalte Menu), no DOM element of its own",
-  DropdownMenuSub: "renderless sub-menu context root, no DOM element of its own",
   LocaleProvider: "renderless language context root, no DOM element of its own",
   HoverCard: "renderless context root (kobalte HoverCard), no DOM element of its own",
   Popover: "renderless context root (kobalte Popover), no DOM element of its own",
   ResponsiveDialog:
     "renderless context root (dialog/bottom-sheet switch), no DOM element of its own",
-  Sheet: "renderless context root (kobalte Dialog), no DOM element of its own",
   Tooltip: "renderless context root (kobalte Tooltip), no DOM element of its own",
   AvatarImage:
     "kobalte Image renders the img element only after a successful load, which the default probe has no source for",
@@ -78,12 +75,9 @@ const PASSTHROUGH_GAPS = [
   "BarList",
   "EntitySelector",
   "LabeledField",
-  "LabeledIconPicker",
   "LabeledInput",
   "PageHeader",
   "RangeToggle",
-  "RowActions",
-  "ScopeIndicator",
   "SectionAddButton",
   "SectionEmpty",
   "SectionRowSkeletons",
@@ -101,7 +95,6 @@ const withClass = <P,>(component: (props: P) => JSX.Element) =>
   component as (props: P & { class: string }) => JSX.Element;
 const BarList = withClass(solid.BarList);
 const EntitySelector = withClass(solid.EntitySelector);
-const LabeledIconPicker = withClass(solid.LabeledIconPicker);
 const RangeToggle = withClass(solid.RangeToggle);
 const StackedBar = withClass(solid.StackedBar);
 
@@ -111,9 +104,6 @@ const CASES: Record<string, () => JSX.Element> = {
     <solid.EntityDataContext value={stubEntityData}>
       <EntitySelector class="probe" value={[]} onChange={noop} domain="light" />
     </solid.EntityDataContext>
-  ),
-  LabeledIconPicker: () => (
-    <LabeledIconPicker class="probe" label="Icon" value="mdi:lamp" onChange={noop} />
   ),
   RangeToggle: () => <RangeToggle class="probe" value={7} onChange={noop} />,
   StackedBar: () => <StackedBar class="probe" segments={[{ label: "Solar", value: 3 }]} />,
@@ -191,22 +181,6 @@ const CASES: Record<string, () => JSX.Element> = {
       </solid.CarouselContent>
     </solid.Carousel>
   ),
-  CarouselPrevious: () => (
-    <solid.Carousel>
-      <solid.CarouselContent>
-        <solid.CarouselItem>1</solid.CarouselItem>
-      </solid.CarouselContent>
-      <solid.CarouselPrevious class="probe" />
-    </solid.Carousel>
-  ),
-  CarouselNext: () => (
-    <solid.Carousel>
-      <solid.CarouselContent>
-        <solid.CarouselItem>1</solid.CarouselItem>
-      </solid.CarouselContent>
-      <solid.CarouselNext class="probe" />
-    </solid.Carousel>
-  ),
   CarouselDots: () => (
     <solid.Carousel>
       <solid.CarouselContent>
@@ -250,79 +224,6 @@ const CASES: Record<string, () => JSX.Element> = {
       <solid.ContextMenuTrigger data-cm-trigger="">t</solid.ContextMenuTrigger>
       <solid.ContextMenuContent>
         <solid.ContextMenuItem class="probe">i</solid.ContextMenuItem>
-      </solid.ContextMenuContent>
-    </solid.ContextMenu>
-  ),
-  ContextMenuCheckboxItem: () => (
-    <solid.ContextMenu>
-      <solid.ContextMenuTrigger data-cm-trigger="">t</solid.ContextMenuTrigger>
-      <solid.ContextMenuContent>
-        <solid.ContextMenuCheckboxItem class="probe">i</solid.ContextMenuCheckboxItem>
-      </solid.ContextMenuContent>
-    </solid.ContextMenu>
-  ),
-  ContextMenuGroup: () => (
-    <solid.ContextMenu>
-      <solid.ContextMenuTrigger data-cm-trigger="">t</solid.ContextMenuTrigger>
-      <solid.ContextMenuContent>
-        <solid.ContextMenuGroup class="probe">
-          <solid.ContextMenuItem>i</solid.ContextMenuItem>
-        </solid.ContextMenuGroup>
-      </solid.ContextMenuContent>
-    </solid.ContextMenu>
-  ),
-  ContextMenuLabel: () => (
-    <solid.ContextMenu>
-      <solid.ContextMenuTrigger data-cm-trigger="">t</solid.ContextMenuTrigger>
-      <solid.ContextMenuContent>
-        <solid.ContextMenuGroup>
-          <solid.ContextMenuLabel class="probe">l</solid.ContextMenuLabel>
-        </solid.ContextMenuGroup>
-      </solid.ContextMenuContent>
-    </solid.ContextMenu>
-  ),
-  ContextMenuRadioGroup: () => (
-    <solid.ContextMenu>
-      <solid.ContextMenuTrigger data-cm-trigger="">t</solid.ContextMenuTrigger>
-      <solid.ContextMenuContent>
-        <solid.ContextMenuRadioGroup class="probe" value="a">
-          <solid.ContextMenuRadioItem value="a">a</solid.ContextMenuRadioItem>
-        </solid.ContextMenuRadioGroup>
-      </solid.ContextMenuContent>
-    </solid.ContextMenu>
-  ),
-  ContextMenuRadioItem: () => (
-    <solid.ContextMenu>
-      <solid.ContextMenuTrigger data-cm-trigger="">t</solid.ContextMenuTrigger>
-      <solid.ContextMenuContent>
-        <solid.ContextMenuRadioGroup value="a">
-          <solid.ContextMenuRadioItem class="probe" value="a">
-            a
-          </solid.ContextMenuRadioItem>
-        </solid.ContextMenuRadioGroup>
-      </solid.ContextMenuContent>
-    </solid.ContextMenu>
-  ),
-  ContextMenuSubTrigger: () => (
-    <solid.ContextMenu>
-      <solid.ContextMenuTrigger data-cm-trigger="">t</solid.ContextMenuTrigger>
-      <solid.ContextMenuContent>
-        <solid.ContextMenuSub>
-          <solid.ContextMenuSubTrigger class="probe">s</solid.ContextMenuSubTrigger>
-        </solid.ContextMenuSub>
-      </solid.ContextMenuContent>
-    </solid.ContextMenu>
-  ),
-  ContextMenuSubContent: () => (
-    <solid.ContextMenu>
-      <solid.ContextMenuTrigger data-cm-trigger="">t</solid.ContextMenuTrigger>
-      <solid.ContextMenuContent>
-        <solid.ContextMenuSub defaultOpen>
-          <solid.ContextMenuSubTrigger data-cm-sub-trigger="">s</solid.ContextMenuSubTrigger>
-          <solid.ContextMenuSubContent class="probe">
-            <solid.ContextMenuItem>i</solid.ContextMenuItem>
-          </solid.ContextMenuSubContent>
-        </solid.ContextMenuSub>
       </solid.ContextMenuContent>
     </solid.ContextMenu>
   ),
@@ -393,14 +294,6 @@ const CASES: Record<string, () => JSX.Element> = {
       </solid.DropdownMenuContent>
     </solid.DropdownMenu>
   ),
-  DropdownMenuCheckboxItem: () => (
-    <solid.DropdownMenu defaultOpen>
-      <solid.DropdownMenuTrigger>t</solid.DropdownMenuTrigger>
-      <solid.DropdownMenuContent>
-        <solid.DropdownMenuCheckboxItem class="probe">i</solid.DropdownMenuCheckboxItem>
-      </solid.DropdownMenuContent>
-    </solid.DropdownMenu>
-  ),
   DropdownMenuRadioItem: () => (
     <solid.DropdownMenu defaultOpen>
       <solid.DropdownMenuTrigger>t</solid.DropdownMenuTrigger>
@@ -412,39 +305,6 @@ const CASES: Record<string, () => JSX.Element> = {
         </solid.DropdownMenuRadioGroup>
       </solid.DropdownMenuContent>
     </solid.DropdownMenu>
-  ),
-  DropdownMenuSubTrigger: () => (
-    <solid.DropdownMenu defaultOpen>
-      <solid.DropdownMenuTrigger>t</solid.DropdownMenuTrigger>
-      <solid.DropdownMenuContent>
-        <solid.DropdownMenuSub>
-          <solid.DropdownMenuSubTrigger class="probe">s</solid.DropdownMenuSubTrigger>
-        </solid.DropdownMenuSub>
-      </solid.DropdownMenuContent>
-    </solid.DropdownMenu>
-  ),
-  DropdownMenuSubContent: () => (
-    <solid.DropdownMenu defaultOpen>
-      <solid.DropdownMenuTrigger>t</solid.DropdownMenuTrigger>
-      <solid.DropdownMenuContent>
-        <solid.DropdownMenuSub defaultOpen>
-          <solid.DropdownMenuSubTrigger>s</solid.DropdownMenuSubTrigger>
-          <solid.DropdownMenuSubContent class="probe">
-            <solid.DropdownMenuItem>i</solid.DropdownMenuItem>
-          </solid.DropdownMenuSubContent>
-        </solid.DropdownMenuSub>
-      </solid.DropdownMenuContent>
-    </solid.DropdownMenu>
-  ),
-  HeroAction: () => (
-    <solid.HeroAction
-      class="probe"
-      icon="lucide:house"
-      title="t"
-      description="d"
-      accentVar="var(--primary)"
-      onClick={noop}
-    />
   ),
   HoverCardTrigger: () => (
     <solid.HoverCard>
@@ -516,13 +376,6 @@ const CASES: Record<string, () => JSX.Element> = {
       <solid.PopoverTrigger class="probe">t</solid.PopoverTrigger>
     </solid.Popover>
   ),
-  PopoverAnchor: () => (
-    <solid.Popover>
-      <solid.PopoverAnchor class="probe">
-        <solid.PopoverTrigger>t</solid.PopoverTrigger>
-      </solid.PopoverAnchor>
-    </solid.Popover>
-  ),
   PopoverContent: () => (
     <solid.Popover defaultOpen>
       <solid.PopoverTrigger>t</solid.PopoverTrigger>
@@ -555,37 +408,6 @@ const CASES: Record<string, () => JSX.Element> = {
     />
   ),
   Select: () => <solid.Select class="probe" options={[]} value={undefined} onChange={noop} />,
-  SheetTrigger: () => (
-    <solid.Sheet>
-      <solid.SheetTrigger class="probe">open</solid.SheetTrigger>
-    </solid.Sheet>
-  ),
-  SheetContent: () => (
-    <solid.Sheet open>
-      <solid.SheetContent class="probe">c</solid.SheetContent>
-    </solid.Sheet>
-  ),
-  SheetTitle: () => (
-    <solid.Sheet open>
-      <solid.SheetContent>
-        <solid.SheetTitle class="probe">t</solid.SheetTitle>
-      </solid.SheetContent>
-    </solid.Sheet>
-  ),
-  SheetDescription: () => (
-    <solid.Sheet open>
-      <solid.SheetContent>
-        <solid.SheetDescription class="probe">d</solid.SheetDescription>
-      </solid.SheetContent>
-    </solid.Sheet>
-  ),
-  SheetClose: () => (
-    <solid.Sheet open>
-      <solid.SheetContent>
-        <solid.SheetClose class="probe">x</solid.SheetClose>
-      </solid.SheetContent>
-    </solid.Sheet>
-  ),
   StaleVeil: () => <solid.StaleVeil class="probe" shown />,
   StepIndicator: () => <solid.StepIndicator class="probe" count={3} index={0} />,
   TableFilterSelect: () => (
@@ -647,7 +469,6 @@ const CASES: Record<string, () => JSX.Element> = {
       <solid.TooltipContent class="probe">c</solid.TooltipContent>
     </solid.Tooltip>
   ),
-  WidgetCard: () => <solid.WidgetCard class="probe" widget={widgetSummary} />,
   WidgetIdentity: () => <solid.WidgetIdentity class="probe" widget={widgetSummary} />,
   WidgetMeta: () => <solid.WidgetMeta class="probe" widget={widgetSummary} />,
 };

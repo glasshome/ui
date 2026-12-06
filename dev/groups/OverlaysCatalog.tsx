@@ -15,18 +15,9 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
   ContextMenu,
-  ContextMenuCheckboxItem,
   ContextMenuContent,
-  ContextMenuGroup,
   ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
   ContextMenuTrigger,
   Dialog,
   DialogBody,
@@ -46,10 +37,8 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
   Popover,
-  PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
   ResponsiveDialog,
@@ -58,15 +47,6 @@ import {
   ResponsiveDialogContent,
   ResponsiveDialogFooter,
   ResponsiveDialogHead,
-  Sheet,
-  SheetBody,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
   Spotlight,
   Switch,
   Tabs,
@@ -127,7 +107,6 @@ function HeaderAction() {
 
 export function OverlaysCatalog() {
   const [dialogOpen, setDialogOpen] = usePersistentOpen("dialog");
-  const [sheetOpen, setSheetOpen] = usePersistentOpen("sheet");
   const [docked, setDocked] = createSignal(false);
   const [dockedCollapsed, setDockedCollapsed] = createSignal(false);
   const [tabsOpen, setTabsOpen] = usePersistentOpen("dialog-header-tabs");
@@ -135,7 +114,6 @@ export function OverlaysCatalog() {
   const [responsiveOpen, setResponsiveOpen] = createSignal(false);
   const [tab, setTab] = createSignal("controls");
   const [confirmOpen, setConfirmOpen] = createSignal(false);
-  const [anchorOpen, setAnchorOpen] = createSignal(false);
   const [spotlightOpen, setSpotlightOpen] = createSignal(false);
   const [spotlightScrim, setSpotlightScrim] = createSignal(true);
   const [spotlightTarget, setSpotlightTarget] = createSignal<HTMLButtonElement>();
@@ -213,27 +191,6 @@ export function OverlaysCatalog() {
         </DockedPanel>
       </Specimen>
 
-      <Specimen name="Sheet" try="Open sheet">
-        <Sheet open={sheetOpen()} onOpenChange={setSheetOpen}>
-          <SheetTrigger as={Button} variant="outline">
-            Open sheet
-          </SheetTrigger>
-          <SheetContent side="right">
-            <SheetHeader action={<HeaderAction />}>
-              <SheetTitle>Widget settings</SheetTitle>
-              <SheetDescription>Edit-in-place panel that slides from the edge.</SheetDescription>
-            </SheetHeader>
-            <SheetBody>
-              <DemoRows />
-            </SheetBody>
-            <SheetFooter>
-              <SheetClose>Cancel</SheetClose>
-              <Button>Save</Button>
-            </SheetFooter>
-          </SheetContent>
-        </Sheet>
-      </Specimen>
-
       {/* The raw surface: handle plus one scrolling Body, the shape the mobile
 			    pickers wear. A titled, footed sheet is a ResponsiveDialog. */}
       <Specimen name="BottomSheet" try="Open bottom sheet">
@@ -284,7 +241,6 @@ export function OverlaysCatalog() {
               <DropdownMenuLabel>Widget</DropdownMenuLabel>
               <DropdownMenuItem>
                 <Icon icon="lucide:pencil" width={16} height={16} /> Edit
-                <DropdownMenuShortcut>⌘E</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <Icon icon="lucide:copy" width={16} height={16} /> Duplicate
@@ -304,44 +260,16 @@ export function OverlaysCatalog() {
             Right-click me
           </ContextMenuTrigger>
           <ContextMenuContent>
-            <ContextMenuGroup>
-              <ContextMenuLabel>Widget</ContextMenuLabel>
-              <ContextMenuItem>
-                <Icon icon="lucide:pencil" width={16} height={16} /> Edit
-                <ContextMenuShortcut>⌘E</ContextMenuShortcut>
-              </ContextMenuItem>
-              <ContextMenuItem>
-                <Icon icon="lucide:copy" width={16} height={16} /> Duplicate
-              </ContextMenuItem>
-              <ContextMenuSeparator />
-              <ContextMenuItem tone="var(--destructive)">
-                <Icon icon="lucide:trash-2" width={16} height={16} /> Delete
-              </ContextMenuItem>
-            </ContextMenuGroup>
-          </ContextMenuContent>
-        </ContextMenu>
-      </Specimen>
-
-      <Specimen name="ContextMenuSub" try="Right-click for view options">
-        <ContextMenu>
-          <ContextMenuTrigger class="border-border/60 bg-muted/20 text-muted-foreground flex h-16 w-full items-center justify-center rounded-md border border-dashed text-xs">
-            Right-click for view options
-          </ContextMenuTrigger>
-          <ContextMenuContent>
-            <ContextMenuCheckboxItem defaultChecked>Show hidden widgets</ContextMenuCheckboxItem>
+            <ContextMenuItem>
+              <Icon icon="lucide:pencil" width={16} height={16} /> Edit
+            </ContextMenuItem>
+            <ContextMenuItem>
+              <Icon icon="lucide:copy" width={16} height={16} /> Duplicate
+            </ContextMenuItem>
             <ContextMenuSeparator />
-            <ContextMenuRadioGroup defaultValue="grid">
-              <ContextMenuRadioItem value="grid">Grid</ContextMenuRadioItem>
-              <ContextMenuRadioItem value="list">List</ContextMenuRadioItem>
-            </ContextMenuRadioGroup>
-            <ContextMenuSeparator />
-            <ContextMenuSub>
-              <ContextMenuSubTrigger>Sort by</ContextMenuSubTrigger>
-              <ContextMenuSubContent>
-                <ContextMenuItem>Name</ContextMenuItem>
-                <ContextMenuItem>Last changed</ContextMenuItem>
-              </ContextMenuSubContent>
-            </ContextMenuSub>
+            <ContextMenuItem tone="var(--destructive)">
+              <Icon icon="lucide:trash-2" width={16} height={16} /> Delete
+            </ContextMenuItem>
           </ContextMenuContent>
         </ContextMenu>
       </Specimen>
@@ -362,24 +290,6 @@ export function OverlaysCatalog() {
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
-      </Specimen>
-
-      <Specimen name="PopoverAnchor" try="Choose a scene">
-        <Popover surface="field" open={anchorOpen()} onOpenChange={setAnchorOpen}>
-          <PopoverAnchor as="div" class="w-full max-w-xs">
-            <Button
-              variant="outline"
-              class="w-full justify-between"
-              onClick={() => setAnchorOpen(!anchorOpen())}
-            >
-              Choose a scene
-              <Icon icon="lucide:chevron-down" width={16} height={16} />
-            </Button>
-          </PopoverAnchor>
-          <PopoverContent>
-            <p class="text-muted-foreground p-3 text-sm">Evening, Movie night, Away</p>
-          </PopoverContent>
-        </Popover>
       </Specimen>
 
       <Specimen name="Spotlight" try="Point at me">

@@ -358,7 +358,7 @@ export function SectionMeta(props: { children: JSX.Element; class?: string }) {
   );
 }
 
-export function SectionRowSkeleton(props: { class?: string }) {
+function SectionRowSkeleton(props: { class?: string }) {
   return (
     <div
       data-slot="section-row-skeleton"

@@ -15,7 +15,6 @@ const require = createRequire(import.meta.url);
 const ICON_SETS: Record<string, string> = {
   lucide: require.resolve("@iconify-json/lucide/icons.json"),
   mdi: require.resolve("@iconify-json/mdi/icons.json"),
-  "simple-icons": require.resolve("@iconify-json/simple-icons/icons.json"),
 };
 const ICON_PREFIXES = Object.keys(ICON_SETS);
 const ICONS_ID = "virtual:gallery-icons";

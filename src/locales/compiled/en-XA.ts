@@ -39,8 +39,6 @@ const catalog: CompiledCatalog = {
     },
     " ~~~~~]",
   ],
-  "ui.carousel.next": ["[Ñéxt slídé ~~~~]"],
-  "ui.carousel.previous": ["[Prévíóús slídé ~~~~~~]"],
   "ui.carousel.role": ["[çáróúsél ~~~~]"],
   "ui.carousel.slide-role": ["[slídé ~~]"],
   "ui.chart.no-data": ["[Ñó dátá ~~~]"],
@@ -474,22 +472,6 @@ const catalog: CompiledCatalog = {
   "ui.password-input.hide": ["[Hídé pásswórd ~~~~~~]"],
   "ui.password-input.show": ["[Shów pásswórd ~~~~~~]"],
   "ui.picker-trigger.clear": ["[Çléár séléçtíóñ ~~~~~~]"],
-  "ui.row-actions.delete": ["[Délété ~~~]"],
-  "ui.row-actions.delete-named": [
-    "[Délété ",
-    {
-      arg: "name",
-    },
-    " ~~~]",
-  ],
-  "ui.row-actions.edit": ["[Édít ~~]"],
-  "ui.row-actions.edit-named": [
-    "[Édít ",
-    {
-      arg: "name",
-    },
-    " ~~]",
-  ],
   "ui.schema-form.add-item": ["[Ádd ítém ~~~~]"],
   "ui.schema-form.disabled": ["[Dísábléd ~~~~]"],
   "ui.schema-form.enabled": ["[Éñábléd ~~~]"],
@@ -540,8 +522,6 @@ const catalog: CompiledCatalog = {
   "ui.schema-form.unknown": [
     "[Thís séttíñg ñééds á ñéwér dáshbóárd vérsíóñ tó bé édítéd héré. ~~~~~~~~~~~~~~~~~~~~~~~~~~]",
   ],
-  "ui.scope-indicator.org": ["[órg ~~]"],
-  "ui.scope-indicator.personal": ["[pérsóñál ~~~~]"],
   "ui.settings-row.add": ["[Ádd ~~]"],
   "ui.source-marks.built-in": ["[Búílt íñ ~~~~]"],
   "ui.spinner.label": ["[Lóádíñg ~~~]"],

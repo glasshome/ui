@@ -14,10 +14,7 @@ import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { createMenuButton } from "../lib/behavior/menu.js";
 import { callEventHandler, forwardRef } from "../lib/behavior/solid.js";
 import { MORPH_MOTION, MOTION_EXIT_MS } from "../lib/motion-classes.js";
-import { cn } from "../lib/utils.js";
 import {
-  type MenuCheckboxItemProps,
-  MenuCheckboxItemPart,
   MenuContentPart,
   type MenuContentProps,
   MenuGroup,
@@ -30,10 +27,6 @@ import {
   type MenuRadioItemProps,
   MenuRadioItemPart,
   MenuSeparatorPart,
-  MenuSub,
-  MenuSubContentPart,
-  type MenuSubTriggerProps,
-  MenuSubTriggerPart,
 } from "./menu-parts.js";
 import {
   createMenuLevel,
@@ -215,32 +208,6 @@ function DropdownMenuItem<T extends ValidComponent = "div">(props: MenuItemProps
   );
 }
 
-function DropdownMenuSubTrigger<T extends ValidComponent = "div">(
-  props: MenuSubTriggerProps<T>,
-): JSX.Element {
-  return (
-    <MenuSubTriggerPart
-      slotName="dropdown-menu-sub-trigger"
-      {...(props as MenuSubTriggerProps<ValidComponent>)}
-    />
-  );
-}
-
-const DropdownMenuSubContent: Component<MenuContentProps> = (props) => (
-  <MenuSubContentPart slotName="dropdown-menu-sub-content" {...props} />
-);
-
-function DropdownMenuCheckboxItem<T extends ValidComponent = "div">(
-  props: MenuCheckboxItemProps<T>,
-): JSX.Element {
-  return (
-    <MenuCheckboxItemPart
-      slotName="dropdown-menu-checkbox-item"
-      {...(props as MenuCheckboxItemProps<ValidComponent>)}
-    />
-  );
-}
-
 function DropdownMenuRadioItem<T extends ValidComponent = "div">(
   props: MenuRadioItemProps<T>,
 ): JSX.Element {
@@ -260,19 +227,7 @@ const DropdownMenuLabel: Component<MenuLabelProps> = (props) => (
   <MenuLabelPart slotName="dropdown-menu-label" {...props} />
 );
 
-const DropdownMenuShortcut: Component<ComponentProps<"span">> = (props) => {
-  const others = omit(props, "class");
-  return (
-    <span
-      data-slot="dropdown-menu-shortcut"
-      class={cn("text-muted-foreground ml-auto text-xs tracking-widest", props.class)}
-      {...others}
-    />
-  );
-};
-
 const DropdownMenuGroup = MenuGroup;
-const DropdownMenuSub = MenuSub;
 const DropdownMenuRadioGroup = MenuRadioGroup;
 
 const DropdownMenu = Object.assign(DropdownMenuRoot, {
@@ -280,21 +235,16 @@ const DropdownMenu = Object.assign(DropdownMenuRoot, {
   Trigger: DropdownMenuTrigger,
   Content: DropdownMenuContent,
   Item: DropdownMenuItem,
-  CheckboxItem: DropdownMenuCheckboxItem,
   RadioGroup: DropdownMenuRadioGroup,
   RadioItem: DropdownMenuRadioItem,
   Group: DropdownMenuGroup,
   GroupLabel: DropdownMenuLabel,
   Separator: DropdownMenuSeparator,
-  Sub: DropdownMenuSub,
-  SubTrigger: DropdownMenuSubTrigger,
-  SubContent: DropdownMenuSubContent,
   ItemIndicator: MenuItemIndicator,
 });
 
 export {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -302,9 +252,5 @@ export {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 };
