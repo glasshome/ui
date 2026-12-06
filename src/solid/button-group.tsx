@@ -23,10 +23,9 @@ const buttonGroupVariants: (props?: {
   },
 });
 
-const ButtonGroup: Component<ComponentProps<"div"> & { orientation?: "horizontal" | "vertical" }
-> = (
-  props,
-) => {
+const ButtonGroup: Component<
+  ComponentProps<"div"> & { orientation?: "horizontal" | "vertical" }
+> = (props) => {
   const rest = omit(props, "class", "orientation");
   return (
     <div

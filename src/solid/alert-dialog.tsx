@@ -77,8 +77,7 @@ const AlertDialogHead = createModalHead<AlertDialogHeadProps>(
   AlertDialogDescription as Component<ComponentProps<"p">>,
 );
 
-type AlertDialogButtonProps = ModalDismissProps &
-  { variant?: ButtonVariant; size?: ButtonSize };
+type AlertDialogButtonProps = ModalDismissProps & { variant?: ButtonVariant; size?: ButtonSize };
 
 const ActionDismiss = createModalDismiss("alert-dialog-action", useDialogContext);
 const CancelDismiss = createModalDismiss("alert-dialog-cancel", useDialogContext);

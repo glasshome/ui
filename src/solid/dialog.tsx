@@ -36,8 +36,7 @@ const Dialog = createModalRootSkin("dialog");
 
 const { Title: DialogTitle, Description: DialogDescription } = createModalTextParts("dialog");
 
-type DialogCloseProps = ModalDismissProps &
-  { variant?: ButtonVariant; size?: ButtonSize };
+type DialogCloseProps = ModalDismissProps & { variant?: ButtonVariant; size?: ButtonSize };
 
 const DialogDismiss = createModalDismiss("dialog-close", useDialogContext);
 

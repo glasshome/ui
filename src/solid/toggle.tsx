@@ -46,15 +46,14 @@ const TOGGLE_HOVER: Record<"default" | "outline", string> = {
   outline: "",
 };
 
-type ToggleProps = Omit<ButtonRootProps<"button">, "children" | "onChange"> &
-  {
-    variant?: ToggleVariant;
-    size?: ToggleSize;
-    pressed?: boolean;
-    defaultPressed?: boolean;
-    onChange?: (pressed: boolean) => void;
-    children?: JSX.Element | ((state: { pressed: Accessor<boolean> }) => JSX.Element);
-  };
+type ToggleProps = Omit<ButtonRootProps<"button">, "children" | "onChange"> & {
+  variant?: ToggleVariant;
+  size?: ToggleSize;
+  pressed?: boolean;
+  defaultPressed?: boolean;
+  onChange?: (pressed: boolean) => void;
+  children?: JSX.Element | ((state: { pressed: Accessor<boolean> }) => JSX.Element);
+};
 
 function Toggle(props: ToggleProps) {
   const rest = omit(

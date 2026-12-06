@@ -6,14 +6,13 @@ import { type ButtonSize, type ButtonVariant, buttonVariants } from "../lib/butt
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 
-type ButtonProps<T extends ValidComponent = "button"> = ButtonRootProps<T> &
-  {
-    variant?: ButtonVariant;
-    size?: ButtonSize;
-    /** Presses do nothing; unlike `disabled` it keeps focus, so the popover or dialog around it stays. */
-    busy?: boolean;
-    class?: string;
-  };
+type ButtonProps<T extends ValidComponent = "button"> = ButtonRootProps<T> & {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** Presses do nothing; unlike `disabled` it keeps focus, so the popover or dialog around it stays. */
+  busy?: boolean;
+  class?: string;
+};
 
 function Button<T extends ValidComponent = "button">(props: ButtonProps<T>) {
   const others = omit(props as ButtonProps<ValidComponent>, "class", "variant", "size", "busy");

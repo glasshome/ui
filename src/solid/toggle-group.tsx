@@ -39,9 +39,10 @@ type MultipleSelection = {
   onChange?: (value: string[]) => void;
 };
 
-type ToggleGroupProps = Omit<ComponentProps<"div">, "onChange"> &
-  { variant?: ToggleVariant; size?: ToggleSize } &
-  (SingleSelection | MultipleSelection) & {
+type ToggleGroupProps = Omit<ComponentProps<"div">, "onChange"> & {
+  variant?: ToggleVariant;
+  size?: ToggleSize;
+} & (SingleSelection | MultipleSelection) & {
     as?: ValidComponent;
     orientation?: Orientation;
     disabled?: boolean;
@@ -212,13 +213,15 @@ const ToggleGroup: ParentComponent<ToggleGroupProps> = (props) => {
 
 type ToggleGroupItemState = { pressed: Accessor<boolean> };
 
-type ToggleGroupItemProps = Omit<ComponentProps<"button">, "children"> &
-  { variant?: ToggleVariant; size?: ToggleSize } & {
-    as?: ValidComponent;
-    value: string;
-    disabled?: boolean;
-    children?: JSX.Element | ((state: ToggleGroupItemState) => JSX.Element);
-  };
+type ToggleGroupItemProps = Omit<ComponentProps<"button">, "children"> & {
+  variant?: ToggleVariant;
+  size?: ToggleSize;
+} & {
+  as?: ValidComponent;
+  value: string;
+  disabled?: boolean;
+  children?: JSX.Element | ((state: ToggleGroupItemState) => JSX.Element);
+};
 
 const ToggleGroupItem: Component<ToggleGroupItemProps> = (props) => {
   const context = useToggleGroup();

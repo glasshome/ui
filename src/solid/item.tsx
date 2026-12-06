@@ -53,7 +53,9 @@ const Item: Component<
   ComponentProps<"div"> & {
     variant?: "default" | "outline" | "muted";
     size?: "md" | "sm";
-    as?: ValidComponent; href?: string }
+    as?: ValidComponent;
+    href?: string;
+  }
 > = (props) => {
   const rest = omit(props, "class", "variant", "size", "as");
   const variant = () => props.variant ?? "default";

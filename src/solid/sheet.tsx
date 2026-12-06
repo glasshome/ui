@@ -33,8 +33,7 @@ const {
   Description: SheetDescription,
 } = createModalTextParts("sheet");
 
-type SheetCloseProps = ModalDismissProps &
-  { variant?: ButtonVariant; size?: ButtonSize };
+type SheetCloseProps = ModalDismissProps & { variant?: ButtonVariant; size?: ButtonSize };
 
 const SheetDismiss = createModalDismiss("sheet-close", useDialogContext);
 

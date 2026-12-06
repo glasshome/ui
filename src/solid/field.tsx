@@ -87,7 +87,8 @@ const fieldVariants = cva({
   },
 });
 
-const Field: Component<ComponentProps<"div"> & { orientation?: "vertical" | "horizontal" | "responsive" }
+const Field: Component<
+  ComponentProps<"div"> & { orientation?: "vertical" | "horizontal" | "responsive" }
 > = (props) => {
   const rest = omit(props, "class", "orientation");
   const orientation = () => props.orientation ?? "vertical";
