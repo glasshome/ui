@@ -2,6 +2,8 @@ import { cleanup, render, screen } from "@solidjs/testing-library";
 import { userEvent } from "vitest/browser";
 import type { ComponentProps } from "@solidjs/web";
 import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
+import french from "../../src/locales/compiled/fr.js";
+import { LocaleProvider } from "../../src/solid/locale.js";
 import { MOBILE_BREAKPOINT } from "../../src/lib/use-is-mobile.js";
 import { Toaster, toast, type ToasterProps, type ToastOptions } from "../../src/solid/sonner.js";
 import { setViewportWidth } from "../viewport.js";
@@ -57,6 +59,16 @@ describe("toast surface", () => {
     toast.success("Saved");
     await userEvent.click(await screen.findByRole("button", { name: "Close notification" }));
     await expect.poll(() => screen.queryByText("Saved")).toBeNull();
+  });
+
+  it("words the close button in the outlet's language", async () => {
+    render(() => (
+      <LocaleProvider language="fr" formatting="fr" messages={french}>
+        <Toaster closeButton />
+      </LocaleProvider>
+    ));
+    toast("Bonjour");
+    expect(await screen.findByRole("button", { name: "Fermer la notification" })).toBeTruthy();
   });
 
   it("dismisses by id", async () => {

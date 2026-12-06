@@ -1,11 +1,11 @@
 import {
   children,
   type Component,
-  createEffect,
   createMemo,
-  createSignal,
+  createContext,
   merge,
   Show,
+  useContext,
 } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { Toaster as SolidSonner, toast as sonnerToast } from "solid-sonner";
@@ -87,8 +87,8 @@ const TONE_TOAST_CLASS = "glass glass-tint [--glass-lift:0.5]";
 const NEUTRAL_TOAST_CLASS =
   "glass [--glass-tone:var(--foreground)] [--glass-wash:6%] [--glass-glow:0%] [--glass-drop:0%] [--glass-edge:color-mix(in_srgb,var(--foreground)_16%,transparent)] [--glass-lift:0.5]";
 
-/* Toasts are built where toast() is called, outside any locale provider, so the Toaster hands them its close label. */
-const [closeLabel, setCloseLabel] = createSignal<string | null>(null);
+/* A toast body is a function child, so it renders inside the Toaster and reads its context. */
+const CloseButtonContext = createContext<() => boolean>(() => false);
 
 const ToastBody: Component<{
   id: ToastId;
@@ -96,6 +96,8 @@ const ToastBody: Component<{
   title: ToastMessage;
   options: ToastOptions;
 }> = (props) => {
+  const text = useUiText();
+  const closeButton = useContext(CloseButtonContext);
   const tone = () => KIND_TONE[props.kind];
   const watermarkGlyph = createMemo((): JSX.Element | null => {
     const toneIcon = KIND_ICON[props.kind];
@@ -153,30 +155,31 @@ const ToastBody: Component<{
           </div>
         )}
       </Show>
-      <Show when={closeLabel()}>
-        {(label) => (
-          <div class="relative z-10 flex shrink-0 items-center">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={label()}
-              onClick={() => sonnerToast.dismiss(props.id)}
-            >
-              <Icon icon="lucide:x" />
-            </Button>
-          </div>
-        )}
+      <Show when={closeButton()}>
+        <div class="relative z-10 flex shrink-0 items-center">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={text("ui.toast.close")}
+            onClick={() => sonnerToast.dismiss(props.id)}
+          >
+            <Icon icon="lucide:x" />
+          </Button>
+        </div>
       </Show>
     </div>
   );
 };
+
+/* solid-sonner types its custom body as an element but inserts it as a child, so a function renders under the Toaster's context. */
+const deferred = (body: () => JSX.Element): JSX.Element => body as unknown as JSX.Element;
 
 const show =
   (kind: ToastKind) =>
   (message: ToastMessage, options: ToastOptions = {}): ToastId => {
     const attention = kind === "error" || options.action !== undefined;
     return sonnerToast.custom(
-      (id) => <ToastBody id={id} kind={kind} title={message} options={options} />,
+      (id) => deferred(() => <ToastBody id={id} kind={kind} title={message} options={options} />),
       {
         unstyled: true,
         id: options.id,
@@ -203,25 +206,19 @@ const Toaster: Component<ToasterProps> = (rawProps) => {
   const props = merge({ closeButton: false }, rawProps);
   const position = (): ToastPosition =>
     props.position ?? (isMobile() ? "top-center" : "bottom-right");
-  const text = useUiText();
-  createEffect(
-    () => (props.closeButton ? text("ui.toast.close") : null),
-    (label) => {
-      setCloseLabel(label);
-    },
-  );
-
   return (
-    <SolidSonner
-      theme={props.theme}
-      position={position()}
-      offset={props.offset}
-      mobileOffset={props.mobileOffset}
-      gap={8}
-      visibleToasts={3}
-      class="toaster group"
-      toastOptions={{ unstyled: true }}
-    />
+    <CloseButtonContext value={() => props.closeButton}>
+      <SolidSonner
+        theme={props.theme}
+        position={position()}
+        offset={props.offset}
+        mobileOffset={props.mobileOffset}
+        gap={8}
+        visibleToasts={3}
+        class="toaster group"
+        toastOptions={{ unstyled: true }}
+      />
+    </CloseButtonContext>
   );
 };
 
