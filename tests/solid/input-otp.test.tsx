@@ -1,6 +1,7 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ComponentProps } from "@solidjs/web";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { InputOTP, InputOTPSlot } from "../../src/solid/input-otp.js";
 
@@ -13,6 +14,12 @@ function slots(container: HTMLElement): string[] {
 }
 
 describe("InputOTP", () => {
+  it("takes a string handler for onChange", () => {
+    expectTypeOf<ComponentProps<typeof InputOTP>["onChange"]>().toEqualTypeOf<
+      ((value: string) => void) | undefined
+    >();
+  });
+
   it("follows a controlled value without an untracked read", () => {
     const [code, setCode] = createSignal("12");
     const { container } = render(() => (

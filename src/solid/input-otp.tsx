@@ -22,7 +22,7 @@ interface InputOTPContextValue {
 const InputOTPContext = createContext<InputOTPContextValue | null>(null);
 
 const InputOTP: ParentComponent<
-  ComponentProps<"div"> & {
+  Omit<ComponentProps<"div">, "onChange"> & {
     maxLength: number;
     value?: string;
     onChange?: (value: string) => void;

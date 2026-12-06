@@ -1,11 +1,12 @@
 import { cleanup, render, screen } from "@solidjs/testing-library";
 import { userEvent } from "vitest/browser";
 import type { ComponentProps } from "@solidjs/web";
-import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import french from "../../src/locales/compiled/fr.js";
 import { LocaleProvider } from "../../src/solid/locale.js";
 import { MOBILE_BREAKPOINT } from "../../src/lib/use-is-mobile.js";
 import { Toaster, toast, type ToasterProps, type ToastOptions } from "../../src/solid/sonner.js";
+import { useFakeTime } from "../../src/testing/index.js";
 import { setViewportWidth } from "../viewport.js";
 
 afterEach(() => {
@@ -69,6 +70,31 @@ describe("toast surface", () => {
     ));
     toast("Bonjour");
     expect(await screen.findByRole("button", { name: "Fermer la notification" })).toBeTruthy();
+  });
+
+  describe("how long a toast stays", () => {
+    const leaving = () =>
+      document.querySelector("[data-sonner-toast]")?.getAttribute("data-removed") === "true";
+
+    it.each([
+      ["a plain toast", () => toast("Plain"), 5000],
+      ["an error", () => toast.error("Failed"), 9000],
+      [
+        "a toast with an action",
+        () => toast.info("Moved", { action: { label: "Undo", onClick: () => {} } }),
+        9000,
+      ],
+      ["a toast with its own duration", () => toast.error("Quick", { duration: 1500 }), 1500],
+    ])("%s leaves on its duration", async (_name, fire, ms) => {
+      useFakeTime({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+      render(() => <Toaster />);
+      fire();
+      await vi.advanceTimersByTimeAsync(ms - 1);
+      expect(document.querySelector("[data-sonner-toast]")).not.toBeNull();
+      expect(leaving()).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(leaving()).toBe(true);
+    });
   });
 
   it("dismisses by id", async () => {
