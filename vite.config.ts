@@ -22,8 +22,6 @@ export default defineConfig({
         "vitest",
         "solid-js",
         "@solidjs/web",
-        "@glasshome/sync-layer",
-        "@glasshome/sync-layer/solid",
       ],
       output: {
         entryFileNames: "[name].js",
