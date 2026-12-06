@@ -411,7 +411,7 @@ function FieldControl(props: FieldProps) {
       <Match when={kind() === "boolean"}>
         <div class="flex items-center gap-3">
           <Switch
-            aria-labelledby={props.labelledBy}
+            aria-labelledby={props.labelledBy ?? `${props.id}-label`}
             checked={Boolean(current() ?? false)}
             onChange={(checked) => props.onChange(checked)}
           />

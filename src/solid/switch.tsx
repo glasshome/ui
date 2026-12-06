@@ -5,12 +5,18 @@ import { CONTROL_ON, FIELD_CHROME, FOCUS_RING } from "../lib/input-classes.js";
 import { THUMB_CLASS } from "../lib/thumb-classes.js";
 import { cn } from "../lib/utils.js";
 
-type SwitchProps = Omit<ComponentProps<"button">, "onChange" | "children"> & {
+type SwitchProps = Omit<
+  ComponentProps<"button">,
+  "onChange" | "children" | "aria-label" | "aria-labelledby"
+> & {
   checked?: boolean;
   defaultChecked?: boolean;
   onChange?: (checked: boolean) => void;
   busy?: boolean;
-};
+} & (
+    | { "aria-label": string; "aria-labelledby"?: never }
+    | { "aria-labelledby": string; "aria-label"?: never }
+  );
 
 const Switch: Component<SwitchProps> = (props) => {
   const rest = omit(
@@ -69,4 +75,4 @@ const Switch: Component<SwitchProps> = (props) => {
   );
 };
 
-export { Switch };
+export { Switch, type SwitchProps };

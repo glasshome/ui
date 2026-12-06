@@ -133,7 +133,11 @@ export function ModalForm(props: {
                   Off keeps it working, and takes its tile off the home screen.
                 </FieldDescription>
               </FieldContent>
-              <Switch checked={onDashboard()} onChange={setOnDashboard} />
+              <Switch
+                aria-label="Show on the dashboard"
+                checked={onDashboard()}
+                onChange={setOnDashboard}
+              />
             </Field>
 
             <FieldSubGroup>
@@ -141,7 +145,7 @@ export function ModalForm(props: {
                 <FieldContent>
                   <FieldTitle>Count it in the room summary</FieldTitle>
                 </FieldContent>
-                <Switch defaultChecked />
+                <Switch aria-label="Count it in the room summary" defaultChecked />
               </Field>
             </FieldSubGroup>
 

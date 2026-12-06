@@ -3,11 +3,6 @@
   "package": "ui",
   "open": [
     {
-      "id": "D-34",
-      "targets": ["ui@2.0.1", "widget-sdk@2.0.0"],
-      "what": "Served controls"
-    },
-    {
       "id": "D-37",
       "targets": ["ui@2.0.1"],
       "what": "ui 2.0.1 leftovers"
@@ -46,11 +41,6 @@
       "id": "D-73",
       "targets": ["ui@2.0.1"],
       "what": "Unused theme tokens"
-    },
-    {
-      "id": "L-W-006",
-      "targets": ["ui@2.0.1", "widget-sdk@2.0.0"],
-      "what": "ui Switch props become a union requiring aria-label or aria-labelledby; owner-chosen release carries it (restated :41)"
     },
     {
       "id": "L-W-064",

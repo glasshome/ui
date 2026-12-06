@@ -49,7 +49,7 @@ const FOCUS_CASES: Array<[string, () => JSX.Element, string]> = [
     ),
     '[data-slot="input-otp-slot"]',
   ],
-  ["Switch", () => <Switch />, '[data-slot="switch"]'],
+  ["Switch", () => <Switch aria-label="Specimen" />, '[data-slot="switch"]'],
   ["Slider thumb", () => <Slider value={[10]} aria-label="Level" />, '[data-slot="slider-thumb"]'],
   [
     "ColorSlider thumb",
@@ -71,7 +71,7 @@ describe("one focus ring", () => {
 
 describe("one thumb", () => {
   it("is the same recipe on Switch, Slider and ColorSlider", () => {
-    const s = render(() => <Switch />);
+    const s = render(() => <Switch aria-label="Specimen" />);
     const slider = render(() => <Slider value={[10]} aria-label="Level" />);
     const color = render(() => (
       <ColorSlider channel="hue" defaultValue={parseColor("hsl(200, 98%, 39%)")} />
@@ -110,7 +110,7 @@ describe("one thumb", () => {
   });
 
   it("declares no second shadow recipe inline", () => {
-    const { container } = render(() => <Switch checked />);
+    const { container } = render(() => <Switch aria-label="Specimen" checked />);
     const thumb = container.querySelector<HTMLElement>('[data-slot="switch-thumb"]');
     expect(thumb?.style.boxShadow).toBe("");
   });
@@ -118,14 +118,14 @@ describe("one thumb", () => {
 
 describe("Switch", () => {
   it("honours defaultChecked when nothing controls it", () => {
-    const { container } = render(() => <Switch defaultChecked />);
+    const { container } = render(() => <Switch aria-label="Specimen" defaultChecked />);
     expect(container.querySelector('[data-slot="switch"]')?.getAttribute("aria-checked")).toBe(
       "true",
     );
   });
 
   it("toggles itself when uncontrolled", async () => {
-    const { container } = render(() => <Switch defaultChecked />);
+    const { container } = render(() => <Switch aria-label="Specimen" defaultChecked />);
     const root = container.querySelector<HTMLElement>('[data-slot="switch"]');
     if (!root) throw new Error("no switch");
     await userEvent.click(root);
@@ -133,7 +133,7 @@ describe("Switch", () => {
   });
 
   it("stays controlled when checked is passed", async () => {
-    const { container } = render(() => <Switch checked={false} />);
+    const { container } = render(() => <Switch aria-label="Specimen" checked={false} />);
     const root = container.querySelector<HTMLElement>('[data-slot="switch"]');
     if (!root) throw new Error("no switch");
     await userEvent.click(root);
@@ -141,7 +141,7 @@ describe("Switch", () => {
   });
 
   it("sizes the track with classes, not inline geometry", () => {
-    const { container } = render(() => <Switch />);
+    const { container } = render(() => <Switch aria-label="Specimen" />);
     const root = container.querySelector<HTMLElement>('[data-slot="switch"]');
     expect(root?.className).toContain("h-7");
     expect(root?.className).toContain("w-14");

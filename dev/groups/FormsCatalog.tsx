@@ -149,7 +149,11 @@ export function FormsCatalog() {
                 <FieldTitle>Notifications</FieldTitle>
                 <FieldDescription>Email me about account activity.</FieldDescription>
               </FieldContent>
-              <Switch checked={fieldSwitch()} onChange={setFieldSwitch} />
+              <Switch
+                aria-label="Notifications"
+                checked={fieldSwitch()}
+                onChange={setFieldSwitch}
+              />
             </Field>
             <Field data-invalid="true">
               <FieldLabel for="fld-email">Email</FieldLabel>
@@ -296,9 +300,9 @@ export function FormsCatalog() {
 
       <Specimen name="Switch" state={switchOn() ? "on" : "off"}>
         <Axis of="checked">
-          <Switch checked={switchOn()} onChange={setSwitchOn} />
+          <Switch aria-label="Controlled" checked={switchOn()} onChange={setSwitchOn} />
           <Switch defaultChecked aria-label="Uncontrolled, starts on" />
-          <Switch checked={false} disabled />
+          <Switch aria-label="Disabled" checked={false} disabled />
         </Axis>
       </Specimen>
 

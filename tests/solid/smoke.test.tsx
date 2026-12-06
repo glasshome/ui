@@ -84,7 +84,7 @@ describe("solid primitives render", () => {
   });
 
   it("Switch", () => {
-    const { container } = render(() => <Switch checked />);
+    const { container } = render(() => <Switch aria-label="Specimen" checked />);
     expect(container.querySelector("input[type=checkbox], [role=switch]")).toBeTruthy();
   });
 

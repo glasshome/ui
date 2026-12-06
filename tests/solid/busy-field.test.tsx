@@ -10,7 +10,7 @@ afterEach(cleanup);
 describe("Switch busy", () => {
   it("ignores a press and stays focusable while its own work runs", async () => {
     const onChange = vi.fn();
-    const view = render(() => <Switch checked busy onChange={onChange} />);
+    const view = render(() => <Switch aria-label="Specimen" checked busy onChange={onChange} />);
     const el = view.getByRole("switch");
     expect(el.getAttribute("aria-busy")).toBe("true");
     expect(el.getAttribute("aria-disabled")).toBe("true");
@@ -24,7 +24,7 @@ describe("Switch busy", () => {
 
   it("toggles as usual when not busy", async () => {
     const onChange = vi.fn();
-    const view = render(() => <Switch busy={false} onChange={onChange} />);
+    const view = render(() => <Switch aria-label="Specimen" busy={false} onChange={onChange} />);
     const el = view.getByRole("switch");
     expect(el.hasAttribute("aria-busy")).toBe(false);
     await press(el);
