@@ -14,21 +14,14 @@ import {
 } from "./bottom-sheet/index.js";
 import { Button } from "./button.js";
 import { useUiText } from "./locale.js";
-import { Dialog, DialogContent } from "./dialog.js";
-import {
-  createModalHead,
-  createModalParts,
-  createModalTextParts,
-  type ModalSize,
-} from "./dialog-parts.js";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog.js";
+import { createModalHead, createModalParts, type ModalSize } from "./dialog-parts.js";
 
 interface ResponsiveDialogContextValue {
   open: () => boolean;
   setOpen: (open: boolean) => void;
   isMobile: () => boolean;
 }
-
-const { Title: DialogTitle, Description: DialogDescription } = createModalTextParts("dialog");
 
 const ResponsiveDialogContext = createContext<ResponsiveDialogContextValue>();
 
@@ -85,20 +78,26 @@ type ResponsiveDialogContentProps = Omit<ComponentProps<"div">, "style"> & {
 
 const ResponsiveDialogContent: ParentComponent<ResponsiveDialogContentProps> = (props) => {
   const ctx = useResponsiveDialogContext();
-  const rest = omit(props, "class", "children", "size", "anchor");
+  const rest = omit(props, "class", "children", "size", "anchor", "aria-label");
 
   return (
     <Show
       when={ctx.isMobile()}
       fallback={
-        <DialogContent class={props.class} size={props.size} anchor={props.anchor} {...rest}>
+        <DialogContent
+          class={props.class}
+          size={props.size}
+          anchor={props.anchor}
+          aria-label={props["aria-label"]}
+          {...rest}
+        >
           {props.children}
         </DialogContent>
       }
     >
       <BottomSheetPortal>
         <BottomSheetOverlay />
-        <BottomSheetContent class={props.class} {...rest}>
+        <BottomSheetContent class={props.class} aria-label={props["aria-label"]} {...rest}>
           <BottomSheetHandle />
           {props.children}
         </BottomSheetContent>

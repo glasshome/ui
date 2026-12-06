@@ -142,4 +142,13 @@ const DialogHead = createModalHead(
   DialogDescription as Component<ComponentProps<"p">>,
 );
 
-export { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogHead };
+export {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHead,
+  DialogTitle,
+};
