@@ -1,8 +1,4 @@
-import EmblaCarousel, {
-  type EmblaCarouselType,
-  type EmblaOptionsType,
-  type EmblaPluginType,
-} from "embla-carousel";
+import EmblaCarousel, { type EmblaCarouselType } from "embla-carousel";
 import Autoplay from "embla-carousel-autoplay";
 import Fade from "embla-carousel-fade";
 import {
@@ -13,6 +9,7 @@ import {
   createMemo,
   createSignal,
   type ParentComponent,
+  untrack,
   omit,
   Repeat,
 } from "solid-js";
@@ -34,11 +31,9 @@ import { useUiText } from "./locale.js";
 
 const CAROUSEL_CLAIM = claimKeys(["ArrowLeft", "ArrowRight"]);
 
-type CarouselApi = EmblaCarouselType;
-
 interface CarouselContextProps {
   viewportRef: (el: HTMLDivElement) => void;
-  api: Accessor<CarouselApi | undefined>;
+  api: Accessor<EmblaCarouselType | undefined>;
   scrollPrev: () => void;
   scrollNext: () => void;
   canScrollPrev: Accessor<boolean>;
@@ -48,6 +43,7 @@ interface CarouselContextProps {
   selected: Accessor<number>;
   slideCount: Accessor<number>;
   scrollTo: (index: number) => void;
+  registerSlide: () => () => void;
 }
 
 const CarouselContext = createContext<CarouselContextProps>();
@@ -61,60 +57,64 @@ function useCarousel() {
 }
 
 const Carousel: ParentComponent<
-  ComponentProps<"div"> & {
-    opts?: EmblaOptionsType;
-    plugins?: EmblaPluginType[];
+  Omit<ComponentProps<"div">, "onChange"> & {
+    loop?: boolean;
     orientation?: "horizontal" | "vertical";
     transition?: CarouselTransition;
     /** Advance every N ms. Ignored under prefers-reduced-motion. */
     autoplay?: number;
-    setApi?: (api: CarouselApi) => void;
+    /** The selected slide; a change scrolls to it. */
+    value?: number;
+    onChange?: (index: number) => void;
   }
 > = (props) => {
   const rest = omit(
     props,
     "class",
     "children",
-    "opts",
-    "plugins",
+    "loop",
     "orientation",
     "transition",
     "autoplay",
-    "setApi",
+    "value",
+    "onChange",
   );
   const orientation = () => props.orientation ?? "horizontal";
   const transition = () => props.transition ?? "slide";
   const text = useUiText();
   const [viewportEl, setViewportEl] = createSignal<HTMLDivElement>();
-  const [api, setApi] = createSignal<CarouselApi>();
+  const [api, setApi] = createSignal<EmblaCarouselType>();
   const [canScrollPrev, setCanScrollPrev] = createSignal(false);
   const [canScrollNext, setCanScrollNext] = createSignal(false);
   const [selected, setSelected] = createSignal(0);
   const [slideCount, setSlideCount] = createSignal(0);
+  const [mounted, setMounted] = createSignal(0);
+  const registerSlide = () => {
+    setMounted((n) => n + 1);
+    return () => setMounted((n) => n - 1);
+  };
 
   const viewportRef = (el: HTMLDivElement) => {
     setViewportEl(el);
   };
 
-  // Tracks autoplay: a widget whose config changes the interval (or supplies one
-  // after the first mount) gets a re-initialised engine, old timers destroyed.
+  // Tracks autoplay, loop and the slide count: a change gets a re-initialised engine, old timers destroyed.
   const engine = createMemo(
     () => ({
       viewport: viewportEl(),
       delay: props.autoplay,
-      extra: props.plugins,
+      loop: props.loop ?? false,
+      count: mounted(),
       fade: transition() !== "slide",
       axis: orientation() === "horizontal" ? ("x" as const) : ("y" as const),
-      opts: props.opts,
-      onApi: props.setApi,
     }),
     { equals: sameFields },
   );
-  createEffect(engine, ({ viewport, delay, extra, fade, axis, opts, onApi }) => {
+  createEffect(engine, ({ viewport, delay, loop, count, fade, axis }) => {
     if (!viewport) return;
     // Reduced motion keeps the carousel usable but stops it moving on its own.
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const plugins = [...(extra ?? [])];
+    const plugins = [];
     if (fade) plugins.push(Fade());
     if (delay && !reduced) {
       // Manual nav should not kill autoplay for good; hover/focus pauses it.
@@ -127,9 +127,15 @@ const Carousel: ParentComponent<
         }),
       );
     }
-    const embla = EmblaCarousel(viewport, { axis, ...opts }, plugins);
+    const start = Math.max(
+      0,
+      Math.min(
+        untrack(() => props.value ?? selected()),
+        count - 1,
+      ),
+    );
+    const embla = EmblaCarousel(viewport, { axis, loop, startIndex: start }, plugins);
     setApi(embla);
-    onApi?.(embla);
 
     let previous = -1;
     const onSelect = () => {
@@ -149,10 +155,21 @@ const Carousel: ParentComponent<
     };
     onSelect();
     embla.on("reInit", onSelect);
-    embla.on("select", onSelect);
+    embla.on("select", () => {
+      onSelect();
+      untrack(() => props.onChange)?.(embla.selectedScrollSnap());
+    });
 
     return () => embla.destroy();
   });
+
+  createEffect(
+    () => ({ value: props.value, embla: api() }),
+    ({ value, embla }) => {
+      if (value !== undefined && embla && embla.selectedScrollSnap() !== value)
+        embla.scrollTo(value);
+    },
+  );
 
   const scrollPrev = () => api()?.scrollPrev();
   const scrollNext = () => api()?.scrollNext();
@@ -182,6 +199,7 @@ const Carousel: ParentComponent<
         selected,
         slideCount,
         scrollTo,
+        registerSlide,
       }}
     >
       {/* biome-ignore lint/a11y/useSemanticElements: role=region + aria-roledescription is the canonical ARIA carousel pattern; section would change document outline semantics. */}
@@ -217,8 +235,9 @@ const CarouselContent: Component<ComponentProps<"div">> = (props) => {
 
 const CarouselItem: Component<ComponentProps<"div">> = (props) => {
   const rest = omit(props, "class");
-  const { orientation, transition } = useCarousel();
+  const { orientation, transition, registerSlide } = useCarousel();
   const text = useUiText();
+  createEffect(() => undefined, registerSlide);
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: role=group + aria-roledescription=slide is the canonical ARIA carousel slide; no HTML element maps to group.
@@ -313,7 +332,6 @@ const CarouselNext: Component<ComponentProps<typeof Button>> = (props) => {
 
 export {
   Carousel,
-  type CarouselApi,
   CarouselContent,
   CarouselDots,
   CarouselItem,

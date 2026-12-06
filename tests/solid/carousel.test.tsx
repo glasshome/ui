@@ -1,14 +1,10 @@
-import { render } from "@solidjs/testing-library";
-import { createSignal, flush } from "solid-js";
+import { render, screen } from "@solidjs/testing-library";
+import { createSignal, flush, For } from "solid-js";
 import { describe, expect, it } from "vitest";
 
 import { carouselItem, carouselTrack } from "../../src/lib/carousel-classes.js";
-import {
-  Carousel,
-  type CarouselApi,
-  CarouselContent,
-  CarouselItem,
-} from "../../src/solid/carousel.js";
+import { press } from "../press.js";
+import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "../../src/solid/carousel.js";
 
 describe("carousel class recipes", () => {
   it("fade rides embla's flex track, not the grid stack", () => {
@@ -52,49 +48,42 @@ describe("fade renders the flex track", () => {
   });
 });
 
-describe("autoplay is reactive", () => {
-  const renderWith = (autoplay: () => number | undefined, onApi: (api: CarouselApi) => void) =>
+describe("the engine follows its props", () => {
+  it("re-inits when its slide count changes and reports the selected slide", async () => {
+    const [slides, setSlides] = createSignal(["a"]);
+    const seen: number[] = [];
     render(() => (
-      <Carousel transition="fade" autoplay={autoplay()} setApi={onApi}>
+      <Carousel loop onChange={(i) => seen.push(i)}>
         <CarouselContent>
-          <CarouselItem>one</CarouselItem>
-          <CarouselItem>two</CarouselItem>
+          <For each={slides()}>{(s) => <CarouselItem>{s}</CarouselItem>}</For>
         </CarouselContent>
+        <CarouselDots />
       </Carousel>
     ));
-
-  it("rebuilds the engine when the interval changes", () => {
-    const [delay, setDelay] = createSignal<number | undefined>(3000);
-    const seen: CarouselApi[] = [];
-    renderWith(delay, (api) => seen.push(api));
-    expect(seen).toHaveLength(1);
-    setDelay(10_000);
+    setSlides(["a", "b", "c"]);
     flush();
-    expect(seen).toHaveLength(2);
-    expect(seen[0]).not.toBe(seen[1]);
+    await expect.poll(() => screen.getAllByRole("button", { name: /slide/i })).toHaveLength(3);
+    await press(screen.getAllByRole("button", { name: /slide/i })[2] as HTMLElement);
+    await expect.poll(() => seen).toEqual([2]);
   });
 
-  it("keeps its engine when the parent recomputes the same interval", () => {
-    const [view, setView] = createSignal({ autoplay: 3000 });
-    const seen: CarouselApi[] = [];
-    renderWith(
-      () => view().autoplay,
-      (api) => seen.push(api),
-    );
-    setView({ autoplay: 3000 });
+  it("scrolls to value and keeps the selected dot in step", async () => {
+    const [value, setValue] = createSignal(0);
+    render(() => (
+      <Carousel value={value()}>
+        <CarouselContent>
+          <CarouselItem>a</CarouselItem>
+          <CarouselItem>b</CarouselItem>
+        </CarouselContent>
+        <CarouselDots />
+      </Carousel>
+    ));
+    setValue(1);
     flush();
-    expect(seen).toHaveLength(1);
-  });
-
-  it("starts autoplaying when an interval arrives after the first mount", () => {
-    const [delay, setDelay] = createSignal<number | undefined>(undefined);
-    const seen: CarouselApi[] = [];
-    renderWith(delay, (api) => seen.push(api));
-    expect(seen).toHaveLength(1);
-    setDelay(5000);
-    flush();
-    expect(seen).toHaveLength(2);
-    expect(seen[1]?.plugins().autoplay).toBeTruthy();
-    expect(seen[0]?.plugins().autoplay).toBeUndefined();
+    await expect
+      .poll(() =>
+        screen.getAllByRole("button", { name: /slide/i })[1]?.getAttribute("aria-current"),
+      )
+      .toBe("true");
   });
 });

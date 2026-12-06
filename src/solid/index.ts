@@ -57,7 +57,7 @@ export {
   CardHeader,
   CardTitle,
 } from "./card.js";
-export type { CarouselApi, CarouselTransition } from "./carousel.js";
+export type { CarouselTransition } from "./carousel.js";
 // Wave 5: React-Library Alternatives - Complex
 export {
   Carousel,

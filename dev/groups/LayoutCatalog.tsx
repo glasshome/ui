@@ -147,7 +147,7 @@ export function LayoutCatalog() {
         <Axis of="transition">
           <div class="grid w-full gap-4 lg:grid-cols-3">
             <div class="px-12">
-              <Carousel opts={{ loop: true }} class="w-full">
+              <Carousel loop class="w-full">
                 <CarouselContent>
                   <For each={["slide 1", "slide 2", "slide 3"]}>
                     {(slide) => (
@@ -164,7 +164,7 @@ export function LayoutCatalog() {
               </Carousel>
             </div>
             <div class="px-12">
-              <Carousel transition="wipe" autoplay={2500} opts={{ loop: true }} class="w-full">
+              <Carousel transition="wipe" autoplay={2500} loop class="w-full">
                 <CarouselContent>
                   <For each={["wipe 1", "wipe 2", "wipe 3"]}>
                     {(slide, i) => (
@@ -183,7 +183,7 @@ export function LayoutCatalog() {
               </Carousel>
             </div>
             <div class="px-12">
-              <Carousel transition="fade" autoplay={2000} opts={{ loop: true }} class="w-full">
+              <Carousel transition="fade" autoplay={2000} loop class="w-full">
                 <CarouselContent>
                   <For each={["fade 1", "fade 2", "fade 3"]}>
                     {(slide, i) => (

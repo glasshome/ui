@@ -3,11 +3,6 @@
   "package": "ui",
   "open": [
     {
-      "id": "D-20",
-      "targets": ["ui@2.0.1"],
-      "what": "CarouselApi / embla types"
-    },
-    {
       "id": "D-34",
       "targets": ["ui@2.0.1", "widget-sdk@2.0.0"],
       "what": "Served controls"
