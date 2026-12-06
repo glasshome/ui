@@ -49,12 +49,6 @@ export const buttonVariants: (props?: {
   },
 });
 
-// Evaluated once for static/SSR call sites (marketing CTAs, .astro frontmatter)
-// that want a class string without hydrating <Button>. Sizeless: callers add
-// their own height and padding.
-export const BUTTON_DEFAULT_CLASS = buttonVariants({ variant: "default", size: "none" });
-export const BUTTON_OUTLINE_CLASS = buttonVariants({ variant: "outline", size: "none" });
-
 /* Ghost icon button (copy buttons, small icon actions). Size and text color
  * stay at the call site. */
 export const ICON_BUTTON_CLASS =

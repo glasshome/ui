@@ -62,7 +62,7 @@ export interface ExtendedJSONSchema extends JSONSchema7 {
  * schemas with formTypes it predates). Kept in lockstep with the SDK's field
  * helpers by dash's formType parity test.
  */
-export const SCHEMA_FORM_FORM_TYPES = [
+const SCHEMA_FORM_FORM_TYPES = [
   "icon-picker",
   "image-picker",
   "area-picker",

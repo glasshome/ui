@@ -163,7 +163,7 @@ interface TemperatureBarProps {
 }
 
 /** Kelvin to a display colour, for the bar's paint only. */
-export function kelvinToCss(kelvin: number): string {
+function kelvinToCss(kelvin: number): string {
   const t = clamp((kelvin - 2000) / 4500, 0, 1);
   const warm = parseColor("#ff9f3f").toFormat("rgb");
   const mid = parseColor("#fff4e6").toFormat("rgb");

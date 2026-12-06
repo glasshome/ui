@@ -1,6 +1,16 @@
 import { createSignal } from "solid-js";
 import { cn } from "../../src/lib/utils.js";
 import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../src/solid/table";
+import {
   AreaChart,
   Avatar,
   AvatarFallback,
@@ -64,18 +74,10 @@ import {
   StackedBar,
   TABLE_HEAD_LABEL_CLASS,
   TABLE_NUM_CELL_CLASS,
-  Table,
-  TableBody,
   TableBulkBar,
-  TableCaption,
-  TableCell,
   TableEmpty,
   TableLoadMore,
   TableFilterSelect,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
   TableSearchInput,
   TableSkeleton,
   TableSortHeader,

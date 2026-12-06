@@ -1,3 +1,5 @@
+import { ImagePicker } from "../../src/solid/image-picker";
+import { PickerRow } from "../../src/solid/picker-row";
 import { createSignal, For } from "solid-js";
 import {
   AreaPicker,
@@ -13,10 +15,8 @@ import {
   GlyphTileGroup,
   Icon,
   IconPicker,
-  ImagePicker,
   MediaStoreContext,
   MediaTile,
-  PickerRow,
   PickerSearch,
   PickerTrigger,
   PreviewTile,

@@ -1,7 +1,7 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
 import { afterEach, expect, it } from "vitest";
-import { ariaBool } from "../../src/index.js";
+import { ariaBool } from "../../src/lib/aria.js";
 import { FollowTooltip, trusted } from "../../src/solid/index.js";
 
 afterEach(cleanup);

@@ -18,7 +18,7 @@ import { Input } from "./input.js";
 import { useUiText } from "./locale.js";
 import { SelectContent, SelectItem, SelectRoot, SelectTrigger, SelectValue } from "./select.js";
 import { Skeleton } from "./skeleton.js";
-import { TABLE_HEAD_CELL_CLASS, TABLE_HEAD_LABEL_CLASS } from "./table.js";
+import { TABLE_HEAD_LABEL_CLASS } from "./table.js";
 
 /**
  * Generic data-table vocabulary: head strip, row height/padding, border
@@ -31,7 +31,7 @@ import { TABLE_HEAD_CELL_CLASS, TABLE_HEAD_LABEL_CLASS } from "./table.js";
  * card's p-3) and re-add the inset via the cell padding tokens.
  */
 
-export { TABLE_HEAD_CELL_CLASS, TABLE_HEAD_LABEL_CLASS };
+export { TABLE_HEAD_LABEL_CLASS };
 
 // Literal counterpart of SECTION_PADDING's spacing number, kept for
 // Tailwind's static scanner (same split as lib/layers.ts's Z/Z_CLASS). Keying
@@ -40,7 +40,6 @@ export { TABLE_HEAD_CELL_CLASS, TABLE_HEAD_LABEL_CLASS };
 const BLEED_BY_SECTION_PADDING: Record<typeof SECTION_PADDING, string> = { "p-3": "-mx-3" };
 export const TABLE_BLEED = `${BLEED_BY_SECTION_PADDING[SECTION_PADDING]} border-border/50 border-t`;
 
-export const TABLE_CELL_X = "px-4";
 export const TABLE_ROW_CLASS =
   "flex items-center gap-4 border-border/50 border-b px-4 py-2.5 transition-colors last:border-b-0 hover:bg-foreground/[0.03]";
 export const TABLE_HEAD_CLASS = "flex items-center gap-4 border-border/50 border-b px-4 py-2";

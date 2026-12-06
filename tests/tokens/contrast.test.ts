@@ -9,7 +9,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { contrastRatio, parseThemeBlock } from "../../src/tokens";
+import { contrastRatio } from "../../src/tokens";
+import { parseThemeBlock } from "../../src/tokens/theme-css";
 
 const css = readFileSync(
   path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../src/styles/theme.css"),

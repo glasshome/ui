@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, parseThemeBlock } from "../../src/tokens";
+import { contrastRatio } from "../../src/tokens";
+import { parseThemeBlock } from "../../src/tokens/theme-css";
 
 const CSS = `
 :root {

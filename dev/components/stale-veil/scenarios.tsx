@@ -1,5 +1,6 @@
 import { createSignal } from "solid-js";
-import { Button, Card, Icon, STALE_CONTENT, StaleVeil } from "../../../src/solid";
+import { STALE_CONTENT } from "../../../src";
+import { Button, Card, Icon, StaleVeil } from "../../../src/solid";
 import { defineScenarios } from "../../harness/types";
 
 export const LightTile = (props: { shown: boolean; lit?: boolean }) => (

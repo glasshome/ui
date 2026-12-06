@@ -361,8 +361,8 @@ Checklist for a new component:
 3. `data-slot` on every rendered part.
 4. Astro twin only if server-rendered pages need it; share every class string
    through a pure `lib/` file, never duplicate it.
-5. Export via `src/solid/index.ts` (components) and root `src/index.ts` (pure
-   recipes needed by SSR).
+5. Export via `src/solid/index.ts` (components, anything importing `solid-js`) or root
+   `src/index.ts` (class recipes, motion, framework-free functions): one entry per name.
 6. Register a specimen in the gallery (`dev/groups/*` in this package). A
    component with behaviour also gets a harness folder (`dev/HARNESS.md`).
 7. Comments: only constraints the code cannot express (rendering bugs worked

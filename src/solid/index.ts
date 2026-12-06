@@ -1,24 +1,11 @@
-// Original components
-
 export { type Color, parseColor } from "../lib/color/index.js";
-// Floating glass panel + its shared surface token.
-export { SECTION_ROW_SURFACE } from "../lib/card-classes.js";
-export { copyImage, copyText } from "../lib/clipboard.js";
-export { createHold, HOLD_GRACE_MS, HOLD_MS } from "../lib/hold.js";
+export { createHold } from "../lib/hold.js";
 export type { Hold, HoldOptions, HoldPress } from "../lib/hold.js";
-export { RISE_MOTION, SETTLE_MOTION, STALE_CONTENT, TRAVEL_MOTION } from "../lib/motion-classes.js";
 export { COVERING_ATTR, coverPage } from "../lib/page-cover.js";
-export { OVERLAY_SURFACE } from "../lib/overlay-classes.js";
-// Section tokens re-exported from the Solid entry for convenience.
-export {
-  SECTION_INNER_RADIUS,
-  SECTION_OUTER_RADIUS,
-  SECTION_PADDING,
-} from "../lib/section-tokens.js";
 // Wave 2: Simple Kobalte Components
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./accordion.js";
 // Wave 1: Pure HTML+CSS Components
-export { Alert, AlertDescription, AlertTitle, type AlertTone } from "./alert.js";
+export { Alert, AlertDescription, AlertTitle } from "./alert.js";
 export {
   AlertDialog,
   AlertDialogAction,
@@ -41,13 +28,8 @@ export {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "./breadcrumb.js";
-export { Button, ButtonWell, buttonVariants } from "./button.js";
-export {
-  ButtonGroup,
-  ButtonGroupSeparator,
-  ButtonGroupText,
-  buttonGroupVariants,
-} from "./button-group.js";
+export { Button, ButtonWell } from "./button.js";
+export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "./button-group.js";
 export {
   Card,
   CardAction,
@@ -57,7 +39,6 @@ export {
   CardHeader,
   CardTitle,
 } from "./card.js";
-export type { CarouselTransition } from "./carousel.js";
 // Wave 5: React-Library Alternatives - Complex
 export {
   Carousel,
@@ -77,7 +58,7 @@ export {
 } from "./charts.js";
 export { Checkbox } from "./checkbox.js";
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.js";
-export { ColorDisc, kelvinToCss, TemperatureBar } from "./color-disc.js";
+export { ColorDisc, TemperatureBar } from "./color-disc.js";
 export { ColorSlider } from "./color-slider.js";
 export { ColorWheel } from "./color-wheel.js";
 export {
@@ -105,8 +86,6 @@ export {
   DataTableRow,
   type SortDirection,
   TABLE_BLEED,
-  TABLE_CELL_X,
-  TABLE_HEAD_CELL_CLASS,
   TABLE_HEAD_CLASS,
   TABLE_HEAD_LABEL_CLASS,
   TABLE_NUM_CELL_CLASS,
@@ -198,7 +177,6 @@ export { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card.js";
 // One door for icons: an inline <svg> fed by the host's icon source.
 export { Icon, type IconData, type IconProps, type IconSource, provideIcons } from "./icon.js";
 export { IconPicker, type IconPickerProps } from "./icon-picker.js";
-export { ImagePicker, type ImagePickerProps } from "./image-picker.js";
 export { Input } from "./input.js";
 export {
   InputGroup,
@@ -223,12 +201,6 @@ export {
 } from "./item.js";
 export { Kbd, KbdGroup } from "./kbd.js";
 export { Label } from "./label.js";
-export {
-  createListReorder,
-  dragTargetIndex,
-  type ListReorder,
-  type ListReorderOptions,
-} from "./list-reorder.js";
 export {
   LocaleProvider,
   loadUiCatalog,
@@ -282,11 +254,10 @@ export {
   PaginationPrevious,
 } from "./pagination.js";
 export { PasswordInput } from "./password-input.js";
-export { PICKER_ROW_HEIGHT, PickerRow } from "./picker-row.js";
 export { PickerSearch, type PickerSearchProps } from "./picker-search.js";
 export { PickerTrigger, type PickerTriggerProps } from "./picker-trigger.js";
 export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./popover.js";
-export { PortalMountContext, usePortalMount } from "./portal-mount.js";
+export { PortalMountContext } from "./portal-mount.js";
 export { PreviewTile, PreviewTileAction, PreviewTileGroup } from "./preview-tile.js";
 export { Progress } from "./progress.js";
 export { RadioGroup, RadioGroupItem } from "./radio-group.js";
@@ -300,14 +271,13 @@ export {
   ResponsiveDialogFooter,
   ResponsiveDialogHead,
 } from "./responsive-dialog.js";
-export { type ExtendedJSONSchema, SCHEMA_FORM_FORM_TYPES, SchemaForm } from "./schema-form.js";
+export { type ExtendedJSONSchema, SchemaForm } from "./schema-form.js";
 export { ScopeIndicator } from "./scope-indicator.js";
 export { ScrollArea } from "./scroll-area.js";
 export {
   FactRow,
   type GlassSurface,
   ListRow,
-  NOOP_GLASS,
   SectionCard,
   SectionGroup,
   SectionIcon,
@@ -361,32 +331,15 @@ export { StaleVeil } from "./stale-veil.js";
 export { StepIndicator } from "./step-indicator.js";
 export { SwatchPicker } from "./swatch-picker.js";
 export { Switch } from "./switch.js";
-export {
-  TABLE_CELL_INSET,
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "./table.js";
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs.js";
 export { Term, type TermDefinition } from "./term.js";
 export { Textarea } from "./textarea.js";
-export { Toggle, toggleVariants } from "./toggle.js";
+export { Toggle } from "./toggle.js";
 export { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
 export { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.js";
 export { FollowTooltip, type FollowPoint, type FollowTooltipProps } from "./follow-tooltip.js";
 export { trusted } from "./icon-nodes.js";
 export { WidgetCard } from "./widget-card.js";
-export {
-  formatWidgetCount,
-  WidgetIdentity,
-  WidgetMeta,
-  type WidgetSummary,
-  widgetHref,
-} from "./widget-identity.js";
+export { WidgetIdentity, WidgetMeta, type WidgetSummary, widgetHref } from "./widget-identity.js";
 export { SourceMarks } from "./source-marks.js";
 export { WidgetTrustBadge } from "./widget-trust-badge.js";

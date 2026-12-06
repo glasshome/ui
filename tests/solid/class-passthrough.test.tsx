@@ -10,6 +10,7 @@ import { userEvent } from "vitest/browser";
 
 import type { EntityDataAdapter } from "../../src/solid/entity-data.js";
 import * as solid from "../../src/solid/index.js";
+import { ImagePicker } from "../../src/solid/image-picker.js";
 import type { MediaStore } from "../../src/solid/media-store.js";
 
 const stubEntityData: EntityDataAdapter = {
@@ -459,7 +460,7 @@ const CASES: Record<string, () => JSX.Element> = {
   IconPicker: () => <solid.IconPicker class="probe" value="mdi:home" onChange={noop} />,
   ImagePicker: () => (
     <solid.MediaStoreContext value={stubMediaStore}>
-      <solid.ImagePicker class="probe" value="" onChange={noop} />
+      <ImagePicker class="probe" value="" onChange={noop} />
     </solid.MediaStoreContext>
   ),
   MediaTile: () => (

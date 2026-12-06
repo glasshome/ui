@@ -357,7 +357,7 @@ describe("slot props build once", { shuffle: false }, () => {
   // Slotless components (charts, skeletons, inputs) and parts closed in their fixture read
   // no slot; the floor keeps the harness from going quietly vacuous.
   it("reaches a slot in most components", () => {
-    // test-change-ok the floor drops with the removed dialog head parts and the Select parts and GlassToast that left the barrel
-    expect(reached.size).toBeGreaterThanOrEqual(211);
+    // test-change-ok the floor drops with the removed dialog head parts, the Select parts, the Table parts, ImagePicker and PickerRow that left the barrel
+    expect(reached.size).toBeGreaterThanOrEqual(202);
   });
 });

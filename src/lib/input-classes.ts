@@ -27,7 +27,7 @@ export const CONTROL_ON =
 export const FOCUS_RING =
   "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:[--glass-edge:var(--ring)]";
 
-export const INVALID_RING =
+const INVALID_RING =
   "aria-invalid:[--glass-edge:var(--destructive)] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40";
 
 /* The three control heights every field, trigger and button shares. */

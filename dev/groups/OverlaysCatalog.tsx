@@ -1,3 +1,4 @@
+import { buttonVariants } from "../../src";
 import { createSignal, For, Show } from "solid-js";
 import {
   AlertDialog,
@@ -9,7 +10,6 @@ import {
   Avatar,
   AvatarFallback,
   Button,
-  buttonVariants,
   Collapsible,
   ConfirmDialog,
   CollapsibleContent,

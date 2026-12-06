@@ -43,14 +43,9 @@ export const ALERT_ICON_PATHS: Record<AlertTone, string> = {
 /* srgb, not oklch: oklch drags a tone mixed toward transparent down to mud. */
 export const alertBorder = (c: string) => `color-mix(in srgb, ${c} 28%, transparent)`;
 export const alertFill = (c: string) => `color-mix(in srgb, ${c} 9%, transparent)`;
-export const alertIconFill = (c: string) => `color-mix(in srgb, ${c} 16%, transparent)`;
 
 export const ALERT_CLASS =
   "relative overflow-hidden flex items-start gap-3 rounded-lg p-3 backdrop-blur-sm";
-/* gh-alert-* svg chrome lives in globals.css as real CSS: an arbitrary variant
- * here only works if the consumer's Tailwind scans package source. */
-export const ALERT_ICON_CLASS =
-  "gh-alert-icon flex size-8 shrink-0 items-center justify-center rounded-md";
 export const ALERT_ICON_BG_CLASS =
   "gh-alert-icon-bg pointer-events-none absolute -right-3 -bottom-4";
 export function iconBgMaskStyle(color: string): Record<string, string> {

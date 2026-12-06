@@ -67,7 +67,7 @@ Component families: `Accordion` · `Alert` · `AlertDialog` · `AreaPicker` · `
 Framework-free theme model: presets, oklch parsing/derivation, and oklch→hex conversion (gamut-mapped, for renderers that cannot parse oklch). Safe in Node scripts, servers, and build tooling.
 
 ```typescript
-import { THEME_PRESETS, DEFAULT_THEME_ID, resolveThemeColors, oklchToHex } from "@glasshome/ui/tokens";
+import { THEME_PRESETS, resolveThemeColors, oklchToHex } from "@glasshome/ui/tokens";
 ```
 
 ### Astro

@@ -1,16 +1,18 @@
 import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import {
-  Button,
-  FactRow,
-  SectionCard,
-  Select,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+} from "../../src/solid/table";
+import {
+  Button,
+  FactRow,
+  SectionCard,
+  Select,
   Tabs,
   TabsContent,
   TabsList,

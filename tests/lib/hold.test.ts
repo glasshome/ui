@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
-import { createHold, HOLD_MS } from "../../src/lib/hold.js";
+import { createHold } from "../../src/lib/hold.js";
+import { HOLD_MS } from "../../src/lib/hold-timing.js";
 import { useFakeTime } from "../../src/testing/index.js";
 
 function sheet(): HTMLElement {

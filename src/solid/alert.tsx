@@ -16,8 +16,6 @@ import { glassToneText } from "../lib/glass-tone.js";
 import { cn } from "../lib/utils.js";
 import { trusted } from "./icon-nodes.js";
 
-export type { AlertTone };
-
 type AlertProps = ComponentProps<"div"> & {
   tone?: AlertTone;
   /** The corner watermark's glyph; an Alert with an `action` shows no watermark. */

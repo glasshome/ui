@@ -67,4 +67,4 @@ const ButtonGroupSeparator: Component<ComponentProps<typeof Separator>> = (props
   );
 };
 
-export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants };
+export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText };
