@@ -29,7 +29,6 @@ const catalog: CompiledCatalog = {
   "ui.area-picker.search-placeholder": ["Rechercher des zones..."],
   "ui.area-picker.select-many": ["Sélectionner des zones..."],
   "ui.area-picker.select-one": ["Sélectionner une zone..."],
-  "ui.breadcrumb.more": ["Plus"],
   "ui.carousel.go-to-slide": [
     "Aller à la diapositive ",
     {
@@ -294,7 +293,6 @@ const catalog: CompiledCatalog = {
   "ui.entity-selector.show-diagnostic-entities": ["Afficher les entités de diagnostic"],
   "ui.entity-selector.unavailable": ["Indisponible"],
   "ui.face-toggle.always-sees": ["le voit toujours"],
-  "ui.hero-action.recommended": ["Recommandé"],
   "ui.icon-picker.all": ["Tout"],
   "ui.icon-picker.clear": ["Effacer l’icône"],
   "ui.icon-picker.label": ["Icône"],
@@ -438,7 +436,6 @@ const catalog: CompiledCatalog = {
       arg: "title",
     },
   ],
-  "ui.pagination.more": ["Plus de pages"],
   "ui.pagination.next": ["Suivant"],
   "ui.pagination.next-label": ["Aller à la page suivante"],
   "ui.pagination.previous": ["Précédent"],

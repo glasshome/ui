@@ -35,10 +35,6 @@
     "source": "65d44c14ad1680f4",
     "value": "11706b0d4bad1a90"
   },
-  "ui.breadcrumb.more": {
-    "source": "2b0fc7a9b3a2d413",
-    "value": "80dc77bcf4ca38b6"
-  },
   "ui.carousel.go-to-slide": {
     "source": "675c2b4165b5aaea",
     "value": "cae750d0b11e460f"
@@ -375,10 +371,6 @@
     "source": "83c9b39a062cd051",
     "value": "bc91cff859484a2a"
   },
-  "ui.hero-action.recommended": {
-    "source": "f7f0e59ed8176a84",
-    "value": "29974a4ab3f9a623"
-  },
   "ui.icon-picker.all": {
     "source": "fb7730c5ee1c42fd",
     "value": "3801a35c51822839"
@@ -554,10 +546,6 @@
   "ui.option-card.options": {
     "source": "29c851c1bcd0ac93",
     "value": "5dbf0f317615e6aa"
-  },
-  "ui.pagination.more": {
-    "source": "4270452464ec3974",
-    "value": "0bb217ef11648ae0"
   },
   "ui.pagination.next": {
     "source": "e5ad2c650944f976",

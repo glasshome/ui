@@ -29,7 +29,6 @@ const catalog = {
   "ui.area-picker.search-placeholder": ["Search areas..."],
   "ui.area-picker.select-many": ["Select areas..."],
   "ui.area-picker.select-one": ["Select area..."],
-  "ui.breadcrumb.more": ["More"],
   "ui.carousel.go-to-slide": [
     "Go to slide ",
     {
@@ -296,7 +295,6 @@ const catalog = {
   "ui.entity-selector.show-diagnostic-entities": ["Show diagnostic entities"],
   "ui.entity-selector.unavailable": ["Unavailable"],
   "ui.face-toggle.always-sees": ["always sees it"],
-  "ui.hero-action.recommended": ["Recommended"],
   "ui.icon-picker.all": ["All"],
   "ui.icon-picker.clear": ["Clear icon"],
   "ui.icon-picker.label": ["Icon"],
@@ -432,7 +430,6 @@ const catalog = {
     },
     " options",
   ],
-  "ui.pagination.more": ["More pages"],
   "ui.pagination.next": ["Next"],
   "ui.pagination.next-label": ["Go to next page"],
   "ui.pagination.previous": ["Previous"],

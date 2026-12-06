@@ -31,7 +31,6 @@ const catalog: CompiledCatalog = {
   "ui.area-picker.search-placeholder": ["[Séárçh áréás... ~~~~~~]"],
   "ui.area-picker.select-many": ["[Séléçt áréás... ~~~~~~]"],
   "ui.area-picker.select-one": ["[Séléçt áréá... ~~~~~~]"],
-  "ui.breadcrumb.more": ["[Móré ~~]"],
   "ui.carousel.go-to-slide": [
     "[Gó tó slídé ",
     {
@@ -310,7 +309,6 @@ const catalog: CompiledCatalog = {
   "ui.entity-selector.show-diagnostic-entities": ["[Shów díágñóstíç éñtítíés ~~~~~~~~~~]"],
   "ui.entity-selector.unavailable": ["[Úñáváíláblé ~~~~~]"],
   "ui.face-toggle.always-sees": ["[álwáys séés ít ~~~~~~]"],
-  "ui.hero-action.recommended": ["[Réçómméñdéd ~~~~~]"],
   "ui.icon-picker.all": ["[Áll ~~]"],
   "ui.icon-picker.clear": ["[Çléár íçóñ ~~~~]"],
   "ui.icon-picker.label": ["[Íçóñ ~~]"],
@@ -464,7 +462,6 @@ const catalog: CompiledCatalog = {
     },
     " óptíóñs ~~~~]",
   ],
-  "ui.pagination.more": ["[Móré págés ~~~~]"],
   "ui.pagination.next": ["[Ñéxt ~~]"],
   "ui.pagination.next-label": ["[Gó tó ñéxt págé ~~~~~~]"],
   "ui.pagination.previous": ["[Prévíóús ~~~~]"],
