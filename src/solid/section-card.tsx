@@ -16,20 +16,6 @@ import { cn } from "../lib/utils.js";
 import { CountPill } from "./count-pill.js";
 import { Icon } from "./icon.js";
 
-/* Performant-blur injection (dash): when active() the card gates CARD_BLUR off
- * and paints the engine's precomputed slice via style() instead. */
-export type GlassSurface = {
-  ref?: (el: HTMLElement) => void;
-  style?: () => JSX.CSSProperties;
-  active?: () => boolean;
-};
-
-export const NOOP_GLASS: Required<GlassSurface> = {
-  ref: () => {},
-  style: () => ({}),
-  active: () => false,
-};
-
 type SectionCardProps = {
   icon?: string;
   title?: JSX.Element;
@@ -40,14 +26,11 @@ type SectionCardProps = {
   headerClass?: string;
   subtitleClass?: string;
   class?: string;
-  glass?: GlassSurface;
   children?: JSX.Element;
 };
 
 // The section owns every gap; the header, toolbar and rows inside it add none.
 export function SectionCard(props: SectionCardProps) {
-  const glass = () => props.glass ?? NOOP_GLASS;
-  const active = () => glass().active?.() ?? false;
   const title = children(() => props.title);
   const subtitle = children(() => props.subtitle);
   const action = children(() => props.action);
@@ -61,18 +44,14 @@ export function SectionCard(props: SectionCardProps) {
   return (
     <section
       data-slot="section-card"
-      ref={glass().ref}
-      class={[
-        cn(
-          CARD_SURFACE_BASE,
-          SECTION_OUTER_RADIUS,
-          SECTION_PADDING,
-          "transition-glass relative flex flex-col gap-3 overflow-hidden [contain:layout_style_paint] md:gap-4",
-          props.class,
-        ),
-        { [CARD_BLUR]: !active() },
-      ]}
-      style={glass().style?.() ?? {}}
+      class={cn(
+        CARD_SURFACE_BASE,
+        CARD_BLUR,
+        SECTION_OUTER_RADIUS,
+        SECTION_PADDING,
+        "transition-glass relative flex flex-col gap-3 overflow-hidden [contain:layout_style_paint] md:gap-4",
+        props.class,
+      )}
     >
       <Show when={hasHeader()}>
         <header

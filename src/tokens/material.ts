@@ -82,7 +82,7 @@ export interface Material {
   dials?: Partial<MaterialTerms>;
 }
 
-export type BlurMode = "dynamic" | "performant" | "none";
+export type BlurMode = "dynamic" | "none";
 
 const PLAIN: MaterialPresetTerms = { edgeWidth: 1, edgeInk: 0, edgeAccent: 0, inkLift: 0 };
 

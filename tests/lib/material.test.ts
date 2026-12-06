@@ -191,10 +191,6 @@ describe("material presets", () => {
     expect(vars["--material-clarity"]).toBe("85%");
   });
 
-  it("performant mode keeps the blur value: the host rasterizes at it", () => {
-    expect(resolveMaterial(FROSTED, "performant")["--material-blur"]).toBe("24px");
-  });
-
   it("every preset differs from every other on at least one value", () => {
     const ids = Object.keys(MATERIAL_PRESETS) as (keyof typeof MATERIAL_PRESETS)[];
     for (const a of ids) {

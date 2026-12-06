@@ -58,8 +58,6 @@
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
 
-  --animate-collapsible-down: collapsible-down var(--duration-expand) ease-out;
-  --animate-collapsible-up: collapsible-up var(--duration-expand) ease-out;
   --animate-disclosure-open: disclosure-open var(--duration-expand) ease-out;
   --animate-disclosure-close: disclosure-close var(--duration-expand) ease-out;
 
@@ -97,24 +95,6 @@
   }
   to {
     opacity: 0;
-  }
-}
-
-@keyframes collapsible-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--collapsible-content-height);
-  }
-}
-
-@keyframes collapsible-up {
-  from {
-    height: var(--collapsible-content-height);
-  }
-  to {
-    height: 0;
   }
 }
 

@@ -219,7 +219,6 @@ export { type ExtendedJSONSchema, SchemaForm } from "./schema-form.js";
 export { ScrollArea } from "./scroll-area.js";
 export {
   FactRow,
-  type GlassSurface,
   ListRow,
   SectionCard,
   SectionGroup,

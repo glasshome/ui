@@ -5,8 +5,6 @@ const CARD_KNOBS =
 
 export const CARD_SURFACE_BASE = `${CARD_KNOBS} [--glass-base:color-mix(in_srgb,var(--card)_var(--material-clarity),transparent)]`;
 
-/* Split from the surface so dash's performant-blur engine can gate it off and
- * paint a precomputed frost instead. */
 export const CARD_BLUR =
   "backdrop-blur-[var(--glass-blur,var(--material-blur,24px))] backdrop-saturate-[calc(var(--_material-vibrancy,1)*1.8)] backdrop-brightness-[calc(1+(var(--_material-vibrancy,1)-1)*0.2)]";
 

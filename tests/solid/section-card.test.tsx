@@ -2,7 +2,7 @@ import { cleanup, render } from "@solidjs/testing-library";
 import { Show } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { CARD_INTERACTIVE, CARD_SURFACE_BASE } from "../../src/lib/card-classes.js";
+import { CARD_BLUR, CARD_INTERACTIVE, CARD_SURFACE_BASE } from "../../src/lib/card-classes.js";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../../src/solid/empty.js";
 import { PageHeader } from "../../src/solid/page-header.js";
 import {
@@ -16,6 +16,20 @@ import {
 } from "../../src/solid/section-card.js";
 
 afterEach(cleanup);
+
+describe("SectionCard surface", () => {
+  it("a section card wears the card surface with no injection", () => {
+    const { getByText } = render(() => <SectionCard title="Rooms">x</SectionCard>);
+    expect(getByText("Rooms").closest('[data-slot="section-card"]')?.className).toContain(
+      CARD_BLUR,
+    );
+  });
+
+  it("a page header wears the card surface with no injection", () => {
+    const { container } = render(() => <PageHeader title="Home" />);
+    expect(slot(container, "page-header").className).toContain(CARD_BLUR);
+  });
+});
 
 const full = () =>
   render(() => (
