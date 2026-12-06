@@ -3,7 +3,6 @@ import {
   AlertDescription,
   AlertTitle,
   Button,
-  GlassToast,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -123,18 +122,9 @@ export function FeedbackCatalog() {
         >
           info
         </Button>
-        <Button variant="outline" onClick={() => toast.message("Draft restored")}>
+        <Button variant="outline" onClick={() => toast("Draft restored")}>
           message
         </Button>
-      </Specimen>
-
-      <Specimen name="GlassToast" span={2}>
-        <Axis of="kind">
-          <GlassToast kind="success" title="Saved" description="Your changes are live." />
-          <GlassToast kind="warning" title="Certificate expires soon" />
-          <GlassToast kind="error" title="Upload failed" />
-          <GlassToast kind="message" title="Draft restored" />
-        </Axis>
       </Specimen>
 
       <Specimen name="Tooltip" state="open" span={2}>

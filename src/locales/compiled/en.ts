@@ -530,7 +530,7 @@ const catalog = {
     " Kelvin",
   ],
   "ui.term.learn-more": ["Learn more"],
-  "ui.toast.loading": ["Loading"],
+  "ui.toast.close": ["Close notification"],
   "ui.widget-identity.unlisted": ["Unlisted"],
   "ui.widget-identity.unpublished": ["Not published"],
   "ui.widget-identity.version": [

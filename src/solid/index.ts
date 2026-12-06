@@ -344,7 +344,15 @@ export { Skeleton } from "./skeleton.js";
 export { SlotButton, type SlotButtonProps } from "./slot-button.js";
 export { Slider } from "./slider.js";
 // Wave 4: React-Library Alternatives - Simpler
-export { GlassToast, Toaster, toast } from "./sonner.js";
+export {
+  Toaster,
+  toast,
+  type ToastId,
+  type ToastOffset,
+  type ToastOptions,
+  type ToasterProps,
+  type ToastPosition,
+} from "./sonner.js";
 export { FaceToggle, FaceToggleGroup } from "./face-toggle.js";
 export { GlyphTile, GlyphTileGroup } from "./glyph-tile.js";
 export { Spinner } from "./spinner.js";

@@ -23,11 +23,6 @@
       "what": "ui dead families and parts"
     },
     {
-      "id": "D-67",
-      "targets": ["ui@2.0.1"],
-      "what": "Owned toast surface"
-    },
-    {
       "id": "D-68",
       "targets": ["ui@2.0.1"],
       "what": "One change handler per control"
@@ -51,11 +46,6 @@
       "id": "L-W-065",
       "targets": ["ui@2.0.1"],
       "what": "widget-cli warns on retired material reads (internal-material-vars), removed in SDK 2.0"
-    },
-    {
-      "id": "L-W-073",
-      "targets": ["ui@2.0.1"],
-      "what": "Stop re-exporting raw custom from ui toast; removal forces a major, ship deprecated with removeIn"
     },
     {
       "id": "L-W-086",
@@ -96,11 +86,6 @@
       "id": "L-W-134",
       "targets": ["ui@2.0.1"],
       "what": "B3: published @glasshome/ui/testing installSettledAnimations leaves with stage 11"
-    },
-    {
-      "id": "L-W-164",
-      "targets": ["ui@2.0.1"],
-      "what": "Replace embla-carousel and solid-sonner with own parts; exports and props stay as they are"
     },
     {
       "id": "L-W-165",

@@ -63,7 +63,7 @@ const NOT_PROBED: Record<string, string> = {
   ConfirmDialog: "a composed dialog: its parts are fixed, no class to restyle them",
   MediaStoreError: "error class, not a component: no class prop to pass through",
   OptionChoice: "row of an OptionCard; the card owns the class",
-  Toaster: "third-party toast outlet (solid-sonner), no class contract of its own",
+  Toaster: "toast outlet, no class contract of its own",
   EntityDataContext: "a context provider, renders its children and no DOM element of its own",
   MediaStoreContext: "a context provider, renders its children and no DOM element of its own",
   MediaUrlsContext: "a context provider, renders its children and no DOM element of its own",
@@ -76,7 +76,6 @@ const PASSTHROUGH_GAPS_ITEM = "docs/work/2026-10-20-ui-components-drop-their-cla
 const PASSTHROUGH_GAPS = [
   "BarList",
   "EntitySelector",
-  "GlassToast",
   "LabeledField",
   "LabeledIconPicker",
   "LabeledInput",

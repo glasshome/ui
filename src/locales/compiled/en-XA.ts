@@ -572,7 +572,7 @@ const catalog: CompiledCatalog = {
     " Kélvíñ ~~~]",
   ],
   "ui.term.learn-more": ["[Léárñ móré ~~~~]"],
-  "ui.toast.loading": ["[Lóádíñg ~~~]"],
+  "ui.toast.close": ["[Çlósé ñótífíçátíóñ ~~~~~~~~]"],
   "ui.widget-identity.unlisted": ["[Úñlístéd ~~~~]"],
   "ui.widget-identity.unpublished": ["[Ñót públíshéd ~~~~~~]"],
   "ui.widget-identity.version": [

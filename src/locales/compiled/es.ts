@@ -537,7 +537,7 @@ const catalog: CompiledCatalog = {
     " Kelvin",
   ],
   "ui.term.learn-more": ["Más información"],
-  "ui.toast.loading": ["Cargando"],
+  "ui.toast.close": ["Cerrar notificación"],
   "ui.widget-identity.unlisted": ["No listado"],
   "ui.widget-identity.unpublished": ["No publicado"],
   "ui.widget-identity.version": [
