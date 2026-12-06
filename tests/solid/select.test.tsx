@@ -71,4 +71,63 @@ describe("Select", () => {
     await press(screen.getByRole("option", { name: "12-hour" }), { force: true });
     expect(picked).toEqual([]);
   });
+
+  it("marks an option's language on its list row and on the trigger", async () => {
+    render(() => (
+      <Select
+        aria-label="Language"
+        value="fr"
+        onChange={() => {}}
+        options={[
+          { value: "en", label: "English", lang: "en" },
+          { value: "fr", label: "Francais", lang: "fr" },
+        ]}
+      />
+    ));
+    const trigger = screen.getByRole("button", { name: /Language/ });
+    expect(trigger.querySelector('[lang="fr"]')?.textContent).toBe("Francais");
+    await press(trigger);
+    expect(screen.getByRole("option", { name: "Francais" }).getAttribute("lang")).toBe("fr");
+    expect(screen.getByRole("option", { name: "English" }).getAttribute("lang")).toBe("en");
+  });
+
+  it("stays shut while busy", async () => {
+    render(() => (
+      <Select aria-label="Format" busy value="24h" onChange={() => {}} options={FORMATS} />
+    ));
+    const trigger = screen.getByRole("button", { name: /Format/ });
+    await press(trigger, { force: true });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("names the trigger from aria-labelledby and its value", () => {
+    render(() => (
+      <>
+        <span id="fmt-label">Time format</span>
+        <Select aria-labelledby="fmt-label" value="24h" onChange={() => {}} options={FORMATS} />
+      </>
+    ));
+    expect(screen.getByRole("button", { name: "Time format 24h" })).toBeTruthy();
+  });
+
+  it("puts id on the trigger", () => {
+    render(() => (
+      <Select id="fmt" aria-label="Format" value="24h" onChange={() => {}} options={FORMATS} />
+    ));
+    expect(screen.getByRole("button", { name: /Format/ }).id).toBe("fmt");
+  });
+
+  it("shows the placeholder for a value no option has", () => {
+    render(() => (
+      <Select
+        aria-label="Format"
+        value="30h"
+        onChange={() => {}}
+        options={FORMATS}
+        placeholder="Pick one"
+      />
+    ));
+    expect(screen.getByRole("button", { name: /Format/ }).textContent).toContain("Pick one");
+  });
 });

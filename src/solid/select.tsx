@@ -529,6 +529,7 @@ export interface SelectOption {
   label: string;
   short?: string;
   icon?: string;
+  lang?: string;
   disabled?: boolean;
 }
 
@@ -561,7 +562,11 @@ function Select(props: SelectProps): JSX.Element {
       placeholder={props.placeholder}
       disabled={props.disabled}
       busy={props.busy}
-      itemComponent={(row) => <SelectItem item={row.item}>{row.item.rawValue.label}</SelectItem>}
+      itemComponent={(row) => (
+        <SelectItem item={row.item} lang={row.item.rawValue.lang}>
+          {row.item.rawValue.label}
+        </SelectItem>
+      )}
     >
       <SelectTrigger
         id={props.id}
@@ -570,18 +575,17 @@ function Select(props: SelectProps): JSX.Element {
         aria-label={props["aria-label"]}
         aria-labelledby={props["aria-labelledby"]}
       >
-        <SelectValue<SelectOption>>
+        <SelectValue<SelectOption> class="min-w-0 truncate" lang={chosen()?.lang}>
           {(state) => {
             const option = state.selectedOption();
-            return (
-              <Show when={option.icon} fallback={option.short ?? option.label}>
-                {(icon) => (
-                  <span class="flex items-center gap-2">
-                    <Icon icon={icon()} width={14} height={14} />
-                    {option.short ?? option.label}
-                  </span>
-                )}
-              </Show>
+            const text = option.short ?? option.label;
+            return option.icon ? (
+              <span class="flex items-center gap-2">
+                <Icon icon={option.icon} width={14} height={14} />
+                {text}
+              </span>
+            ) : (
+              text
             );
           }}
         </SelectValue>
