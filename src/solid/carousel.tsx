@@ -43,7 +43,6 @@ interface CarouselContextProps {
   selected: Accessor<number>;
   slideCount: Accessor<number>;
   scrollTo: (index: number) => void;
-  registerSlide: () => () => void;
 }
 
 const CarouselContext = createContext<CarouselContextProps>();
@@ -88,11 +87,6 @@ const Carousel: ParentComponent<
   const [canScrollNext, setCanScrollNext] = createSignal(false);
   const [selected, setSelected] = createSignal(0);
   const [slideCount, setSlideCount] = createSignal(0);
-  const [mounted, setMounted] = createSignal(0);
-  const registerSlide = () => {
-    setMounted((n) => n + 1);
-    return () => setMounted((n) => n - 1);
-  };
 
   const viewportRef = (el: HTMLDivElement) => {
     setViewportEl(el);
@@ -104,13 +98,12 @@ const Carousel: ParentComponent<
       viewport: viewportEl(),
       delay: props.autoplay,
       loop: props.loop ?? false,
-      count: mounted(),
       fade: transition() !== "slide",
       axis: orientation() === "horizontal" ? ("x" as const) : ("y" as const),
     }),
     { equals: sameFields },
   );
-  createEffect(engine, ({ viewport, delay, loop, count, fade, axis }) => {
+  createEffect(engine, ({ viewport, delay, loop, fade, axis }) => {
     if (!viewport) return;
     // Reduced motion keeps the carousel usable but stops it moving on its own.
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -127,14 +120,11 @@ const Carousel: ParentComponent<
         }),
       );
     }
-    const start = Math.max(
-      0,
-      Math.min(
-        untrack(() => props.value ?? selected()),
-        count - 1,
-      ),
+    const embla = EmblaCarousel(
+      viewport,
+      { axis, loop, startIndex: untrack(() => props.value ?? selected()) },
+      plugins,
     );
-    const embla = EmblaCarousel(viewport, { axis, loop, startIndex: start }, plugins);
     setApi(embla);
 
     let previous = -1;
@@ -157,7 +147,7 @@ const Carousel: ParentComponent<
     embla.on("reInit", onSelect);
     embla.on("select", () => {
       onSelect();
-      untrack(() => props.onChange)?.(embla.selectedScrollSnap());
+      props.onChange?.(embla.selectedScrollSnap());
     });
 
     return () => embla.destroy();
@@ -199,7 +189,6 @@ const Carousel: ParentComponent<
         selected,
         slideCount,
         scrollTo,
-        registerSlide,
       }}
     >
       {/* biome-ignore lint/a11y/useSemanticElements: role=region + aria-roledescription is the canonical ARIA carousel pattern; section would change document outline semantics. */}
@@ -235,9 +224,8 @@ const CarouselContent: Component<ComponentProps<"div">> = (props) => {
 
 const CarouselItem: Component<ComponentProps<"div">> = (props) => {
   const rest = omit(props, "class");
-  const { orientation, transition, registerSlide } = useCarousel();
+  const { orientation, transition } = useCarousel();
   const text = useUiText();
-  createEffect(() => undefined, registerSlide);
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: role=group + aria-roledescription=slide is the canonical ARIA carousel slide; no HTML element maps to group.
