@@ -58,11 +58,6 @@
       "what": "One size scale, md"
     },
     {
-      "id": "D-7",
-      "targets": ["ui@2.0.1"],
-      "what": "ui watchMarker, getComputedStyle fallback"
-    },
-    {
       "id": "D-70",
       "targets": ["ui@2.0.1"],
       "what": "Prop types without cva"
@@ -81,16 +76,6 @@
       "id": "D-73",
       "targets": ["ui@2.0.1"],
       "what": "Unused theme tokens"
-    },
-    {
-      "id": "D-74",
-      "targets": ["ui@2.0.1"],
-      "what": "Amend #7: selection parts ui-internal"
-    },
-    {
-      "id": "L-C-009",
-      "targets": ["ui@2.0.1"],
-      "what": "`watchMarker` and the `getComputedStyle` read go; `SelectionScope.radius` becomes required"
     },
     {
       "id": "L-W-006",
@@ -161,11 +146,6 @@
       "id": "L-W-165",
       "targets": ["ui@2.0.1"],
       "what": "Open: which embla options (autoplay, fade, loop, drag) the own Carousel keeps"
-    },
-    {
-      "id": "L-W-166",
-      "targets": ["ui@2.0.1"],
-      "what": "what stays for 2.0 is ledgered in sdk-2.0-removals.md incl. SelectionHighlight without active, SelectionScope without radius"
     },
     {
       "id": "L-W-175",
