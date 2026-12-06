@@ -61,10 +61,10 @@ const sized = (width: number): JSX.CSSProperties => ({
   "box-sizing": "border-box",
 });
 
-function Item(props: { label: string; pressed?: boolean; style?: JSX.CSSProperties }) {
+function Item(props: { label?: string; on: boolean; style?: JSX.CSSProperties }) {
   return (
-    <button type="button" data-pressed={props.pressed ? "" : undefined} style={props.style}>
-      <SelectionHighlight />
+    <button type="button" data-pressed={props.on ? "" : undefined} style={props.style}>
+      <SelectionHighlight active={props.on} />
       {props.label}
     </button>
   );
@@ -79,10 +79,12 @@ function renderGroup(
   } = {},
 ) {
   const [a, b, c] = options.widths ?? [80, 80, 140];
+  const [current, setCurrent] = createSignal(0);
   const { container, unmount } = render(() => (
     <div style={options.ancestor}>
       <SelectionScope
         marker="pressed"
+        radius="8px"
         style={{
           display: "flex",
           width: "300px",
@@ -91,9 +93,9 @@ function renderGroup(
           ...options.scope,
         }}
       >
-        <Item label="One" pressed style={sized(a)} />
-        <Item label="Two" style={sized(b)} />
-        <Item label="Three wide" style={sized(c)} />
+        <Item label="One" on={current() === 0} style={sized(a)} />
+        <Item label="Two" on={current() === 1} style={sized(b)} />
+        <Item label="Three wide" on={current() === 2} style={sized(c)} />
       </SelectionScope>
     </div>
   ));
@@ -103,8 +105,7 @@ function renderGroup(
   const flyer = scope.querySelector<HTMLElement>("[data-selection-flyer]");
   if (!flyer) throw new Error("no flyer");
   const select = async (index: number) => {
-    for (const item of items) item.removeAttribute("data-pressed");
-    items[index]?.setAttribute("data-pressed", "");
+    setCurrent(index);
     await flush();
     record();
   };
@@ -139,7 +140,7 @@ describe("SelectionHighlight", () => {
   });
 
   it("renders nothing outside a scope", () => {
-    const { container } = render(() => <Item label="Alone" pressed />);
+    const { container } = render(() => <Item label="Alone" on />);
     expect(container.querySelector("[data-selection-highlight]")).toBeNull();
   });
 });
@@ -179,7 +180,11 @@ describe("SelectionScope", () => {
     document.addEventListener("animationstart", started);
     onTestFinished(() => document.removeEventListener("animationstart", started));
     const { container } = render(() => (
-      <SelectionScope marker="pressed" style={{ display: "flex", "--duration-slide": "220ms" }}>
+      <SelectionScope
+        marker="pressed"
+        radius="8px"
+        style={{ display: "flex", "--duration-slide": "220ms" }}
+      >
         <button type="button" style={sized(80)}>
           <SelectionHighlight active={false} />
           One
@@ -226,8 +231,7 @@ describe("SelectionScope", () => {
   it("ends a flight whose marker is gone", async () => {
     const { items, flyer, select } = renderGroup();
     await select(1);
-    items[1]?.removeAttribute("data-pressed");
-    await flush();
+    await select(-1);
 
     expect(flyer.hasAttribute("data-flying")).toBe(false);
     expect(items[1]?.querySelector("[data-landing]")).toBeNull();
@@ -279,15 +283,13 @@ describe("SelectionScope", () => {
 
   it("flies across a short empty gap, not a long one", async () => {
     useFakeTime({ toFake: ["performance"] });
-    const { items, select } = renderGroup();
-    items[0]?.removeAttribute("data-pressed");
-    await flush();
+    const { select } = renderGroup();
+    await select(-1);
     await vi.advanceTimersByTimeAsync(50);
     await select(1);
     expect(flights()).toHaveLength(1);
 
-    items[1]?.removeAttribute("data-pressed");
-    await flush();
+    await select(-1);
     await vi.advanceTimersByTimeAsync(500);
     await select(2);
     expect(flights()).toHaveLength(1);
@@ -295,12 +297,11 @@ describe("SelectionScope", () => {
 
   it("starts from where the flyer was when the pointer crosses a gap mid-flight", async () => {
     useFakeTime({ toFake: ["performance"] });
-    const { scope, items, flyer, select } = renderGroup();
+    const { scope, flyer, select } = renderGroup();
     await select(1);
     midFlight(flyer);
     expect(centreIn(scope, flyer)).toBe(80);
-    items[1]?.removeAttribute("data-pressed");
-    await flush();
+    await select(-1);
     await vi.advanceTimersByTimeAsync(20);
     await select(2);
 
@@ -338,6 +339,7 @@ describe("SelectionScope", () => {
     const { container } = render(() => (
       <SelectionScope
         marker="pressed"
+        radius="8px"
         style={{ display: "flex", width: "150px", overflow: "hidden", "--duration-slide": "220ms" }}
       >
         <For each={[80, 80, 140]}>
@@ -390,61 +392,43 @@ describe("SelectionScope", () => {
   });
 
   it("flies to the item when a part inside it carries the marker too", async () => {
-    const { items } = renderGroup();
+    const { items, select } = renderGroup();
     const part = document.createElement("span");
     items[2]?.append(part);
-    items[0]?.removeAttribute("data-pressed");
-    items[2]?.setAttribute("data-pressed", "");
     part.setAttribute("data-pressed", "");
-    await flush();
-    record();
+    await select(2);
 
     expect(flights()).toHaveLength(1);
   });
 
-  it("gives the flyer the target's tone and radius", async () => {
-    const { container } = render(() => (
-      <SelectionScope
-        marker="pressed"
-        style={{ display: "flex", width: "200px", height: "40px", "--duration-slide": "220ms" }}
-      >
-        <Item label="One" pressed style={sized(80)} />
-        <Item
-          label="Delete"
-          style={{ ...sized(80), "--selection-tone": "rgb(200, 0, 0)", "border-radius": "6px" }}
-        />
-      </SelectionScope>
-    ));
-    const scope = container.firstElementChild as HTMLElement;
-    const items = [...scope.querySelectorAll("button")];
+  it("a marker attribute alone never moves the highlight", async () => {
+    const { items, flyer } = renderGroup();
     items[0]?.removeAttribute("data-pressed");
     items[1]?.setAttribute("data-pressed", "");
     await flush();
-
-    const flyer = scope.querySelector<HTMLElement>("[data-selection-flyer]");
-    expect(flyer?.style.getPropertyValue("--selection-tone")).toBe("rgb(200, 0, 0)");
-    expect(flyer?.style.getPropertyValue("--selection-radius")).toBe("6px");
-    expect(flyer?.style.borderRadius).toBe("");
+    record();
+    expect(flights()).toHaveLength(0);
+    expect(flyer.hasAttribute("data-flying")).toBe(false);
   });
 
   it("gives the flyer the scope's radius and the target's own tone", async () => {
+    const [current, setCurrent] = createSignal(0);
     const { container } = render(() => (
       <SelectionScope
         marker="pressed"
         radius="10px"
         style={{ display: "flex", width: "200px", height: "40px", "--duration-slide": "220ms" }}
       >
-        <Item label="One" pressed style={sized(80)} />
+        <Item label="One" on={current() === 0} style={sized(80)} />
         <Item
           label="Delete"
+          on={current() === 1}
           style={{ ...sized(80), "--selection-tone": "rgb(200, 0, 0)", "border-radius": "6px" }}
         />
       </SelectionScope>
     ));
     const scope = container.firstElementChild as HTMLElement;
-    const items = [...scope.querySelectorAll("button")];
-    items[0]?.removeAttribute("data-pressed");
-    items[1]?.setAttribute("data-pressed", "");
+    setCurrent(1);
     await flush();
 
     const flyer = scope.querySelector<HTMLElement>("[data-selection-flyer]");
@@ -465,8 +449,8 @@ describe("SelectionScope", () => {
   it("tells the caller its root through ref", () => {
     let seen: HTMLElement | undefined;
     render(() => (
-      <SelectionScope marker="selected" ref={(el) => (seen = el)}>
-        <Item label="One" />
+      <SelectionScope marker="selected" radius="8px" ref={(el) => (seen = el)}>
+        <Item label="One" on />
       </SelectionScope>
     ));
     expect(seen?.hasAttribute("data-selection-scope")).toBe(true);

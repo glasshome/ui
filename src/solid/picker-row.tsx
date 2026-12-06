@@ -57,7 +57,7 @@ export function PickerRow(props: PickerRowProps) {
       data-highlighted={props.highlighted ? "" : undefined}
       {...rest}
     >
-      <SelectionHighlight active={props.highlighted} />
+      <SelectionHighlight active={!!props.highlighted} />
       <Show when={props.icon}>
         {(icon) => (
           <div

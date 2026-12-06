@@ -186,16 +186,6 @@
       "id": "L-W-231",
       "targets": ["ui@2.0.1"],
       "what": "Remove --animate-collapsible-down/up tokens and keyframes at the next ui major the owner names"
-    },
-    {
-      "id": "X-ui-1",
-      "targets": ["ui@2.0.1"],
-      "what": "watchMarker"
-    },
-    {
-      "id": "X-ui-2",
-      "targets": ["ui@2.0.1"],
-      "what": "getComputedStyle(item)"
     }
   ]
 }

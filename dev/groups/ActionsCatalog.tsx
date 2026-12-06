@@ -1,4 +1,5 @@
 import { createSignal, For } from "solid-js";
+import { SelectionHighlight, SelectionScope } from "../../src/solid/selection.js";
 import {
   Button,
   ButtonGroup,
@@ -9,8 +10,6 @@ import {
   Dock,
   Kbd,
   KbdGroup,
-  SelectionHighlight,
-  SelectionScope,
   Toggle,
   ToggleGroup,
   ToggleGroupItem,
@@ -186,6 +185,7 @@ export function ActionsCatalog() {
       <Specimen name="SelectionScope" try="Week" span={2}>
         <SelectionScope
           marker="lit"
+          radius="var(--radius-md)"
           class="border-border/50 bg-card/40 inline-flex gap-1 rounded-lg border p-1"
         >
           <For each={["Day", "Week", "Month"]}>
@@ -202,7 +202,7 @@ export function ActionsCatalog() {
                   },
                 ]}
               >
-                <SelectionHighlight />
+                <SelectionHighlight active={seg() === i()} />
                 {label}
               </button>
             )}

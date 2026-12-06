@@ -6,19 +6,17 @@ import {
   omit,
   useContext,
   createEffect,
-  untrack,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { cn } from "../lib/utils.js";
 import { forwardRef } from "../lib/behavior/solid.js";
 
 /** The attribute (without `data-`) that marks the active item: Kobalte's, or the caller's own. */
-export type SelectionMarker = "pressed" | "selected" | "highlighted" | "lit";
+type SelectionMarker = "pressed" | "selected" | "highlighted" | "lit";
 
 interface SelectionContextValue {
   marker: SelectionMarker;
   report: (item: HTMLElement, active: boolean) => void;
-  watchMarker: () => void;
 }
 
 const SelectionContext = createContext<SelectionContextValue | null>(null);
@@ -27,21 +25,19 @@ const SelectionContext = createContext<SelectionContextValue | null>(null);
  * The glass behind an item while it is the active one. Render it as the first child of every
  * item inside a `SelectionScope`; CSS shows the one whose item carries the scope's marker, so
  * layout keeps it in place and nothing measures it at rest. Renders nothing outside a scope.
- * Pass `active` when the item knows it carries the marker; without it the scope watches the
- * marker attribute instead, which costs a MutationObserver.
+ * `active` is whether the item carries the marker; the scope moves its flyer from these reports.
  */
-export function SelectionHighlight(props: { active?: boolean }) {
+export function SelectionHighlight(props: { active: boolean }) {
   const scope = useContext(SelectionContext);
   let span: HTMLSpanElement | undefined;
   const [item, setItem] = createSignal<HTMLElement>();
   onSettled(() => {
     setItem(span?.parentElement ?? undefined);
   });
-  if (scope && untrack(() => props.active) === undefined) scope.watchMarker();
   createEffect(
     () => [item(), props.active] as const,
     ([item, active]) => {
-      if (!scope || !item || active === undefined) return;
+      if (!scope || !item) return;
       scope.report(item, active);
       return () => {
         if (active) scope.report(item, false);
@@ -143,14 +139,7 @@ function writeStyle(el: HTMLElement, name: string, value: string) {
 }
 
 /** The corner and tone the flyer takes from its target, without asking the page for a style. */
-function lookOf(item: HTMLElement, radius: string | undefined) {
-  if (radius === undefined) {
-    const look = getComputedStyle(item);
-    return {
-      radius: look.borderRadius,
-      tone: look.getPropertyValue("--selection-tone").trim(),
-    };
-  }
+function lookOf(item: HTMLElement, radius: string) {
   return { radius, tone: item.style.getPropertyValue("--selection-tone").trim() };
 }
 
@@ -158,7 +147,7 @@ function lookOf(item: HTMLElement, radius: string | undefined) {
  * One flight at a time, run by CSS keyframes on the token duration; every way a flight ends goes
  * through `settle`. Each flight flips the phase, so a new flight restarts the keyframes.
  */
-function createFlight(root: HTMLElement, flyer: HTMLElement, radius: () => string | undefined) {
+function createFlight(root: HTMLElement, flyer: HTMLElement, radius: () => string) {
   let phase: "a" | "b" = "b";
   let landing: Element | undefined;
 
@@ -219,11 +208,8 @@ interface SelectionScopeProps extends Omit<ComponentProps<"div">, "style"> {
   marker: SelectionMarker;
   /** CSS colour for the highlight's glass. Default `var(--material-accent)`. */
   tone?: string;
-  /**
-   * The items' corner radius as CSS, which the flyer takes in flight. Without it the scope reads
-   * each target's computed corner and tone per flight; that read goes in 2.0.0, where it is required.
-   */
-  radius?: string;
+  /** The items' corner radius as CSS, which the flyer takes in flight. */
+  radius: string;
   style?: JSX.CSSProperties;
 }
 
@@ -241,8 +227,6 @@ export function SelectionScope(props: SelectionScopeProps) {
   };
 
   let move: ((next: HTMLElement | undefined) => void) | undefined;
-  let watching = false;
-  let watch: (() => void) | undefined;
   const reported = new Set<HTMLElement>();
   let queued = false;
   // Decides after the task that changed the marker, which may still scroll the new item into view.
@@ -257,11 +241,6 @@ export function SelectionScope(props: SelectionScopeProps) {
       queued = false;
       move?.([...reported].at(-1));
     });
-  };
-  const watchMarker = () => {
-    if (watching) return;
-    watching = true;
-    watch?.();
   };
 
   onSettled(() => {
@@ -298,16 +277,8 @@ export function SelectionScope(props: SelectionScopeProps) {
       else flight.settle();
     };
 
-    let observer: MutationObserver | undefined;
-    watch = () => {
-      observer = new MutationObserver(() => move?.(activeIn(scope, attribute)));
-      observer.observe(scope, { subtree: true, attributes: true, attributeFilter: [attribute] });
-    };
-    if (watching) watch();
     return () => {
-      observer?.disconnect();
       move = undefined;
-      watch = undefined;
       flight.settle();
     };
   });
@@ -326,7 +297,6 @@ export function SelectionScope(props: SelectionScopeProps) {
             return props.marker;
           },
           report,
-          watchMarker,
         }}
       >
         {props.children}

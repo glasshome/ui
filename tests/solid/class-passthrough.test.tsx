@@ -62,8 +62,6 @@ const NOT_PROBED: Record<string, string> = {
     "the header door: media, title and line are the whole API, no class to restyle it",
   ConfirmDialog: "a composed dialog: its parts are fixed, no class to restyle them",
   MediaStoreError: "error class, not a component: no class prop to pass through",
-  SelectionHighlight:
-    "part of an item inside a SelectionScope, nothing outside one; it takes the item's radius and the scope's tone, never a class",
   OptionChoice: "row of an OptionCard; the card owns the class",
   Toaster: "third-party toast outlet (solid-sonner), no class contract of its own",
   EntityDataContext: "a context provider, renders its children and no DOM element of its own",
