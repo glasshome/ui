@@ -99,12 +99,8 @@
   inherits: false;
   initial-value: 1;
 }
-/* Frost slot: one full background layer (image + position / size + repeat),
- * host-supplied, composited at the BOTTOM of the formula — the static
- * equivalent of what backdrop-filter shows behind the element. Dash's
- * performant-blur engine sets it inline per surface; unset -> the layer falls
- * back to `none`. inherits:false so a surface's viewport-aligned slice never
- * leaks into nested glass (inputs inside a frosted card). */
+/* Frost slot: one host-supplied background layer, composited at the bottom of the glass
+ * formula; unset falls back to `none`. inherits:false keeps it out of nested glass. */
 @property --glass-frost {
   syntax: "*";
   inherits: false;
