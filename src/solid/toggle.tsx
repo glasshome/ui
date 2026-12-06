@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from "cva";
+import { cva } from "cva";
 import { type Accessor, children, omit } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { ButtonRoot, type ButtonRootProps } from "../lib/behavior/button-root.js";
@@ -9,7 +9,14 @@ import { CONTROL_H } from "../lib/input-classes.js";
 import { SEGMENT_ITEM } from "../lib/segment-classes.js";
 import { cn } from "../lib/utils.js";
 
-const toggleVariants = cva({
+export type ToggleVariant = "default" | "outline";
+export type ToggleSize = "sm" | "md" | "lg";
+
+const toggleVariants: (props?: {
+  variant?: ToggleVariant;
+  size?: ToggleSize;
+  class?: string;
+}) => string = cva({
   base: `${SEGMENT_ITEM} aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 border border-transparent [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
   variants: {
     variant: {
@@ -40,7 +47,9 @@ const TOGGLE_HOVER: Record<"default" | "outline", string> = {
 };
 
 type ToggleProps = Omit<ButtonRootProps<"button">, "children" | "onChange"> &
-  VariantProps<typeof toggleVariants> & {
+  {
+    variant?: ToggleVariant;
+    size?: ToggleSize;
     pressed?: boolean;
     defaultPressed?: boolean;
     onChange?: (pressed: boolean) => void;

@@ -1,4 +1,3 @@
-import type { VariantProps } from "cva";
 import {
   type Accessor,
   children,
@@ -21,7 +20,7 @@ import { SEGMENT_RADIUS } from "../lib/segment-classes.js";
 import { createToggleItem, createToggleSet, type ToggleSet } from "../lib/toggle-set.js";
 import { cn } from "../lib/utils.js";
 import { SelectionHighlight, SelectionScope } from "./selection.js";
-import { toggleVariants } from "./toggle.js";
+import { type ToggleSize, type ToggleVariant, toggleVariants } from "./toggle.js";
 import { forwardRef } from "../lib/behavior/solid.js";
 
 type Orientation = "horizontal" | "vertical";
@@ -41,7 +40,7 @@ type MultipleSelection = {
 };
 
 type ToggleGroupProps = Omit<ComponentProps<"div">, "onChange"> &
-  VariantProps<typeof toggleVariants> &
+  { variant?: ToggleVariant; size?: ToggleSize } &
   (SingleSelection | MultipleSelection) & {
     as?: ValidComponent;
     orientation?: Orientation;
@@ -53,7 +52,7 @@ type ToggleGroupProps = Omit<ComponentProps<"div">, "onChange"> &
   };
 
 // Single-select paints the pressed segment with the selection highlight; multi-select has none.
-type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
+type ToggleGroupContextValue = { variant?: ToggleVariant; size?: ToggleSize } & {
   sliding: boolean;
   disabled: Accessor<boolean>;
   set: ToggleSet;
@@ -214,7 +213,7 @@ const ToggleGroup: ParentComponent<ToggleGroupProps> = (props) => {
 type ToggleGroupItemState = { pressed: Accessor<boolean> };
 
 type ToggleGroupItemProps = Omit<ComponentProps<"button">, "children"> &
-  VariantProps<typeof toggleVariants> & {
+  { variant?: ToggleVariant; size?: ToggleSize } & {
     as?: ValidComponent;
     value: string;
     disabled?: boolean;

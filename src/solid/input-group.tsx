@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from "cva";
+import { cva } from "cva";
 import { type Component, omit } from "solid-js";
 import { type ComponentProps } from "@solidjs/web";
 import { focusWithoutTracking } from "../lib/behavior/focus-scope.js";
@@ -48,7 +48,7 @@ const inputGroupAddonVariants = cva({
 });
 
 const InputGroupAddon: Component<
-  ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>
+  ComponentProps<"div"> & { align?: "inline-start" | "inline-end" | "block-start" | "block-end" }
 > = (props) => {
   const rest = omit(props, "class", "align");
   const align = () => props.align ?? "inline-start";
@@ -96,7 +96,7 @@ const inputGroupButtonVariants = cva({
 });
 
 const InputGroupButton: Component<
-  Omit<ComponentProps<typeof Button>, "size"> & VariantProps<typeof inputGroupButtonVariants>
+  Omit<ComponentProps<typeof Button>, "size"> & { size?: "sm" | "md" | "icon-sm" | "icon" }
 > = (props) => {
   const rest = omit(props, "class", "type", "variant", "size");
   const size = () => props.size ?? "sm";

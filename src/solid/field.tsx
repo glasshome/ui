@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from "cva";
+import { cva } from "cva";
 import {
   children,
   type Component,
@@ -87,7 +87,8 @@ const fieldVariants = cva({
   },
 });
 
-const Field: Component<ComponentProps<"div"> & VariantProps<typeof fieldVariants>> = (props) => {
+const Field: Component<ComponentProps<"div"> & { orientation?: "vertical" | "horizontal" | "responsive" }
+> = (props) => {
   const rest = omit(props, "class", "orientation");
   const orientation = () => props.orientation ?? "vertical";
   return (

@@ -48,11 +48,6 @@
       "what": "One change handler per control"
     },
     {
-      "id": "D-70",
-      "targets": ["ui@2.0.1"],
-      "what": "Prop types without cva"
-    },
-    {
       "id": "D-72",
       "targets": ["ui@2.0.1"],
       "what": "App code and CSS leave ui"

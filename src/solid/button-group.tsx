@@ -1,11 +1,14 @@
-import { cva, type VariantProps } from "cva";
+import { cva } from "cva";
 import { type Component, omit } from "solid-js";
 import { type ComponentProps, type ValidComponent } from "@solidjs/web";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
 import { cn } from "../lib/utils.js";
 import { Separator } from "./separator.js";
 
-const buttonGroupVariants = cva({
+const buttonGroupVariants: (props?: {
+  orientation?: "horizontal" | "vertical";
+  class?: string;
+}) => string = cva({
   base: "flex w-fit items-stretch has-[>[data-slot=button-group]]:gap-2 [&>*]:focus-visible:relative [&>*]:focus-visible:z-10 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
   variants: {
     orientation: {
@@ -20,7 +23,8 @@ const buttonGroupVariants = cva({
   },
 });
 
-const ButtonGroup: Component<ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>> = (
+const ButtonGroup: Component<ComponentProps<"div"> & { orientation?: "horizontal" | "vertical" }
+> = (
   props,
 ) => {
   const rest = omit(props, "class", "orientation");

@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from "cva";
+import { cva } from "cva";
 import { type Component, omit } from "solid-js";
 import { type ComponentProps, type ValidComponent } from "@solidjs/web";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
@@ -50,7 +50,10 @@ const itemVariants = cva({
 });
 
 const Item: Component<
-  ComponentProps<"div"> & VariantProps<typeof itemVariants> & { as?: ValidComponent; href?: string }
+  ComponentProps<"div"> & {
+    variant?: "default" | "outline" | "muted";
+    size?: "md" | "sm";
+    as?: ValidComponent; href?: string }
 > = (props) => {
   const rest = omit(props, "class", "variant", "size", "as");
   const variant = () => props.variant ?? "default";

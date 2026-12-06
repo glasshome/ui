@@ -1,10 +1,9 @@
 import { usePortalMount } from "./portal-mount.js";
-import type { VariantProps } from "cva";
 import { type Component, type ParentComponent, omit } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { ModalFrame, useDialogContext } from "../lib/behavior/modal-root.js";
 import { MOTION_EXIT_MS } from "../lib/motion-classes.js";
-import { buttonVariants } from "../lib/button-variants.js";
+import { type ButtonSize, type ButtonVariant, buttonVariants } from "../lib/button-variants.js";
 import { cn } from "../lib/utils.js";
 import {
   createModalDismiss,
@@ -79,7 +78,7 @@ const AlertDialogHead = createModalHead<AlertDialogHeadProps>(
 );
 
 type AlertDialogButtonProps = ModalDismissProps &
-  Partial<Pick<VariantProps<typeof buttonVariants>, "variant" | "size">>;
+  { variant?: ButtonVariant; size?: ButtonSize };
 
 const ActionDismiss = createModalDismiss("alert-dialog-action", useDialogContext);
 const CancelDismiss = createModalDismiss("alert-dialog-cancel", useDialogContext);

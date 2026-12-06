@@ -1,14 +1,15 @@
-import type { VariantProps } from "cva";
 import { omit } from "solid-js";
 import { type JSX, type ValidComponent } from "@solidjs/web";
 import { ButtonRoot, type ButtonRootProps } from "../lib/behavior/button-root.js";
 import { busyProps } from "../lib/busy.js";
-import { buttonVariants } from "../lib/button-variants.js";
+import { type ButtonSize, type ButtonVariant, buttonVariants } from "../lib/button-variants.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 
 type ButtonProps<T extends ValidComponent = "button"> = ButtonRootProps<T> &
-  VariantProps<typeof buttonVariants> & {
+  {
+    variant?: ButtonVariant;
+    size?: ButtonSize;
     /** Presses do nothing; unlike `disabled` it keeps focus, so the popover or dialog around it stays. */
     busy?: boolean;
     class?: string;

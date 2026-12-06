@@ -1,5 +1,4 @@
 import { usePortalMount } from "./portal-mount.js";
-import type { VariantProps } from "cva";
 import {
   type Component,
   createEffect,
@@ -12,7 +11,7 @@ import { type ComponentProps, type JSX } from "@solidjs/web";
 import { overAnchor } from "../lib/anchor-placement.js";
 import { ModalFrame, useDialogContext } from "../lib/behavior/modal-root.js";
 import { MOTION_EXIT_MS } from "../lib/motion-classes.js";
-import { buttonVariants } from "../lib/button-variants.js";
+import { type ButtonSize, type ButtonVariant, buttonVariants } from "../lib/button-variants.js";
 import { cn } from "../lib/utils.js";
 import { useUiText } from "./locale.js";
 import {
@@ -38,7 +37,7 @@ const Dialog = createModalRootSkin("dialog");
 const { Title: DialogTitle, Description: DialogDescription } = createModalTextParts("dialog");
 
 type DialogCloseProps = ModalDismissProps &
-  Partial<Pick<VariantProps<typeof buttonVariants>, "variant" | "size">>;
+  { variant?: ButtonVariant; size?: ButtonSize };
 
 const DialogDismiss = createModalDismiss("dialog-close", useDialogContext);
 

@@ -1,10 +1,9 @@
 import { useUiText } from "./locale.js";
 import { usePortalMount } from "./portal-mount.js";
-import type { VariantProps } from "cva";
 import { children, type Component, type ParentComponent, Show, omit } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { ModalFrame, useDialogContext } from "../lib/behavior/modal-root.js";
-import { buttonVariants } from "../lib/button-variants.js";
+import { type ButtonSize, type ButtonVariant, buttonVariants } from "../lib/button-variants.js";
 import { Z_CLASS } from "../lib/layers.js";
 import { SCRIM_MOTION } from "../lib/motion-classes.js";
 import {
@@ -35,7 +34,7 @@ const {
 } = createModalTextParts("sheet");
 
 type SheetCloseProps = ModalDismissProps &
-  Partial<Pick<VariantProps<typeof buttonVariants>, "variant" | "size">>;
+  { variant?: ButtonVariant; size?: ButtonSize };
 
 const SheetDismiss = createModalDismiss("sheet-close", useDialogContext);
 
