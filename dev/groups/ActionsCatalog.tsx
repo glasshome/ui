@@ -37,7 +37,7 @@ export function ActionsCatalog() {
         </Axis>
         <Axis of="size">
           <Button size="sm">sm</Button>
-          <Button size="default">default</Button>
+          <Button size="md">md</Button>
           <Button size="lg">lg</Button>
           <Button size="icon" aria-label="settings">
             <Icon icon="lucide:settings" width={16} height={16} />

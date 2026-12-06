@@ -93,3 +93,9 @@ describe("Button busy", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });
+
+describe("Button size scale", () => {
+  it("the middle step is md and is the default", () => {
+    expect(buttonVariants({ size: "md" })).toBe(buttonVariants());
+  });
+});

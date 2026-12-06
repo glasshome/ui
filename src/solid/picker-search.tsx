@@ -23,7 +23,7 @@ export interface PickerSearchProps extends Omit<
   size?: "default" | "touch";
 }
 
-const SEARCH_H = { default: CONTROL_H.default, touch: CONTROL_H_TOUCH } as const;
+const SEARCH_H = { default: CONTROL_H.md, touch: CONTROL_H_TOUCH } as const;
 
 /* The search row inside a picker panel. A bare input, not a nested Input: the
  * panel already wears the field surface, so a second one reads as a field in a

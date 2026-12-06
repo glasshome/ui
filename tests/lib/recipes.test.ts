@@ -27,9 +27,9 @@ import { SECTION_INNER_RADIUS, SECTION_PADDING } from "../../src/lib/section-tok
 import { MOBILE_BREAKPOINT } from "../../src/lib/use-is-mobile.js";
 
 describe("field recipes compose from named parts", () => {
-  it("INPUT_CLASS is built from FOCUS_RING, CONTROL_H.default and FIELD_TEXT", () => {
+  it("INPUT_CLASS is built from FOCUS_RING, CONTROL_H.md and FIELD_TEXT", () => {
     expect(INPUT_CLASS).toContain(FOCUS_RING);
-    expect(INPUT_CLASS).toContain(CONTROL_H.default);
+    expect(INPUT_CLASS).toContain(CONTROL_H.md);
     expect(INPUT_CLASS).toContain(FIELD_TEXT);
   });
 
@@ -40,7 +40,7 @@ describe("field recipes compose from named parts", () => {
   });
 
   it("CONTROL_H has the three heights every control shares", () => {
-    expect(CONTROL_H).toEqual({ sm: "h-8", default: "h-9", lg: "h-10" });
+    expect(CONTROL_H).toEqual({ sm: "h-8", md: "h-9", lg: "h-10" });
   });
 });
 

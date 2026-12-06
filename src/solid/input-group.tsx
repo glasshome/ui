@@ -15,7 +15,7 @@ const InputGroup: Component<ComponentProps<"div">> = (props) => {
       role="group"
       class={cn(
         `group/input-group relative flex w-full items-center rounded-md ${INPUT_SURFACE} transition-[color,box-shadow] outline-none`,
-        `${CONTROL_H.default} min-w-0 has-[>textarea]:h-auto`,
+        `${CONTROL_H.md} min-w-0 has-[>textarea]:h-auto`,
         "has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col",
         "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col",
         // The shell wears the focus and invalid state for the control inside
@@ -85,9 +85,9 @@ const inputGroupButtonVariants = cva({
   variants: {
     size: {
       sm: GROUP_BUTTON_SM,
-      default: `${CONTROL_H.default} px-3 has-[>svg]:px-3`,
+      md: `${CONTROL_H.md} px-3 has-[>svg]:px-3`,
       "icon-sm": GROUP_BUTTON_ICON_SM,
-      "icon-default": "size-9 p-0 has-[>svg]:p-0",
+      icon: "size-9 p-0 has-[>svg]:p-0",
     },
   },
   defaultVariants: {
@@ -137,7 +137,7 @@ const InputGroupInput: Component<ComponentProps<"input">> = (props) => {
     <input
       data-slot="input-group-control"
       class={cn(
-        `${CONTROL_H.default} w-full flex-1 rounded-none border-0 bg-transparent px-3 py-1 ${FIELD_TEXT} placeholder:text-muted-foreground shadow-none outline-none disabled:cursor-not-allowed disabled:opacity-50`,
+        `${CONTROL_H.md} w-full flex-1 rounded-none border-0 bg-transparent px-3 py-1 ${FIELD_TEXT} placeholder:text-muted-foreground shadow-none outline-none disabled:cursor-not-allowed disabled:opacity-50`,
         props.class,
       )}
       {...rest}

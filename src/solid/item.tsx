@@ -39,13 +39,13 @@ const itemVariants = cva({
       muted: "bg-muted/40",
     },
     size: {
-      default: "gap-4 p-4",
+      md: "gap-4 p-4",
       sm: "gap-2.5 px-4 py-3",
     },
   },
   defaultVariants: {
     variant: "default",
-    size: "default",
+    size: "md",
   },
 });
 
@@ -54,7 +54,7 @@ const Item: Component<
 > = (props) => {
   const rest = omit(props, "class", "variant", "size", "as");
   const variant = () => props.variant ?? "default";
-  const size = () => props.size ?? "default";
+  const size = () => props.size ?? "md";
   return (
     <Polymorphic
       defaultAs="div"

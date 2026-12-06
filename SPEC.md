@@ -329,6 +329,9 @@ gets any motion of its own; a motion need none of them covers is added to
 - `tone` — a CSS **color** string on glass primitives (`Badge`, indicators).
   `Alert.tone` is the one semantic enum (`info|warning|success|destructive`);
   it keys the `ALERT_TONES` table.
+- `size` — one scale: `sm`, `md`, `lg`. `md` is the middle step and the
+  default on every sized control (`Button` adds `icon`, `xl`, `none`;
+  `Alert` has `sm` and `md`). `CONTROL_H` keys are `sm`, `md`, `lg`.
 - `as` — polymorphic element/component. Never `component`.
 - `variant` — cva **style** axis only. Layout choices get their own prop
   (`WidgetCard.layout = "row" | "tile"`).

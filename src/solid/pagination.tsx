@@ -34,7 +34,7 @@ const PaginationItem: Component<ComponentProps<"li">> = (props) => {
 
 type PaginationLinkProps = ComponentProps<"a"> & {
   isActive?: boolean;
-  size?: "default" | "sm" | "lg" | "icon";
+  size?: "md" | "sm" | "lg" | "icon";
 };
 
 const PaginationLink: Component<PaginationLinkProps> = (props) => {
@@ -63,7 +63,7 @@ const PaginationPrevious: Component<PaginationLinkProps> = (props) => {
   return (
     <PaginationLink
       aria-label={text("ui.pagination.previous-label")}
-      size="default"
+      size="md"
       class={cn("gap-1 px-2.5 sm:pl-2.5", props.class)}
       {...rest}
     >
@@ -79,7 +79,7 @@ const PaginationNext: Component<PaginationLinkProps> = (props) => {
   return (
     <PaginationLink
       aria-label={text("ui.pagination.next-label")}
-      size="default"
+      size="md"
       class={cn("gap-1 px-2.5 sm:pr-2.5", props.class)}
       {...rest}
     >

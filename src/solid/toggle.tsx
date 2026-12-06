@@ -17,14 +17,14 @@ const toggleVariants = cva({
       outline: OUTLINE_SURFACE,
     },
     size: {
-      default: `${CONTROL_H.default} min-w-9 px-2`,
+      md: `${CONTROL_H.md} min-w-9 px-2`,
       sm: `${CONTROL_H.sm} min-w-8 px-1.5`,
       lg: `${CONTROL_H.lg} min-w-10 px-2.5`,
     },
   },
   defaultVariants: {
     variant: "default",
-    size: "default",
+    size: "md",
   },
 });
 

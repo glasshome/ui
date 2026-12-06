@@ -48,11 +48,6 @@
       "what": "One change handler per control"
     },
     {
-      "id": "D-69",
-      "targets": ["ui@2.0.1"],
-      "what": "One size scale, md"
-    },
-    {
       "id": "D-70",
       "targets": ["ui@2.0.1"],
       "what": "Prop types without cva"

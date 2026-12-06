@@ -25,7 +25,7 @@ type AlertProps = ComponentProps<"div"> & {
   title?: JSX.Element;
   action?: JSX.Element;
   /** `sm`: a one-line note inside a list, with tighter padding and smaller text. */
-  size?: "default" | "sm";
+  size?: "md" | "sm";
 };
 
 // Lets `AlertTitle`, used as a child, pick up the same tone colour the
@@ -71,7 +71,7 @@ const Alert: Component<AlertProps> = (props) => {
     <div
       data-slot="alert"
       role={props.tone === "destructive" ? "alert" : "status"}
-      data-size={props.size ?? "default"}
+      data-size={props.size ?? "md"}
       class={cn(
         ALERT_CLASS,
         "glass glass-tint shrink-0",
