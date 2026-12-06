@@ -80,8 +80,9 @@ const ColorDisc: Component<ColorDiscProps> = (props) => {
               : undefined;
     if (!next) return;
     e.preventDefault();
-    props.onChange?.(next);
-    props.onChangeEnd?.(next);
+    const rounded = { h: Math.round(next.h), s: Math.round(next.s) };
+    props.onChange?.(rounded);
+    props.onChangeEnd?.(rounded);
   };
 
   return (

@@ -22,6 +22,19 @@ describe("ColorDisc", () => {
   });
 });
 
+describe("ColorDisc keys", () => {
+  it("emit whole numbers, as a drag does", async () => {
+    const seen: { h: number; s: number }[] = [];
+    render(() => <ColorDisc value={{ h: 100.4, s: 50.6 }} onChange={(c) => seen.push(c)} />);
+    screen.getByRole("slider", { name: "Colour" }).focus();
+    await userEvent.keyboard("{ArrowRight}{ArrowUp}");
+    expect(seen).toEqual([
+      { h: 102, s: 51 },
+      { h: 100, s: 53 },
+    ]);
+  });
+});
+
 describe("TemperatureBar", () => {
   it("steps its Kelvin from the keyboard", async () => {
     const onChange = vi.fn();

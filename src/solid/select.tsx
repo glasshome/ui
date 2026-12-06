@@ -559,7 +559,8 @@ function Select(props: SelectProps): JSX.Element {
       onChange={(option) => {
         if (option) props.onChange(option.value);
       }}
-      placeholder={props.placeholder}
+      /* With no placeholder, a value no option carries names itself and stays out of the list. */
+      placeholder={props.placeholder ?? (chosen() ? undefined : props.value || undefined)}
       disabled={props.disabled}
       busy={props.busy}
       itemComponent={(row) => (

@@ -57,6 +57,14 @@ describe("Select", () => {
     expect(screen.getByRole("button", { name: /Fruit/ }).textContent).toContain("Pick one");
   });
 
+  it("shows a value outside its options as written, without listing it", async () => {
+    render(() => <Select aria-label="Format" value="36h" onChange={() => {}} options={FORMATS} />);
+    const trigger = screen.getByRole("button", { name: /Format/ });
+    expect(trigger.textContent).toBe("36h");
+    await press(trigger);
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["12-hour", "24-hour"]);
+  });
+
   it("skips a disabled option", async () => {
     const picked: string[] = [];
     render(() => (
