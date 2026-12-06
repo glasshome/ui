@@ -194,7 +194,7 @@ export function OverlaysCatalog() {
         </Button>
         <DockedPanel
           open={docked()}
-          ariaLabel="Theme studio"
+          aria-label="Theme studio"
           collapsed={dockedCollapsed()}
           onCollapsedChange={setDockedCollapsed}
         >

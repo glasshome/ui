@@ -63,8 +63,6 @@ const DialogClose: ParentComponent<DialogCloseProps> = (props) => {
 
 type DialogContentProps = ModalContentProps & {
   size?: ModalSize;
-  /** Names a panel that has no `DialogTitle`. A registered Title wins. */
-  ariaLabel?: string;
   /** Opens the panel out of this element (the tile it came from): it grows from the element's box
    *  over it instead of appearing centred, and closes back into it. */
   anchor?: HTMLElement;
@@ -81,17 +79,7 @@ const ANCHORED_WIDTH: Record<ModalSize, number> = {
 
 const DialogContent: ParentComponent<DialogContentProps> = (props) => {
   const portalMount = usePortalMount();
-  const others = omit(
-    props,
-    "class",
-    "children",
-    "size",
-    "ariaLabel",
-    "anchor",
-    "style",
-    "ref",
-    "slot",
-  );
+  const others = omit(props, "class", "children", "size", "anchor", "style", "ref", "slot");
   const ctx = useDialogContext();
   const [viewport, setViewport] = createSignal(0);
   const [height, setHeight] = createSignal<number>();
@@ -135,7 +123,6 @@ const DialogContent: ParentComponent<DialogContentProps> = (props) => {
           props.class,
         )}
         panelStyle={{ ...(typeof props.style === "object" ? props.style : {}), ...placement() }}
-        ariaLabel={props.ariaLabel}
         ref={(el: HTMLElement) => {
           forwardRef(() => props.ref, el);
         }}

@@ -4,7 +4,7 @@ Each line is one browser test in `tests/contracts/modal-root.contract.test.tsx`,
 
 | id | when | then |
 |---|---|---|
-| MR1 | a panel with a `DialogHead` (title and line) and `ariaLabel`; then one with no head and only `ariaLabel` | the head names the panel and `aria-label` is absent; the line describes it; the headless panel is named by `ariaLabel` and has no `aria-labelledby` |
+| MR1 | a panel with a `DialogHead` (title and line) and `aria-label`; then one with no head and only `aria-label` | the head names the panel and `aria-label` is absent; the line describes it; the headless panel is named by `aria-label` and has no `aria-labelledby` |
 | MR2 | the trigger, closed, then pressed | `aria-haspopup="dialog"` and `aria-expanded="false"` with no `aria-controls`; open, `aria-expanded="true"` and `aria-controls` names the panel's id |
 | MR3 | `defaultOpen`, Done pressed, the trigger pressed | starts open, closes, reopens; `onOpenChange` reports `[false, true]` |
 | MR4 | `onEscapeKeyDown` and `onInteractOutside` call `preventDefault`; Escape, then a press beside the panel | the dialog stays open |

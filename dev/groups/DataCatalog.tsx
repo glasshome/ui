@@ -279,7 +279,7 @@ export function DataCatalog() {
                 value={scopeFilter()}
                 onChange={setScopeFilter}
                 label={(v) => v}
-                ariaLabel="Filter by scope"
+                aria-label="Filter by scope"
               />
               <TableSortHeader label="Name" active dir="asc" onClick={() => {}} />
             </div>

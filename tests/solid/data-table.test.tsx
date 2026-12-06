@@ -198,7 +198,7 @@ describe("TableFilterSelect", () => {
         value="a"
         onChange={() => {}}
         label={(value) => <em data-label={value}>Option {value}</em>}
-        ariaLabel="Letter"
+        aria-label="Letter"
         icon="lucide:globe"
       />
     ));
@@ -217,7 +217,7 @@ describe("TableFilterSelect", () => {
         value="a"
         onChange={() => {}}
         label={(value) => value}
-        ariaLabel="Letter"
+        aria-label="Letter"
       />
     ));
     const icon = container.querySelector('[aria-label="Letter"] svg');

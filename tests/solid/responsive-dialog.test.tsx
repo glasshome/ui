@@ -151,3 +151,16 @@ describe("ResponsiveDialogClose", () => {
     }
   });
 });
+
+describe("ResponsiveDialogContent naming", () => {
+  it("a content part takes aria-label and names its dialog with it", async () => {
+    render(() => (
+      <ResponsiveDialog open>
+        <ResponsiveDialogContent aria-label="Porch">
+          <p>x</p>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+    ));
+    expect(await screen.findByRole("dialog", { name: "Porch" })).toBeTruthy();
+  });
+});

@@ -80,8 +80,6 @@ type SheetContentProps = ModalContentProps & {
   /** A modal belongs in `ResponsiveDialog`; this family slides from an edge. */
   side?: SheetSide;
   above?: JSX.Element;
-  /** Names a panel that has no `SheetTitle`. A registered Title wins. */
-  ariaLabel?: string;
 };
 
 const SheetAbove: Component<{ above?: JSX.Element }> = (props) => {
@@ -103,7 +101,6 @@ const SheetContent: ParentComponent<SheetContentProps> = (props) => {
     "children",
     "side",
     "above",
-    "ariaLabel",
     "style",
     "ref",
     "onOpenAutoFocus",
@@ -120,7 +117,6 @@ const SheetContent: ParentComponent<SheetContentProps> = (props) => {
         scrimClass={SHEET_SCRIM}
         panelClass={cn(SHEET_PANEL, SHEET_SIDE[props.side ?? "right"], props.class)}
         panelStyle={typeof props.style === "object" ? props.style : undefined}
-        ariaLabel={props.ariaLabel}
         ref={(el: HTMLElement) => {
           forwardRef(() => props.ref, el);
         }}

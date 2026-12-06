@@ -59,7 +59,7 @@ export function TableFilterSelect(props: {
   value: string;
   onChange: (value: string) => void;
   label: (value: string) => JSX.Element;
-  ariaLabel: string;
+  "aria-label": string;
   /** Leading icon, `prefix:name`; defaults to the filter funnel. */
   icon?: string;
   class?: string;
@@ -78,7 +78,7 @@ export function TableFilterSelect(props: {
     >
       <SelectTrigger
         class={cn("h-9 w-auto gap-1.5 text-xs", props.class)}
-        aria-label={props.ariaLabel}
+        aria-label={props["aria-label"]}
       >
         <Icon
           icon={icon()}

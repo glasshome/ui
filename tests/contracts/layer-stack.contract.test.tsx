@@ -136,7 +136,7 @@ describe("layer-stack contract", () => {
     render(() => (
       <BottomSheet open>
         <BottomSheetPortal>
-          <BottomSheetContent ariaLabel="Sheet">Body</BottomSheetContent>
+          <BottomSheetContent aria-label="Sheet">Body</BottomSheetContent>
         </BottomSheetPortal>
       </BottomSheet>
     ));

@@ -122,7 +122,7 @@ describe("BottomSheet focus trap", () => {
         </button>
         <BottomSheet open={open()} onOpenChange={setOpen}>
           <BottomSheetPortal>
-            <BottomSheetContent ariaLabel="Thermostat">Controls</BottomSheetContent>
+            <BottomSheetContent aria-label="Thermostat">Controls</BottomSheetContent>
           </BottomSheetPortal>
         </BottomSheet>
       </>
@@ -140,7 +140,7 @@ describe("BottomSheet motion", () => {
     render(() => (
       <BottomSheet open>
         <BottomSheetPortal>
-          <BottomSheetContent ariaLabel="Sheet">body</BottomSheetContent>
+          <BottomSheetContent aria-label="Sheet">body</BottomSheetContent>
         </BottomSheetPortal>
       </BottomSheet>
     ));
@@ -156,7 +156,7 @@ describe("BottomSheet motion", () => {
       <BottomSheet open>
         <BottomSheetPortal>
           <BottomSheetOverlay />
-          <BottomSheetContent ariaLabel="Sheet">body</BottomSheetContent>
+          <BottomSheetContent aria-label="Sheet">body</BottomSheetContent>
         </BottomSheetPortal>
       </BottomSheet>
     ));
@@ -178,7 +178,7 @@ describe("BottomSheet body", () => {
     render(() => (
       <BottomSheet open>
         <BottomSheetPortal>
-          <BottomSheetContent ariaLabel="Sheet">
+          <BottomSheetContent aria-label="Sheet">
             <BottomSheetBody>
               <div style={{ height: "3000px", flex: "none" }}>tall</div>
             </BottomSheetBody>

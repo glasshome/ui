@@ -59,10 +59,10 @@ function page(children: () => JSX.Element) {
 }
 
 describe("modal root contract", () => {
-  it("MR1 a registered Title names the panel over ariaLabel, ariaLabel names an untitled one, and the Description describes it", async () => {
+  it("MR1 a registered Title names the panel over aria-label, aria-label names an untitled one, and the Description describes it", async () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="Fallback">
+        <DialogContent aria-label="Fallback">
           <DialogHead icon="mdi:cog" title="Rename board" line="Pick a new name." />
         </DialogContent>
       </Dialog>
@@ -77,7 +77,7 @@ describe("modal root contract", () => {
 
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="Quick actions">rows</DialogContent>
+        <DialogContent aria-label="Quick actions">rows</DialogContent>
       </Dialog>
     ));
     await settle();
@@ -547,7 +547,7 @@ describe("modal root contract", () => {
     const [exitMs, setExitMs] = createSignal(100);
     render(() => (
       <ModalRoot open={open()} onOpenChange={setOpen}>
-        <ModalFrame slot="probe" panelClass="" scrimClass="" exitMs={exitMs()} ariaLabel="Probe">
+        <ModalFrame slot="probe" panelClass="" scrimClass="" exitMs={exitMs()} aria-label="Probe">
           rows
         </ModalFrame>
       </ModalRoot>
@@ -805,7 +805,7 @@ describe("kept modal contract", () => {
     const [open, setOpen] = createSignal(true);
     render(() => (
       <Dialog keep open={open()} onOpenChange={setOpen}>
-        <DialogContent anchor={anchor} ariaLabel="Climate">
+        <DialogContent anchor={anchor} aria-label="Climate">
           rows
         </DialogContent>
       </Dialog>
@@ -836,7 +836,7 @@ describe("kept modal contract", () => {
       const [open, setOpen] = createSignal(true);
       render(() => (
         <Dialog keep open={open()} onOpenChange={setOpen}>
-          <DialogContent anchor={anchored ? anchor : undefined} ariaLabel="Climate">
+          <DialogContent anchor={anchored ? anchor : undefined} aria-label="Climate">
             rows
           </DialogContent>
         </Dialog>
@@ -940,7 +940,7 @@ describe("kept modal contract", () => {
     const [open, setOpen] = createSignal(false);
     render(() => (
       <Dialog keep open={open()} onOpenChange={setOpen}>
-        <DialogContent ariaLabel="Climate">
+        <DialogContent aria-label="Climate">
           <Probe />
         </DialogContent>
       </Dialog>

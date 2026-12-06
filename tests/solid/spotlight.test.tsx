@@ -231,7 +231,7 @@ describe("Spotlight", () => {
       <>
         <BottomSheet defaultOpen>
           <BottomSheetPortal>
-            <BottomSheetContent ariaLabel="Sheet">Body</BottomSheetContent>
+            <BottomSheetContent aria-label="Sheet">Body</BottomSheetContent>
           </BottomSheetPortal>
         </BottomSheet>
         <Spotlight target={undefined} scrim>

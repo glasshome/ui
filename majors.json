@@ -58,11 +58,6 @@
       "what": "Prop types without cva"
     },
     {
-      "id": "D-71",
-      "targets": ["ui@2.0.1"],
-      "what": "aria-label replaces ariaLabel"
-    },
-    {
       "id": "D-72",
       "targets": ["ui@2.0.1"],
       "what": "App code and CSS leave ui"

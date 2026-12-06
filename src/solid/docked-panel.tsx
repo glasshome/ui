@@ -15,7 +15,7 @@ const DOCKED_PANEL = `fixed ${Z_CLASS.sheet} flex flex-col overflow-hidden ${OVE
 
 export function DockedPanel(props: {
   open: boolean;
-  ariaLabel: string;
+  "aria-label": string;
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   class?: string;
@@ -27,7 +27,7 @@ export function DockedPanel(props: {
     <Layer mount={portalMount} when={props.open}>
       <aside
         data-slot="docked-panel"
-        aria-label={props.ariaLabel}
+        aria-label={props["aria-label"]}
         data-collapsed={props.collapsed ? "" : undefined}
         class={cn(DOCKED_PANEL, props.class)}
       >

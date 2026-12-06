@@ -276,7 +276,7 @@ const FIXTURES: Record<string, Fixture> = {
   SheetTrigger: { wrap: inSheet },
   StackedBar: { props: { segments: [] } },
   TableFilterSelect: {
-    props: { options: [], value: "", onChange: noop, label: (v: string) => v, ariaLabel: "a" },
+    props: { options: [], value: "", onChange: noop, label: (v: string) => v, "aria-label": "a" },
     notSlots: { label: "a render function, called once per option" },
   },
   TabsContent: { wrap: inTabs, props: { value: "a" } },

@@ -20,7 +20,7 @@ describe("DockedPanel", () => {
         <button type="button" onClick={() => clicks++}>
           Behind
         </button>
-        <DockedPanel open ariaLabel="Editor">
+        <DockedPanel open aria-label="Editor">
           <DockedPanelBody>Inside</DockedPanelBody>
         </DockedPanel>
       </>
@@ -36,7 +36,12 @@ describe("DockedPanel", () => {
     onTestFinished(() => setViewportWidth(1024));
     const [collapsed, setCollapsed] = createSignal(false);
     render(() => (
-      <DockedPanel open ariaLabel="Editor" collapsed={collapsed()} onCollapsedChange={setCollapsed}>
+      <DockedPanel
+        open
+        aria-label="Editor"
+        collapsed={collapsed()}
+        onCollapsedChange={setCollapsed}
+      >
         <DockedPanelBody>Inside</DockedPanelBody>
       </DockedPanel>
     ));

@@ -212,7 +212,6 @@ export interface ModalFrameProps extends Omit<
   panelClass: string;
   scrimClass: string;
   panelStyle?: JSX.CSSProperties;
-  ariaLabel?: string;
   ref?: (el: HTMLElement) => void;
   as?: ValidComponent;
   mount?: Element;
@@ -297,7 +296,7 @@ export function ModalFrame(props: ModalFrameProps): JSX.Element {
     "panelClass",
     "scrimClass",
     "panelStyle",
-    "ariaLabel",
+    "aria-label",
     "ref",
     "as",
     "mount",
@@ -447,7 +446,7 @@ export function ModalFrame(props: ModalFrameProps): JSX.Element {
               aria-modal={ctx.modal() && !presence.dormant() ? "true" : undefined}
               tabIndex={-1}
               aria-labelledby={ctx.titleId()}
-              aria-label={ctx.titleId() ? undefined : props.ariaLabel}
+              aria-label={ctx.titleId() ? undefined : props["aria-label"]}
               aria-describedby={ctx.descriptionId()}
               data-slot={`${props.slot}-content`}
               data-expanded={expanded() ? "" : undefined}

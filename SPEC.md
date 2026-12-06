@@ -262,7 +262,7 @@ A homeowner opens a dialog with one question: what is this asking me? The head a
 4. **Actions live in the Footer**, right-aligned, primary last. A Body holds no `Button` except an icon button, a `CopyButton`, a link, an `Alert` action and a button inside a row (`SectionRow`, `li`, `OptionCard`, input group). A Head `action` is a step indicator, tabs, a close or a link, never the work.
 5. **The Footer holds buttons**: no sentence, no `mr-auto`, no `justify-*`. A confirm is `ConfirmDialog`.
 6. **A confirm names its object** in the title and its consequence in the line.
-7. **A workbench** (a search palette, a catalog) has no Head and carries `ariaLabel`.
+7. **A workbench** (a search palette, a catalog) has no Head and carries `aria-label`.
 
 Held by the `dialog-anatomy` gate in apps and in this package.
 

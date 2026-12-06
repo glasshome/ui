@@ -31,13 +31,11 @@ const { Title: AlertDialogTitle, Description: AlertDialogDescription } =
 
 type AlertDialogContentProps = ModalContentProps & {
   size?: ModalSize;
-  /** Names a panel that has no `AlertDialogTitle`. A registered Title wins. */
-  ariaLabel?: string;
 };
 
 const AlertDialogContent: ParentComponent<AlertDialogContentProps> = (props) => {
   const portalMount = usePortalMount();
-  const rest = omit(props, "class", "children", "size", "ariaLabel", "style", "ref", "slot");
+  const rest = omit(props, "class", "children", "size", "style", "ref", "slot");
   const ctx = useDialogContext();
   return (
     <>
@@ -54,7 +52,6 @@ const AlertDialogContent: ParentComponent<AlertDialogContentProps> = (props) => 
           props.class,
         )}
         panelStyle={typeof props.style === "object" ? props.style : undefined}
-        ariaLabel={props.ariaLabel}
         ref={(el: HTMLElement) => {
           forwardRef(() => props.ref, el);
         }}

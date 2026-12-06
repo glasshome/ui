@@ -79,34 +79,26 @@ type ResponsiveDialogContentProps = Omit<ComponentProps<"div">, "style"> & {
   style?: JSX.CSSProperties | string;
   /** Desktop panel width. The mobile sheet is always full width. */
   size?: ModalSize;
-  /** Names a panel that has no `ResponsiveDialogTitle`. */
-  ariaLabel?: string;
   /** Desktop only: opens the panel beside this element instead of centred. The mobile sheet ignores it. */
   anchor?: HTMLElement;
 };
 
 const ResponsiveDialogContent: ParentComponent<ResponsiveDialogContentProps> = (props) => {
   const ctx = useResponsiveDialogContext();
-  const rest = omit(props, "class", "children", "size", "ariaLabel", "anchor");
+  const rest = omit(props, "class", "children", "size", "anchor");
 
   return (
     <Show
       when={ctx.isMobile()}
       fallback={
-        <DialogContent
-          class={props.class}
-          size={props.size}
-          ariaLabel={props.ariaLabel}
-          anchor={props.anchor}
-          {...rest}
-        >
+        <DialogContent class={props.class} size={props.size} anchor={props.anchor} {...rest}>
           {props.children}
         </DialogContent>
       }
     >
       <BottomSheetPortal>
         <BottomSheetOverlay />
-        <BottomSheetContent class={props.class} ariaLabel={props.ariaLabel} {...rest}>
+        <BottomSheetContent class={props.class} {...rest}>
           <BottomSheetHandle />
           {props.children}
         </BottomSheetContent>

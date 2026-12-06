@@ -126,7 +126,7 @@ export function AppKitCatalog() {
           value={filter()}
           onChange={setFilter}
           label={(v) => v}
-          ariaLabel="Filter"
+          aria-label="Filter"
         />
       </Specimen>
 

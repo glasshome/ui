@@ -92,7 +92,7 @@ describe("BottomSheet contract", () => {
     render(() => (
       <BottomSheet defaultOpen>
         <BottomSheetPortal>
-          <BottomSheetContent ariaLabel="Sheet">
+          <BottomSheetContent aria-label="Sheet">
             <p style={{ height: "300px" }}>Something to read.</p>
           </BottomSheetContent>
         </BottomSheetPortal>
@@ -137,7 +137,7 @@ describe("BottomSheet contract", () => {
     render(() => (
       <BottomSheet open={open()} onOpenChange={setOpen}>
         <BottomSheetPortal>
-          <BottomSheetContent ariaLabel="Sheet">Body</BottomSheetContent>
+          <BottomSheetContent aria-label="Sheet">Body</BottomSheetContent>
         </BottomSheetPortal>
       </BottomSheet>
     ));
@@ -159,7 +159,7 @@ describe("BottomSheet contract", () => {
       return (
         <BottomSheet open={open()} onOpenChange={setOpen}>
           <BottomSheetPortal>
-            <BottomSheetContent ariaLabel="Sheet">Body</BottomSheetContent>
+            <BottomSheetContent aria-label="Sheet">Body</BottomSheetContent>
           </BottomSheetPortal>
         </BottomSheet>
       );
@@ -175,7 +175,7 @@ describe("BottomSheet contract", () => {
     render(() => (
       <BottomSheet open={open()} onOpenChange={setOpen}>
         <BottomSheetPortal>
-          <BottomSheetContent ariaLabel="Sheet">Body</BottomSheetContent>
+          <BottomSheetContent aria-label="Sheet">Body</BottomSheetContent>
         </BottomSheetPortal>
       </BottomSheet>
     ));
@@ -200,7 +200,7 @@ describe("BottomSheet contract", () => {
       <BottomSheet>
         <BottomSheetTrigger>Open sheet</BottomSheetTrigger>
         <BottomSheetPortal>
-          <BottomSheetContent ariaLabel="Sheet">
+          <BottomSheetContent aria-label="Sheet">
             <p>Something to read.</p>
             <input aria-label="Name" />
           </BottomSheetContent>

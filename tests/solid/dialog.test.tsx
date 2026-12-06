@@ -246,10 +246,10 @@ describe("Dialog labelling", () => {
     expect(screen.getByRole("alertdialog", { name: "Add clock" })).toBeTruthy();
   });
 
-  it("falls back to ariaLabel when there is no Title", () => {
+  it("falls back to aria-label when there is no Title", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="Quick actions">a</DialogContent>
+        <DialogContent aria-label="Quick actions">a</DialogContent>
       </Dialog>
     ));
 
@@ -262,7 +262,7 @@ describe("modal role", () => {
   it("states the role per family, never inheriting the primitive's default", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="a">a</DialogContent>
+        <DialogContent aria-label="a">a</DialogContent>
       </Dialog>
     ));
     expect(panel().getAttribute("role")).toBe("dialog");
@@ -270,7 +270,7 @@ describe("modal role", () => {
 
     render(() => (
       <Sheet open>
-        <SheetContent ariaLabel="b">b</SheetContent>
+        <SheetContent aria-label="b">b</SheetContent>
       </Sheet>
     ));
     expect(document.querySelector('[data-slot="sheet-content"]')?.getAttribute("role")).toBe(
@@ -280,7 +280,7 @@ describe("modal role", () => {
 
     render(() => (
       <AlertDialog open>
-        <AlertDialogContent ariaLabel="c">c</AlertDialogContent>
+        <AlertDialogContent aria-label="c">c</AlertDialogContent>
       </AlertDialog>
     ));
     expect(document.querySelector('[data-slot="alert-dialog-content"]')?.getAttribute("role")).toBe(
@@ -320,7 +320,7 @@ describe("page cover", () => {
         <>
           <Dock items={two} glow />
           <Dialog open={open()} onOpenChange={setOpen}>
-            <DialogContent ariaLabel="Add widget">library</DialogContent>
+            <DialogContent aria-label="Add widget">library</DialogContent>
           </Dialog>
         </>
       ),
@@ -380,7 +380,7 @@ describe("Sheet", () => {
   it("slides from an edge, never from the bottom", () => {
     render(() => (
       <Sheet open>
-        <SheetContent ariaLabel="s">rows</SheetContent>
+        <SheetContent aria-label="s">rows</SheetContent>
       </Sheet>
     ));
 
@@ -413,7 +413,7 @@ describe("modal close buttons", () => {
   it("lets the visible text name DialogClose and SheetClose", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose>Not now</DialogClose>
         </DialogContent>
       </Dialog>
@@ -423,7 +423,7 @@ describe("modal close buttons", () => {
 
     render(() => (
       <Sheet open>
-        <SheetContent ariaLabel="s">
+        <SheetContent aria-label="s">
           <SheetClose>Dismiss panel</SheetClose>
         </SheetContent>
       </Sheet>
@@ -434,7 +434,7 @@ describe("modal close buttons", () => {
   it("keeps an explicit aria-label for an icon-only close", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose aria-label="Close settings">
             <span aria-hidden="true">x</span>
           </DialogClose>
@@ -451,7 +451,7 @@ describe("modal close buttons", () => {
     const calls: Array<[string, string]> = [];
     render(() => (
       <Dialog defaultOpen>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose
             onClick={[
               (data: string, event: MouseEvent) => calls.push([data, event.type]),
@@ -472,7 +472,7 @@ describe("modal close buttons", () => {
   it("still closes the modal it belongs to", async () => {
     render(() => (
       <Dialog defaultOpen>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose>Not now</DialogClose>
         </DialogContent>
       </Dialog>
@@ -484,10 +484,10 @@ describe("modal close buttons", () => {
 });
 
 describe("modal labelling precedence", () => {
-  it("names a titled Dialog by its Title even when ariaLabel is passed", () => {
+  it("names a titled Dialog by its Title even when aria-label is passed", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="Quick actions">
+        <DialogContent aria-label="Quick actions">
           <DialogHead icon="mdi:cog" title="Rename dashboard" />
         </DialogContent>
       </Dialog>
@@ -497,10 +497,10 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("dialog", { name: "Rename dashboard" })).toBe(panel());
   });
 
-  it("names a titled Sheet by its Title even when ariaLabel is passed", () => {
+  it("names a titled Sheet by its Title even when aria-label is passed", () => {
     render(() => (
       <Sheet open>
-        <SheetContent ariaLabel="Quick actions">
+        <SheetContent aria-label="Quick actions">
           <SheetTitle>Widget settings</SheetTitle>
         </SheetContent>
       </Sheet>
@@ -511,10 +511,10 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("dialog", { name: "Widget settings" })).toBe(content);
   });
 
-  it("names a titled AlertDialog by its Title even when ariaLabel is passed", () => {
+  it("names a titled AlertDialog by its Title even when aria-label is passed", () => {
     render(() => (
       <AlertDialog open>
-        <AlertDialogContent ariaLabel="Quick actions">
+        <AlertDialogContent aria-label="Quick actions">
           <AlertDialogHead
             icon="mdi:cog"
             title="Delete this widget?"
@@ -530,10 +530,10 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("alertdialog", { name: "Delete this widget?" })).toBe(content);
   });
 
-  it("falls back to ariaLabel on an untitled AlertDialog", () => {
+  it("falls back to aria-label on an untitled AlertDialog", () => {
     render(() => (
       <AlertDialog open>
-        <AlertDialogContent ariaLabel="Quick actions">body</AlertDialogContent>
+        <AlertDialogContent aria-label="Quick actions">body</AlertDialogContent>
       </AlertDialog>
     ));
 
@@ -542,10 +542,10 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("alertdialog", { name: "Quick actions" })).toBe(content);
   });
 
-  it("names a titled bottom sheet by its Title even when ariaLabel is passed", () => {
+  it("names a titled bottom sheet by its Title even when aria-label is passed", () => {
     render(() => (
       <BottomSheet open>
-        <BottomSheetContent ariaLabel="Quick actions">
+        <BottomSheetContent aria-label="Quick actions">
           <BottomSheetTitle>Filters</BottomSheetTitle>
         </BottomSheetContent>
       </BottomSheet>
@@ -556,10 +556,10 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("dialog", { name: "Filters" })).toBe(sheet);
   });
 
-  it("falls back to ariaLabel on an untitled bottom sheet", () => {
+  it("falls back to aria-label on an untitled bottom sheet", () => {
     render(() => (
       <BottomSheet open>
-        <BottomSheetContent ariaLabel="Quick actions">rows</BottomSheetContent>
+        <BottomSheetContent aria-label="Quick actions">rows</BottomSheetContent>
       </BottomSheet>
     ));
 
@@ -600,7 +600,7 @@ describe("modal parts as", () => {
     let submitted = false;
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogBody
             as="form"
             id="edit-widget"
@@ -627,7 +627,7 @@ describe("modal parts as", () => {
   it("renders the Content as a form panel", () => {
     render(() => (
       <Dialog open>
-        <DialogContent as="form" ariaLabel="d">
+        <DialogContent as="form" aria-label="d">
           <DialogBody>fields</DialogBody>
         </DialogContent>
       </Dialog>
@@ -702,7 +702,7 @@ describe("an anchored dialog", () => {
     const tile = anchorAt(500, 300, 200, 150);
     render(() => (
       <Dialog open>
-        <DialogContent size="sm" anchor={tile} ariaLabel="Lights" style={{ height: "400px" }}>
+        <DialogContent size="sm" anchor={tile} aria-label="Lights" style={{ height: "400px" }}>
           extras
         </DialogContent>
       </Dialog>
@@ -720,7 +720,7 @@ describe("an anchored dialog", () => {
     const tile = anchorAt(1100, 100, 300, 240);
     render(() => (
       <Dialog open>
-        <DialogContent size="sm" anchor={tile} ariaLabel="Living Room" style={{ height: "300px" }}>
+        <DialogContent size="sm" anchor={tile} aria-label="Living Room" style={{ height: "300px" }}>
           extras
         </DialogContent>
       </Dialog>
@@ -734,7 +734,7 @@ describe("an anchored dialog", () => {
     const tile = anchorAt(300, 760, 200, 120);
     render(() => (
       <Dialog open>
-        <DialogContent size="sm" anchor={tile} ariaLabel="Weather" style={{ height: "600px" }}>
+        <DialogContent size="sm" anchor={tile} aria-label="Weather" style={{ height: "600px" }}>
           extras
         </DialogContent>
       </Dialog>
@@ -876,7 +876,7 @@ describe("Page cover", () => {
     const [open, setOpen] = createSignal(false);
     render(() => (
       <BottomSheet open={open()} onOpenChange={setOpen}>
-        <BottomSheetContent ariaLabel="Filters">rows</BottomSheetContent>
+        <BottomSheetContent aria-label="Filters">rows</BottomSheetContent>
       </BottomSheet>
     ));
     setOpen(true);
@@ -893,7 +893,7 @@ describe("Page cover", () => {
     const [open, setOpen] = createSignal(false);
     render(() => (
       <BottomSheet open={open()} onOpenChange={setOpen}>
-        <BottomSheetContent ariaLabel="Filters">rows</BottomSheetContent>
+        <BottomSheetContent aria-label="Filters">rows</BottomSheetContent>
       </BottomSheet>
     ));
     setOpen(true);

@@ -185,12 +185,10 @@ const BottomSheetOverlay: Component<ComponentProps<"div">> = (props) => {
 
 interface BottomSheetContentProps extends ComponentProps<"div"> {
   initialFocus?: InitialFocus;
-  /** Names a sheet that has no `BottomSheetTitle`. A registered Title wins. */
-  ariaLabel?: string;
 }
 
 const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => {
-  const rest = omit(props, "class", "children", "initialFocus", "ariaLabel", "style");
+  const rest = omit(props, "class", "children", "initialFocus", "aria-label", "style");
   const ctx = useBottomSheetContext();
   const labels = createModalLabels();
   let el: HTMLDivElement | undefined;
@@ -291,7 +289,7 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
         ref={setRef}
         role="dialog"
         aria-modal="true"
-        aria-label={labels.labelledBy() ? undefined : props.ariaLabel}
+        aria-label={labels.labelledBy() ? undefined : props["aria-label"]}
         aria-labelledby={labels.labelledBy()}
         aria-describedby={labels.describedBy()}
         tabindex={-1}

@@ -475,7 +475,7 @@ const CASES: Record<string, () => JSX.Element> = {
     />
   ),
   DockedPanel: () => (
-    <solid.DockedPanel open ariaLabel="Editor" class="probe">
+    <solid.DockedPanel open aria-label="Editor" class="probe">
       <span />
     </solid.DockedPanel>
   ),
@@ -641,7 +641,7 @@ const CASES: Record<string, () => JSX.Element> = {
       value="all"
       onChange={noop}
       label={(v) => v}
-      ariaLabel="filter"
+      aria-label="filter"
     />
   ),
   TabsList: () => (

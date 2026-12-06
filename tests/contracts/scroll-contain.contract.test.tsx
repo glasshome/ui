@@ -69,7 +69,7 @@ async function openDialog(): Promise<Parts> {
   setDialogOpen(false);
   render(() => (
     <Dialog open={dialogOpen()} onOpenChange={setDialogOpen}>
-      <DialogContent ariaLabel="Real dialog">
+      <DialogContent aria-label="Real dialog">
         <DialogBody>{LONG}</DialogBody>
       </DialogContent>
     </Dialog>

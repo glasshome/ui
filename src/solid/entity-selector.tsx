@@ -536,7 +536,7 @@ export function EntitySelector(props: EntitySelectorProps) {
           <BottomSheetOverlay />
           <BottomSheetContent
             class="h-[85dvh] pb-[env(safe-area-inset-bottom)]"
-            ariaLabel={text("ui.entity-selector.sheet", { domain: props.domain })}
+            aria-label={text("ui.entity-selector.sheet", { domain: props.domain })}
           >
             <BottomSheetHandle />
             {p.children}
