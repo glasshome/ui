@@ -88,7 +88,7 @@ export {
 } from "./lib/motion-classes.js";
 export { createHold, HOLD_GRACE_MS, HOLD_MS, spendLongPress } from "./lib/hold.js";
 export type { Hold, HoldOptions, HoldPress } from "./lib/hold.js";
-export { MOTION_WINDOW_MS, startMotionWindow } from "./lib/motion-window.js";
+export { MOTION_WINDOW_MS, openAmbientWindow, startMotionWindow } from "./lib/motion-window.js";
 export {
   anchorToTriggerTop,
   FLOATING_PANEL,

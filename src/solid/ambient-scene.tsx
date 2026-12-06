@@ -14,7 +14,7 @@ const SCENES: Record<
 
 const DEFAULT_INTENSITY = 0.6;
 
-/** Fills its positioned parent; moves only inside the motion window, still under reduced motion and reduce-blur.
+/** Fills its positioned parent; moves only inside the scene window (openAmbientWindow), still under reduced motion and reduce-blur.
  *  `swatch` packs the scene four times tighter each way, so a thumbnail of it shows what a screen of it looks like.
  *  `plane` draws only the scene's back or front layers; without it, all of them.
  *  `seed` varies what a pane plane leaves, so neighbouring panes differ and each keeps its own. */
@@ -32,7 +32,6 @@ const AmbientScene: Component<{
     data-intensity={props.intensity ?? DEFAULT_INTENSITY}
     data-swatch={props.swatch ? "" : undefined}
     data-plane={props.plane}
-    data-motion-reader=""
     aria-hidden="true"
     class={cn("pointer-events-none absolute inset-0 overflow-hidden", props.class)}
   >

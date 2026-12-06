@@ -300,7 +300,10 @@ Motion is one system, not per-component flair. The rules are held by
    window after mount or a touch, then freezes mid-phase; an idle screen
    animates nothing. `startMotionWindow()` (package root) holds
    `html[data-motion="live"]` for the window: 30 s, woken by `pointerdown`,
-   frozen on tab hide. Dash wraps it as `createMotionWindow` for Solid's
+   frozen on tab hide. An ambient scene (falling snow) moves only in the
+   scene window, `html[data-ambient="live"]`: it opens with the motion window
+   on load and on return to the tab, and on `openAmbientWindow()`, never on a
+   touch, so a scene never costs a scroll its frames. Dash wraps it as `createMotionWindow` for Solid's
    lifecycle; hub calls it directly. Light-DOM loops gate on that attribute,
    widget shadow roots on the inherited `--motion-ambient` (1 live, else 0)
    or, for a loop that can only pause, `--motion-play` (`running` live, else

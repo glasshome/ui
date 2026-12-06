@@ -1015,12 +1015,12 @@ svg[data-slot="icon"] {
 [data-slot="ambient-scene"] {
   container-type: size;
 }
-/* The front plane shows only while the window is live, so no flake rests on a widget. */
+/* The front plane shows only while the scene window is live, so no flake rests on a widget. */
 [data-slot="ambient-scene"][data-plane="front"] {
   opacity: 0;
   transition: opacity 1.2s ease-out;
 }
-html[data-motion="live"] [data-slot="ambient-scene"][data-plane="front"] {
+html[data-ambient="live"] [data-slot="ambient-scene"][data-plane="front"] {
   opacity: 1;
 }
 :is(.reduce-blur, .reduce-motion) [data-slot="ambient-scene"][data-plane="front"] {
@@ -1041,7 +1041,7 @@ html[data-motion="live"] [data-slot="ambient-scene"][data-plane="front"] {
   bottom: 0;
   background-image: var(--ambient-flakes);
   animation: linear infinite;
-  animation-play-state: var(--motion-play, paused);
+  animation-play-state: paused;
   &[data-depth="far"] {
     top: -304px;
     right: 0;
@@ -1072,6 +1072,12 @@ html[data-motion="live"] [data-slot="ambient-scene"][data-plane="front"] {
     animation-name: ambient-snow-near;
     animation-duration: 5s;
   }
+}
+html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
+  animation-play-state: running;
+}
+[data-page][data-covered] [data-slot="ambient-scene-layer"] {
+  animation-play-state: paused;
 }
 /* Stays after the depth rules, which it ties on specificity; a still layer rests where the paused loop holds it at mount. */
 :is(.reduce-blur, .reduce-motion, [data-motion="still"]) [data-slot="ambient-scene-layer"] {

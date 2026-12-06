@@ -243,4 +243,22 @@ describe("AmbientScene contract", () => {
     html.classList.add("reduce-blur");
     expect(getComputedStyle(front).display).toBe("none");
   });
+  it("AS8 the motion window live without the scene window leaves every layer paused and the front plane hidden", async () => {
+    render(() => (
+      <div style={{ position: "relative", height: "240px", width: "320px" }}>
+        <AmbientScene scene="snow" intensity={1} plane="back" />
+        <AmbientScene scene="snow" intensity={1} plane="front" />
+      </div>
+    ));
+    await settle();
+    const html = document.documentElement;
+    html.dataset.motion = "live";
+    afterTest(() => delete html.dataset.motion);
+    await settle();
+    expect(playStates()).toEqual(new Set(["paused"]));
+    const front = document.querySelector<HTMLElement>('[data-plane="front"]');
+    if (!front) throw new Error("no front plane");
+    for (const fade of front.getAnimations()) fade.finish();
+    expect(getComputedStyle(front).opacity).toBe("0");
+  });
 });
