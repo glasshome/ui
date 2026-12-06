@@ -1,4 +1,4 @@
-import { type Accessor, createContext, createSignal, merge } from "solid-js";
+import { type Accessor, createContext, createSignal } from "solid-js";
 import type { Align, Side } from "../lib/anchor-placement.js";
 import { createMenu, type Menu, type MenuOptions } from "../lib/behavior/menu.js";
 import { useRequired } from "../lib/context.js";
@@ -10,10 +10,9 @@ export function parsePlacement(placement: MenuPlacement): [Side, Align] {
   return [side, align ?? "center"];
 }
 
-/** One open level of a menu tree: the root menu or a submenu, with the ids its trigger and panel name each other by. */
+/** One open level of a menu tree: the root menu, with the ids its trigger and panel name each other by. */
 export interface MenuLevel {
   menu: Menu;
-  parent: MenuLevel | undefined;
   triggerId: Accessor<string | undefined>;
   setTriggerId: (id: string | undefined) => void;
   contentId: Accessor<string | undefined>;
@@ -28,9 +27,9 @@ export function useMenuLevel(): MenuLevel {
   return useRequired(MenuLevelContext, "Menu parts", ["DropdownMenu", "ContextMenu"]);
 }
 
-export function createMenuLevel(options: MenuOptions, parent?: MenuLevel): MenuLevel {
-  const menu = createMenu(parent ? merge(options, { parent: parent.menu }) : options);
+export function createMenuLevel(options: MenuOptions): MenuLevel {
+  const menu = createMenu(options);
   const [triggerId, setTriggerId] = createSignal<string>();
   const [contentId, setContentId] = createSignal<string>();
-  return { menu, parent, triggerId, setTriggerId, contentId, setContentId };
+  return { menu, triggerId, setTriggerId, contentId, setContentId };
 }

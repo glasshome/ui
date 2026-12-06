@@ -29,9 +29,9 @@ import { DEMO_AREAS, DEMO_BY_ID, DEMO_ENTITIES, DemoHost } from "../fixtures";
 // Bespoke art: the one ground the glass is judged against, textured so the blur has something to smear.
 const WALLPAPER = [
   "radial-gradient(80% 62% at 10% -4%, color-mix(in srgb, var(--accent) 66%, transparent), transparent 70%)",
-  "radial-gradient(70% 54% at 96% 0%, color-mix(in srgb, var(--love) 52%, transparent), transparent 68%)",
+  "radial-gradient(70% 54% at 96% 0%, color-mix(in srgb, var(--destructive) 52%, transparent), transparent 68%)",
   "radial-gradient(66% 54% at 86% 58%, color-mix(in srgb, var(--primary) 62%, transparent), transparent 72%)",
-  "radial-gradient(58% 46% at 20% 60%, color-mix(in srgb, var(--chart-2) 52%, transparent), transparent 74%)",
+  "radial-gradient(58% 46% at 20% 60%, color-mix(in srgb, var(--success) 52%, transparent), transparent 74%)",
   "radial-gradient(130% 74% at 50% 116%, color-mix(in srgb, var(--chart-4) 52%, transparent), transparent 66%)",
   "linear-gradient(198deg, color-mix(in srgb, var(--foreground) 12%, transparent), transparent 48%)",
   "var(--background)",
@@ -45,10 +45,10 @@ const DAY_MS = 86_400_000;
 
 const ENERGY_USES = [
   { key: "heating", label: "Heating", tone: "var(--chart-1)" },
-  { key: "water", label: "Hot water", tone: "var(--chart-2)" },
+  { key: "water", label: "Hot water", tone: "var(--warning)" },
   { key: "kitchen", label: "Kitchen", tone: "var(--chart-3)" },
   { key: "laundry", label: "Laundry", tone: "var(--chart-4)" },
-  { key: "other", label: "Everything else", tone: "var(--chart-5)" },
+  { key: "other", label: "Everything else", tone: "var(--muted-foreground)" },
 ] as const;
 
 type EnergyDay = { day: string } & Record<(typeof ENERGY_USES)[number]["key"], number>;
@@ -546,9 +546,9 @@ export default function DashboardShape() {
         style={{ background: WALLPAPER }}
       >
         <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
-          <div class="bg-chart-5/25 absolute -top-40 -left-24 size-[30rem] rounded-full" />
-          <div class="bg-love/20 absolute top-[38%] right-[-10rem] size-[34rem] rounded-full" />
-          <div class="bg-chart-2/25 absolute bottom-[-14rem] left-[18%] size-[38rem] rounded-full" />
+          <div class="bg-accent/25 absolute -top-40 -left-24 size-[30rem] rounded-full" />
+          <div class="bg-destructive/20 absolute top-[38%] right-[-10rem] size-[34rem] rounded-full" />
+          <div class="bg-success/25 absolute bottom-[-14rem] left-[18%] size-[38rem] rounded-full" />
           <div
             class="absolute inset-0 [mask-image:radial-gradient(130%_100%_at_50%_35%,black,transparent)]"
             style={{ "background-image": WALLPAPER_TEXTURE }}

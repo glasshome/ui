@@ -140,18 +140,15 @@ export type MenuRowProps<T extends ValidComponent = "div", Own = RowOwnProps> = 
   as?: T;
 } & Omit<ComponentProps<T>, "as" | keyof Own>;
 
-type RowKind = "item" | "checkbox" | "radio" | "sub";
+type RowKind = "item" | "radio";
 
 const ROLE: Record<RowKind, string> = {
   item: "menuitem",
-  checkbox: "menuitemcheckbox",
   radio: "menuitemradio",
-  sub: "menuitem",
 };
 
 interface RowState {
   checked: Accessor<boolean>;
-  indeterminate: Accessor<boolean>;
 }
 
 const RowContext = createContext<RowState | null>(null);
@@ -168,7 +165,6 @@ type MenuRowPartProps = RowOwnProps &
     style?: JSX.CSSProperties;
     children?: JSX.Element;
     checked?: boolean;
-    indeterminate?: boolean;
     choose?: () => void;
   };
 
@@ -177,10 +173,7 @@ type RowInput = Omit<MenuRowPartProps, "kind">;
 function MenuRow(props: MenuRowPartProps): JSX.Element {
   const here = useMenuLevel();
   const kind = untrack(() => props.kind);
-  const owner = kind === "sub" ? here.parent : here;
-  if (!owner) throw new Error("A sub trigger renders inside a Sub");
-  const submenu = kind === "sub" ? here : undefined;
-  const menu = owner.menu;
+  const menu = here.menu;
   const rest = omit(
     props,
     "kind",
@@ -198,15 +191,13 @@ function MenuRow(props: MenuRowPartProps): JSX.Element {
     "closeOnSelect",
     "onSelect",
     "checked",
-    "indeterminate",
     "choose",
   );
   const key = untrack(() => props.id) ?? createUniqueId();
   const disabled = () => props.disabled ?? false;
   const busy = () => props.busy ?? false;
   const checked = () => props.checked ?? false;
-  const indeterminate = () => props.indeterminate ?? false;
-  const checkable = kind === "checkbox" || kind === "radio";
+  const checkable = kind === "radio";
   const tone = () => props.tone;
 
   menu.register(key, {
@@ -217,25 +208,10 @@ function MenuRow(props: MenuRowPartProps): JSX.Element {
       props.onSelect?.();
       props.choose?.();
     },
-    submenu: submenu?.menu,
   });
-  if (submenu) {
-    createEffect(
-      () => key,
-      (value) => {
-        submenu.setTriggerId(value);
-        return () => {
-          submenu.menu.setTrigger(undefined);
-          submenu.setTriggerId(undefined);
-        };
-      },
-    );
-  }
-
-  const subOpen = () => submenu?.menu.open() ?? false;
   const [row, setRow] = createSignal<HTMLElement>();
   const inner = (
-    <RowContext value={{ checked, indeterminate }}>
+    <RowContext value={{ checked }}>
       <SelectionHighlight active={menu.highlighted() === key} />
       {props.children}
     </RowContext>
@@ -247,7 +223,6 @@ function MenuRow(props: MenuRowPartProps): JSX.Element {
         defaultAs: "div" as ValidComponent,
         ref: (el: HTMLElement) => {
           setRow(el);
-          submenu?.menu.setTrigger(el);
           forwardRef(() => props.ref, el);
         },
         id: key,
@@ -258,26 +233,13 @@ function MenuRow(props: MenuRowPartProps): JSX.Element {
         },
         get "aria-checked"() {
           if (!checkable) return undefined;
-          return indeterminate() ? "mixed" : checked() ? "true" : "false";
+          return checked() ? "true" : "false";
         },
         get "aria-disabled"() {
           return disabled() || busy() ? "true" : undefined;
         },
         get "aria-busy"() {
           return busy() ? "true" : undefined;
-        },
-        "aria-haspopup": submenu ? "true" : undefined,
-        get "aria-expanded"() {
-          return submenu ? (subOpen() ? "true" : "false") : undefined;
-        },
-        get "aria-controls"() {
-          return subOpen() ? submenu?.contentId() : undefined;
-        },
-        get "data-expanded"() {
-          return subOpen() ? "" : undefined;
-        },
-        get "data-closed"() {
-          return submenu && !subOpen() ? "" : undefined;
         },
         get "data-highlighted"() {
           return menu.highlighted() === key ? "" : undefined;
@@ -286,13 +248,10 @@ function MenuRow(props: MenuRowPartProps): JSX.Element {
           return disabled() ? "" : undefined;
         },
         get "data-claim"() {
-          return disabled() ? undefined : rowClaim(menu, row(), !!submenu);
+          return disabled() ? undefined : rowClaim(menu, row(), false);
         },
         get "data-checked"() {
           return checkable && checked() ? "" : undefined;
-        },
-        get "data-indeterminate"() {
-          return indeterminate() ? "" : undefined;
         },
         get "data-slot"() {
           return props.slotName;
@@ -329,14 +288,10 @@ export interface ItemIndicatorProps {
 export const MenuItemIndicator: Component<ItemIndicatorProps> = (props) => {
   const row = useContext(RowContext);
   const rest = omit(props, "forceMount");
-  const on = () => props.forceMount || row?.checked() || row?.indeterminate();
+  const on = () => props.forceMount || row?.checked();
   return (
     <Show when={on()}>
-      <div
-        {...rest}
-        data-checked={row?.checked() ? "" : undefined}
-        data-indeterminate={row?.indeterminate() ? "" : undefined}
-      />
+      <div {...rest} data-checked={row?.checked() ? "" : undefined} />
     </Show>
   );
 };
