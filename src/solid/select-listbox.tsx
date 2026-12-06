@@ -27,7 +27,7 @@ import {
 import { createPresence } from "../lib/behavior/presence.js";
 import { INPUT_SURFACE } from "../lib/input-classes.js";
 import { nestedLayerAttrs, Z_CLASS } from "../lib/layers.js";
-import { MENU_ITEM, MENU_ITEM_RADIUS, MENU_SEPARATOR } from "../lib/menu-classes.js";
+import { MENU_ITEM, MENU_ITEM_RADIUS } from "../lib/menu-classes.js";
 import { FIELD_MOTION, MOTION_EXIT_MS } from "../lib/motion-classes.js";
 import { PICKER_LIST } from "../lib/picker-classes.js";
 import { cn } from "../lib/utils.js";
@@ -363,20 +363,4 @@ const SelectItem: Component<SelectItemProps> = (props) => {
   );
 };
 
-const SelectGroup: Component<ComponentProps<"div">> = (props) => {
-  const rest = omit(props, "class");
-  return <div data-slot="select-group" class={cn("", props.class)} {...rest} />;
-};
-
-const SelectSeparator: Component<ComponentProps<"div">> = (props) => {
-  const rest = omit(props, "class");
-  return (
-    <div
-      data-slot="select-separator"
-      class={cn("pointer-events-none", MENU_SEPARATOR, props.class)}
-      {...rest}
-    />
-  );
-};
-
-export { SelectContent, SelectGroup, SelectItem, SelectSeparator };
+export { SelectContent, SelectItem };

@@ -145,7 +145,6 @@ const inContextRadio = (child: () => JSX.Element) =>
   inContextContent(() => <ui.ContextMenuRadioGroup value="a">{child()}</ui.ContextMenuRadioGroup>);
 const inContextSub = (child: () => JSX.Element) =>
   inContextContent(() => <ui.ContextMenuSub>{child()}</ui.ContextMenuSub>);
-const inSelect = inside(ui.Select as never, { options: [], open: true });
 
 const head = { icon: "lucide:check", title: "Title" };
 const widget = { scope: "glasshome", name: "clock" };
@@ -264,11 +263,7 @@ const FIXTURES: Record<string, Fixture> = {
   ResponsiveDialogContent: { wrap: inResponsive },
   ResponsiveDialogHead: { wrap: inResponsive, props: head },
   SchemaForm: { props: { schema: { type: "object", properties: {} }, data: {}, onChange: noop } },
-  Select: { props: { options: [] } },
-  SelectContent: { wrap: inSelect },
-  SelectLabel: { wrap: inSelect },
-  SelectTrigger: { wrap: inSelect },
-  SelectValue: { wrap: inSelect },
+  Select: { props: { options: [], value: undefined, onChange: noop } },
   SheetClose: { wrap: inSheet },
   SheetContent: { wrap: inSheet },
   SheetDescription: { wrap: inSheet },
@@ -292,9 +287,7 @@ const FIXTURES: Record<string, Fixture> = {
 };
 
 /** Exports that cannot be mounted as a component here, each with why. */
-const SKIPPED: Record<string, string> = {
-  SelectItem: "Select builds it per option through its itemComponent, inside SelectContent's list",
-};
+const SKIPPED: Record<string, string> = {};
 
 const isComponent = ([name, value]: [string, unknown]) =>
   /^[A-Z]/.test(name) &&
@@ -364,7 +357,7 @@ describe("slot props build once", { shuffle: false }, () => {
   // Slotless components (charts, skeletons, inputs) and parts closed in their fixture read
   // no slot; the floor keeps the harness from going quietly vacuous.
   it("reaches a slot in most components", () => {
-    // test-change-ok the floor drops with the removed dialog head parts
-    expect(reached.size).toBeGreaterThanOrEqual(218);
+    // test-change-ok the floor drops with the removed dialog head parts and the Select parts that left the barrel
+    expect(reached.size).toBeGreaterThanOrEqual(212);
   });
 });

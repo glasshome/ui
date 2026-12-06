@@ -3,11 +3,6 @@
   "package": "ui",
   "open": [
     {
-      "id": "D-16",
-      "targets": ["ui@2.0.1"],
-      "what": "Select shape"
-    },
-    {
       "id": "D-20",
       "targets": ["ui@2.0.1"],
       "what": "CarouselApi / embla types"

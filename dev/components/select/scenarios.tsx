@@ -1,25 +1,22 @@
 import { createSignal } from "solid-js";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../../src/solid";
+import { Select } from "../../../src/solid";
 import { defineScenarios } from "../../harness/types";
 
-const FRUIT = ["Apple", "Banana", "Cherry", "Elderberry"];
-const MANY = Array.from({ length: 60 }, (_, i) => `Option ${i + 1}`);
+const toOptions = (names: string[]) => names.map((name) => ({ value: name, label: name }));
+const FRUIT = toOptions(["Apple", "Banana", "Cherry", "Elderberry"]);
+const MANY = toOptions(Array.from({ length: 60 }, (_, i) => `Option ${i + 1}`));
 
-const Picker = (props: { options: string[]; label: string }) => {
-  const [value, setValue] = createSignal<string | null>(null);
+const Picker = (props: { options: { value: string; label: string }[]; label: string }) => {
+  const [value, setValue] = createSignal<string>();
   return (
     <Select
       value={value()}
       onChange={setValue}
       options={props.options}
       placeholder="Pick one"
-      itemComponent={(item) => <SelectItem item={item.item}>{item.item.rawValue}</SelectItem>}
-    >
-      <SelectTrigger aria-label={props.label} class="w-48">
-        <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
-      </SelectTrigger>
-      <SelectContent />
-    </Select>
+      aria-label={props.label}
+      class="w-48"
+    />
   );
 };
 

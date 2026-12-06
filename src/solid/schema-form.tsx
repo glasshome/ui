@@ -28,7 +28,7 @@ import { createListReorder } from "./list-reorder.js";
 import { type ImagePreset, imagePreset, useMediaUrls } from "./media-store.js";
 import { NumberField } from "./number-field.js";
 import { OptionCard, OptionCardGroup } from "./option-card.js";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select.js";
+import { Select } from "./select.js";
 import { Switch } from "./switch.js";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
 
@@ -400,21 +400,13 @@ function FieldControl(props: FieldProps) {
       <Match when={kind() === "enum"}>
         <Select
           value={text()}
-          onChange={(val) => {
-            if (val != null) props.onChange(val);
-          }}
-          options={(props.prop.enum ?? []).map(String)}
-          itemComponent={(itemProps) => (
-            <SelectItem item={itemProps.item}>
-              {enumLabel(String(itemProps.item.rawValue))}
-            </SelectItem>
-          )}
-        >
-          <SelectTrigger class="w-full" aria-labelledby={props.labelledBy}>
-            <SelectValue<string>>{(state) => enumLabel(state.selectedOption())}</SelectValue>
-          </SelectTrigger>
-          <SelectContent />
-        </Select>
+          onChange={props.onChange}
+          options={(props.prop.enum ?? [])
+            .map(String)
+            .map((item) => ({ value: item, label: enumLabel(item) }))}
+          class="w-full"
+          aria-labelledby={props.labelledBy}
+        />
       </Match>
       <Match when={kind() === "boolean"}>
         <div class="flex items-center gap-3">
@@ -776,19 +768,11 @@ function VariantsControl(props: FieldProps) {
     >
       <Select
         value={currentKind()}
-        onChange={(val) => {
-          if (val != null) switchKind(val);
-        }}
-        options={kinds()}
-        itemComponent={(itemProps) => (
-          <SelectItem item={itemProps.item}>{labelFor(String(itemProps.item.rawValue))}</SelectItem>
-        )}
-      >
-        <SelectTrigger class="w-full" aria-label={props.prop.title}>
-          <SelectValue<string>>{(state) => labelFor(state.selectedOption())}</SelectValue>
-        </SelectTrigger>
-        <SelectContent />
-      </Select>
+        onChange={switchKind}
+        options={kinds().map((kind) => ({ value: kind, label: labelFor(kind) }))}
+        class="w-full"
+        aria-label={props.prop.title}
+      />
       <Show when={currentKind()} keyed>
         {(_kind) => (
           <div class={cn(SETTLE_MOTION, "flex flex-col gap-3")}>

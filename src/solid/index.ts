@@ -318,16 +318,7 @@ export {
   SectionTitle,
 } from "./section-card.js";
 // Wave 3: Complex Kobalte Components
-export {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "./select.js";
+export { Select, type SelectOption, type SelectProps } from "./select.js";
 export { Separator } from "./separator.js";
 export {
   LabeledField,

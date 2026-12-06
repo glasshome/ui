@@ -32,8 +32,6 @@ export interface SelectContextValue {
   sectionComponent: Accessor<Component<{ section: SelectNode<unknown> }> | undefined>;
   trigger: Accessor<HTMLElement | undefined>;
   setTrigger: (el: HTMLElement | undefined) => void;
-  labelId: Accessor<string | undefined>;
-  setLabelId: (id: string | undefined) => void;
   listboxLabelledBy: Accessor<string | undefined>;
   setListboxLabelledBy: (ids: string | undefined) => void;
   blocked: Accessor<boolean>;

@@ -1,7 +1,7 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Input } from "../../src/solid/input.js";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
+import { Select } from "../../src/solid/select.js";
 import { Switch } from "../../src/solid/switch.js";
 import { press } from "../press.js";
 
@@ -66,13 +66,14 @@ describe("Select busy", () => {
     render(() => (
       <Select
         busy={busy}
-        options={["en", "fr"]}
+        options={[
+          { value: "en", label: "en" },
+          { value: "fr", label: "fr" },
+        ]}
         value="en"
-        itemComponent={(p) => <SelectItem item={p.item}>{p.item.rawValue}</SelectItem>}
-      >
-        <SelectTrigger aria-label="Language">en</SelectTrigger>
-        <SelectContent />
-      </Select>
+        onChange={() => {}}
+        aria-label="Language"
+      />
     )).getByRole("button", { name: /Language/ });
 
   it("stays shut and keeps focus while its own work runs", async () => {

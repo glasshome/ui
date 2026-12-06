@@ -17,7 +17,6 @@ import { createTypeahead } from "../lib/behavior/collection.js";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { focusFell, focusWithoutTracking } from "../lib/behavior/focus-scope.js";
 import { CONTROL_H } from "../lib/input-classes.js";
-import { MENU_LABEL } from "../lib/menu-classes.js";
 import { PICKER_TRIGGER } from "../lib/picker-classes.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
@@ -30,13 +29,13 @@ import {
   SelectContext,
   type SelectContextValue,
 } from "./select-context.js";
-import { SelectContent, SelectGroup, SelectItem, SelectSeparator } from "./select-listbox.js";
+import { SelectContent, SelectItem } from "./select-listbox.js";
 
 const PRESS_CLAIM = "prevent:pointerdown";
 const TRIGGER_CLAIM = `${claimKeys(["Enter", " ", "ArrowDown", "ArrowUp"])} ${PRESS_CLAIM}`;
 const STEP_CLAIM = claimKeys(["ArrowLeft", "ArrowRight"]);
 
-interface SelectBaseProps<Option, OptGroup> extends Omit<
+interface SelectRootBaseProps<Option, OptGroup> extends Omit<
   ComponentProps<"div">,
   "onChange" | "placeholder" | "children"
 > {
@@ -74,7 +73,7 @@ interface MultipleProps<Option> {
   onChange?: (value: Option[]) => void;
 }
 
-type SelectProps<Option, OptGroup = never> = SelectBaseProps<Option, OptGroup> &
+type SelectRootProps<Option, OptGroup = never> = SelectRootBaseProps<Option, OptGroup> &
   (SingleProps<Option> | MultipleProps<Option>);
 type SelectionProps = {
   multiple?: unknown;
@@ -83,9 +82,11 @@ type SelectionProps = {
   onChange?: unknown;
 };
 
-function Select<Option, OptGroup = never>(props: SelectProps<Option, OptGroup>): JSX.Element {
+function SelectRoot<Option, OptGroup = never>(
+  props: SelectRootProps<Option, OptGroup>,
+): JSX.Element {
   const rest = omit(
-    props as SelectBaseProps<Option, OptGroup> & SelectionProps,
+    props as SelectRootBaseProps<Option, OptGroup> & SelectionProps,
     "options",
     "optionValue",
     "optionTextValue",
@@ -190,7 +191,6 @@ function Select<Option, OptGroup = never>(props: SelectProps<Option, OptGroup>):
   const [openFrom, setOpenFrom] = createSignal<"first" | "last">("first");
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const [triggerId, setTriggerId] = createSignal<string>("");
-  const [labelId, setLabelId] = createSignal<string>();
   const [listboxLabelledBy, setListboxLabelledBy] = createSignal<string>();
   let closeAutoFocus: ((event: Event) => void) | undefined;
   let refocusIfLost = false;
@@ -288,8 +288,6 @@ function Select<Option, OptGroup = never>(props: SelectProps<Option, OptGroup>):
       props.sectionComponent as Component<{ section: SelectNode<unknown> }> | undefined,
     trigger,
     setTrigger,
-    labelId,
-    setLabelId,
     listboxLabelledBy,
     setListboxLabelledBy,
     blocked,
@@ -385,10 +383,7 @@ const SelectTrigger: Component<SelectTriggerProps> = (props) => {
   const size = () => props.size ?? "md";
   const triggerId = () => props.id || `${ctx.ids.root}-trigger`;
   const labelledBy = () =>
-    [
-      props["aria-labelledby"] ?? ctx.labelId(),
-      props["aria-label"] !== undefined ? triggerId() : undefined,
-    ]
+    [props["aria-labelledby"], props["aria-label"] !== undefined ? triggerId() : undefined]
       .filter(Boolean)
       .join(" ") || undefined;
   createEffect(triggerId, (next) => {
@@ -529,37 +524,71 @@ const SelectTrigger: Component<SelectTriggerProps> = (props) => {
   );
 };
 
-const SelectLabel: Component<ComponentProps<"span">> = (props) => {
-  const ctx = useSelect();
-  const rest = omit(props, "class", "id");
-  const labelId = () => props.id || `${ctx.ids.root}-label`;
-  createEffect(labelId, (next) => {
-    ctx.setLabelId(next);
-    return () => ctx.setLabelId(undefined);
-  });
-  return (
-    <span
-      {...merge(rest, ctx.attrs, {
-        get id() {
-          return labelId();
-        },
-        "data-slot": "select-label",
-        get class() {
-          return cn(MENU_LABEL, "font-normal", props.class);
-        },
-      })}
-      onClick={() => focusWithoutTracking(ctx.trigger())}
-    />
-  );
-};
+export interface SelectOption {
+  value: string;
+  label: string;
+  short?: string;
+  icon?: string;
+  disabled?: boolean;
+}
 
-export {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-};
+export interface SelectProps {
+  options: readonly SelectOption[];
+  value: string | undefined;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  busy?: boolean;
+  size?: "sm" | "md";
+  id?: string;
+  class?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+}
+
+function Select(props: SelectProps): JSX.Element {
+  const chosen = createMemo(() => props.options.find((option) => option.value === props.value));
+  return (
+    <SelectRoot<SelectOption>
+      options={[...props.options]}
+      optionValue="value"
+      optionTextValue="label"
+      optionDisabled="disabled"
+      value={chosen() ?? null}
+      onChange={(option) => {
+        if (option) props.onChange(option.value);
+      }}
+      placeholder={props.placeholder}
+      disabled={props.disabled}
+      busy={props.busy}
+      itemComponent={(row) => <SelectItem item={row.item}>{row.item.rawValue.label}</SelectItem>}
+    >
+      <SelectTrigger
+        id={props.id}
+        size={props.size}
+        class={props.class}
+        aria-label={props["aria-label"]}
+        aria-labelledby={props["aria-labelledby"]}
+      >
+        <SelectValue<SelectOption>>
+          {(state) => {
+            const option = state.selectedOption();
+            return (
+              <Show when={option.icon} fallback={option.short ?? option.label}>
+                {(icon) => (
+                  <span class="flex items-center gap-2">
+                    <Icon icon={icon()} width={14} height={14} />
+                    {option.short ?? option.label}
+                  </span>
+                )}
+              </Show>
+            );
+          }}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent />
+    </SelectRoot>
+  );
+}
+
+export { Select, SelectContent, SelectItem, SelectRoot, SelectTrigger, SelectValue };

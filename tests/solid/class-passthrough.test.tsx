@@ -554,53 +554,7 @@ const CASES: Record<string, () => JSX.Element> = {
       onChange={noop}
     />
   ),
-  Select: () => <solid.Select class="probe" options={["a"]} />,
-  SelectTrigger: () => (
-    <solid.Select options={["a"]}>
-      <solid.SelectTrigger class="probe">
-        <solid.SelectValue<string>>{(s) => s.selectedOption()}</solid.SelectValue>
-      </solid.SelectTrigger>
-    </solid.Select>
-  ),
-  SelectValue: () => (
-    <solid.Select options={["a"]} defaultValue="a">
-      <solid.SelectTrigger>
-        <solid.SelectValue<string> class="probe">{(s) => s.selectedOption()}</solid.SelectValue>
-      </solid.SelectTrigger>
-    </solid.Select>
-  ),
-  SelectContent: () => (
-    <solid.Select options={["a"]} defaultOpen>
-      <solid.SelectTrigger>
-        <solid.SelectValue<string>>{(s) => s.selectedOption()}</solid.SelectValue>
-      </solid.SelectTrigger>
-      <solid.SelectContent class="probe" />
-    </solid.Select>
-  ),
-  SelectItem: () => (
-    <solid.Select
-      options={["a"]}
-      defaultOpen
-      itemComponent={(p) => (
-        <solid.SelectItem class="probe" item={p.item}>
-          {p.item.rawValue}
-        </solid.SelectItem>
-      )}
-    >
-      <solid.SelectTrigger>
-        <solid.SelectValue<string>>{(s) => s.selectedOption()}</solid.SelectValue>
-      </solid.SelectTrigger>
-      <solid.SelectContent />
-    </solid.Select>
-  ),
-  SelectLabel: () => (
-    <solid.Select options={["a"]}>
-      <solid.SelectLabel class="probe">l</solid.SelectLabel>
-      <solid.SelectTrigger>
-        <solid.SelectValue<string>>{(s) => s.selectedOption()}</solid.SelectValue>
-      </solid.SelectTrigger>
-    </solid.Select>
-  ),
+  Select: () => <solid.Select class="probe" options={[]} value={undefined} onChange={noop} />,
   SheetTrigger: () => (
     <solid.Sheet>
       <solid.SheetTrigger class="probe">open</solid.SheetTrigger>

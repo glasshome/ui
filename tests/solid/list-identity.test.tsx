@@ -17,7 +17,7 @@ import {
   MediaStoreContext,
   type StoredMedia,
 } from "../../src/solid/media-store.js";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
+import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
 
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
@@ -58,14 +58,14 @@ describe("a list handed fresh objects keeps the rows it already shows", () => {
   it("Select: a new options array keeps the highlighted option's node", async () => {
     const [options, setOptions] = createSignal(["Kitchen", "Hall", "Garden"]);
     render(() => (
-      <Select
+      <SelectRoot
         options={options()}
         open
         itemComponent={(p) => <SelectItem item={p.item}>{String(p.item.rawValue)}</SelectItem>}
       >
         <SelectTrigger aria-label="Room">Room</SelectTrigger>
         <SelectContent />
-      </Select>
+      </SelectRoot>
     ));
     const hall = await screen.findByRole("option", { name: "Hall" });
     await userEvent.hover(hall);

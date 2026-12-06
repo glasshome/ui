@@ -5,10 +5,6 @@ import {
   FactRow,
   SectionCard,
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Table,
   TableBody,
   TableCell,
@@ -246,17 +242,11 @@ export function ComponentPage(props: { component: string }) {
             <WidthPicker value={width()} onChange={setWidth} />
             <Select
               value={material()}
-              onChange={(v) => setMaterial(v ?? NO_MATERIAL)}
-              options={MATERIALS}
-              itemComponent={(item) => (
-                <SelectItem item={item.item}>{item.item.rawValue}</SelectItem>
-              )}
-            >
-              <SelectTrigger aria-label="Material" class="w-40">
-                <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
-              </SelectTrigger>
-              <SelectContent />
-            </Select>
+              onChange={setMaterial}
+              options={MATERIALS.map((name) => ({ value: name, label: name }))}
+              aria-label="Material"
+              class="w-40"
+            />
           </div>
         }
       >

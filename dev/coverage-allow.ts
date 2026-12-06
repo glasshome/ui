@@ -10,18 +10,6 @@ export const ALLOW: Array<[name: string, reason: string]> = [
     "Its mark loads /assets/glasshome_logo.png, which dev/ does not serve, so a specimen 404s and gallery:shots fails on the console error (GALLERY-PLAN.md gap 4).",
   ],
   [
-    "SelectGroup",
-    "No consumer and no composition to show: Select renders options flat through sectionComponent, so a wrapping div never holds a section's items.",
-  ],
-  [
-    "SelectLabel",
-    "The Select's form label, which names its trigger and list, in menu-group label chrome. No consumer settles which of the two it is, so a specimen would guess.",
-  ],
-  [
-    "SelectSeparator",
-    "Its only placement is between the sections of a grouped Select, which nothing composes yet (see SelectGroup).",
-  ],
-  [
     "SectionRowSkeleton",
     "The one row SectionRowSkeletons repeats. Nothing renders it alone, and the SectionRowSkeletons specimen is exactly these pixels.",
   ],

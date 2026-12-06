@@ -13,7 +13,7 @@ import {
 } from "../../src/solid/dropdown-menu.js";
 import { Popover, PopoverContent, PopoverTrigger } from "../../src/solid/popover.js";
 import { PortalMountContext } from "../../src/solid/portal-mount.js";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
+import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
 import { Sheet, SheetContent, SheetTitle } from "../../src/solid/sheet.js";
 import { openClosedRoot, settle } from "../harness/mount";
 
@@ -129,14 +129,14 @@ const alone: Record<string, () => JSX.Element> = {
     </DropdownMenu>
   ),
   select: () => (
-    <Select
+    <SelectRoot
       options={fruit}
       open
       itemComponent={(p) => <SelectItem item={p.item}>{String(p.item.rawValue)}</SelectItem>}
     >
       <SelectTrigger>Pick</SelectTrigger>
       <SelectContent />
-    </Select>
+    </SelectRoot>
   ),
 };
 
@@ -145,14 +145,14 @@ const stacked: Record<string, (inner: () => boolean) => JSX.Element> = {
     <Dialog open>
       <DialogContent>
         <DialogHead icon="mdi:cog" title="Edit" />
-        <Select
+        <SelectRoot
           options={fruit}
           open={inner()}
           itemComponent={(p) => <SelectItem item={p.item}>{String(p.item.rawValue)}</SelectItem>}
         >
           <SelectTrigger>Pick</SelectTrigger>
           <SelectContent />
-        </Select>
+        </SelectRoot>
       </DialogContent>
     </Dialog>
   ),

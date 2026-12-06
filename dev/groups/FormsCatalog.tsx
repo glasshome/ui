@@ -35,10 +35,6 @@ import {
   RadioGroupItem,
   SchemaForm,
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Slider,
   Switch,
   SwitchRow,
@@ -355,19 +351,15 @@ export function FormsCatalog() {
 
       <Specimen name="Select" state={`value: ${fruit()}`}>
         <Select
-          value={fruit()}
+          value={fruit() ?? undefined}
           onChange={setFruit}
-          options={["Apple", "Banana", "Cherry", "Elderberry"]}
+          options={["Apple", "Banana", "Cherry", "Elderberry"].map((name) => ({
+            value: name,
+            label: name,
+          }))}
           placeholder="Pick a fruit…"
-          itemComponent={(itemProps) => (
-            <SelectItem item={itemProps.item}>{itemProps.item.rawValue}</SelectItem>
-          )}
-        >
-          <SelectTrigger class="w-[180px]">
-            <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
-          </SelectTrigger>
-          <SelectContent />
-        </Select>
+          class="w-[180px]"
+        />
       </Specimen>
 
       <Specimen name="SchemaForm" span={2}>

@@ -23,16 +23,18 @@ import {
   ResponsiveDialog,
   ResponsiveDialogClose,
   ResponsiveDialogContent,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Toaster,
   toast,
   DialogHead,
   ResponsiveDialogHead,
 } from "../../src/solid";
+import {
+  SelectContent,
+  SelectItem,
+  SelectRoot,
+  SelectTrigger,
+  SelectValue,
+} from "../../src/solid/select.js";
 import { useFakeTime } from "../../src/testing";
 import { input } from "../harness/input";
 import { settle } from "../harness/mount";
@@ -210,7 +212,7 @@ describe("modal root contract", () => {
       <Dialog open={dialog()} onOpenChange={setDialog}>
         <DialogContent>
           <DialogHead icon="mdi:cog" title="Pick" />
-          <Select
+          <SelectRoot
             options={["Apple", "Banana"]}
             open={list()}
             onOpenChange={setList}
@@ -221,7 +223,7 @@ describe("modal root contract", () => {
               <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
             </SelectTrigger>
             <SelectContent />
-          </Select>
+          </SelectRoot>
         </DialogContent>
       </Dialog>
     ));
@@ -902,7 +904,7 @@ describe("kept modal contract", () => {
       <Dialog keep open={dialog()} onOpenChange={setDialog}>
         <DialogContent>
           <DialogHead icon="mdi:cog" title="Pick" />
-          <Select
+          <SelectRoot
             options={["Apple", "Banana"]}
             open={list()}
             onOpenChange={setList}
@@ -913,7 +915,7 @@ describe("kept modal contract", () => {
               <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
             </SelectTrigger>
             <SelectContent />
-          </Select>
+          </SelectRoot>
         </DialogContent>
       </Dialog>
     ));

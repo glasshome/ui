@@ -16,7 +16,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia } from "
 import { Icon } from "./icon.js";
 import { Input } from "./input.js";
 import { useUiText } from "./locale.js";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select.js";
+import { SelectContent, SelectItem, SelectRoot, SelectTrigger, SelectValue } from "./select.js";
 import { Skeleton } from "./skeleton.js";
 import { TABLE_HEAD_CELL_CLASS, TABLE_HEAD_LABEL_CLASS } from "./table.js";
 
@@ -66,7 +66,7 @@ export function TableFilterSelect(props: {
 }) {
   const icon = createMemo(() => props.icon ?? "lucide:funnel");
   return (
-    <Select<string>
+    <SelectRoot<string>
       options={[...props.options]}
       value={props.value}
       onChange={(next) => {
@@ -89,7 +89,7 @@ export function TableFilterSelect(props: {
         <SelectValue<string>>{(state) => props.label(state.selectedOption())}</SelectValue>
       </SelectTrigger>
       <SelectContent />
-    </Select>
+    </SelectRoot>
   );
 }
 

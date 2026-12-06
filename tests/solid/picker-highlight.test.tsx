@@ -11,7 +11,7 @@ import {
   type EntityViewLike,
 } from "../../src/solid/entity-data.js";
 import { EntitySelector } from "../../src/solid/entity-selector.js";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
+import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
 
 const AREAS: AreaViewLike[] = [
   { id: "kitchen", name: "Kitchen", icon: "mdi:silverware", entityIds: ["light.counter"] },
@@ -62,14 +62,14 @@ const withData = (ui: () => JSX.Element) =>
 describe("picker highlight", () => {
   it("Select rows carry their own highlight", async () => {
     render(() => (
-      <Select
+      <SelectRoot
         options={["Apple", "Banana"]}
         open
         itemComponent={(p) => <SelectItem item={p.item}>{String(p.item.rawValue)}</SelectItem>}
       >
         <SelectTrigger>Pick</SelectTrigger>
         <SelectContent />
-      </Select>
+      </SelectRoot>
     ));
     const highlight = await rowHighlight(() => {}, '[data-slot="select-item"]');
     expect(highlight?.getAttribute("data-on")).toBe("highlighted");

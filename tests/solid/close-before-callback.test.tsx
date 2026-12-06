@@ -40,7 +40,7 @@ import { ImagePicker } from "../../src/solid/image-picker.jsx";
 import { type MediaStore, MediaStoreContext } from "../../src/solid/media-store.js";
 import { Popover, PopoverContent, PopoverTrigger } from "../../src/solid/popover.js";
 import {
-  Select,
+  SelectRoot,
   SelectContent,
   SelectItem,
   SelectTrigger,
@@ -163,7 +163,7 @@ describe("a choice that starts async work closes its overlay on the next flush",
   it("Select", async () => {
     const save = heldSave<string | null>(null);
     render(() => (
-      <Select
+      <SelectRoot
         options={["Kitchen", "Hall"]}
         placeholder="Pick a room"
         value={save.value()}
@@ -174,7 +174,7 @@ describe("a choice that starts async work closes its overlay on the next flush",
           <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
         </SelectTrigger>
         <SelectContent />
-      </Select>
+      </SelectRoot>
     ));
     const trigger = screen.getByRole("button", { name: /Room/ });
     await press(trigger);
