@@ -18,10 +18,10 @@ import { Icon } from "./icon.js";
 import { forwardRef } from "../lib/behavior/solid.js";
 
 /* Two box sizes and the glyph that fits each: `sm` is the row-embedded control
- * (picker rows, dense lists), `default` the touch target of a standalone one. */
+ * (picker rows, dense lists), `md` the touch target of a standalone one. */
 const CHECKBOX_SIZE = {
   sm: { box: "size-5", glyph: "size-3.5", px: 14 },
-  default: { box: "size-7", glyph: "size-5", px: 20 },
+  md: { box: "size-7", glyph: "size-5", px: 20 },
 } as const;
 
 type CheckboxSize = keyof typeof CHECKBOX_SIZE;
@@ -74,7 +74,7 @@ const Checkbox = (props: CheckboxProps) => {
   );
   const fallbackId = `checkbox-${createUniqueId()}`;
   const id = () => props.id || fallbackId;
-  const size = () => CHECKBOX_SIZE[props.size ?? "default"];
+  const size = () => CHECKBOX_SIZE[props.size ?? "md"];
   const [checked, setChecked] = createControllableSignal({
     value: () => props.checked,
     defaultValue: () => props.defaultChecked ?? false,
@@ -181,7 +181,7 @@ const Checkbox = (props: CheckboxProps) => {
         <span
           aria-hidden="true"
           data-slot="checkbox-box"
-          data-size={props.size ?? "default"}
+          data-size={props.size ?? "md"}
           class={cn(
             "transition-glass box-border inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xs duration-(--duration-expand) ease-out group-active:scale-90",
             size().box,

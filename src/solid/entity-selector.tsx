@@ -382,7 +382,7 @@ export function EntitySelector(props: EntitySelectorProps) {
         onValueChange={setSearch}
         onKeyDown={handleKeyDown}
         clearLabel={text("ui.entity-selector.clear-search")}
-        size={isMobile() ? "touch" : "default"}
+        size={isMobile() ? "touch" : "md"}
         class="[&_input::-webkit-search-cancel-button]:hidden"
       />
       <div

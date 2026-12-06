@@ -2,12 +2,15 @@ import type { ComponentProps } from "solid-js";
 import { expectTypeOf, it } from "vitest";
 import { Alert } from "../../src/solid/alert.js";
 import { AlertDialogAction } from "../../src/solid/alert-dialog.js";
+import { Checkbox } from "../../src/solid/checkbox.js";
 import { Button } from "../../src/solid/button.js";
 import { ButtonGroup } from "../../src/solid/button-group.js";
 import { DialogClose } from "../../src/solid/dialog.js";
 import { Field } from "../../src/solid/field.js";
 import { InputGroupAddon, InputGroupButton } from "../../src/solid/input-group.js";
 import { Item } from "../../src/solid/item.js";
+import { PickerSearch } from "../../src/solid/picker-search.js";
+import { SelectTrigger } from "../../src/solid/select.js";
 import { Toggle } from "../../src/solid/toggle.js";
 import { ToggleGroup, ToggleGroupItem } from "../../src/solid/toggle-group.js";
 
@@ -58,4 +61,14 @@ it("Item, Field, ButtonGroup and InputGroup state their axes without null", () =
 
 it("Alert size is sm or md", () => {
   expectTypeOf<ComponentProps<typeof Alert>["size"]>().toEqualTypeOf<"md" | "sm" | undefined>();
+});
+
+it("Select, Checkbox and PickerSearch put md in the middle", () => {
+  expectTypeOf<ComponentProps<typeof SelectTrigger>["size"]>().toEqualTypeOf<
+    "sm" | "md" | undefined
+  >();
+  expectTypeOf<ComponentProps<typeof Checkbox>["size"]>().toEqualTypeOf<"sm" | "md" | undefined>();
+  expectTypeOf<ComponentProps<typeof PickerSearch>["size"]>().toEqualTypeOf<
+    "md" | "touch" | undefined
+  >();
 });

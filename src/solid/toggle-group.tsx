@@ -39,10 +39,10 @@ type MultipleSelection = {
   onChange?: (value: string[]) => void;
 };
 
-type ToggleGroupProps = Omit<ComponentProps<"div">, "onChange"> & {
-  variant?: ToggleVariant;
-  size?: ToggleSize;
-} & (SingleSelection | MultipleSelection) & {
+type ToggleGroupProps = Omit<ComponentProps<"div">, "onChange"> &
+  (SingleSelection | MultipleSelection) & {
+    variant?: ToggleVariant;
+    size?: ToggleSize;
     as?: ValidComponent;
     orientation?: Orientation;
     disabled?: boolean;
@@ -216,7 +216,6 @@ type ToggleGroupItemState = { pressed: Accessor<boolean> };
 type ToggleGroupItemProps = Omit<ComponentProps<"button">, "children"> & {
   variant?: ToggleVariant;
   size?: ToggleSize;
-} & {
   as?: ValidComponent;
   value: string;
   disabled?: boolean;

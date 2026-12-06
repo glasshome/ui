@@ -17,7 +17,7 @@ describe("Checkbox size", () => {
   it("defaults to the standalone touch target", () => {
     const { container } = render(() => <Checkbox />);
     const { box, glyph } = parts(container);
-    expect(box.dataset.size).toBe("default");
+    expect(box.dataset.size).toBe("md");
     expect(box.className).toContain("size-7");
     expect(glyph.getAttribute("class")).toContain("size-5");
   });

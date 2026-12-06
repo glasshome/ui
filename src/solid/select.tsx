@@ -368,7 +368,7 @@ function SelectValue<Option>(props: SelectValueProps<Option>): JSX.Element {
   );
 }
 
-type SelectTriggerProps = ButtonRootProps<"button"> & { size?: "sm" | "default" };
+type SelectTriggerProps = ButtonRootProps<"button"> & { size?: "sm" | "md" };
 
 const SelectTrigger: Component<SelectTriggerProps> = (props) => {
   const ctx = useSelect();
@@ -382,7 +382,7 @@ const SelectTrigger: Component<SelectTriggerProps> = (props) => {
     "aria-label",
     "aria-labelledby",
   );
-  const size = () => props.size ?? "default";
+  const size = () => props.size ?? "md";
   const triggerId = () => props.id || `${ctx.ids.root}-trigger`;
   const labelledBy = () =>
     [

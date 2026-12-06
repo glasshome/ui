@@ -16,9 +16,11 @@ export const OUTLINE_SURFACE = `glass ${CONTROL_GLASS} [--glass-edge:var(--borde
 export type ButtonVariant = "default" | "destructive" | "secondary" | "outline" | "ghost" | "link";
 export type ButtonSize = "sm" | "md" | "lg" | "icon" | "xl" | "none";
 
-export const buttonVariants: (
-  props?: { variant?: ButtonVariant; size?: ButtonSize } & { class?: string },
-) => string = cva({
+export const buttonVariants: (props?: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  class?: string;
+}) => string = cva({
   // structural-ok: the [&_svg]: utilities stay in Tailwind's utility layer so a
   // caller's own [&_svg]:size-* override can still win; unlayered real CSS in
   // globals.css would beat every consumer utility regardless of specificity.

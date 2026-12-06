@@ -20,10 +20,10 @@ export interface PickerSearchProps extends Omit<
   inputRef?: (el: HTMLInputElement) => void;
   /** "touch" is the sheet row: a picker that opens as a bottom sheet makes this
    *  its primary control, so it takes the full touch target. */
-  size?: "default" | "touch";
+  size?: "md" | "touch";
 }
 
-const SEARCH_H = { default: CONTROL_H.md, touch: CONTROL_H_TOUCH } as const;
+const SEARCH_H = { md: CONTROL_H.md, touch: CONTROL_H_TOUCH } as const;
 
 /* The search row inside a picker panel. A bare input, not a nested Input: the
  * panel already wears the field surface, so a second one reads as a field in a
@@ -45,7 +45,7 @@ export function PickerSearch(props: PickerSearchProps) {
       data-slot="picker-search"
       class={cn(
         "border-border/50 flex shrink-0 items-center gap-2 border-b px-3",
-        SEARCH_H[props.size ?? "default"],
+        SEARCH_H[props.size ?? "md"],
         props.class,
       )}
     >
