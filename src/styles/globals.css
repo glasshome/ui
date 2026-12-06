@@ -325,10 +325,10 @@
     /* biome-ignore-start lint/correctness/noMissingVarFunction: transition-property takes property names */
     --glass-transition:
       --glass-tone, --glass-wash, --glass-light, --glass-shade, --glass-rim, --glass-lift,
-      --glass-glow, --glass-drop, --glass-text, --_material-depth, --material-tint, --_material-edge,
-      --_material-sheen, --_material-shadow, --_material-edge-width, --_material-edge-ink,
-      --_material-edge-accent, --material-glow, color, background-color, border-color, box-shadow,
-      opacity, transform, translate, scale, width, height;
+      --glass-glow, --glass-drop, --glass-text, --_material-depth, --material-tint,
+      --_material-edge, --_material-sheen, --_material-shadow, --_material-edge-width,
+      --_material-edge-ink, --_material-edge-accent, --material-glow, color, background-color,
+      border-color, box-shadow, opacity, transform, translate, scale, width, height;
     /* biome-ignore-end lint/correctness/noMissingVarFunction: see above */
   }
 }
