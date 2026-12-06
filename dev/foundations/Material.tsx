@@ -47,7 +47,7 @@ export default function MaterialFoundation() {
                 </div>
                 <div class="flex items-center justify-between gap-3">
                   <Button size="sm">Action</Button>
-                  <Switch checked aria-label="Specimen" />
+                  <Switch checked aria-label={`${name} action`} />
                 </div>
               </div>
             </div>

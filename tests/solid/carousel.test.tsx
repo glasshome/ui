@@ -1,10 +1,18 @@
 import { render, screen } from "@solidjs/testing-library";
 import { createSignal, flush, For } from "solid-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 
 import { carouselItem, carouselTrack } from "../../src/lib/carousel-classes.js";
 import { press } from "../press.js";
-import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "../../src/solid/carousel.js";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselDots,
+  CarouselItem,
+  CarouselNext,
+} from "../../src/solid/carousel.js";
+import { useFakeTime } from "../../src/testing/index.js";
 
 describe("carousel class recipes", () => {
   it("fade rides embla's flex track, not the grid stack", () => {
@@ -85,5 +93,98 @@ describe("the engine follows its props", () => {
         screen.getAllByRole("button", { name: /slide/i })[1]?.getAttribute("aria-current"),
       )
       .toBe("true");
+  });
+});
+
+const dots = () => screen.getAllByRole("button", { name: /slide/i });
+const current = () => dots().findIndex((dot) => dot.getAttribute("aria-current") === "true");
+
+const threeSlides = (props: () => { autoplay?: number; loop?: boolean }) => (
+  <Carousel autoplay={props().autoplay} loop={props().loop}>
+    <CarouselContent>
+      <CarouselItem>a</CarouselItem>
+      <CarouselItem>b</CarouselItem>
+      <CarouselItem>c</CarouselItem>
+    </CarouselContent>
+    <CarouselDots />
+    <CarouselNext />
+  </Carousel>
+);
+
+describe("autoplay is reactive", () => {
+  const STEP_MS = 1000;
+
+  it("advances the selected dot every interval", async () => {
+    useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
+    render(() => threeSlides(() => ({ autoplay: STEP_MS })));
+    expect(current()).toBe(0);
+    await vi.advanceTimersByTimeAsync(STEP_MS);
+    expect(current()).toBe(1);
+    await vi.advanceTimersByTimeAsync(STEP_MS);
+    expect(current()).toBe(2);
+  });
+
+  it("starts when an interval arrives after the first mount", async () => {
+    useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
+    const [delay, setDelay] = createSignal<number | undefined>(undefined);
+    render(() => threeSlides(() => ({ autoplay: delay() })));
+    await vi.advanceTimersByTimeAsync(STEP_MS * 5);
+    expect(current()).toBe(0);
+    setDelay(STEP_MS);
+    flush();
+    await vi.advanceTimersByTimeAsync(STEP_MS);
+    expect(current()).toBe(1);
+  });
+
+  it("restarts at the new pace when the interval changes", async () => {
+    useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
+    const [delay, setDelay] = createSignal(STEP_MS * 3);
+    render(() => threeSlides(() => ({ autoplay: delay() })));
+    await vi.advanceTimersByTimeAsync(STEP_MS * 2);
+    setDelay(STEP_MS * 5);
+    flush();
+    await vi.advanceTimersByTimeAsync(STEP_MS * 2);
+    expect(current()).toBe(0);
+    await vi.advanceTimersByTimeAsync(STEP_MS * 3);
+    expect(current()).toBe(1);
+  });
+
+  it("keeps its place when the parent recomputes the same interval", async () => {
+    useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
+    const [view, setView] = createSignal({ autoplay: STEP_MS * 3 });
+    render(() => threeSlides(() => ({ autoplay: view().autoplay })));
+    await vi.advanceTimersByTimeAsync(STEP_MS * 2);
+    setView({ autoplay: STEP_MS * 3 });
+    flush();
+    await vi.advanceTimersByTimeAsync(STEP_MS);
+    expect(current()).toBe(1);
+  });
+});
+
+describe("loop and keyboard", () => {
+  it("wraps next from the last slide to the first when it loops", async () => {
+    render(() => threeSlides(() => ({ loop: true })));
+    await press(dots()[2] as HTMLElement);
+    await expect.poll(current).toBe(2);
+    await press(screen.getByRole("button", { name: /next/i }));
+    await expect.poll(current).toBe(0);
+  });
+
+  it("stops at the last slide when it does not loop", async () => {
+    render(() => threeSlides(() => ({})));
+    await press(dots()[2] as HTMLElement);
+    await expect.poll(current).toBe(2);
+    expect((screen.getByRole("button", { name: /next/i }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+  });
+
+  it("moves with ArrowRight and ArrowLeft", async () => {
+    render(() => threeSlides(() => ({})));
+    dots()[0]?.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(current).toBe(1);
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect.poll(current).toBe(0);
   });
 });

@@ -753,6 +753,40 @@ describe("SchemaForm labelling", () => {
   });
 });
 
+describe("boolean fields", () => {
+  it("name their switch from the field label at the top, in a group and in a list item", async () => {
+    const view = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: {
+            top: { type: "boolean", title: "Top flag" },
+            group: {
+              type: "object",
+              title: "Group",
+              properties: { inner: { type: "boolean", title: "Inner flag" } },
+            },
+            rows: {
+              type: "array",
+              formType: "list",
+              title: "Rows",
+              items: {
+                type: "object",
+                properties: { on: { type: "boolean", title: "Row flag" } },
+              },
+            },
+          },
+        }}
+        data={{ rows: [{ on: true }] }}
+        onChange={() => {}}
+      />
+    ));
+    await press(view.getByRole("button", { name: "Item 1", expanded: false }));
+    for (const name of ["Top flag", "Inner flag", "Row flag"])
+      expect(view.getByRole("switch", { name }), name).toBeTruthy();
+  });
+});
+
 describe("multi-choice arrays", () => {
   it("renders an array of enum as a multiple toggle group and lifts toggles", async () => {
     const onChange = vi.fn();
