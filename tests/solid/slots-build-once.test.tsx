@@ -1,4 +1,3 @@
-import { parseColor } from "../../src/lib/color/index.js";
 import { cleanup, render } from "@solidjs/testing-library";
 import { type JSX } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
@@ -170,7 +169,6 @@ const FIXTURES: Record<string, Fixture> = {
   CarouselItem: { wrap: inCarousel },
   CollapsibleContent: { wrap: inCollapsible },
   CollapsibleTrigger: { wrap: inCollapsible },
-  ColorSlider: { props: { channel: "hue", defaultValue: parseColor("hsl(200, 98%, 39%)") } },
   ContextMenuContent: { wrap: inContextMenu },
   ContextMenuItem: { wrap: inContextContent },
   ContextMenuTrigger: { wrap: inContextMenu },

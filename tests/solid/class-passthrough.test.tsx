@@ -199,13 +199,6 @@ const CASES: Record<string, () => JSX.Element> = {
       <solid.CollapsibleContent class="probe">c</solid.CollapsibleContent>
     </solid.Collapsible>
   ),
-  ColorSlider: () => (
-    <solid.ColorSlider
-      class="probe"
-      channel="hue"
-      defaultValue={solid.parseColor("hsl(200, 98%, 39%)")}
-    />
-  ),
   ContextMenuTrigger: () => (
     <solid.ContextMenu>
       <solid.ContextMenuTrigger class="probe">t</solid.ContextMenuTrigger>

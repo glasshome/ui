@@ -1,6 +1,6 @@
 # range: behaviour contract
 
-Each line is one browser test in `tests/contracts/range.contract.test.tsx`, named by its id. `src/lib/behavior/range.ts` holds the linear range state and the pointer drag that Slider and ColorSlider share; ColorWheel takes its keys and its drag.
+Each line is one browser test in `tests/contracts/range.contract.test.tsx`, named by its id. `src/lib/behavior/range.ts` holds the linear range state and the pointer drag that Slider uses.
 
 | id | when | then |
 |---|---|---|

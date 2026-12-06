@@ -72,8 +72,7 @@ headings already carry `id` and `scroll-mt-24`.
 ```
 
 - `of` is the component's real prop name. A closed union
-  (`variant|size|state|tone|layout|parts`) does not fit: `ColorSlider.channel`,
-  `Carousel.transition`, `SchemaForm.formType`, `EntitySelector.domain` and
+  (`variant|size|state|tone|layout|parts`) does not fit: `Carousel.transition`, `SchemaForm.formType`, `EntitySelector.domain` and
   orientation pairs fall outside it, and `SPEC.md` reserves `variant` for the
   cva style axis.
 - `try` is the interaction. 18 hints are this today, and `shoot.mjs:113,122`

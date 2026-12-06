@@ -1,4 +1,3 @@
-export { type Color, parseColor } from "../lib/color/index.js";
 export { createHold } from "../lib/hold.js";
 export type { Hold, HoldOptions, HoldPress } from "../lib/hold.js";
 export { COVERING_ATTR, coverPage } from "../lib/page-cover.js";
@@ -34,8 +33,6 @@ export {
 export { Checkbox } from "./checkbox.js";
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.js";
 export { ColorDisc, TemperatureBar } from "./color-disc.js";
-export { ColorSlider } from "./color-slider.js";
-export { ColorWheel } from "./color-wheel.js";
 export {
   ContextMenu,
   ContextMenuContent,

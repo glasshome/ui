@@ -31,7 +31,7 @@ const pageSizeOf = (min: number, max: number, step: number): number => {
   return Math.max(snapValueToStep(tenth, 0, tenth + step, step), step);
 };
 
-export type RangeKey = "decrease" | "increase" | "pageDown" | "pageUp" | "first" | "last";
+type RangeKey = "decrease" | "increase" | "pageDown" | "pageUp" | "first" | "last";
 
 const LTR_KEYS: Record<string, RangeKey> = {
   ArrowLeft: "decrease",
@@ -58,7 +58,7 @@ export const RANGE_CLAIM = keepKeys(Object.keys(LTR_KEYS));
 /** The claim a drag surface makes on the press that starts a drag. */
 export const DRAG_CLAIM = "prevent:pointerdown";
 
-export function rangeKeyOf(e: KeyboardEvent): RangeKey | undefined {
+function rangeKeyOf(e: KeyboardEvent): RangeKey | undefined {
   const key = (readingDirection === "rtl" ? RTL_KEYS : LTR_KEYS)[e.key];
   if (!key) return undefined;
   return (e.shiftKey && SHIFTED[key]) || key;
