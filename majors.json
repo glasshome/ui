@@ -193,69 +193,9 @@
       "what": "watchMarker"
     },
     {
-      "id": "X-ui-10",
-      "targets": ["ui@2.0.1"],
-      "what": "--kb-popper-content-transform-origin"
-    },
-    {
-      "id": "X-ui-11",
-      "targets": ["ui@2.0.1"],
-      "what": "data-kb-top-layer"
-    },
-    {
-      "id": "X-ui-12",
-      "targets": ["ui@2.0.1"],
-      "what": "data-kb-top-layer"
-    },
-    {
-      "id": "X-ui-13",
-      "targets": ["ui@2.0.1"],
-      "what": "data-kb-top-layer"
-    },
-    {
-      "id": "X-ui-14",
-      "targets": ["ui@2.0.1"],
-      "what": "data-kb-top-layer"
-    },
-    {
       "id": "X-ui-2",
       "targets": ["ui@2.0.1"],
       "what": "getComputedStyle(item)"
-    },
-    {
-      "id": "X-ui-3",
-      "targets": ["ui@2.0.1"],
-      "what": "--kb-collapsible-content-height"
-    },
-    {
-      "id": "X-ui-4",
-      "targets": ["ui@2.0.1"],
-      "what": "--kb-collapsible-content-width"
-    },
-    {
-      "id": "X-ui-5",
-      "targets": ["ui@2.0.1"],
-      "what": "--kb-accordion-content-height"
-    },
-    {
-      "id": "X-ui-6",
-      "targets": ["ui@2.0.1"],
-      "what": "--kb-accordion-content-width"
-    },
-    {
-      "id": "X-ui-7",
-      "targets": ["ui@2.0.1"],
-      "what": "--kb-popper-anchor-width"
-    },
-    {
-      "id": "X-ui-8",
-      "targets": ["ui@2.0.1"],
-      "what": "--kb-popper-anchor-width"
-    },
-    {
-      "id": "X-ui-9",
-      "targets": ["ui@2.0.1"],
-      "what": "--kb-popper-anchor-width"
     }
   ]
 }
