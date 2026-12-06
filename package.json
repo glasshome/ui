@@ -24,14 +24,12 @@
   "files": [
     "dist",
     "src/index.ts",
-    "src/backgrounds",
     "src/lib",
     "src/locales/compiled",
     "src/solid",
     "src/styles",
     "src/testing",
     "src/tokens",
-    "scripts",
     "SPEC.md"
   ],
   "type": "module",
@@ -59,16 +57,10 @@
     "./styles": "./src/styles/globals.css",
     "./package.json": "./package.json",
     "./styles/theme": "./src/styles/theme.css",
-    "./scripts/*": "./scripts/*",
     "./testing": {
       "@glasshome/source": "./src/testing/index.ts",
       "types": "./dist/testing/index.d.ts",
       "import": "./dist/testing/index.js"
-    },
-    "./backgrounds": {
-      "@glasshome/source": "./src/backgrounds/index.ts",
-      "types": "./dist/backgrounds/index.d.ts",
-      "import": "./dist/backgrounds/index.js"
     }
   },
   "publishConfig": {

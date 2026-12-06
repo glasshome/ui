@@ -692,12 +692,6 @@ html[data-motion="live"] [data-motion-reader] {
   scroll-behavior: auto !important;
 }
 
-/* Inline SVG background houses: position lives in keyframes, restore static spot. */
-.reduce-motion .house-shape {
-  animation: none !important;
-  transform: translate(var(--tx), var(--ty)) rotate(var(--rot));
-}
-
 /* BottomSheet animations */
 @keyframes bs-slide-up {
   from {
