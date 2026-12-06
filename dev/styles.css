@@ -1,4 +1,5 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 @import "../src/styles/globals.css";
+@import "../src/styles/ambient-frost.css";
 @source "./";

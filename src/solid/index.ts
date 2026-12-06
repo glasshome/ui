@@ -20,6 +20,7 @@ export {
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./accordion.js";
 // Wave 1: Pure HTML+CSS Components
 export { Alert, AlertDescription, AlertTitle, type AlertTone } from "./alert.js";
+export { AmbientScene } from "./ambient-scene.js";
 export {
   AlertDialog,
   AlertDialogAction,

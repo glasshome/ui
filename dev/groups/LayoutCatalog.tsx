@@ -1,7 +1,9 @@
-import { For } from "solid-js";
+import { For, onCleanup } from "solid-js";
+import { startMotionWindow } from "../../src/index.js";
 import {
   AspectRatio,
   Badge,
+  Button,
   Carousel,
   CarouselContent,
   CarouselDots,
@@ -26,6 +28,24 @@ import {
   SectionTitle,
 } from "../../src/solid";
 import { Axis, CatalogGroup, Specimen } from "../CatalogKit";
+import { SnowyWall } from "../components/ambient-scene/scenarios";
+
+function LetItSnow() {
+  let stop: (() => void) | undefined;
+  onCleanup(() => stop?.());
+  return (
+    <Button
+      variant="outline"
+      class="m-3 self-start"
+      onClick={() => {
+        stop?.();
+        stop = startMotionWindow();
+      }}
+    >
+      Let it snow
+    </Button>
+  );
+}
 
 export function LayoutCatalog() {
   return (
@@ -207,6 +227,15 @@ export function LayoutCatalog() {
             </div>
           </div>
         </Axis>
+      </Specimen>
+
+      <Specimen name="AmbientScene" try="Let it snow" span={3}>
+        <Axis of="intensity">
+          <SnowyWall intensity={0.3} />
+          <SnowyWall />
+          <SnowyWall intensity={1} />
+        </Axis>
+        <LetItSnow />
       </Specimen>
 
       <Specimen name="Overlay">

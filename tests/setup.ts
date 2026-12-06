@@ -1,6 +1,7 @@
 import { configure } from "@solidjs/testing-library";
 import { afterEach, beforeEach } from "vitest";
 import "../src/styles/globals.css";
+import "../src/styles/ambient-frost.css";
 import { provideIcons } from "../src/solid/icon.js";
 import { installDenyFetch } from "../src/testing/index.js";
 import { expectNoLeaks, resetPage } from "./harness/leaks";

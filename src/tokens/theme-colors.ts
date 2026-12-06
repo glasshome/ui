@@ -3,6 +3,8 @@
  * build scripts, and non-Solid renderers.
  */
 
+import type { AmbientSceneId } from "../lib/ambient-scenes.js";
+
 export interface ThemeColors {
   primary: string;
   accent: string;
@@ -37,6 +39,14 @@ export interface BackgroundLayer {
 
 /** The picture alone; visibility and softness belong to the theme, the same in both modes. */
 export type BackgroundImage = Pick<BackgroundLayer, "type" | "id" | "fit">;
+
+export interface AmbientConfig {
+  scene: AmbientSceneId;
+  /** 0 to 1. */
+  intensity: number;
+  /** One value until a trigger ships, so an older reader drops a triggered scene whole instead of showing it always. */
+  when: "always";
+}
 
 export interface BackgroundConfig extends BackgroundLayer {
   themed: boolean;

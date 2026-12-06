@@ -17,6 +17,7 @@ export {
   alertIconBgStyle,
   alertIconFill,
 } from "./lib/alert-tones.js";
+export { AMBIENT_SCENE_IDS, type AmbientPlane, type AmbientSceneId } from "./lib/ambient-scenes.js";
 export {
   BUTTON_DEFAULT_CLASS,
   BUTTON_OUTLINE_CLASS,
@@ -87,7 +88,7 @@ export {
 } from "./lib/motion-classes.js";
 export { createHold, HOLD_GRACE_MS, HOLD_MS, spendLongPress } from "./lib/hold.js";
 export type { Hold, HoldOptions, HoldPress } from "./lib/hold.js";
-export { MOTION_WINDOW_MS, startMotionWindow } from "./lib/motion-window.js";
+export { MOTION_WINDOW_MS, openAmbientWindow, startMotionWindow } from "./lib/motion-window.js";
 export {
   anchorToTriggerTop,
   FLOATING_PANEL,

@@ -72,6 +72,20 @@ const Busy = () => {
   );
 };
 
+const Current = () => {
+  const [presses, setPresses] = createSignal(0);
+  return (
+    <div class="flex flex-wrap items-center gap-3">
+      <Button current onClick={() => setPresses((n) => n + 1)}>
+        In use
+      </Button>
+      <p role="status" class="text-sm">
+        {presses() === 0 ? "Worn" : `Ran ${times(presses())}`}
+      </p>
+    </div>
+  );
+};
+
 const save = { press: { role: "button", name: "Save" } };
 
 export default defineScenarios({
@@ -106,6 +120,12 @@ export default defineScenarios({
       title: "A press while its work runs does nothing",
       render: Busy,
       steps: [{ press: { role: "button", name: "Upload" } }],
+    },
+    {
+      id: "current",
+      title: "A press on the choice already in effect does nothing",
+      render: Current,
+      steps: [{ press: { role: "button", name: "In use" } }],
     },
     {
       id: "in-shadow-root",
