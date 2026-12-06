@@ -18,11 +18,7 @@ export default defineConfig({
       formats: ["es"],
     },
     rollupOptions: {
-      external: [
-        "vitest",
-        "solid-js",
-        "@solidjs/web",
-      ],
+      external: ["vitest", "solid-js", "@solidjs/web"],
       output: {
         entryFileNames: "[name].js",
       },
