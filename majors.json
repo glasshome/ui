@@ -88,19 +88,9 @@
       "what": "Amend #7: selection parts ui-internal"
     },
     {
-      "id": "D-8",
-      "targets": ["ui@2.0.1"],
-      "what": "ui retired --material-* vars"
-    },
-    {
       "id": "L-C-009",
       "targets": ["ui@2.0.1"],
       "what": "`watchMarker` and the `getComputedStyle` read go; `SelectionScope.radius` becomes required"
-    },
-    {
-      "id": "L-C-045",
-      "targets": ["ui@2.0.1"],
-      "what": "retired `--material-depth`, `-edge-*`, `-ink-*` stay on `:root`"
     },
     {
       "id": "L-W-006",

@@ -134,6 +134,11 @@
   inherits: true;
   initial-value: 1;
 }
+@property --_material-depth {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
 @property --material-tint {
   syntax: "<number>";
   inherits: true;
@@ -145,8 +150,18 @@
   inherits: true;
   initial-value: 1px;
 }
+@property --_material-edge-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1px;
+}
 /* 0..1, how far the edge colour moves toward the foreground ink. */
 @property --material-edge-ink {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_material-edge-ink {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
@@ -154,6 +169,11 @@
 /* 0..1, how far the edge moves toward the surface's own hue (its tone, else
  * the accent). */
 @property --material-edge-accent {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_material-edge-accent {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
@@ -170,8 +190,18 @@
   inherits: true;
   initial-value: 0;
 }
+@property --_material-ink-lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 /* Registered so the Ink body's style query compares a computed number. */
 @property --material-ink-level {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_material-ink-level {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
@@ -295,9 +325,9 @@
     /* biome-ignore-start lint/correctness/noMissingVarFunction: transition-property takes property names */
     --glass-transition:
       --glass-tone, --glass-wash, --glass-light, --glass-shade, --glass-rim, --glass-lift,
-      --glass-glow, --glass-drop, --glass-text, --material-depth, --material-tint, --_material-edge,
-      --_material-sheen, --_material-shadow, --material-edge-width, --material-edge-ink,
-      --material-edge-accent, --material-glow, color, background-color, border-color, box-shadow,
+      --glass-glow, --glass-drop, --glass-text, --_material-depth, --material-tint, --_material-edge,
+      --_material-sheen, --_material-shadow, --_material-edge-width, --_material-edge-ink,
+      --_material-edge-accent, --material-glow, color, background-color, border-color, box-shadow,
       opacity, transform, translate, scale, width, height;
     /* biome-ignore-end lint/correctness/noMissingVarFunction: see above */
   }
@@ -366,13 +396,13 @@
 :where(.glass, .glass-halo) {
   /* The surface's own hue, opaque: its tone when it has one, the accent otherwise
 	 * (a transparent tone mixes to the accent at low alpha; the /1 restores it). */
-  --material-hue: oklch(
+  --_material-hue: oklch(
     from color-mix(in srgb, var(--glass-tone) 99%, var(--material-accent)) l c h / 1
   );
   /* Glow scales with --glass-lift, the knob that already says how big a surface
 	 * floats: a card (0.45) takes the full bloom, a chip or button (0) about a third. */
-  --material-reach: calc(0.35 + var(--glass-lift) * 1.45);
-  --_glass-bloom: calc(var(--material-glow) * var(--material-reach) * var(--_material-glow-out));
+  --_material-reach: calc(0.35 + var(--glass-lift) * 1.45);
+  --_glass-bloom: calc(var(--material-glow) * var(--_material-reach) * var(--_material-glow-out));
 }
 /* A surface's outer glow and lift shadow as their own layer, laid over the surface's
  * box with the same tone and lift. Its z-index lifts the glow over neighbouring surfaces;
@@ -385,7 +415,7 @@
   box-shadow:
     calc(-10px * var(--_material-light-sin)) calc(10px * var(--_material-light-cos)) 30px -16px
       oklch(0 0 0 / calc(var(--glass-lift) * var(--_material-shadow))),
-    0 0 var(--_glass-bloom) oklch(from var(--material-hue) l c h / 0.65);
+    0 0 var(--_glass-bloom) oklch(from var(--_material-hue) l c h / 0.65);
 }
 
 /* The ONE glass formula. Neutral by default (--glass-tone transparent makes
@@ -410,13 +440,13 @@
   --glass-wash-2: calc(var(--glass-wash) / var(--_material-wash-split));
   --glass-wash-angle: var(--_material-wash-angle);
   --surface-wash: calc(var(--glass-wash) * var(--material-tint));
-  border: var(--material-edge-width) solid
+  border: var(--_material-edge-width) solid
     color-mix(
       in srgb,
-      var(--material-hue) calc(var(--material-edge-accent) * 100%),
+      var(--_material-hue) calc(var(--_material-edge-accent) * 100%),
       color-mix(
         in srgb,
-        var(--material-ink) calc(var(--material-edge-ink) * 100%),
+        var(--_material-ink) calc(var(--_material-edge-ink) * 100%),
         var(--glass-edge)
       )
     );
@@ -462,13 +492,13 @@
     calc(-10px * var(--_material-light-sin)) calc(10px * var(--_material-light-cos)) 30px -16px
       oklch(0 0 0 / calc(var(--glass-lift) * var(--_material-shadow) * (1 - var(--glass-halo)))),
     0 0 calc(var(--_glass-bloom) * (1 - var(--glass-halo)))
-      oklch(from var(--material-hue) l c h / 0.65),
+      oklch(from var(--_material-hue) l c h / 0.65),
     inset 0 0 calc(var(--material-glow) * 0.9 * var(--_material-glow-in))
-      color-mix(in oklab, var(--material-hue) calc(65% * var(--_material-glow-in)), transparent),
+      color-mix(in oklab, var(--_material-hue) calc(65% * var(--_material-glow-in)), transparent),
     inset 0 28px 36px -16px
       color-mix(
         in oklab,
-        color-mix(in srgb, var(--material-hue) calc(var(--_material-inner-glow-hue) * 100%), white)
+        color-mix(in srgb, var(--_material-hue) calc(var(--_material-inner-glow-hue) * 100%), white)
           calc(var(--_material-inner-glow) * 60%),
         transparent
       ),
@@ -580,7 +610,7 @@
  * a nudge, so it misses the line. Both are pseudos because a negative-z child
  * paints above its parent's own background and border; contain: layout anchors
  * them and makes the stacking context without repositioning the surface. */
-@container not style(--material-ink-level: 0) {
+@container not style(--_material-ink-level: 0) {
   :where(.glass-halo) {
     box-shadow: none;
   }
@@ -588,8 +618,8 @@
     --ink-r: var(--radius);
     --ink-line: color-mix(
       in oklch,
-      var(--foreground) calc(var(--material-ink-lift) * 100%),
-      var(--material-ink)
+      var(--foreground) calc(var(--_material-ink-lift) * 100%),
+      var(--_material-ink)
     );
     contain: layout;
     background: none;
@@ -629,7 +659,7 @@
     mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 2.55'/></filter><rect width='120' height='120' filter='url(%23c)'/></svg>")
       0 0 / 120px 120px repeat;
     mask-clip: no-clip;
-    opacity: var(--material-ink-level);
+    opacity: var(--_material-ink-level);
     box-shadow:
       -2px 2px 0 -1.2px color-mix(in srgb, var(--ink-line) 55%, transparent),
       2px -1.5px 0 -1.4px color-mix(in srgb, var(--ink-line) 45%, transparent);

@@ -268,13 +268,19 @@
   --material-blur: 24px;
   --material-clarity: 60%;
   --material-depth: 1;
+  --_material-depth: 1;
   --material-tint: 1;
   --material-edge-width: 1px;
+  --_material-edge-width: 1px;
   --material-edge-ink: 0;
+  --_material-edge-ink: 0;
   --material-edge-accent: 0;
+  --_material-edge-accent: 0;
   --material-glow: 0px;
   --material-ink-level: 0;
+  --_material-ink-level: 0;
   --material-ink-lift: 0;
+  --_material-ink-lift: 0;
   --_material-vibrancy: 1;
   --_material-edge: 1;
   --_material-sheen: 1;
@@ -303,6 +309,7 @@
   --material-accent: var(--primary);
   --_material-fill: 0;
   --material-ink: oklch(0.16 0 0);
+  --_material-ink: oklch(0.16 0 0);
   --shadow-x: 0px;
   --shadow-y: 2px;
   --shadow-blur: 3px;
@@ -421,6 +428,7 @@ html[data-motion="live"] [data-motion-reader] {
   --shadow-xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 8px 10px -1px hsl(0 0% 0% / 0.16);
   --shadow-2xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.4);
   --material-ink: oklch(0.68 0 0);
+  --_material-ink: oklch(0.68 0 0);
 }
 
 @layer base {

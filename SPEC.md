@@ -76,28 +76,28 @@ identity; the tier scales all of them at once, chrome and widgets alike.
 | --- | --- | --- | --- |
 | `--material-blur` | length | 24px | the backdrop radius (`--glass-blur` overrides it when set) |
 | `--material-clarity` | % | 60% | the card fill's share of `--card` (the rest is wallpaper) |
-| `--material-depth` | number | 1 | the default for edge, sheen and shadow below; read by nothing else |
+| `--_material-depth` | number | 1 | the default for edge, sheen and shadow below; read by nothing else |
 | `--material-tint` | number | 1 | `--glass-wash`, `--glass-wash-2` |
-| `--material-glow` | length | 0px | an outer bloom in `--material-hue` (Neon 3px) |
-| `--material-ink-level` | number | 0 | above 0, the Ink body: every surface hand-inked |
+| `--material-glow` | length | 0px | an outer bloom in `--_material-hue` (Neon 3px) |
+| `--_material-ink-level` | number | 0 | above 0, the Ink body: every surface hand-inked |
 
 Four more are preset terms, inert at their defaults and never a homeowner dial.
-Glow scales with `--glass-lift` (`--material-reach`), so a chip takes about a
-third of what a card takes. `--material-hue` is the surface's own hue,
+Glow scales with `--glass-lift` (`--_material-reach`), so a chip takes about a
+third of what a card takes. `--_material-hue` is the surface's own hue,
 opaque: its tone when it has one, the accent otherwise.
 
 | Variable | Type | Default | Turns on |
 | --- | --- | --- | --- |
-| `--material-edge-width` | length | 1px | the edge weight (Neon 1px) |
-| `--material-edge-ink` | number | 0 | the edge's mix toward `--material-ink` (Paper 0.3) |
-| `--material-ink-lift` | number | 0 | the Ink line's mix toward `--foreground` (Chalk 1) |
-| `--material-edge-accent` | number | 0 | the edge's mix toward `--material-hue` (Neon 0.35) |
+| `--_material-edge-width` | length | 1px | the edge weight (Neon 1px) |
+| `--_material-edge-ink` | number | 0 | the edge's mix toward `--_material-ink` (Paper 0.3) |
+| `--_material-ink-lift` | number | 0 | the Ink line's mix toward `--foreground` (Chalk 1) |
+| `--_material-edge-accent` | number | 0 | the edge's mix toward `--_material-hue` (Neon 0.35) |
 
-`--material-ink` is fixed per mode in theme.css: dark ink in light mode, a mid
+`--_material-ink` is fixed per mode in theme.css: dark ink in light mode, a mid
 grey in dark mode.
 
 **Ink** is the second formula body, selected by a style query while
-`--material-ink-level` is above 0. The surface paints nothing itself and takes
+`--_material-ink-level` is above 0. The surface paints nothing itself and takes
 uneven radii scaled from `--radius`; `::before` lays the fill with its own radii
 and a nudge, so it strays over and under the line, and `::after` draws the line
 (opacity = the level) with two faint offset passes. No images or masks: it
@@ -119,10 +119,7 @@ is on, a white knob, a neutral off knob.
 **What widgets read.** `--material-*` is the material, readable: the parts
 below plus `--material-blur`, `-clarity`, `-tint`, `-glow`. `--_material-*` is
 how it is drawn and private (the `--_` prefix says so); `--glass-*` are knobs to
-set on a `.glass` element, never to read. The pre-1.21 internal names
-(`--material-depth`, `-hue`, `-reach`, `-ink*`, `-edge-*`) still work, retired
-by name; widget-cli warns on those reads (`internal-material-vars`, removed in
-SDK 2.0).
+set on a `.glass` element, never to read. The nine retired names (`--material-depth`, `-hue`, `-reach`, `-ink*`, `-edge-*`) are private `--_material-*` in ui 2, which reads only those; `:root` keeps the retired names beside them for SDK 1 widgets.
 
 | Variable | What it is |
 | --- | --- |
