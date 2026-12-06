@@ -36,7 +36,7 @@ const RULES = [
   [
     "tinted callout",
     /border-(?:primary|destructive|warning|success)\/\d+[^"'`]*bg-(?:primary|destructive|warning|success)\/\d+/,
-    "use <Alert tone> (Solid or astro) or ALERT_TONES",
+    "use <Alert tone>",
   ],
   [
     "shadcn field chrome",

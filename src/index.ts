@@ -1,9 +1,7 @@
 /* Framework-free root: class recipes, motion and tokens, copy helpers and timing. Components and
  * anything that imports solid-js live in ./solid; a name has one entry. */
 export {
-  ALERT_CONTENT_CLASS,
   ALERT_ICON_BG_CLASS,
-  ALERT_TONES,
   type AlertTone,
   alertBorder,
   alertFill,

@@ -747,13 +747,9 @@
   }
 }
 
-/* Alert/toast icon chrome + description spacing: structural (same rationale as
+/* Alert/toast watermark chrome + description spacing: structural (same rationale as
  * .carousel-stack below), so real CSS instead of [&>svg]: arbitrary variants.
  * Values mirror the former utilities: size-[18px], size-28, mt-0.5. */
-.gh-alert-icon > svg {
-  width: 18px;
-  height: 18px;
-}
 .gh-alert-icon-bg > svg {
   width: 7rem;
   height: 7rem;

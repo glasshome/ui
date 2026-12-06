@@ -8,11 +8,6 @@
       "what": "ui 2.0.1 leftovers"
     },
     {
-      "id": "D-63",
-      "targets": ["ui@2.0.1"],
-      "what": "ui: one entry per name"
-    },
-    {
       "id": "D-64",
       "targets": ["ui@2.0.1"],
       "what": "ui ./backgrounds, ./scripts/* go"

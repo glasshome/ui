@@ -30,7 +30,7 @@ The package is **ESM-only** and ships modern ESM with type declarations that res
 Framework-agnostic root: class-string recipes for the sanctioned glass surfaces, safe to import from server code (e.g. Astro frontmatter) where Solid components cannot run.
 
 ```typescript
-import { cn, buttonVariants, CARD_SURFACE, ALERT_TONES, OVERLAY_SURFACE } from "@glasshome/ui";
+import { cn, buttonVariants, CARD_SURFACE, OVERLAY_SURFACE } from "@glasshome/ui";
 
 const cls = cn("px-4 py-2", condition && "text-white");
 const btn = buttonVariants({ variant: "outline", size: "sm" });
