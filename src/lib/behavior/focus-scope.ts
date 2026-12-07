@@ -4,8 +4,19 @@ import { layerStack } from "./layer-stack.js";
 
 export { focusedIn };
 
-export const CANDIDATES =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])';
+const OUT_OF_ORDER = ':not([tabindex="-1"])';
+export const CANDIDATES = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "summary",
+  '[contenteditable]:not([contenteditable="false"])',
+  "[tabindex]",
+]
+  .map((selector) => selector + OUT_OF_ORDER)
+  .join(", ");
 
 const MARKED_LAYER = "[data-top-layer]";
 
