@@ -1,11 +1,15 @@
 import {
+  createContext,
   createMemo,
   createSignal,
   createUniqueId,
   For,
   Match,
+  onSettled,
   Show,
   Switch as SwitchFlow,
+  untrack,
+  useContext,
 } from "solid-js";
 import { FIELD_CHROME } from "../lib/input-classes.js";
 import { SETTLE_MOTION } from "../lib/motion-classes.js";
@@ -29,10 +33,12 @@ import { NumberField } from "./number-field.js";
 import { OptionCard, OptionCardGroup } from "./option-card.js";
 import { Select } from "./select.js";
 import { Switch } from "./switch.js";
-import { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
+import { ChoicesControl, StringListField } from "./schema-form-controls.js";
+import { conditionHolds } from "./schema-form-when.js";
 import {
   type ExtendedJSONSchema,
   extractItemDefaults,
+  type ShowCondition,
   switchVariantValue,
   itemsOf,
   propertiesOf,
@@ -83,8 +89,21 @@ interface SchemaFormProps {
   class?: string;
 }
 
+/* settled: a setting revealed after the first paint settles in; one there from the start rides the dialog. */
+const FormRoot = createContext<{ holds: (when: ShowCondition) => boolean; settled: () => boolean }>(
+  {
+    holds: () => true,
+    settled: () => false,
+  },
+);
+
 export function SchemaForm(props: SchemaFormProps) {
   const text = useUiText();
+  const [settled, setSettled] = createSignal(false);
+  onSettled(() => {
+    setSettled(true);
+  });
+  const holds = (when: ShowCondition) => conditionHolds(props.schema, props.data, when);
   const properties = () => {
     const schema = props.schema;
     if (schema.type !== "object" || !schema.properties) return [];
@@ -99,28 +118,30 @@ export function SchemaForm(props: SchemaFormProps) {
   const formId = createUniqueId();
 
   return (
-    <div class={cn("flex w-full min-w-0 flex-col gap-6", props.class)} data-slot="schema-form">
-      <For each={properties()}>
-        {([key, prop]) => (
-          <LabeledField
-            id={`${formId}-${key}`}
-            name={key}
-            prop={prop}
-            value={props.data[key]}
-            error={props.fieldErrors?.[key]}
-            onChange={(value) => updateField(key, value)}
-          />
-        )}
-      </For>
+    <FormRoot value={{ holds, settled }}>
+      <div class={cn("flex w-full min-w-0 flex-col gap-6", props.class)} data-slot="schema-form">
+        <For each={properties()}>
+          {([key, prop]) => (
+            <LabeledField
+              id={`${formId}-${key}`}
+              name={key}
+              prop={prop}
+              value={props.data[key]}
+              error={props.fieldErrors?.[key]}
+              onChange={(value) => updateField(key, value)}
+            />
+          )}
+        </For>
 
-      <Show when={props.errors && props.errors.length > 0}>
-        <Alert tone="destructive" title={text("ui.schema-form.errors")}>
-          <ul class="flex list-inside list-disc flex-col gap-1">
-            <For each={props.errors}>{(err) => <li>{err}</li>}</For>
-          </ul>
-        </Alert>
-      </Show>
-    </div>
+        <Show when={props.errors && props.errors.length > 0}>
+          <Alert tone="destructive" title={text("ui.schema-form.errors")}>
+            <ul class="flex list-inside list-disc flex-col gap-1">
+              <For each={props.errors}>{(err) => <li>{err}</li>}</For>
+            </ul>
+          </Alert>
+        </Show>
+      </div>
+    </FormRoot>
   );
 }
 
@@ -206,9 +227,24 @@ const LABEL_TARGET: Record<ControlKind, "for" | "labelledby" | "none"> = {
   group: "none",
 };
 
+function LabeledField(props: FieldProps) {
+  const form = useContext(FormRoot);
+  return (
+    <Show when={props.prop.when} fallback={<ShownField {...props} />}>
+      {(condition) => (
+        <Show when={form.holds(condition())}>
+          <div class={untrack(form.settled) ? SETTLE_MOTION : undefined}>
+            <ShownField {...props} />
+          </div>
+        </Show>
+      )}
+    </Show>
+  );
+}
+
 /* A hint belongs to the label above it, not to the control below: under the
  * control it reads as the next field's. Groups carry their own caption. */
-function LabeledField(props: FieldProps) {
+function ShownField(props: FieldProps) {
   const kind = () => controlKind(props.prop);
   const labelId = () => `${props.id}-label`;
   const target = () => LABEL_TARGET[kind()];
@@ -706,85 +742,6 @@ function VariantsControl(props: FieldProps) {
           </div>
         )}
       </Show>
-    </fieldset>
-  );
-}
-
-function ChoicesControl(props: FieldProps) {
-  const current = () => props.value ?? props.prop.default;
-  const enumValues = () => (itemsOf(props.prop).enum ?? []).map(String);
-  const labelFor = (v: string) => props.prop.labels?.[v] ?? v;
-
-  return (
-    <ToggleGroup
-      multiple
-      aria-labelledby={props.labelledBy}
-      value={(current() as string[] | undefined) ?? []}
-      onChange={(vals) => {
-        const order = enumValues();
-        props.onChange((vals ?? []).slice().sort((a, b) => order.indexOf(a) - order.indexOf(b)));
-      }}
-      class="flex flex-wrap gap-1"
-    >
-      <For each={enumValues()}>
-        {(v) => <ToggleGroupItem value={v}>{labelFor(v)}</ToggleGroupItem>}
-      </For>
-    </ToggleGroup>
-  );
-}
-
-function StringListField(props: {
-  value: string[];
-  onChange: (value: string[]) => void;
-  labelledBy?: string;
-}) {
-  const text = useUiText();
-  const [input, setInput] = createSignal("");
-
-  const addItem = (item: string) => {
-    const trimmed = item.trim();
-    if (!trimmed || props.value.includes(trimmed)) return;
-    props.onChange([...props.value, trimmed]);
-    setInput("");
-  };
-
-  return (
-    <fieldset
-      aria-labelledby={props.labelledBy}
-      class="flex min-w-0 flex-col gap-2"
-      data-slot="schema-form-string-list"
-    >
-      <Show when={props.value.length > 0}>
-        <div class="flex flex-wrap gap-1.5">
-          <For each={props.value}>
-            {(item) => (
-              <Badge>
-                {item}
-                <button
-                  type="button"
-                  aria-label={text("ui.schema-form.remove", { name: item })}
-                  onClick={() => props.onChange(props.value.filter((v) => v !== item))}
-                  class="hover:text-destructive cursor-pointer rounded-sm"
-                >
-                  <Icon icon="lucide:x" width={12} height={12} aria-hidden="true" />
-                </button>
-              </Badge>
-            )}
-          </For>
-        </div>
-      </Show>
-      <Input
-        type="text"
-        placeholder={text("ui.schema-form.string-list-placeholder")}
-        value={input()}
-        onInput={(e) => setInput(e.currentTarget.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            addItem(input());
-          }
-        }}
-      />
     </fieldset>
   );
 }
