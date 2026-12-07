@@ -87,12 +87,17 @@ export function focusWithoutTracking(
 // Scopes in activation order: a later one sits above the earlier ones.
 const activeScopes: HTMLElement[] = [];
 
-// A radio group is one stop, its checked radio, even before its roving tabindex lands.
+const usable = (el: Element) =>
+  !el.hasAttribute("disabled") && el.getAttribute("aria-disabled") !== "true";
+const checked = (el: Element) => el.getAttribute("aria-checked") === "true";
+
+// A radio group is one stop, its checked radio (else its first usable one), even before its roving tabindex lands.
 function besideItsStop(el: Element): boolean {
-  if (el.getAttribute("role") !== "radio" || el.getAttribute("aria-checked") === "true")
-    return false;
-  const group = el.closest('[role="radiogroup"]');
-  return group?.querySelector('[role="radio"][aria-checked="true"]') != null;
+  if (el.getAttribute("role") !== "radio") return false;
+  const radios = [...(el.closest('[role="radiogroup"]')?.querySelectorAll('[role="radio"]') ?? [])];
+  if (!radios.some(checked)) return false;
+  const stop = radios.find((r) => checked(r) && usable(r)) ?? radios.find(usable);
+  return stop !== undefined && stop !== el;
 }
 
 function firstThatTakesFocus(candidates: Iterable<HTMLElement>): boolean {
