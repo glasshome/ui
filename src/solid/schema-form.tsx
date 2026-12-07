@@ -34,7 +34,7 @@ import { OptionCard, OptionCardGroup } from "./option-card.js";
 import { Select } from "./select.js";
 import { Switch } from "./switch.js";
 import { ChoicesControl, StringListField } from "./schema-form-controls.js";
-import { conditionHolds } from "./schema-form-when.js";
+import { showRules } from "./schema-form-when.js";
 import {
   type ExtendedJSONSchema,
   extractItemDefaults,
@@ -103,7 +103,7 @@ export function SchemaForm(props: SchemaFormProps) {
   onSettled(() => {
     setSettled(true);
   });
-  const holds = (when: ShowCondition) => conditionHolds(props.schema, props.data, when);
+  const rules = createMemo(() => showRules(props.schema, props.data));
   const properties = () => {
     const schema = props.schema;
     if (schema.type !== "object" || !schema.properties) return [];
@@ -118,7 +118,7 @@ export function SchemaForm(props: SchemaFormProps) {
   const formId = createUniqueId();
 
   return (
-    <FormRoot value={{ holds, settled }}>
+    <FormRoot value={{ holds: (when) => rules().holds(when), settled }}>
       <div class={cn("flex w-full min-w-0 flex-col gap-6", props.class)} data-slot="schema-form">
         <For each={properties()}>
           {([key, prop]) => (

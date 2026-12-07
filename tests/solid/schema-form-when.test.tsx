@@ -3,7 +3,7 @@ import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { press } from "../press.js";
 import { type ExtendedJSONSchema, SchemaForm } from "../../src/solid/schema-form.js";
-import { conditionHolds, settingShown } from "../../src/solid/schema-form-when.js";
+import { parseShowCondition, settingShown, showRules } from "../../src/solid/schema-form-when.js";
 
 const clock: ExtendedJSONSchema = {
   type: "object",
@@ -82,8 +82,8 @@ describe("a setting shows when its condition holds", () => {
 });
 
 describe("conditions", () => {
-  const holds = (data: Record<string, unknown>, when: Parameters<typeof conditionHolds>[2]) =>
-    conditionHolds(clock, data, when);
+  const holds = (data: Record<string, unknown>, when: unknown) =>
+    showRules(clock, data).holds(when);
 
   it("all, any and not nest", () => {
     const when = {
@@ -115,8 +115,28 @@ describe("conditions", () => {
     expect(holds({ ...data, style: "analog" }, { key: "analog.border", eq: true })).toBe(true);
   });
 
-  it("a key the schema does not name holds nowhere", () => {
-    expect(holds({}, { key: "missing", eq: true })).toBe(false);
+  it("a key the schema does not name shows its setting", () => {
+    expect(holds({}, { key: "missing", eq: true })).toBe(true);
+  });
+
+  it("any holds on one true branch when another reads a hidden setting; all fails on one false", () => {
+    const either = {
+      any: [
+        { key: "style", eq: "analog" },
+        { key: "layout", eq: "stacked" },
+      ],
+    };
+    expect(holds({ style: "analog", layout: "stacked" }, either)).toBe(true);
+    expect(holds({ style: "digital", layout: "stacked" }, either)).toBe(true);
+    expect(holds({ style: "digital", layout: "auto" }, either)).toBe(false);
+    const both = {
+      all: [
+        { key: "style", eq: "analog" },
+        { key: "layout", eq: "stacked" },
+      ],
+    };
+    expect(holds({ style: "analog", layout: "stacked" }, both)).toBe(false);
+    expect(holds({ style: "digital", layout: "stacked" }, both)).toBe(false);
   });
 
   it("a loop of conditions holds nowhere instead of recursing forever", () => {
@@ -154,5 +174,86 @@ describe("settingShown", () => {
     };
     expect(settingShown(list, { rows: [{}] }, ["rows", 0, "label"])).toBe(false);
     expect(settingShown(list, { on: true, rows: [{}] }, ["rows", 0, "label"])).toBe(true);
+  });
+});
+
+describe("a when this host cannot read", () => {
+  it("is refused by the parser, naming what is wrong", () => {
+    const problem = (raw: unknown) => {
+      const parsed = parseShowCondition(raw);
+      return parsed.ok ? "ok" : parsed.problem;
+    };
+    expect(problem({ key: "n", gt: 3 })).toBe("operator");
+    expect(problem({ key: "n", eq: 1, range: { min: 0 } })).toBe("operator");
+    expect(problem(null)).toBe("not-a-condition");
+    expect(problem({ key: "s", oneOf: "x" })).toBe("value");
+    expect(problem({ all: {} })).toBe("value");
+    expect(problem({ not: { key: "a", eq: true }, key: "a" })).toBe("operator");
+    for (const key of [".a", "a[0]", "a/b", "", 3])
+      expect(problem({ key, eq: 1 }), String(key)).toBe("key");
+    expect(problem({ key: "n", range: { min: 1, step: 2 } })).toBe("value");
+    expect(problem({ key: "a.b", oneOf: [1, "x", true] })).toBe("ok");
+  });
+
+  it("is refused past 16 levels or 256 nodes", () => {
+    let deep: unknown = { key: "a", eq: true };
+    for (let i = 0; i < 16; i++) deep = { not: deep };
+    expect(parseShowCondition(deep)).toEqual({ ok: false, problem: "too-deep" });
+    const wide = { any: Array.from({ length: 256 }, () => ({ key: "a", eq: true })) };
+    expect(parseShowCondition(wide)).toEqual({ ok: false, problem: "too-large" });
+  });
+
+  it("shows its setting and never throws, in the form and in the rules", () => {
+    let deep: unknown = { key: "style", eq: "analog" };
+    for (let i = 0; i < 50_000; i++) deep = { not: deep };
+    const unreadable: ExtendedJSONSchema = {
+      type: "object",
+      properties: {
+        style: { type: "string", default: "digital" },
+        future: { type: "string", title: "Future", when: { key: "style", gt: 3 } as never },
+        broken: { type: "string", title: "Broken", when: null as never },
+        nested: { type: "string", title: "Nested", when: deep as never },
+      },
+    };
+    const view = render(() => <SchemaForm schema={unreadable} data={{}} onChange={() => {}} />);
+    for (const label of ["Future", "Broken", "Nested"])
+      expect(view.queryByLabelText(label), label).toBeTruthy();
+  });
+});
+
+describe("cost", () => {
+  it("decides a diamond of 40 settings once each", () => {
+    const properties: Record<string, ExtendedJSONSchema> = {
+      s0: { type: "boolean", default: true },
+      s1: { type: "boolean", default: true },
+    };
+    for (let i = 2; i < 40; i++) {
+      properties[`s${i}`] = {
+        type: "boolean",
+        default: true,
+        when: {
+          all: [
+            { key: `s${i - 1}`, eq: true },
+            { key: `s${i - 2}`, eq: true },
+          ],
+        },
+      };
+    }
+    expect(settingShown({ type: "object", properties }, {}, ["s39"])).toBe(true);
+    expect(settingShown({ type: "object", properties }, { s0: false }, ["s39"])).toBe(false);
+  });
+
+  it("a chain longer than the cap shows its far end instead of recursing", () => {
+    const properties: Record<string, ExtendedJSONSchema> = {
+      s0: { type: "boolean", default: false },
+    };
+    for (let i = 1; i < 5000; i++)
+      properties[`s${i}`] = {
+        type: "boolean",
+        default: true,
+        when: { key: `s${i - 1}`, eq: true },
+      };
+    expect(settingShown({ type: "object", properties }, {}, ["s1"])).toBe(false);
+    expect(settingShown({ type: "object", properties }, {}, ["s4999"])).toBe(true);
   });
 });

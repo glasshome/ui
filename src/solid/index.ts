@@ -213,7 +213,7 @@ export {
 } from "./responsive-dialog.js";
 export { type ExtendedJSONSchema, SchemaForm } from "./schema-form.js";
 export { type ShowCondition } from "./schema-form-schema.js";
-export { settingShown } from "./schema-form-when.js";
+export { type ConditionProblem, parseShowCondition, settingShown } from "./schema-form-when.js";
 export { ScrollArea } from "./scroll-area.js";
 export {
   FactRow,

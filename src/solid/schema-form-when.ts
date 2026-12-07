@@ -2,29 +2,85 @@ import type { ExtendedJSONSchema, ShowCondition } from "./schema-form-schema.js"
 
 type Scalar = string | number | boolean;
 
-type Step = { node: ExtendedJSONSchema; value: unknown };
+const MAX_DEPTH = 16;
+const MAX_NODES = 256;
+const MAX_CHAIN = 64;
 
-function child(at: Step, segment: string | number): Step | undefined {
-  const value =
-    typeof at.value === "object" && at.value !== null
-      ? (at.value as Record<string | number, unknown>)[segment]
-      : undefined;
-  const raw = typeof segment === "number" ? at.node.items : at.node.properties?.[segment];
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return undefined;
-  return { node: raw, value: value === undefined ? raw.default : value };
+/** Why a `when` is no condition this host reads. */
+export type ConditionProblem =
+  | "not-a-condition"
+  | "operator"
+  | "key"
+  | "value"
+  | "too-deep"
+  | "too-large";
+
+export type ParsedCondition =
+  | { ok: true; condition: ShowCondition }
+  | { ok: false; problem: ConditionProblem };
+
+const isScalar = (v: unknown): v is Scalar =>
+  typeof v === "string" || typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v));
+
+// A leading ".", "[" and "/" are kept free for a later relative form.
+const isKey = (k: unknown): k is string =>
+  typeof k === "string" && !/[[/]/.test(k) && k.split(".").every((segment) => segment !== "");
+
+const isFinite = (v: unknown) => v === undefined || (typeof v === "number" && Number.isFinite(v));
+
+function parseLeaf(op: string, raw: Record<string, unknown>): ShowCondition | ConditionProblem {
+  if (!isKey(raw.key)) return "key";
+  const key = raw.key;
+  const value = raw[op];
+  if (op === "eq") return isScalar(value) ? { key, eq: value } : "value";
+  if (op === "oneOf") {
+    return Array.isArray(value) && value.length > 0 && value.every(isScalar)
+      ? { key, oneOf: value }
+      : "value";
+  }
+  if (op !== "range") return "operator";
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return "value";
+  const { min, max, ...rest } = value as Record<string, unknown>;
+  if (Object.keys(rest).length > 0 || (min === undefined && max === undefined)) return "value";
+  if (!isFinite(min) || !isFinite(max)) return "value";
+  return { key, range: { min: min as number | undefined, max: max as number | undefined } };
 }
 
-/** The settings along `path`, as far as the schema names them. */
-function walk(root: ExtendedJSONSchema, data: unknown, path: readonly (string | number)[]): Step[] {
-  const steps: Step[] = [];
-  let at: Step = { node: root, value: data };
-  for (const segment of path) {
-    const next = child(at, segment);
-    if (!next) break;
-    steps.push(next);
-    at = next;
+function parseNode(
+  raw: unknown,
+  depth: number,
+  count: { nodes: number },
+): ShowCondition | ConditionProblem {
+  if (depth > MAX_DEPTH) return "too-deep";
+  if (++count.nodes > MAX_NODES) return "too-large";
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return "not-a-condition";
+  const node = raw as Record<string, unknown>;
+  const ops = Object.keys(node).filter((k) => k !== "key");
+  const op = ops[0];
+  if (ops.length !== 1 || op === undefined) return "operator";
+  if (op !== "not" && op !== "all" && op !== "any") return parseLeaf(op, node);
+  if ("key" in node) return "operator";
+  if (op === "not") {
+    const inner = parseNode(node.not, depth + 1, count);
+    return typeof inner === "string" ? inner : { not: inner };
   }
-  return steps;
+  const list = node[op];
+  if (!Array.isArray(list) || list.length === 0) return "value";
+  const parts: ShowCondition[] = [];
+  for (const part of list) {
+    const parsed = parseNode(part, depth + 1, count);
+    if (typeof parsed === "string") return parsed;
+    parts.push(parsed);
+  }
+  return op === "all" ? { all: parts } : { any: parts };
+}
+
+/** Reads a `when` from the wire: exactly one of eq, oneOf, range, not, all, any per node, within the size caps. */
+export function parseShowCondition(raw: unknown): ParsedCondition {
+  const parsed = parseNode(raw, 1, { nodes: 0 });
+  return typeof parsed === "string"
+    ? { ok: false, problem: parsed }
+    : { ok: true, condition: parsed };
 }
 
 function keysOf(condition: ShowCondition): string[] {
@@ -34,13 +90,49 @@ function keysOf(condition: ShowCondition): string[] {
   return [condition.key];
 }
 
-function passes(condition: ShowCondition, values: ReadonlyMap<string, unknown>): boolean {
-  if ("not" in condition) return !passes(condition.not, values);
-  if ("all" in condition) return condition.all.every((c) => passes(c, values));
-  if ("any" in condition) return condition.any.some((c) => passes(c, values));
-  const value = values.get(condition.key);
+type Step = { node: ExtendedJSONSchema; value: unknown };
+
+function child(at: Step, segment: string | number): Step | undefined {
+  const holder = typeof segment === "number" ? undefined : at.node.properties;
+  const raw =
+    typeof segment === "number"
+      ? at.node.items
+      : holder && Object.hasOwn(holder, segment)
+        ? holder[segment]
+        : undefined;
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return undefined;
+  const container = at.value;
+  const value =
+    typeof container === "object" && container !== null && Object.hasOwn(container, segment)
+      ? (container as Record<string | number, unknown>)[segment]
+      : undefined;
+  return { node: raw, value: value === undefined ? raw.default : value };
+}
+
+function stepAt(root: ExtendedJSONSchema, data: unknown, path: readonly (string | number)[]) {
+  let at: Step | undefined = { node: root, value: data };
+  for (const segment of path) {
+    at = child(at, segment);
+    if (!at) return undefined;
+  }
+  return at;
+}
+
+const parsedCache = new WeakMap<object, ParsedCondition>();
+
+function parsedOf(raw: unknown): ParsedCondition {
+  if (typeof raw !== "object" || raw === null) return parseShowCondition(raw);
+  let parsed = parsedCache.get(raw);
+  if (!parsed) {
+    parsed = parseShowCondition(raw);
+    parsedCache.set(raw, parsed);
+  }
+  return parsed;
+}
+
+function test(condition: Extract<ShowCondition, { key: string }>, value: unknown): boolean {
   if ("eq" in condition) return value === condition.eq;
-  if ("oneOf" in condition) return condition.oneOf.includes(value as Scalar);
+  if ("oneOf" in condition) return condition.oneOf.some((option) => option === value);
   const { min, max } = condition.range;
   return (
     typeof value === "number" &&
@@ -49,42 +141,56 @@ function passes(condition: ShowCondition, values: ReadonlyMap<string, unknown>):
   );
 }
 
-function holds(
-  root: ExtendedJSONSchema,
-  data: unknown,
-  condition: ShowCondition,
-  reading: ReadonlySet<string>,
-): boolean {
-  const values = new Map<string, unknown>();
-  for (const key of keysOf(condition)) {
-    if (reading.has(key)) return false;
-    const path = key.split(".");
-    const steps = walk(root, data, path);
-    if (steps.length !== path.length) return false;
-    if (!shownAlong(root, data, steps, new Set(reading).add(key))) return false;
-    values.set(key, steps.at(-1)?.value);
+/** What shows for one draft: a test on a hidden setting is unknown and unknown hides; a `when` this host cannot read shows. */
+export function showRules(root: ExtendedJSONSchema, data: unknown) {
+  const decided = new Map<string, boolean>();
+  const visiting = new Set<string>();
+
+  const truth = (condition: ShowCondition): boolean | undefined => {
+    if ("not" in condition) {
+      const inner = truth(condition.not);
+      return inner === undefined ? undefined : !inner;
+    }
+    if ("all" in condition || "any" in condition) {
+      const parts = "all" in condition ? condition.all : condition.any;
+      const decisive = "any" in condition;
+      let unknown = false;
+      for (const part of parts) {
+        const value = truth(part);
+        if (value === decisive) return decisive;
+        if (value === undefined) unknown = true;
+      }
+      return unknown ? undefined : !decisive;
+    }
+    const path = condition.key.split(".");
+    if (!shown(path)) return undefined;
+    return test(condition, stepAt(root, data, path)?.value);
+  };
+
+  const holds = (raw: unknown): boolean => {
+    const parsed = parsedOf(raw);
+    if (!parsed.ok) return true;
+    const resolves = (key: string) => stepAt(root, data, key.split(".")) !== undefined;
+    if (!keysOf(parsed.condition).every(resolves)) return true;
+    return truth(parsed.condition) === true;
+  };
+
+  function shown(path: readonly (string | number)[]): boolean {
+    if (path.length === 0) return true;
+    const id = path.join("\u0000");
+    const known = decided.get(id);
+    if (known !== undefined) return known;
+    if (visiting.has(id)) return false;
+    if (visiting.size >= MAX_CHAIN) return true;
+    visiting.add(id);
+    const when = stepAt(root, data, path)?.node.when;
+    const result = shown(path.slice(0, -1)) && (when === undefined || holds(when));
+    visiting.delete(id);
+    decided.set(id, result);
+    return result;
   }
-  return passes(condition, values);
-}
 
-function shownAlong(
-  root: ExtendedJSONSchema,
-  data: unknown,
-  steps: readonly Step[],
-  reading: ReadonlySet<string>,
-): boolean {
-  return steps.every(
-    ({ node }) => node.when === undefined || holds(root, data, node.when, reading),
-  );
-}
-
-/** A condition holds when every setting it reads is shown and its test passes; a loop of conditions holds nowhere. */
-export function conditionHolds(
-  root: ExtendedJSONSchema,
-  data: unknown,
-  condition: ShowCondition,
-): boolean {
-  return holds(root, data, condition, new Set());
+  return { shown, holds };
 }
 
 /** Whether the setting at `path` shows: it and every setting above it pass their conditions. */
@@ -93,5 +199,5 @@ export function settingShown(
   data: unknown,
   path: readonly (string | number)[],
 ): boolean {
-  return shownAlong(root, data, walk(root, data, path), new Set());
+  return showRules(root, data).shown(path);
 }
