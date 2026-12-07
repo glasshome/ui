@@ -117,6 +117,25 @@ describe("focus-scope contract", () => {
     expect(label()).toBe("Heat");
   });
 
+  it("FO1c a radio group is one stop, its checked radio, before any roving tabindex lands", async () => {
+    const { setActive } = setup({
+      initialFocus: "first",
+      children: (
+        <div role="radiogroup" aria-label="Mode">
+          <button type="button" role="radio" aria-checked="false">
+            Off
+          </button>
+          <button type="button" role="radio" aria-checked="true">
+            Heat
+          </button>
+        </div>
+      ),
+    });
+    setActive(true);
+    await settle();
+    expect(label()).toBe("Heat");
+  });
+
   it("FO2 Tab wraps from the last candidate to the first and Shift+Tab from the first to the last", async () => {
     const { scope } = await mountScenario("focus-scope", "trap");
     await runSteps(scope, [{ press: open }], input, settle);
