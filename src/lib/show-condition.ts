@@ -1,4 +1,19 @@
-import type { ExtendedJSONSchema, ShowCondition } from "./schema-form-schema.js";
+/** When a setting shows: a test of other settings' values, named by dotted key path from the form root. */
+export type ShowCondition =
+  | { key: string; eq: string | number | boolean }
+  | { key: string; oneOf: readonly (string | number | boolean)[] }
+  | { key: string; range: { min?: number; max?: number } }
+  | { not: ShowCondition }
+  | { all: readonly ShowCondition[] }
+  | { any: readonly ShowCondition[] };
+
+/** The part of a settings schema node the rules read. */
+export interface SchemaNode {
+  properties?: { [key: string]: SchemaNode | boolean };
+  items?: SchemaNode | (SchemaNode | boolean)[] | boolean;
+  default?: unknown;
+  when?: unknown;
+}
 
 type Scalar = string | number | boolean;
 
@@ -90,7 +105,7 @@ function keysOf(condition: ShowCondition): string[] {
   return [condition.key];
 }
 
-type Step = { node: ExtendedJSONSchema; value: unknown };
+type Step = { node: SchemaNode; value: unknown };
 
 function child(at: Step, segment: string | number): Step | undefined {
   const holder = typeof segment === "number" ? undefined : at.node.properties;
@@ -109,7 +124,7 @@ function child(at: Step, segment: string | number): Step | undefined {
   return { node: raw, value: value === undefined ? raw.default : value };
 }
 
-function stepAt(root: ExtendedJSONSchema, data: unknown, path: readonly (string | number)[]) {
+function stepAt(root: SchemaNode, data: unknown, path: readonly (string | number)[]) {
   let at: Step | undefined = { node: root, value: data };
   for (const segment of path) {
     at = child(at, segment);
@@ -142,7 +157,7 @@ function test(condition: Extract<ShowCondition, { key: string }>, value: unknown
 }
 
 /** What shows for one draft: a test on a hidden setting is unknown and unknown hides; a `when` this host cannot read shows. */
-export function showRules(root: ExtendedJSONSchema, data: unknown) {
+export function showRules(root: SchemaNode, data: unknown) {
   const decided = new Map<string, boolean>();
   const visiting = new Set<string>();
 
@@ -195,7 +210,7 @@ export function showRules(root: ExtendedJSONSchema, data: unknown) {
 
 /** Whether the setting at `path` shows: it and every setting above it pass their conditions. */
 export function settingShown(
-  root: ExtendedJSONSchema,
+  root: SchemaNode,
   data: unknown,
   path: readonly (string | number)[],
 ): boolean {

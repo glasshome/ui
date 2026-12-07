@@ -1,14 +1,6 @@
 import type { JSONSchema7 } from "json-schema";
+import type { ShowCondition } from "../lib/show-condition.js";
 import type { ImagePreset } from "./media-store.js";
-
-/** When a setting shows: a test of other settings' values, named by dotted key path from the form root. */
-export type ShowCondition =
-  | { key: string; eq: string | number | boolean }
-  | { key: string; oneOf: readonly (string | number | boolean)[] }
-  | { key: string; range: { min?: number; max?: number } }
-  | { not: ShowCondition }
-  | { all: readonly ShowCondition[] }
-  | { any: readonly ShowCondition[] };
 
 export interface ExtendedJSONSchema extends JSONSchema7 {
   /* Nested schemas carry the same extensions, so a whole tree types as one. */

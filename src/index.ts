@@ -17,6 +17,14 @@ export {
 } from "./lib/card-classes.js";
 export { copyImage, copyText } from "./lib/clipboard.js";
 export {
+  type ConditionProblem,
+  parseShowCondition,
+  type SchemaNode,
+  settingShown,
+  type ShowCondition,
+  showRules,
+} from "./lib/show-condition.js";
+export {
   CAROUSEL_DOTS,
   CAROUSEL_VIEWPORT,
   type CarouselTransition,

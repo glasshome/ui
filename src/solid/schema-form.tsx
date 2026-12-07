@@ -34,11 +34,10 @@ import { OptionCard, OptionCardGroup } from "./option-card.js";
 import { Select } from "./select.js";
 import { Switch } from "./switch.js";
 import { ChoicesControl, StringListField } from "./schema-form-controls.js";
-import { showRules } from "./schema-form-when.js";
+import { type ShowCondition, showRules } from "../lib/show-condition.js";
 import {
   type ExtendedJSONSchema,
   extractItemDefaults,
-  type ShowCondition,
   switchVariantValue,
   itemsOf,
   propertiesOf,

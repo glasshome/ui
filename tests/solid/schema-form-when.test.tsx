@@ -3,7 +3,7 @@ import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { press } from "../press.js";
 import { type ExtendedJSONSchema, SchemaForm } from "../../src/solid/schema-form.js";
-import { parseShowCondition, settingShown, showRules } from "../../src/solid/schema-form-when.js";
+import { parseShowCondition, settingShown, showRules } from "../../src/lib/show-condition.js";
 
 const clock: ExtendedJSONSchema = {
   type: "object",
@@ -221,6 +221,11 @@ describe("a when this host cannot read", () => {
   });
 });
 
+const objectOf = (properties: Record<string, ExtendedJSONSchema>): ExtendedJSONSchema => ({
+  type: "object",
+  properties,
+});
+
 describe("cost", () => {
   it("decides a diamond of 40 settings once each", () => {
     const properties: Record<string, ExtendedJSONSchema> = {
@@ -239,8 +244,8 @@ describe("cost", () => {
         },
       };
     }
-    expect(settingShown({ type: "object", properties }, {}, ["s39"])).toBe(true);
-    expect(settingShown({ type: "object", properties }, { s0: false }, ["s39"])).toBe(false);
+    expect(settingShown(objectOf(properties), {}, ["s39"])).toBe(true);
+    expect(settingShown(objectOf(properties), { s0: false }, ["s39"])).toBe(false);
   });
 
   it("a chain longer than the cap shows its far end instead of recursing", () => {
@@ -253,7 +258,7 @@ describe("cost", () => {
         default: true,
         when: { key: `s${i - 1}`, eq: true },
       };
-    expect(settingShown({ type: "object", properties }, {}, ["s1"])).toBe(false);
-    expect(settingShown({ type: "object", properties }, {}, ["s4999"])).toBe(true);
+    expect(settingShown(objectOf(properties), {}, ["s1"])).toBe(false);
+    expect(settingShown(objectOf(properties), {}, ["s4999"])).toBe(true);
   });
 });
