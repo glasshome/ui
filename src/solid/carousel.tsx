@@ -13,7 +13,7 @@ import {
   omit,
   Repeat,
 } from "solid-js";
-import { focusWithoutTracking } from "../lib/behavior/focus-scope.js";
+import { focusedIn, focusWithoutTracking } from "../lib/behavior/focus-scope.js";
 import { useRequired } from "../lib/context.js";
 import { type ComponentProps } from "@solidjs/web";
 import {
@@ -238,7 +238,9 @@ const CarouselDots: Component<ComponentProps<"div">> = (props) => {
   let row: HTMLDivElement | undefined;
   // Arrow keys move the slide; focus follows it, so the tab in reach is always the shown one.
   createEffect(selected, (index) => {
-    if (!row?.contains(document.activeElement)) return;
+    if (!row) return;
+    const at = focusedIn(row);
+    if (!at || !row.contains(at)) return;
     focusWithoutTracking(row.querySelectorAll<HTMLElement>('[role="tab"]')[index], {
       preventScroll: false,
     });
