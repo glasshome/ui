@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { commands, userEvent } from "vitest/browser";
+import { commands } from "vitest/browser";
 import { createHold } from "../../src/lib/hold.js";
 import { HOLD_MS } from "../../src/lib/hold-timing.js";
 import { useFakeTime } from "../../src/testing/index.js";
@@ -24,6 +24,15 @@ afterEach(() => {
   window.getSelection()?.removeAllRanges();
 });
 
+/** A real left press and release at the node's centre; commands.mouse leaves the fake clock alone, which a userEvent click does not. */
+async function tap(el: HTMLElement): Promise<void> {
+  const box = el.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  await commands.mouse("down", x, y);
+  await commands.mouse("up", x, y);
+}
+
 declare module "vitest/browser" {
   interface BrowserCommands {
     mouse(
@@ -47,8 +56,8 @@ describe("createHold", () => {
     await vi.advanceTimersByTimeAsync(HOLD_MS);
     await commands.mouse("up", 50, 50);
     expect(clicks).toBe(0);
-    await userEvent.click(el);
-    await userEvent.click(el);
+    await tap(el);
+    await tap(el);
     expect(clicks).toBe(2);
   });
 
@@ -143,7 +152,7 @@ describe("createHold", () => {
     await commands.mouse("move", 50, 150);
     await commands.mouse("up", 50, 150);
     await vi.advanceTimersByTimeAsync(HOLD_MS);
-    await userEvent.click(other);
+    await tap(other);
     expect({ held, clicks }).toEqual({ held: 0, clicks: 1 });
   });
 });
