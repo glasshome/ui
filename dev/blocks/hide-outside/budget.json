@@ -88,8 +88,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1073,
-        "reason": "polls 2026-12-08: measured 974 (most of three runs) +10% +1, capped at the old 17-unit row's last poll (1151); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 990,
+        "reason": "polls 2026-12-08: measured 974 (highest of five runs, steps settled on the engine going quiet) +16; was 1073"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -174,8 +174,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1084,
-        "reason": "polls 2026-12-08: measured 984 (most of three runs) +10% +1, capped at the old 17-unit row's last poll (1151); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1008,
+        "reason": "polls 2026-12-08: measured 992 (highest of five runs, steps settled on the engine going quiet) +16; was 1084"
       },
       "domCalls": {
         "getComputedStyle": 0,

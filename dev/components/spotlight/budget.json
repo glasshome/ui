@@ -40,8 +40,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1398,
-        "reason": "polls 2026-12-08: measured 1270 (most of three runs) +10% +1, capped at the old 23-unit row's last poll (1535); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1369,
+        "reason": "polls 2026-12-08: measured 1353 (highest of five runs, steps settled on the engine going quiet) +16; was 1398"
       }
     }
   }

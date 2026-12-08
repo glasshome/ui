@@ -32,8 +32,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 912,
-        "reason": "polls 2026-12-08: measured 828 (most of three runs) +10% +1, capped at the old 15-unit row's last poll (1023); was: 2026-11-29: re-measured on the Solid 2 guest after merging localization; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 855,
+        "reason": "polls 2026-12-08: measured 839 (highest of five runs, steps settled on the engine going quiet) +16; was 912"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -90,8 +90,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 934,
-        "reason": "polls 2026-12-08: measured 848 (most of three runs) +10% +1, capped at the old 15-unit row's last poll (1023); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 863,
+        "reason": "polls 2026-12-08: measured 847 (highest of five runs, steps settled on the engine going quiet) +16; was 934"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -148,8 +148,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 954,
-        "reason": "polls 2026-12-08: measured 866 (most of three runs) +10% +1, capped at the old 15-unit row's last poll (1023); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 918,
+        "reason": "polls 2026-12-08: measured 902 (highest of five runs, steps settled on the engine going quiet) +16; was 954"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -206,8 +206,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1011,
-        "reason": "polls 2026-12-08: measured 918 (most of three runs) +10% +1, capped at the old 17-unit row's last poll (1151); was: 2026-11-29: re-measured on the Solid 2 guest after merging localization; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 970,
+        "reason": "polls 2026-12-08: measured 954 (highest of five runs, steps settled on the engine going quiet) +16; was 1011"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -278,8 +278,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1063,
-        "reason": "polls 2026-12-08: measured 965 (most of three runs) +10% +1, capped at the old 17-unit row's last poll (1151); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 981,
+        "reason": "polls 2026-12-08: measured 965 (highest of five runs, steps settled on the engine going quiet) +16; was 1063"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -364,8 +364,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1145,
-        "reason": "polls 2026-12-08: measured 1040 (most of three runs) +10% +1, capped at the old 18-unit row's last poll (1215); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1063,
+        "reason": "polls 2026-12-08: measured 1047 (highest of five runs, steps settled on the engine going quiet) +16; was 1145"
       },
       "domCalls": {
         "getComputedStyle": 0,

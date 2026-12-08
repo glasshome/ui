@@ -18,8 +18,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1449,
-        "reason": "polls 2026-12-08: measured 1316 (most of three runs) +10% +1, capped at the old 25-unit row's last poll (1663); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1336,
+        "reason": "polls 2026-12-08: measured 1320 (highest of five runs, steps settled on the engine going quiet) +16; was 1449"
       }
     }
   },
@@ -70,8 +70,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1634,
-        "reason": "polls 2026-12-08: measured 1484 (most of three runs) +10% +1, capped at the old 28-unit row's last poll (1855); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1507,
+        "reason": "polls 2026-12-08: measured 1491 (highest of five runs, steps settled on the engine going quiet) +16; was 1634"
       }
     }
   },
@@ -150,8 +150,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1737,
-        "reason": "polls 2026-12-08: measured 1578 (most of three runs) +10% +1, capped at the old 29-unit row's last poll (1919); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1593,
+        "reason": "polls 2026-12-08: measured 1577 (highest of five runs, steps settled on the engine going quiet) +16; was 1737"
       }
     }
   },
@@ -202,8 +202,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1501,
-        "reason": "polls 2026-12-08: measured 1363 (most of three runs) +10% +1, capped at the old 25-unit row's last poll (1663); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1379,
+        "reason": "polls 2026-12-08: measured 1363 (highest of five runs, steps settled on the engine going quiet) +16; was 1501"
       }
     }
   },

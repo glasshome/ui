@@ -46,7 +46,7 @@ To set new numbers:
 
 1. Run `bun gov ops ui drive --all --json` at least three times.
 2. For each step, take the highest of the runs. Add 25% to `elementsRestyled`, since a timer can still race the drawn points on a busy host. Keep `largestRecalc` and `layouts` exact.
-3. For `guest`, run `bunx vitest run tests/dom/ui-scenarios.test.ts` in `packages/private/widget-realm` at least three times and sum each scenario's rows in `tests/dom/.ui-scenarios/report.json` (`workPolls`: meter polls, 64 to a work unit; a unit row moves by a whole unit when work starts a few polls before a boundary). Take the most of the runs, add 10% and one to `workPolls`, and never go above the row it replaces: frame-driven guest work (Spotlight's 600 ms sampler) moves a scenario by a few polls between runs, and a row below its predecessor's last poll keeps budgets only going down. Keep the DOM call counts exact.
+3. For `guest`, run `bunx vitest run tests/dom/ui-scenarios.test.ts` in `packages/private/widget-realm` at least three times and sum each scenario's rows in `tests/dom/.ui-scenarios/report.json` (`workPolls`: meter polls). The lane runs the engine on a manual clock and ends the mount and each step when the engine has no entry in flight or posted for two rounds of frames and no motion timeout is armed, so no count of frames decides what a row holds. Runs of one source differ by 1 poll, and a real input or frame timestamp the guest reads now and then moves a step by 4 or 8. Take the highest of the runs and add 16, never going above the row it replaces. Keep the DOM call counts exact.
 4. Each `reason` names the date and why the number moved.
 
 ## Visual baselines

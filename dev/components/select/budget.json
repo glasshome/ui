@@ -18,8 +18,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1281,
-        "reason": "polls 2026-12-08: measured 1163 (most of three runs) +10% +1, capped at the old 22-unit row's last poll (1471); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1180,
+        "reason": "polls 2026-12-08: measured 1164 (highest of five runs, steps settled on the engine going quiet) +16; was 1281"
       }
     }
   },
@@ -57,8 +57,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 1737,
-        "reason": "polls 2026-12-08: measured 1578 (most of three runs) +10% +1, capped at the old 28-unit row's last poll (1855); was: kobalte baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1601,
+        "reason": "polls 2026-12-08: measured 1585 (highest of five runs, steps settled on the engine going quiet) +16; was 1737"
       }
     }
   },
@@ -110,8 +110,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 1946,
-        "reason": "polls 2026-12-08: measured 1768 (most of three runs) +10% +1, capped at the old 32-unit row's last poll (2111); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1812,
+        "reason": "polls 2026-12-08: measured 1796 (highest of five runs, steps settled on the engine going quiet) +16; was 1946"
       }
     }
   },
@@ -177,8 +177,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 5230,
-        "reason": "polls 2026-12-08: measured 4753 (most of three runs) +10% +1, capped at the old 83-unit row's last poll (5375); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 4909,
+        "reason": "polls 2026-12-08: measured 4893 (highest of five runs, steps settled on the engine going quiet) +16; was 5230"
       }
     }
   },
@@ -230,8 +230,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 1809,
-        "reason": "polls 2026-12-08: measured 1643 (most of three runs) +10% +1, capped at the old 29-unit row's last poll (1919); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1690,
+        "reason": "polls 2026-12-08: measured 1674 (highest of five runs, steps settled on the engine going quiet) +16; was 1809"
       }
     }
   },
@@ -269,8 +269,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 2084,
-        "reason": "polls 2026-12-08: measured 1893 (most of three runs) +10% +1, capped at the old 32-unit row's last poll (2111); was: kobalte baseline 2026-11-15, raised 2026-11-16 by 2 when the modal Head and ConfirmDialog made every guest load more of ui: measured 28; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1931,
+        "reason": "polls 2026-12-08: measured 1915 (highest of five runs, steps settled on the engine going quiet) +16; was 2084"
       }
     }
   },
@@ -322,8 +322,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 2178,
-        "reason": "polls 2026-12-08: measured 1979 (most of three runs) +10% +1, capped at the old 34-unit row's last poll (2239); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 2030,
+        "reason": "polls 2026-12-08: measured 2014 (highest of five runs, steps settled on the engine going quiet) +16; was 2178"
       }
     }
   },

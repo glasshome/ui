@@ -18,8 +18,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1379,
-        "reason": "polls 2026-12-08: measured 1252 (most of three runs) +10% +1, capped at the old 24-unit row's last poll (1599); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1272,
+        "reason": "polls 2026-12-08: measured 1256 (highest of five runs, steps settled on the engine going quiet) +16; was 1379"
       }
     }
   },
@@ -42,8 +42,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1417,
-        "reason": "polls 2026-12-08: measured 1287 (most of three runs) +10% +1, capped at the old 24-unit row's last poll (1599); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1307,
+        "reason": "polls 2026-12-08: measured 1291 (highest of five runs, steps settled on the engine going quiet) +16; was 1417"
       }
     }
   },
@@ -122,8 +122,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1679,
-        "reason": "polls 2026-12-08: measured 1525 (most of three runs) +10% +1, capped at the old 29-unit row's last poll (1919); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1608,
+        "reason": "polls 2026-12-08: measured 1592 (highest of five runs, steps settled on the engine going quiet) +16; was 1679"
       }
     }
   },
@@ -160,8 +160,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1522,
-        "reason": "polls 2026-12-08: measured 1382 (most of three runs) +10% +1, capped at the old 27-unit row's last poll (1791); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1397,
+        "reason": "polls 2026-12-08: measured 1381 (highest of five runs, steps settled on the engine going quiet) +16; was 1522"
       }
     }
   },
@@ -198,8 +198,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1983,
-        "reason": "polls 2026-12-08: measured 1833 (most of three runs) +10% +1, capped at the old 30-unit row's last poll (1983); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1853,
+        "reason": "polls 2026-12-08: measured 1837 (highest of five runs, steps settled on the engine going quiet) +16; was 1983"
       }
     }
   },

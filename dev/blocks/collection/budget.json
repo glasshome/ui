@@ -74,8 +74,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 906,
-        "reason": "polls 2026-12-08: measured 822 (most of three runs) +10% +1, capped at the old 15-unit row's last poll (1023); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 837,
+        "reason": "polls 2026-12-08: measured 821 (highest of five runs, steps settled on the engine going quiet) +16; was 906"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -146,8 +146,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 878,
-        "reason": "polls 2026-12-08: measured 797 (most of three runs) +10% +1, capped at the old 14-unit row's last poll (959); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 820,
+        "reason": "polls 2026-12-08: measured 804 (highest of five runs, steps settled on the engine going quiet) +16; was 878"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -218,8 +218,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 874,
-        "reason": "polls 2026-12-08: measured 793 (most of three runs) +10% +1, capped at the old 14-unit row's last poll (959); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 807,
+        "reason": "polls 2026-12-08: measured 791 (highest of five runs, steps settled on the engine going quiet) +16; was 874"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -290,8 +290,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 869,
-        "reason": "polls 2026-12-08: measured 789 (most of three runs) +10% +1, capped at the old 14-unit row's last poll (959); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 805,
+        "reason": "polls 2026-12-08: measured 789 (highest of five runs, steps settled on the engine going quiet) +16; was 869"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -376,8 +376,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 890,
-        "reason": "polls 2026-12-08: measured 808 (most of three runs) +10% +1, capped at the old 14-unit row's last poll (959); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 824,
+        "reason": "polls 2026-12-08: measured 808 (highest of five runs, steps settled on the engine going quiet) +16; was 890"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -434,8 +434,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 857,
-        "reason": "polls 2026-12-08: measured 778 (most of three runs) +10% +1, capped at the old 14-unit row's last poll (959); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 802,
+        "reason": "polls 2026-12-08: measured 786 (highest of five runs, steps settled on the engine going quiet) +16; was 857"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -492,8 +492,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1193,
-        "reason": "polls 2026-12-08: measured 1083 (most of three runs) +10% +1, capped at the old 20-unit row's last poll (1343); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 1106,
+        "reason": "polls 2026-12-08: measured 1090 (highest of five runs, steps settled on the engine going quiet) +16; was 1193"
       },
       "domCalls": {
         "getComputedStyle": 0,

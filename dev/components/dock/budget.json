@@ -33,8 +33,8 @@
     "mainThreadMotion": ["color"],
     "guest": {
       "workPolls": {
-        "max": 2210,
-        "reason": "polls 2026-12-08: measured 2008 (most of three runs) +10% +1, capped at the old 38-unit row's last poll (2495); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 2031,
+        "reason": "polls 2026-12-08: measured 2015 (highest of five runs, steps settled on the engine going quiet) +16; was 2210"
       }
     }
   },
@@ -71,8 +71,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 4664,
-        "reason": "polls 2026-12-08: measured 4239 (most of three runs) +10% +1, capped at the old 79-unit row's last poll (5119); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 4251,
+        "reason": "polls 2026-12-08: measured 4235 (highest of five runs, steps settled on the engine going quiet) +16; was 4664"
       }
     }
   }
