@@ -3,11 +3,6 @@
   "package": "ui",
   "open": [
     {
-      "id": "L-W-123",
-      "targets": ["ui@2.0.1", "widget-sdk@2.0.0"],
-      "what": "Phase 4.B seats Slider, Toggle, ToggleGroup, Tabs, Widget.Choice, shell popover; props pass strip schemas, failing value refuses the seat"
-    },
-    {
       "id": "L-W-131",
       "targets": ["ui@2.0.1"],
       "what": "Migrated suites drop installSettledAnimations, layout fakes, fidelity file; happy-dom and jsdom leave every package.json (:44)"
