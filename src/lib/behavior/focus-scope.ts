@@ -4,8 +4,19 @@ import { layerStack } from "./layer-stack.js";
 
 export { focusedIn };
 
-export const CANDIDATES =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])';
+const OUT_OF_ORDER = ':not([tabindex="-1"])';
+export const CANDIDATES = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "summary",
+  '[contenteditable]:not([contenteditable="false"])',
+  "[tabindex]",
+]
+  .map((selector) => selector + OUT_OF_ORDER)
+  .join(", ");
 
 const MARKED_LAYER = "[data-top-layer]";
 
@@ -76,8 +87,22 @@ export function focusWithoutTracking(
 // Scopes in activation order: a later one sits above the earlier ones.
 const activeScopes: HTMLElement[] = [];
 
+const usable = (el: Element) =>
+  !el.hasAttribute("disabled") && el.getAttribute("aria-disabled") !== "true";
+const checked = (el: Element) => el.getAttribute("aria-checked") === "true";
+
+// A radio group is one stop, its checked radio (else its first usable one), even before its roving tabindex lands.
+function besideItsStop(el: Element): boolean {
+  if (el.getAttribute("role") !== "radio") return false;
+  const radios = [...(el.closest('[role="radiogroup"]')?.querySelectorAll('[role="radio"]') ?? [])];
+  if (!radios.some(checked)) return false;
+  const stop = radios.find((r) => checked(r) && usable(r)) ?? radios.find(usable);
+  return stop !== undefined && stop !== el;
+}
+
 function firstThatTakesFocus(candidates: Iterable<HTMLElement>): boolean {
-  for (const candidate of candidates) if (focusWithoutTracking(candidate)) return true;
+  for (const candidate of candidates)
+    if (!besideItsStop(candidate) && focusWithoutTracking(candidate)) return true;
   return false;
 }
 

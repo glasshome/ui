@@ -64,8 +64,8 @@ describe("the engine follows its props", () => {
     ));
     setSlides(["a", "b", "c"]);
     flush();
-    await expect.poll(() => screen.getAllByRole("button", { name: /slide/i })).toHaveLength(3);
-    await press(screen.getAllByRole("button", { name: /slide/i })[2] as HTMLElement);
+    await expect.poll(() => screen.getAllByRole("tab", { name: /slide/i })).toHaveLength(3);
+    await press(screen.getAllByRole("tab", { name: /slide/i })[2] as HTMLElement);
     await expect.poll(() => seen).toEqual([2]);
   });
 
@@ -83,15 +83,13 @@ describe("the engine follows its props", () => {
     setValue(1);
     flush();
     await expect
-      .poll(() =>
-        screen.getAllByRole("button", { name: /slide/i })[1]?.getAttribute("aria-current"),
-      )
+      .poll(() => screen.getAllByRole("tab", { name: /slide/i })[1]?.getAttribute("aria-selected"))
       .toBe("true");
   });
 });
 
-const dots = () => screen.getAllByRole("button", { name: /slide/i });
-const current = () => dots().findIndex((dot) => dot.getAttribute("aria-current") === "true");
+const dots = () => screen.getAllByRole("tab", { name: /slide/i });
+const current = () => dots().findIndex((dot) => dot.getAttribute("aria-selected") === "true");
 
 const threeSlides = (props: () => { autoplay?: number; loop?: boolean }) => (
   <Carousel autoplay={props().autoplay} loop={props().loop}>
@@ -180,5 +178,17 @@ describe("loop and keyboard", () => {
     await expect.poll(current).toBe(1);
     await userEvent.keyboard("{ArrowLeft}");
     await expect.poll(current).toBe(0);
+  });
+});
+
+describe("the dots are tabs", () => {
+  it("keeps the shown slide's tab in reach and moves focus with the arrows", async () => {
+    render(() => threeSlides(() => ({})));
+    expect(screen.getByRole("tablist")).toBeTruthy();
+    expect(dots().map((dot) => dot.tabIndex)).toEqual([0, -1, -1]);
+    dots()[0]?.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(() => document.activeElement).toBe(dots()[1]);
+    expect(dots().map((dot) => dot.tabIndex)).toEqual([-1, 0, -1]);
   });
 });

@@ -606,6 +606,29 @@ describe("field stack", () => {
     expect(alert?.textContent).toContain("Name is required.");
   });
 
+  it("draws a field error under its own control and nowhere else", () => {
+    const { container } = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: {
+            name: { title: "Name", type: "string" },
+            size: { title: "Size", type: "number" },
+          },
+        }}
+        data={{}}
+        onChange={() => {}}
+        fieldErrors={{ size: "Size needs a name." }}
+      />
+    ));
+    const errors = [...container.querySelectorAll('[data-slot="field-error"]')];
+    expect(errors.map((e) => e.textContent)).toEqual(["Size needs a name."]);
+    const field = errors[0]?.closest('[data-slot="field"]');
+    expect(field?.textContent).toContain("Size");
+    expect(field?.textContent).not.toContain("Name");
+    expect(container.querySelector('[data-slot="alert"]')).toBeNull();
+  });
+
   it("renders string-list chips as badges", () => {
     const { container } = render(() => (
       <SchemaForm

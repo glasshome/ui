@@ -229,22 +229,36 @@ const CarouselItem: Component<ComponentProps<"div">> = (props) => {
   );
 };
 
-/** Slide indicators. Stays in sync with drag, autoplay, and prev/next alike. */
+/** Slide indicators, a tab per slide. Stays in sync with drag, autoplay, and prev/next alike. */
 const CarouselDots: Component<ComponentProps<"div">> = (props) => {
   const rest = omit(props, "class");
   const { selected, slideCount, scrollTo } = useCarousel();
   const text = useUiText();
+  let row: HTMLDivElement | undefined;
+  // Arrow keys move the slide; focus follows it, so the tab in reach is always the shown one.
+  createEffect(selected, (index) => {
+    if (!row?.contains(document.activeElement)) return;
+    row.querySelectorAll<HTMLElement>('[role="tab"]')[index]?.focus();
+  });
 
   return (
-    <div class={cn(CAROUSEL_DOTS, props.class)} data-slot="carousel-dots" {...rest}>
+    <div
+      ref={row}
+      role="tablist"
+      class={cn(CAROUSEL_DOTS, props.class)}
+      data-slot="carousel-dots"
+      {...rest}
+    >
       <Repeat count={slideCount()}>
         {(i) => (
           <button
             type="button"
+            role="tab"
             data-slot="carousel-dot"
             data-active={selected() === i ? "" : undefined}
             aria-label={text("ui.carousel.go-to-slide", { index: i + 1 })}
-            aria-current={selected() === i ? "true" : "false"}
+            aria-selected={selected() === i ? "true" : "false"}
+            tabindex={selected() === i ? 0 : -1}
             class={carouselDot(selected() === i)}
             onClick={() => scrollTo(i)}
           />

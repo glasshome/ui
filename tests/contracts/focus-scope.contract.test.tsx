@@ -98,6 +98,66 @@ describe("focus-scope contract", () => {
     expect(label()).toBe("Two");
   });
 
+  it("FO1b a roving item out of the tab order is skipped, so a pick-one lands on its checked option", async () => {
+    const { setActive } = setup({
+      initialFocus: "first",
+      children: (
+        <div role="radiogroup" aria-label="Mode">
+          <button type="button" role="radio" aria-checked="false" tabindex="-1">
+            Off
+          </button>
+          <button type="button" role="radio" aria-checked="true" tabindex="0">
+            Heat
+          </button>
+        </div>
+      ),
+    });
+    setActive(true);
+    await settle();
+    expect(label()).toBe("Heat");
+  });
+
+  it("FO1c a radio group is one stop, its checked radio, before any roving tabindex lands", async () => {
+    const { setActive } = setup({
+      initialFocus: "first",
+      children: (
+        <div role="radiogroup" aria-label="Mode">
+          <button type="button" role="radio" aria-checked="false">
+            Off
+          </button>
+          <button type="button" role="radio" aria-checked="true">
+            Heat
+          </button>
+        </div>
+      ),
+    });
+    setActive(true);
+    await settle();
+    expect(label()).toBe("Heat");
+  });
+
+  it("FO1d a group whose checked radio is disabled stops on its first usable radio", async () => {
+    const { setActive } = setup({
+      initialFocus: "first",
+      children: (
+        <div role="radiogroup" aria-label="Mode">
+          <button type="button" role="radio" aria-checked="false">
+            Off
+          </button>
+          <button type="button" role="radio" aria-checked="true" disabled>
+            Heat
+          </button>
+          <button type="button" role="radio" aria-checked="false">
+            Cool
+          </button>
+        </div>
+      ),
+    });
+    setActive(true);
+    await settle();
+    expect(label()).toBe("Off");
+  });
+
   it("FO2 Tab wraps from the last candidate to the first and Shift+Tab from the first to the last", async () => {
     const { scope } = await mountScenario("focus-scope", "trap");
     await runSteps(scope, [{ press: open }], input, settle);

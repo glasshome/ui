@@ -1,12 +1,15 @@
-import type { JSONSchema7 } from "json-schema";
 import {
+  createContext,
   createMemo,
   createSignal,
   createUniqueId,
   For,
   Match,
+  onSettled,
   Show,
   Switch as SwitchFlow,
+  untrack,
+  useContext,
 } from "solid-js";
 import { FIELD_CHROME } from "../lib/input-classes.js";
 import { SETTLE_MOTION } from "../lib/motion-classes.js";
@@ -18,42 +21,40 @@ import { Button } from "./button.js";
 import { Card } from "./card.js";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.js";
 import { EntitySelector } from "./entity-selector.js";
-import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from "./field.js";
+import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "./field.js";
 import { Icon } from "./icon.js";
 import { IconPicker } from "./icon-picker.js";
 import { ImagePicker } from "./image-picker.js";
 import { Input } from "./input.js";
 import { useUiText } from "./locale.js";
 import { createListReorder } from "./list-reorder.js";
-import { type ImagePreset, imagePreset, useMediaUrls } from "./media-store.js";
+import { imagePreset, useMediaUrls } from "./media-store.js";
 import { NumberField } from "./number-field.js";
 import { OptionCard, OptionCardGroup } from "./option-card.js";
 import { Select } from "./select.js";
 import { Switch } from "./switch.js";
-import { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
-
-export interface ExtendedJSONSchema extends JSONSchema7 {
-  /* Nested schemas carry the same extensions, so a whole tree types as one. */
-  properties?: { [key: string]: ExtendedJSONSchema | boolean };
-  items?: ExtendedJSONSchema | (ExtendedJSONSchema | boolean)[] | boolean;
-  /** Explicit control choice from the SDK's field.* helpers. */
-  formType?: string;
-  domain?: string;
-  singleSelect?: boolean;
-  deviceClass?: string;
-  /** formType "variants": the property that selects the active branch. */
-  discriminator?: string;
-  /** Enum value → display name (field.choice, field.choices, the variants selector). */
-  labels?: Record<string, string>;
-  /** field.choice: enum value → icon name; set, the choice renders as icon cards. */
-  icons?: Record<string, string>;
-  /** formType "image-picker": built-in pictures offered beside the uploads. */
-  presets?: Record<string, ImagePreset>;
-  /** formType "list": add-button caption. */
-  addLabel?: string;
-  /** formType "list": item field whose value captions the collapsed row. */
-  labelField?: string;
-}
+import { ChoicesControl, StringListField } from "./schema-form-controls.js";
+import { type ShowCondition, showRules } from "../lib/show-condition.js";
+import {
+  type ExtendedJSONSchema,
+  extractItemDefaults,
+  switchVariantValue,
+  itemsOf,
+  propertiesOf,
+  isEntityArray,
+  isStringArray,
+  isChoiceArray,
+  isObjectGroup,
+  recordOf,
+  textOf,
+  variantBranches,
+  branchKind,
+} from "./schema-form-schema.js";
+export {
+  type ExtendedJSONSchema,
+  extractItemDefaults,
+  switchVariantValue,
+} from "./schema-form-schema.js";
 
 /**
  * formType values with a dedicated renderer branch. Any other formType renders
@@ -77,110 +78,31 @@ function isKnownFormType(prop: ExtendedJSONSchema): boolean {
   );
 }
 
-function schemaOf(definition: unknown): ExtendedJSONSchema {
-  return typeof definition === "object" && definition !== null
-    ? (definition as ExtendedJSONSchema)
-    : {};
-}
-
-function itemsOf(prop: ExtendedJSONSchema): ExtendedJSONSchema {
-  return Array.isArray(prop.items) ? {} : schemaOf(prop.items);
-}
-
-function propertiesOf(prop: ExtendedJSONSchema): Array<[string, ExtendedJSONSchema]> {
-  return Object.entries(prop.properties ?? {}).map(([key, sub]) => [key, schemaOf(sub)]);
-}
-
-function isEntityArray(prop: ExtendedJSONSchema): boolean {
-  return prop.type === "array" && itemsOf(prop).type === "string" && prop.domain !== undefined;
-}
-
-function isStringArray(prop: ExtendedJSONSchema): boolean {
-  return prop.type === "array" && itemsOf(prop).type === "string";
-}
-
-function isChoiceArray(prop: ExtendedJSONSchema): boolean {
-  return prop.type === "array" && itemsOf(prop).enum !== undefined;
-}
-
-function isObjectGroup(prop: ExtendedJSONSchema): boolean {
-  return prop.type === "object" && prop.properties !== undefined && prop.formType === undefined;
-}
-
-function recordOf(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
-}
-
-function textOf(value: unknown): string {
-  return typeof value === "string" || typeof value === "number" || typeof value === "boolean"
-    ? String(value)
-    : "";
-}
-
-/** Property defaults declared on the wire (`default`), plus `const` seeds
- * (a variant branch's discriminator literal serializes as `const`). */
-function propertyDefaults(branch: ExtendedJSONSchema): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [key, sub] of propertiesOf(branch)) {
-    if (sub.const !== undefined) out[key] = structuredClone(sub.const);
-    else if (sub.default !== undefined) out[key] = structuredClone(sub.default);
-  }
-  return out;
-}
-
-/**
- * New-item defaults from the wire schema: the serialized `default` when the
- * SDK provided one (field.variants always does), else property defaults; for
- * a variants item without a default, the first branch seeded by its
- * discriminator const.
- */
-export function extractItemDefaults(schema: ExtendedJSONSchema): Record<string, unknown> {
-  if (schema.default !== undefined) return recordOf(structuredClone(schema.default));
-  const branches = variantBranches(schema);
-  const first = branches[0];
-  if (first) return propertyDefaults(first);
-  return propertyDefaults(schema);
-}
-
-function variantBranches(schema: ExtendedJSONSchema): ExtendedJSONSchema[] {
-  const raw = schema.oneOf ?? schema.anyOf ?? [];
-  return raw.map(schemaOf).filter((b) => b.properties !== undefined);
-}
-
-function branchKind(branch: ExtendedJSONSchema, discriminator: string): string {
-  const disc = schemaOf(branch.properties?.[discriminator]);
-  return typeof disc.const === "string" ? disc.const : "";
-}
-
-/**
- * Switching kind keeps current values for keys the new branch also declares
- * (matched by name) and drops the rest; missing keys take the branch defaults.
- */
-export function switchVariantValue(
-  branch: ExtendedJSONSchema,
-  discriminator: string,
-  kind: string,
-  current: Record<string, unknown>,
-): Record<string, unknown> {
-  const next = propertyDefaults(branch);
-  for (const [key] of propertiesOf(branch)) {
-    if (key === discriminator) continue;
-    if (key in current && current[key] !== undefined) next[key] = current[key];
-  }
-  next[discriminator] = kind;
-  return next;
-}
-
 interface SchemaFormProps {
   schema: ExtendedJSONSchema;
   data: Record<string, unknown>;
   onChange: (data: Record<string, unknown>) => void;
   errors?: string[];
+  /** One line under the control of the top-level property it is keyed by. */
+  fieldErrors?: Readonly<Record<string, string>>;
   class?: string;
 }
 
+/* settled: a setting revealed after the first paint settles in; one there from the start rides the dialog. */
+const FormRoot = createContext<{ holds: (when: ShowCondition) => boolean; settled: () => boolean }>(
+  {
+    holds: () => true,
+    settled: () => false,
+  },
+);
+
 export function SchemaForm(props: SchemaFormProps) {
   const text = useUiText();
+  const [settled, setSettled] = createSignal(false);
+  onSettled(() => {
+    setSettled(true);
+  });
+  const rules = createMemo(() => showRules(props.schema, props.data));
   const properties = () => {
     const schema = props.schema;
     if (schema.type !== "object" || !schema.properties) return [];
@@ -195,27 +117,30 @@ export function SchemaForm(props: SchemaFormProps) {
   const formId = createUniqueId();
 
   return (
-    <div class={cn("flex w-full min-w-0 flex-col gap-6", props.class)} data-slot="schema-form">
-      <For each={properties()}>
-        {([key, prop]) => (
-          <LabeledField
-            id={`${formId}-${key}`}
-            name={key}
-            prop={prop}
-            value={props.data[key]}
-            onChange={(value) => updateField(key, value)}
-          />
-        )}
-      </For>
+    <FormRoot value={{ holds: (when) => rules().holds(when), settled }}>
+      <div class={cn("flex w-full min-w-0 flex-col gap-6", props.class)} data-slot="schema-form">
+        <For each={properties()}>
+          {([key, prop]) => (
+            <LabeledField
+              id={`${formId}-${key}`}
+              name={key}
+              prop={prop}
+              value={props.data[key]}
+              error={props.fieldErrors?.[key]}
+              onChange={(value) => updateField(key, value)}
+            />
+          )}
+        </For>
 
-      <Show when={props.errors && props.errors.length > 0}>
-        <Alert tone="destructive" title={text("ui.schema-form.errors")}>
-          <ul class="flex list-inside list-disc flex-col gap-1">
-            <For each={props.errors}>{(err) => <li>{err}</li>}</For>
-          </ul>
-        </Alert>
-      </Show>
-    </div>
+        <Show when={props.errors && props.errors.length > 0}>
+          <Alert tone="destructive" title={text("ui.schema-form.errors")}>
+            <ul class="flex list-inside list-disc flex-col gap-1">
+              <For each={props.errors}>{(err) => <li>{err}</li>}</For>
+            </ul>
+          </Alert>
+        </Show>
+      </div>
+    </FormRoot>
   );
 }
 
@@ -227,6 +152,8 @@ interface FieldProps {
   prop: ExtendedJSONSchema;
   value: unknown;
   onChange: (value: unknown) => void;
+  /** A problem with this field's value, drawn under its control. */
+  error?: string;
   /** Id of the FieldLabel naming this control, for the kinds that render no
    *  element carrying `id`. */
   labelledBy?: string;
@@ -299,14 +226,37 @@ const LABEL_TARGET: Record<ControlKind, "for" | "labelledby" | "none"> = {
   group: "none",
 };
 
+function LabeledField(props: FieldProps) {
+  const form = useContext(FormRoot);
+  return (
+    <Show when={props.prop.when} fallback={<ShownField {...props} />}>
+      {(condition) => (
+        <Show when={form.holds(condition())}>
+          <div class={untrack(form.settled) ? SETTLE_MOTION : undefined}>
+            <ShownField {...props} />
+          </div>
+        </Show>
+      )}
+    </Show>
+  );
+}
+
 /* A hint belongs to the label above it, not to the control below: under the
  * control it reads as the next field's. Groups carry their own caption. */
-function LabeledField(props: FieldProps) {
+function ShownField(props: FieldProps) {
   const kind = () => controlKind(props.prop);
   const labelId = () => `${props.id}-label`;
   const target = () => LABEL_TARGET[kind()];
   return (
-    <Show when={kind() !== "group"} fallback={<FieldControl {...props} />}>
+    <Show
+      when={kind() !== "group"}
+      fallback={
+        <>
+          <FieldControl {...props} />
+          <Show when={props.error}>{(error) => <FieldError>{error()}</FieldError>}</Show>
+        </>
+      }
+    >
       <Field>
         <FieldLabel id={labelId()} for={target() === "for" ? props.id : undefined}>
           {props.prop.title || props.name}
@@ -315,6 +265,7 @@ function LabeledField(props: FieldProps) {
           {(description) => <FieldDescription>{description()}</FieldDescription>}
         </Show>
         <FieldControl {...props} labelledBy={target() === "labelledby" ? labelId() : undefined} />
+        <Show when={props.error}>{(error) => <FieldError>{error()}</FieldError>}</Show>
       </Field>
     </Show>
   );
@@ -790,85 +741,6 @@ function VariantsControl(props: FieldProps) {
           </div>
         )}
       </Show>
-    </fieldset>
-  );
-}
-
-function ChoicesControl(props: FieldProps) {
-  const current = () => props.value ?? props.prop.default;
-  const enumValues = () => (itemsOf(props.prop).enum ?? []).map(String);
-  const labelFor = (v: string) => props.prop.labels?.[v] ?? v;
-
-  return (
-    <ToggleGroup
-      multiple
-      aria-labelledby={props.labelledBy}
-      value={(current() as string[] | undefined) ?? []}
-      onChange={(vals) => {
-        const order = enumValues();
-        props.onChange((vals ?? []).slice().sort((a, b) => order.indexOf(a) - order.indexOf(b)));
-      }}
-      class="flex flex-wrap gap-1"
-    >
-      <For each={enumValues()}>
-        {(v) => <ToggleGroupItem value={v}>{labelFor(v)}</ToggleGroupItem>}
-      </For>
-    </ToggleGroup>
-  );
-}
-
-function StringListField(props: {
-  value: string[];
-  onChange: (value: string[]) => void;
-  labelledBy?: string;
-}) {
-  const text = useUiText();
-  const [input, setInput] = createSignal("");
-
-  const addItem = (item: string) => {
-    const trimmed = item.trim();
-    if (!trimmed || props.value.includes(trimmed)) return;
-    props.onChange([...props.value, trimmed]);
-    setInput("");
-  };
-
-  return (
-    <fieldset
-      aria-labelledby={props.labelledBy}
-      class="flex min-w-0 flex-col gap-2"
-      data-slot="schema-form-string-list"
-    >
-      <Show when={props.value.length > 0}>
-        <div class="flex flex-wrap gap-1.5">
-          <For each={props.value}>
-            {(item) => (
-              <Badge>
-                {item}
-                <button
-                  type="button"
-                  aria-label={text("ui.schema-form.remove", { name: item })}
-                  onClick={() => props.onChange(props.value.filter((v) => v !== item))}
-                  class="hover:text-destructive cursor-pointer rounded-sm"
-                >
-                  <Icon icon="lucide:x" width={12} height={12} aria-hidden="true" />
-                </button>
-              </Badge>
-            )}
-          </For>
-        </div>
-      </Show>
-      <Input
-        type="text"
-        placeholder={text("ui.schema-form.string-list-placeholder")}
-        value={input()}
-        onInput={(e) => setInput(e.currentTarget.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            addItem(input());
-          }
-        }}
-      />
     </fieldset>
   );
 }
