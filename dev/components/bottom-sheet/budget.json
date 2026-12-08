@@ -321,8 +321,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 2080,
-        "reason": "polls 2026-12-08: measured 1890 (most of three runs) +10% +1, capped at the old 40-unit row's last poll (2623); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+        "max": 2321,
+        "reason": "polls 2026-12-08: measured 2305 (highest of five runs, steps settled on the engine going quiet) +16; was 2080, which held a cut-off window; the 40-unit row before it allowed 2623"
       }
     }
   },
