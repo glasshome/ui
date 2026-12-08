@@ -33,6 +33,7 @@ jobs:
       - run: bun run test
       - run: bun run gallery:shots --verify-triggers
       - run: bun run build
+      - run: bun run check:api
       - run: bun run check:publish
       # Real Node runtime import of the server-safe entries (root + tokens);
       # ./solid is browser-only, it creates DOM templates at import time.
