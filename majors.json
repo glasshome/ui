@@ -3,36 +3,6 @@
   "package": "ui",
   "open": [
     {
-      "id": "L-W-064",
-      "targets": ["ui@2.0.1"],
-      "what": "--material-* readable by widgets; retired pre-1.21 names removed in SDK 2.0"
-    },
-    {
-      "id": "L-W-065",
-      "targets": ["ui@2.0.1"],
-      "what": "widget-cli warns on retired material reads (internal-material-vars), removed in SDK 2.0"
-    },
-    {
-      "id": "L-W-086",
-      "targets": ["ui@2.0.1"],
-      "what": "coasting24 internal names --glass-rim-shine, --glass-wash-angle, --material-reach, edge terms get a removal entry with date"
-    },
-    {
-      "id": "L-W-087",
-      "targets": ["ui@2.0.1"],
-      "what": "--glass-* are knobs to set, never to read; every other --glass-* name is internal with a registry entry and sourcePattern (:64)"
-    },
-    {
-      "id": "L-W-088",
-      "targets": ["ui@2.0.1"],
-      "what": "pre-1.21 internal names --material-depth, -hue, -reach, -ink*, -edge-* removed in 2.0"
-    },
-    {
-      "id": "L-W-089",
-      "targets": ["ui@2.0.1"],
-      "what": "widget-cli warns when a widget reads internal --glass-* variables; internal names get removal entry"
-    },
-    {
       "id": "L-W-123",
       "targets": ["ui@2.0.1", "widget-sdk@2.0.0"],
       "what": "Phase 4.B seats Slider, Toggle, ToggleGroup, Tabs, Widget.Choice, shell popover; props pass strip schemas, failing value refuses the seat"
@@ -51,11 +21,6 @@
       "id": "L-W-165",
       "targets": ["ui@2.0.1"],
       "what": "Open: which embla options (autoplay, fade, loop, drag) the own Carousel keeps"
-    },
-    {
-      "id": "L-W-176",
-      "targets": ["ui@2.0.1"],
-      "what": "data-kb-top-layer keeps its meaning until Phase 3 option 7"
     }
   ]
 }
