@@ -1,8 +1,6 @@
-import { cleanup, render } from "@solidjs/testing-library";
+import { cleanup, fireEvent, render } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
-import { press } from "../press.js";
 import { provideIcons } from "../../src/solid/icon.js";
 import { ICON_SEARCH_DEBOUNCE_MS, IconPicker } from "../../src/solid/icon-picker.js";
 import { SchemaForm } from "../../src/solid/schema-form.js";
@@ -30,9 +28,10 @@ it("a schema icon field searches through the host's icon source", async () => {
       onChange={() => {}}
     />
   ));
-  await press(document.querySelector('[data-slot="icon-picker-trigger"]') as HTMLElement);
+  fireEvent.click(document.querySelector('[data-slot="icon-picker-trigger"]') as HTMLElement);
+  await vi.advanceTimersByTimeAsync(0);
   const input = document.querySelector('input[aria-label="Search icons"]') as HTMLInputElement;
-  await userEvent.fill(input, "transmi");
+  fireEvent.input(input, { target: { value: "transmi" } });
   await vi.advanceTimersByTimeAsync(ICON_SEARCH_DEBOUNCE_MS);
   expect(queries).toEqual([["transmi", ["mdi", "lucide", "solar", "tabler", "ph", "fluent"]]]);
   expect(document.querySelector('button[title="mdi:transmission-tower"]')).not.toBeNull();
@@ -47,14 +46,15 @@ it("two searches answering out of order show only the latest", async () => {
   });
   const [value, setValue] = createSignal("");
   render(() => <IconPicker value={value()} onChange={setValue} />);
-  await press(document.querySelector('[data-slot="icon-picker-trigger"]') as HTMLElement);
+  fireEvent.click(document.querySelector('[data-slot="icon-picker-trigger"]') as HTMLElement);
+  await vi.advanceTimersByTimeAsync(0);
   const input = document.querySelector('input[aria-label="Search icons"]') as HTMLInputElement;
   const shown = () =>
     Array.from(document.querySelectorAll<HTMLButtonElement>("button[title]"), (b) => b.title);
 
-  await userEvent.fill(input, "lamp");
+  fireEvent.input(input, { target: { value: "lamp" } });
   await vi.advanceTimersByTimeAsync(ICON_SEARCH_DEBOUNCE_MS);
-  await userEvent.fill(input, "lampshade");
+  fireEvent.input(input, { target: { value: "lampshade" } });
   await vi.advanceTimersByTimeAsync(ICON_SEARCH_DEBOUNCE_MS);
   expect([...answers.keys()]).toEqual(["lamp", "lampshade"]);
 
@@ -76,14 +76,15 @@ it("an older search answering first never shows its icons", async () => {
   });
   const [value, setValue] = createSignal("");
   render(() => <IconPicker value={value()} onChange={setValue} />);
-  await press(document.querySelector('[data-slot="icon-picker-trigger"]') as HTMLElement);
+  fireEvent.click(document.querySelector('[data-slot="icon-picker-trigger"]') as HTMLElement);
+  await vi.advanceTimersByTimeAsync(0);
   const input = document.querySelector('input[aria-label="Search icons"]') as HTMLInputElement;
   const shown = () =>
     Array.from(document.querySelectorAll<HTMLButtonElement>("button[title]"), (b) => b.title);
 
-  await userEvent.fill(input, "lamp");
+  fireEvent.input(input, { target: { value: "lamp" } });
   await vi.advanceTimersByTimeAsync(ICON_SEARCH_DEBOUNCE_MS);
-  await userEvent.fill(input, "lampshade");
+  fireEvent.input(input, { target: { value: "lampshade" } });
   await vi.advanceTimersByTimeAsync(ICON_SEARCH_DEBOUNCE_MS);
 
   answers.get("lamp")?.(["mdi:desk-lamp"]);

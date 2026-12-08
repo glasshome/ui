@@ -3,7 +3,7 @@ import { cleanup, render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { DelegatedEvents, delegateEvents, registerDelegatedRoot } from "@solidjs/web";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 import {
   BottomSheet,
   BottomSheetContent,
@@ -80,14 +80,11 @@ const layersListening = async () => {
   await vi.advanceTimersByTimeAsync(20);
 };
 
-/** A real press on the target (its centre unless a spot inside it is given), aimed at the page: no locator reaches into a closed root. */
+/** A real press on the target (its centre unless a spot inside it is given), aimed at the page: no locator reaches into a closed root, and commands.mouse leaves the fake clock alone. */
 async function press(target: Element, spot?: { x: number; y: number }) {
   const box = target.getBoundingClientRect();
-  const page = document.documentElement.getBoundingClientRect();
   const { x, y } = spot ?? { x: box.width / 2, y: box.height / 2 };
-  await userEvent.click(document.documentElement, {
-    position: { x: box.x - page.x + x, y: box.y - page.y + y },
-  });
+  await commands.mouse("press", box.x + x, box.y + y);
 }
 
 // The scrim's centre sits under the dialog itself.
