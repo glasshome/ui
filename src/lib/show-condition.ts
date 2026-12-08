@@ -43,17 +43,9 @@ const isKey = (k: unknown): k is string =>
 
 const isFinite = (v: unknown) => v === undefined || (typeof v === "number" && Number.isFinite(v));
 
-function parseLeaf(op: string, raw: Record<string, unknown>): ShowCondition | ConditionProblem {
-  if (!isKey(raw.key)) return "key";
-  const key = raw.key;
-  const value = raw[op];
-  if (op === "eq") return isScalar(value) ? { key, eq: value } : "value";
-  if (op === "oneOf") {
-    return Array.isArray(value) && value.length > 0 && value.every(isScalar)
-      ? { key, oneOf: value }
-      : "value";
-  }
-  if (op !== "range") return "operator";
+type Problem = ShowCondition | ConditionProblem;
+
+function parseRange(key: string, value: unknown): Problem {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return "value";
   const { min, max, ...rest } = value as Record<string, unknown>;
   if (Object.keys(rest).length > 0 || (min === undefined && max === undefined)) return "value";
@@ -61,24 +53,38 @@ function parseLeaf(op: string, raw: Record<string, unknown>): ShowCondition | Co
   return { key, range: { min: min as number | undefined, max: max as number | undefined } };
 }
 
-function parseNode(
-  raw: unknown,
-  depth: number,
-  count: { nodes: number },
-): ShowCondition | ConditionProblem {
+const LEAVES: Record<string, (key: string, value: unknown) => Problem> = {
+  eq: (key, value) => (isScalar(value) ? { key, eq: value } : "value"),
+  oneOf: (key, value) =>
+    Array.isArray(value) && value.length > 0 && value.every(isScalar)
+      ? { key, oneOf: value }
+      : "value",
+  range: parseRange,
+};
+
+function parseLeaf(op: string, raw: Record<string, unknown>): Problem {
+  if (!isKey(raw.key)) return "key";
+  if (!Object.hasOwn(LEAVES, op)) return "operator";
+  return LEAVES[op]?.(raw.key, raw[op]) ?? "operator";
+}
+
+function limitProblem(depth: number, count: { nodes: number }): ConditionProblem | undefined {
   if (depth > MAX_DEPTH) return "too-deep";
   if (++count.nodes > MAX_NODES) return "too-large";
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return "not-a-condition";
-  const node = raw as Record<string, unknown>;
-  const ops = Object.keys(node).filter((k) => k !== "key");
-  const op = ops[0];
-  if (ops.length !== 1 || op === undefined) return "operator";
-  if (op !== "not" && op !== "all" && op !== "any") return parseLeaf(op, node);
-  if ("key" in node) return "operator";
-  if (op === "not") {
-    const inner = parseNode(node.not, depth + 1, count);
-    return typeof inner === "string" ? inner : { not: inner };
-  }
+  return undefined;
+}
+
+function parseNot(node: Record<string, unknown>, depth: number, count: { nodes: number }): Problem {
+  const inner = parseNode(node.not, depth + 1, count);
+  return typeof inner === "string" ? inner : { not: inner };
+}
+
+function parseGroup(
+  op: "all" | "any",
+  node: Record<string, unknown>,
+  depth: number,
+  count: { nodes: number },
+): Problem {
   const list = node[op];
   if (!Array.isArray(list) || list.length === 0) return "value";
   const parts: ShowCondition[] = [];
@@ -88,6 +94,19 @@ function parseNode(
     parts.push(parsed);
   }
   return op === "all" ? { all: parts } : { any: parts };
+}
+
+function parseNode(raw: unknown, depth: number, count: { nodes: number }): Problem {
+  const limit = limitProblem(depth, count);
+  if (limit) return limit;
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return "not-a-condition";
+  const node = raw as Record<string, unknown>;
+  const ops = Object.keys(node).filter((k) => k !== "key");
+  const op = ops[0];
+  if (ops.length !== 1 || op === undefined) return "operator";
+  if (op !== "not" && op !== "all" && op !== "any") return parseLeaf(op, node);
+  if ("key" in node) return "operator";
+  return op === "not" ? parseNot(node, depth, count) : parseGroup(op, node, depth, count);
 }
 
 /** Reads a `when` from the wire: exactly one of eq, oneOf, range, not, all, any per node, within the size caps. */
@@ -156,27 +175,31 @@ function test(condition: Extract<ShowCondition, { key: string }>, value: unknown
   );
 }
 
+const negate = (value: boolean | undefined) => (value === undefined ? undefined : !value);
+
+function groupTruth(
+  parts: readonly ShowCondition[],
+  decisive: boolean,
+  truth: (condition: ShowCondition) => boolean | undefined,
+): boolean | undefined {
+  let unknown = false;
+  for (const part of parts) {
+    const value = truth(part);
+    if (value === decisive) return decisive;
+    if (value === undefined) unknown = true;
+  }
+  return unknown ? undefined : !decisive;
+}
+
 /** What shows for one draft: a test on a hidden setting is unknown and unknown hides; a `when` this host cannot read shows. */
 export function showRules(root: SchemaNode, data: unknown) {
   const decided = new Map<string, boolean>();
   const visiting = new Set<string>();
 
   const truth = (condition: ShowCondition): boolean | undefined => {
-    if ("not" in condition) {
-      const inner = truth(condition.not);
-      return inner === undefined ? undefined : !inner;
-    }
-    if ("all" in condition || "any" in condition) {
-      const parts = "all" in condition ? condition.all : condition.any;
-      const decisive = "any" in condition;
-      let unknown = false;
-      for (const part of parts) {
-        const value = truth(part);
-        if (value === decisive) return decisive;
-        if (value === undefined) unknown = true;
-      }
-      return unknown ? undefined : !decisive;
-    }
+    if ("not" in condition) return negate(truth(condition.not));
+    if ("all" in condition) return groupTruth(condition.all, false, truth);
+    if ("any" in condition) return groupTruth(condition.any, true, truth);
     const path = condition.key.split(".");
     if (!shown(path)) return undefined;
     return test(condition, stepAt(root, data, path)?.value);
