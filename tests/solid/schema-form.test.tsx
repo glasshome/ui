@@ -808,6 +808,21 @@ describe("boolean fields", () => {
     for (const name of ["Top flag", "Inner flag", "Row flag"])
       expect(view.getByRole("switch", { name }), name).toBeTruthy();
   });
+
+  it("say Off and On beside their switch", async () => {
+    const [data, setData] = createSignal<Record<string, unknown>>({ on: false });
+    const view = render(() => (
+      <SchemaForm
+        schema={{ type: "object", properties: { on: { type: "boolean", title: "Porch" } } }}
+        data={data()}
+        onChange={setData}
+      />
+    ));
+    const word = () => view.getByRole("switch", { name: "Porch" }).parentElement?.textContent;
+    expect(word()).toBe("Off");
+    await press(view.getByRole("switch", { name: "Porch" }));
+    await expect.poll(word).toBe("On");
+  });
 });
 
 describe("multi-choice arrays", () => {

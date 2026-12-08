@@ -367,8 +367,8 @@ const catalog: CompiledCatalog = {
   "ui.password-input.show": ["Mostrar contraseña"],
   "ui.picker-trigger.clear": ["Borrar selección"],
   "ui.schema-form.add-item": ["Añadir elemento"],
-  "ui.schema-form.disabled": ["Desactivado"],
-  "ui.schema-form.enabled": ["Activado"],
+  "ui.schema-form.disabled": ["Apagado"],
+  "ui.schema-form.enabled": ["Encendido"],
   "ui.schema-form.errors": ["Errores de validación"],
   "ui.schema-form.item": [
     "Elemento ",

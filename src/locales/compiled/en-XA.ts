@@ -389,8 +389,8 @@ const catalog: CompiledCatalog = {
   "ui.password-input.show": ["[Shów pásswórd ~~~~~~]"],
   "ui.picker-trigger.clear": ["[Çléár séléçtíóñ ~~~~~~]"],
   "ui.schema-form.add-item": ["[Ádd ítém ~~~~]"],
-  "ui.schema-form.disabled": ["[Dísábléd ~~~~]"],
-  "ui.schema-form.enabled": ["[Éñábléd ~~~]"],
+  "ui.schema-form.disabled": ["[Óff ~~]"],
+  "ui.schema-form.enabled": ["[Óñ ~]"],
   "ui.schema-form.errors": ["[Válídátíóñ érrórs ~~~~~~~]"],
   "ui.schema-form.item": [
     "[Ítém ",

@@ -362,8 +362,8 @@ const catalog = {
   "ui.password-input.show": ["Show password"],
   "ui.picker-trigger.clear": ["Clear selection"],
   "ui.schema-form.add-item": ["Add item"],
-  "ui.schema-form.disabled": ["Disabled"],
-  "ui.schema-form.enabled": ["Enabled"],
+  "ui.schema-form.disabled": ["Off"],
+  "ui.schema-form.enabled": ["On"],
   "ui.schema-form.errors": ["Validation errors"],
   "ui.schema-form.item": [
     "Item ",
