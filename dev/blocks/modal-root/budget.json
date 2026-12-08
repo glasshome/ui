@@ -31,9 +31,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 15,
-        "reason": "2026-11-29: re-measured on the Solid 2 guest after merging localization; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 912,
+        "reason": "polls 2026-12-08: measured 828 (most of three runs) +10% +1, capped at the old 15-unit row's last poll (1023); was: 2026-11-29: re-measured on the Solid 2 guest after merging localization; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -89,9 +89,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 15,
-        "reason": "rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 934,
+        "reason": "polls 2026-12-08: measured 848 (most of three runs) +10% +1, capped at the old 15-unit row's last poll (1023); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -147,9 +147,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 15,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 954,
+        "reason": "polls 2026-12-08: measured 866 (most of three runs) +10% +1, capped at the old 15-unit row's last poll (1023); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -205,9 +205,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 17,
-        "reason": "2026-11-29: re-measured on the Solid 2 guest after merging localization; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1011,
+        "reason": "polls 2026-12-08: measured 918 (most of three runs) +10% +1, capped at the old 17-unit row's last poll (1151); was: 2026-11-29: re-measured on the Solid 2 guest after merging localization; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -277,9 +277,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 17,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1063,
+        "reason": "polls 2026-12-08: measured 965 (most of three runs) +10% +1, capped at the old 17-unit row's last poll (1151); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -363,9 +363,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 18,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1145,
+        "reason": "polls 2026-12-08: measured 1040 (most of three runs) +10% +1, capped at the old 18-unit row's last poll (1215); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       },
       "domCalls": {
         "getComputedStyle": 0,

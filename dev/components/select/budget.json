@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 22,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1281,
+        "reason": "polls 2026-12-08: measured 1163 (most of three runs) +10% +1, capped at the old 22-unit row's last poll (1471); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -56,9 +56,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 28,
-        "reason": "kobalte baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1737,
+        "reason": "polls 2026-12-08: measured 1578 (most of three runs) +10% +1, capped at the old 28-unit row's last poll (1855); was: kobalte baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -109,9 +109,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 32,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1946,
+        "reason": "polls 2026-12-08: measured 1768 (most of three runs) +10% +1, capped at the old 32-unit row's last poll (2111); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -176,9 +176,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 83,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 5230,
+        "reason": "polls 2026-12-08: measured 4753 (most of three runs) +10% +1, capped at the old 83-unit row's last poll (5375); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -229,9 +229,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 29,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1809,
+        "reason": "polls 2026-12-08: measured 1643 (most of three runs) +10% +1, capped at the old 29-unit row's last poll (1919); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -268,9 +268,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 32,
-        "reason": "kobalte baseline 2026-11-15, raised 2026-11-16 by 2 when the modal Head and ConfirmDialog made every guest load more of ui: measured 28; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 2084,
+        "reason": "polls 2026-12-08: measured 1893 (most of three runs) +10% +1, capped at the old 32-unit row's last poll (2111); was: kobalte baseline 2026-11-15, raised 2026-11-16 by 2 when the modal Head and ConfirmDialog made every guest load more of ui: measured 28; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -321,9 +321,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 34,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 2178,
+        "reason": "polls 2026-12-08: measured 1979 (most of three runs) +10% +1, capped at the old 34-unit row's last poll (2239); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },

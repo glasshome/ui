@@ -31,9 +31,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 13,
-        "reason": "rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 767,
+        "reason": "polls 2026-12-08: measured 696 (most of three runs) +10% +1, capped at the old 13-unit row's last poll (895); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -69,9 +69,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 18,
-        "reason": "rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1048,
+        "reason": "polls 2026-12-08: measured 951 (most of three runs) +10% +1, capped at the old 18-unit row's last poll (1215); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   }

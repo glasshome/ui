@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 25,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1449,
+        "reason": "polls 2026-12-08: measured 1316 (most of three runs) +10% +1, capped at the old 25-unit row's last poll (1663); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -69,9 +69,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 28,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1634,
+        "reason": "polls 2026-12-08: measured 1484 (most of three runs) +10% +1, capped at the old 28-unit row's last poll (1855); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -149,9 +149,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 29,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1737,
+        "reason": "polls 2026-12-08: measured 1578 (most of three runs) +10% +1, capped at the old 29-unit row's last poll (1919); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -201,9 +201,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 25,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1501,
+        "reason": "polls 2026-12-08: measured 1363 (most of three runs) +10% +1, capped at the old 25-unit row's last poll (1663); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -239,9 +239,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 39,
-        "reason": "rebaseline 2026-12-08 when the guest image dropped uniqueId from the raw entity view: measured 31 (29 + 2), from 30; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1983,
+        "reason": "polls 2026-12-08: measured 1975 (most of three runs) +10% +1, capped at the old 30-unit row's last poll (1983); was: rebaseline 2026-12-08 when the guest image dropped uniqueId from the raw entity view: measured 31 (29 + 2), from 30; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },

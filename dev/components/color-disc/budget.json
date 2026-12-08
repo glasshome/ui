@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 19,
-        "reason": "rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 995,
+        "reason": "polls 2026-12-08: measured 903 (most of three runs) +10% +1, capped at the old 19-unit row's last poll (1279); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -111,9 +111,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 19,
-        "reason": "rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1037,
+        "reason": "polls 2026-12-08: measured 941 (most of three runs) +10% +1, capped at the old 19-unit row's last poll (1279); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -149,9 +149,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 19,
-        "reason": "rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1063,
+        "reason": "polls 2026-12-08: measured 965 (most of three runs) +10% +1, capped at the old 19-unit row's last poll (1279); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -187,9 +187,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 19,
-        "reason": "rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1028,
+        "reason": "polls 2026-12-08: measured 933 (most of three runs) +10% +1, capped at the old 19-unit row's last poll (1279); was: rebaseline 2026-11-26 on the Solid 2 guest; plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },

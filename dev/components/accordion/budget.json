@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 27,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1575,
+        "reason": "polls 2026-12-08: measured 1430 (most of three runs) +10% +1, capped at the old 27-unit row's last poll (1791); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -70,9 +70,9 @@
     },
     "mainThreadMotion": ["gridTemplateRows"],
     "guest": {
-      "workUnits": {
-        "max": 32,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1855,
+        "reason": "polls 2026-12-08: measured 1685 (most of three runs) +10% +1, capped at the old 32-unit row's last poll (2111); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -173,9 +173,9 @@
       "gridTemplateRows"
     ],
     "guest": {
-      "workUnits": {
-        "max": 28,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1696,
+        "reason": "polls 2026-12-08: measured 1540 (most of three runs) +10% +1, capped at the old 28-unit row's last poll (1855); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -212,9 +212,9 @@
     },
     "mainThreadMotion": ["gridTemplateRows"],
     "guest": {
-      "workUnits": {
-        "max": 30,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1791,
+        "reason": "polls 2026-12-08: measured 1627 (most of three runs) +10% +1, capped at the old 30-unit row's last poll (1983); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -250,9 +250,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 27,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1608,
+        "reason": "polls 2026-12-08: measured 1460 (most of three runs) +10% +1, capped at the old 27-unit row's last poll (1791); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
@@ -325,9 +325,9 @@
       "gridTemplateRows"
     ],
     "guest": {
-      "workUnits": {
-        "max": 28,
-        "reason": "rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1663,
+        "reason": "polls 2026-12-08: measured 1510 (most of three runs) +10% +1, capped at the old 28-unit row's last poll (1855); was: rebaseline 2026-11-26 after Polymorphic renders through dynamic(); plus 25% and at least one, since guest work driven by frames runs as many ticks as the host draws during a step"
       }
     }
   },
