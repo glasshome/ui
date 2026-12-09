@@ -1,6 +1,3 @@
-import EmblaCarousel, { type EmblaCarouselType } from "embla-carousel";
-import Autoplay from "embla-carousel-autoplay";
-import Fade from "embla-carousel-fade";
 import {
   type Accessor,
   type Component,
@@ -8,6 +5,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onSettled,
   type ParentComponent,
   untrack,
   omit,
@@ -21,36 +19,44 @@ import {
   CAROUSEL_VIEWPORT,
   type CarouselTransition,
   carouselDot,
-  carouselItem,
-  carouselTrack,
 } from "../lib/carousel-classes.js";
-import { claimKeys } from "../lib/behavior/claims.js";
+import { claimKeys, holdClaim } from "../lib/behavior/claims.js";
 import { cn } from "../lib/utils.js";
 import { useUiText } from "./locale.js";
 
 const CAROUSEL_CLAIM = claimKeys(["ArrowLeft", "ArrowRight"]);
+const RELEASE_CLICK_CLAIM = "prevent:click stop:click";
+const DEAD_ZONE_PX = 8;
+const SWIPE_PX = 40;
+
+type Direction = 1 | -1;
+const DIRECTION_NAMES: Record<number, string | undefined> = { 1: "next", [-1]: "prev" };
 
 interface CarouselContextProps {
-  viewportRef: (el: HTMLDivElement) => void;
-  api: Accessor<EmblaCarouselType | undefined>;
-  scrollPrev: () => void;
-  scrollNext: () => void;
   orientation: Accessor<"horizontal" | "vertical">;
   transition: Accessor<CarouselTransition>;
   selected: Accessor<number>;
+  previous: Accessor<number>;
+  loop: Accessor<boolean>;
+  direction: Accessor<Direction | undefined>;
+  drag: Accessor<number | undefined>;
+  landing: Accessor<number>;
   slideCount: Accessor<number>;
+  slides: Accessor<readonly Element[]>;
+  setTrack: (el: HTMLDivElement) => void;
+  addSlide: (el: Element) => void;
+  removeSlide: (el: Element) => void;
   scrollTo: (index: number) => void;
+  startDrag: (e: PointerEvent, el: HTMLElement) => void;
 }
 
 const CarouselContext = createContext<CarouselContextProps>();
 
-const sameFields = <T extends object>(a: T, b: T) =>
-  (Object.keys(a) as (keyof T)[]).every((key) => a[key] === b[key]);
-
 function useCarousel() {
-  const context = useRequired(CarouselContext, "Carousel parts", "Carousel");
-  return context;
+  return useRequired(CarouselContext, "Carousel parts", "Carousel");
 }
+
+const wrap = (index: number, count: number) => ((index % count) + count) % count;
 
 const Carousel: ParentComponent<
   Omit<ComponentProps<"div">, "onChange"> & {
@@ -59,7 +65,7 @@ const Carousel: ParentComponent<
     transition?: CarouselTransition;
     /** Advance every N ms. Ignored under prefers-reduced-motion. */
     autoplay?: number;
-    /** The selected slide; a change scrolls to it. */
+    /** The selected slide; a change moves to it. */
     value?: number;
     onChange?: (index: number) => void;
   }
@@ -78,113 +84,154 @@ const Carousel: ParentComponent<
   const orientation = () => props.orientation ?? "horizontal";
   const transition = () => props.transition ?? "slide";
   const text = useUiText();
-  const [viewportEl, setViewportEl] = createSignal<HTMLDivElement>();
-  const [api, setApi] = createSignal<EmblaCarouselType>();
-  const [selected, setSelected] = createSignal(0);
-  const [slideCount, setSlideCount] = createSignal(0);
+  const [track, setTrack] = createSignal<HTMLDivElement>();
+  const [slides, setSlides] = createSignal<readonly Element[]>([]);
+  const [chosen, setChosen] = createSignal(untrack(() => props.value ?? 0));
+  const [previous, setPrevious] = createSignal(-1);
+  const [direction, setDirection] = createSignal<Direction>();
+  const [drag, setDrag] = createSignal<number>();
+  const [landing, setLanding] = createSignal(0);
+  const [hovered, setHovered] = createSignal(false);
+  const [focused, setFocused] = createSignal(false);
+  const slideCount = () => slides().length;
+  const selected = createMemo(() => Math.max(0, Math.min(chosen(), slideCount() - 1)));
 
-  const viewportRef = (el: HTMLDivElement) => {
-    setViewportEl(el);
-  };
-
-  // Tracks autoplay, loop and the slide count: a change gets a re-initialised engine, old timers destroyed.
-  const engine = createMemo(
-    () => ({
-      viewport: viewportEl(),
-      delay: props.autoplay,
-      loop: props.loop ?? false,
-      fade: transition() !== "slide",
-      axis: orientation() === "horizontal" ? ("x" as const) : ("y" as const),
-    }),
-    { equals: sameFields },
-  );
-  createEffect(engine, ({ viewport, delay, loop, fade, axis }) => {
-    if (!viewport) return;
-    // Reduced motion keeps the carousel usable but stops it moving on its own.
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const plugins = [];
-    if (fade) plugins.push(Fade());
-    if (delay && !reduced) {
-      // Manual nav should not kill autoplay for good; hover/focus pauses it.
-      plugins.push(
-        Autoplay({
-          delay,
-          stopOnInteraction: false,
-          stopOnMouseEnter: true,
-          stopOnFocusIn: true,
-        }),
-      );
-    }
-    const embla = EmblaCarousel(
-      viewport,
-      { axis, loop, startIndex: untrack(() => props.value ?? selected()) },
-      plugins,
-    );
-    setApi(embla);
-
-    let previous = -1;
-    const onSelect = () => {
-      setSelected(embla.selectedScrollSnap());
-      setSlideCount(embla.scrollSnapList().length);
-      // Slides carry their own selected state so CSS (wipe) can key off it;
-      // embla itself only drives transform and opacity. data-prev keeps the
-      // outgoing slide one layer down until the sweep lands.
-      const active = embla.selectedScrollSnap();
-      embla.slideNodes().forEach((node, i) => {
-        node.toggleAttribute("data-selected", i === active);
-        node.toggleAttribute("data-prev", i === previous && i !== active);
-      });
-      previous = active;
-    };
-    onSelect();
-    embla.on("reInit", onSelect);
-    embla.on("select", () => {
-      onSelect();
-      props.onChange?.(embla.selectedScrollSnap());
+  const addSlide = (el: Element) =>
+    setSlides((list) => {
+      const known = new Set([...list, el]);
+      const inTrack = [...(track()?.children ?? [])].filter((child) => known.has(child));
+      return inTrack.length === known.size ? inTrack : [...list, el];
     });
+  const removeSlide = (el: Element) => setSlides((list) => list.filter((slide) => slide !== el));
 
-    return () => embla.destroy();
-  });
+  const go = (target: number, toward?: Direction, from = 0) =>
+    untrack(() => {
+      const count = slideCount();
+      if (count === 0) return;
+      const loop = props.loop ?? false;
+      if (!loop && (target < 0 || target >= count)) return;
+      const next = wrap(target, count);
+      const current = selected();
+      if (next === current) return;
+      setLanding(from);
+      setDirection(toward ?? (next > current ? 1 : -1));
+      setPrevious(current);
+      setChosen(next);
+      props.onChange?.(next);
+    });
+  const scrollTo = (index: number) => go(index);
+  const step = (by: Direction, from = 0) => go(untrack(selected) + by, by, from);
 
   createEffect(
-    () => ({ value: props.value, embla: api() }),
-    ({ value, embla }) => {
-      if (value !== undefined && embla && embla.selectedScrollSnap() !== value)
-        embla.scrollTo(value);
+    () => [props.value, slideCount()] as const,
+    ([value]) => {
+      if (value !== undefined) go(value);
     },
   );
 
-  const scrollPrev = () => api()?.scrollPrev();
-  const scrollNext = () => api()?.scrollNext();
-  const scrollTo = (index: number) => api()?.scrollTo(index);
+  const autoplay = createMemo(() => {
+    const delay = props.autoplay;
+    if (!delay || hovered() || focused() || slideCount() < 2) return undefined;
+    return delay;
+  });
+  createEffect(
+    () => [autoplay(), selected()] as const,
+    ([delay]) => {
+      if (!delay || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const timer = setTimeout(
+        () =>
+          go(
+            untrack(() => wrap(selected() + 1, slideCount())),
+            1,
+          ),
+        delay,
+      );
+      return () => clearTimeout(timer);
+    },
+  );
+
+  const startDrag = (down: PointerEvent, el: HTMLElement) => {
+    if (down.button !== 0 || slideCount() < 2) return;
+    const horizontal = orientation() === "horizontal";
+    const along = (e: PointerEvent) =>
+      horizontal ? e.clientX - down.clientX : e.clientY - down.clientY;
+    const across = (e: PointerEvent) =>
+      horizontal ? e.clientY - down.clientY : e.clientX - down.clientX;
+    let release: (() => void) | undefined;
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== down.pointerId) return;
+      const by = along(e);
+      if (drag() === undefined) {
+        if (Math.abs(by) < DEAD_ZONE_PX) return;
+        if (Math.abs(across(e)) > Math.abs(by)) return end();
+        // Held from the move: a widget in a Worker hears the release after its click has gone.
+        release = holdClaim(el, RELEASE_CLICK_CLAIM);
+      }
+      setDrag(by);
+    };
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== down.pointerId) return;
+      const by = drag() ?? 0;
+      end();
+      if (Math.abs(by) >= SWIPE_PX) step(by < 0 ? 1 : -1, by);
+    };
+    const swallow = (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const end = () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", end);
+      setDrag(undefined);
+      if (!release) return;
+      release();
+      release = undefined;
+      el.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => el.removeEventListener("click", swallow, { capture: true }), 0);
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", end);
+  };
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === "ArrowLeft") {
       e.preventDefault();
-      scrollPrev();
+      step(-1);
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      scrollNext();
+      step(1);
     }
   };
 
   return (
     <CarouselContext
       value={{
-        viewportRef,
-        api,
-        scrollPrev,
-        scrollNext,
         orientation,
         transition,
         selected,
+        previous,
+        loop: () => props.loop ?? false,
+        direction,
+        drag,
+        landing,
         slideCount,
+        slides,
+        setTrack,
+        addSlide,
+        removeSlide,
         scrollTo,
+        startDrag,
       }}
     >
       {/* biome-ignore lint/a11y/useSemanticElements: role=region + aria-roledescription is the canonical ARIA carousel pattern; section would change document outline semantics. */}
       <div
         onKeyDown={handleKeyDown}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
+        onFocusIn={() => setFocused(true)}
+        onFocusOut={() => setFocused(false)}
         data-claim={CAROUSEL_CLAIM}
         class={cn("relative", props.class)}
         role="region"
@@ -200,13 +247,35 @@ const Carousel: ParentComponent<
 
 const CarouselContent: Component<ComponentProps<"div">> = (props) => {
   const rest = omit(props, "class");
-  const { viewportRef, orientation, transition } = useCarousel();
+  const { setTrack, orientation, transition, direction, drag, landing, startDrag } = useCarousel();
+  let viewport: HTMLDivElement | undefined;
+  let track: HTMLDivElement | undefined;
+  createEffect(
+    () => drag() ?? landing(),
+    (offset) => {
+      if (offset) track?.style.setProperty("--carousel-drag", `${offset}px`);
+      else track?.style.removeProperty("--carousel-drag");
+    },
+  );
 
   return (
-    <div ref={viewportRef} class={CAROUSEL_VIEWPORT} data-slot="carousel-content">
+    <div
+      ref={viewport}
+      class={cn(CAROUSEL_VIEWPORT, orientation() === "horizontal" ? "touch-pan-y" : "touch-pan-x")}
+      data-slot="carousel-content"
+      onPointerDown={(e) => viewport && startDrag(e, viewport)}
+    >
       <div
-        class={cn(carouselTrack(transition(), orientation()), props.class)}
+        ref={(el) => {
+          track = el;
+          setTrack(el);
+        }}
+        class={props.class}
+        data-slot="carousel-track"
         data-transition={transition()}
+        data-orientation={orientation()}
+        data-dir={DIRECTION_NAMES[direction() ?? 0]}
+        data-dragging={drag() === undefined ? undefined : ""}
         {...rest}
       />
     </div>
@@ -215,16 +284,38 @@ const CarouselContent: Component<ComponentProps<"div">> = (props) => {
 
 const CarouselItem: Component<ComponentProps<"div">> = (props) => {
   const rest = omit(props, "class");
-  const { orientation, transition } = useCarousel();
+  const { slides, selected, previous, loop, drag, transition, addSlide, removeSlide } =
+    useCarousel();
   const text = useUiText();
+  let el: HTMLDivElement | undefined;
+  onSettled(() => {
+    const node = el;
+    if (!node) return;
+    addSlide(node);
+    return () => removeSlide(node);
+  });
+  const index = () => (el ? slides().indexOf(el) : -1);
+  const peek = () => {
+    const by = drag();
+    const count = slides().length;
+    if (!by || count < 2) return undefined;
+    const target = selected() + (by < 0 ? 1 : -1);
+    if (!loop() && (target < 0 || target >= count)) return undefined;
+    if (index() !== wrap(target, count)) return undefined;
+    return by < 0 ? "next" : "prev";
+  };
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: role=group + aria-roledescription=slide is the canonical ARIA carousel slide; no HTML element maps to group.
     <div
+      ref={el}
       role="group"
       aria-roledescription={text("ui.carousel.slide-role")}
       data-slot="carousel-item"
-      class={cn(carouselItem(transition(), orientation()), props.class)}
+      data-selected={index() === selected() ? "" : undefined}
+      data-prev={index() === previous() && index() !== selected() ? "" : undefined}
+      data-peek={peek()}
+      class={cn("min-w-0", transition() === "wipe" && "carousel-wipe", props.class)}
       {...rest}
     />
   );

@@ -1,0 +1,52 @@
+{
+  "dots": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 17,
+          "reason": "baseline 2026-12-09, max of 3 runs (13) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 13,
+          "reason": "baseline 2026-12-09, max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2026-12-09, max of 3 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 67,
+          "reason": "baseline 2026-12-09, max of 3 runs (53) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 9,
+          "reason": "baseline 2026-12-09, max of 3 runs"
+        },
+        "layouts": {
+          "max": 5,
+          "reason": "baseline 2026-12-09, max of 3 runs"
+        }
+      }
+    },
+    "mainThreadMotion": [
+      "--glass-drop",
+      "--glass-tone",
+      "--glass-wash",
+      "borderBottomColor",
+      "borderLeftColor",
+      "borderRightColor",
+      "borderTopColor",
+      "boxShadow",
+      "visibility",
+      "width"
+    ],
+    "guest": {
+      "workPolls": {
+        "max": 992,
+        "reason": "baseline 2026-12-09: measured 976 (highest of three runs, steps settled on the engine going quiet) +16"
+      }
+    }
+  }
+}

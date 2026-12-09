@@ -811,6 +811,114 @@
   }
 }
 
+/* Solid Carousel (solid/carousel.tsx): every slide shares one cell and nothing is measured, so a
+ * widget in a Worker draws it as the page does. The selected slide arrives from the side it was
+ * moved toward and the previous one leaves the other way; --carousel-drag is how far a swipe
+ * carried them, so the move goes on from where the finger let go. */
+[data-slot="carousel-track"] {
+  --carousel-x: 1;
+  --carousel-y: 0;
+  --carousel-enter: 100%;
+  --carousel-leave: -100%;
+  --carousel-drag: 0px;
+  display: grid;
+  isolation: isolate;
+}
+[data-slot="carousel-track"][data-orientation="vertical"] {
+  --carousel-x: 0;
+  --carousel-y: 1;
+}
+[data-slot="carousel-track"][data-dir="prev"] {
+  --carousel-enter: -100%;
+  --carousel-leave: 100%;
+}
+[data-slot="carousel-track"] > * {
+  grid-column: 1;
+  grid-row: 1;
+}
+[data-slot="carousel-track"] > :not([data-selected], [data-prev], [data-peek]) {
+  visibility: hidden;
+}
+[data-slot="carousel-track"] > [data-selected] {
+  z-index: 2;
+}
+[data-slot="carousel-track"] > [data-prev] {
+  z-index: 1;
+}
+[data-slot="carousel-track"][data-transition="slide"][data-dir] > [data-selected] {
+  animation: carousel-slide-in var(--duration-morph) var(--ease-morph);
+}
+[data-slot="carousel-track"][data-transition="slide"][data-dir] > [data-prev] {
+  animation: carousel-slide-out var(--duration-morph) var(--ease-morph) forwards;
+}
+[data-slot="carousel-track"][data-transition="fade"][data-dir] > [data-selected] {
+  animation: carousel-fade-in var(--duration-morph) var(--ease-morph);
+}
+[data-slot="carousel-track"][data-transition="fade"][data-dir] > [data-prev] {
+  animation: carousel-fade-out var(--duration-morph) var(--ease-morph) forwards;
+}
+[data-slot="carousel-track"][data-transition="slide"][data-dragging] > [data-selected] {
+  animation: none;
+  transform: translate(
+    calc(var(--carousel-x) * var(--carousel-drag)),
+    calc(var(--carousel-y) * var(--carousel-drag))
+  );
+}
+[data-slot="carousel-track"][data-dragging] > [data-prev]:not([data-peek]) {
+  visibility: hidden;
+}
+[data-slot="carousel-track"][data-transition="slide"][data-dragging] > [data-peek] {
+  --carousel-peek: calc(100% * var(--carousel-side) + var(--carousel-drag));
+  animation: none;
+  transform: translate(
+    calc(var(--carousel-x) * var(--carousel-peek)),
+    calc(var(--carousel-y) * var(--carousel-peek))
+  );
+}
+[data-slot="carousel-track"] > [data-peek="next"] {
+  --carousel-side: 1;
+}
+[data-slot="carousel-track"] > [data-peek="prev"] {
+  --carousel-side: -1;
+}
+[data-slot="carousel-track"]:not([data-transition="slide"]) > [data-peek] {
+  visibility: hidden;
+}
+@keyframes carousel-slide-in {
+  from {
+    transform: translate(
+      calc(var(--carousel-x) * (var(--carousel-enter) + var(--carousel-drag))),
+      calc(var(--carousel-y) * (var(--carousel-enter) + var(--carousel-drag)))
+    );
+  }
+}
+@keyframes carousel-slide-out {
+  from {
+    transform: translate(
+      calc(var(--carousel-x) * var(--carousel-drag)),
+      calc(var(--carousel-y) * var(--carousel-drag))
+    );
+  }
+  to {
+    transform: translate(
+      calc(var(--carousel-x) * var(--carousel-leave)),
+      calc(var(--carousel-y) * var(--carousel-leave))
+    );
+    visibility: hidden;
+  }
+}
+@keyframes carousel-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes carousel-fade-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* Selection (solid/selection.tsx). Plain CSS on data attributes: a published widget compiles its
  * utilities from the ui source it was built against, so a new utility here would be missing there. */
 [data-selection-highlight],

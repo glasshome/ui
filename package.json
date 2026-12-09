@@ -100,9 +100,6 @@
     "@types/json-schema": "^7.0.15",
     "clsx": "^2.1.1",
     "cva": "1.0.0-beta.9",
-    "embla-carousel": "^8.5.1",
-    "embla-carousel-autoplay": "^8.5.1",
-    "embla-carousel-fade": "^8.5.1",
     "solid-sonner": "1.0.0",
     "tailwind-merge": "^3.4.0"
   },

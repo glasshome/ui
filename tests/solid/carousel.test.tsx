@@ -32,8 +32,8 @@ describe("carousel class recipes", () => {
   });
 });
 
-describe("fade renders the flex track", () => {
-  it("puts the track and slide classes on the rendered parts", () => {
+describe("fade renders the stacked track", () => {
+  it("marks the track with its transition and the first slide as shown", () => {
     const { container } = render(() => (
       <Carousel transition="fade">
         <CarouselContent>
@@ -42,11 +42,10 @@ describe("fade renders the flex track", () => {
         </CarouselContent>
       </Carousel>
     ));
-    const track = container.querySelector('[data-transition="fade"]');
-    expect(track?.classList.contains("flex")).toBe(true);
-    expect(track?.classList.contains("carousel-stack")).toBe(false);
-    const slide = container.querySelector('[data-slot="carousel-item"]');
-    expect(slide?.classList.contains("basis-full")).toBe(true);
+    const track = container.querySelector('[data-slot="carousel-track"]');
+    expect(track?.getAttribute("data-transition")).toBe("fade");
+    const slides = container.querySelectorAll('[data-slot="carousel-item"]');
+    expect([...slides].map((slide) => slide.hasAttribute("data-selected"))).toEqual([true, false]);
   });
 });
 
