@@ -11,11 +11,6 @@
       "id": "L-W-134",
       "targets": ["ui@2.0.1"],
       "what": "B3: published @glasshome/ui/testing installSettledAnimations leaves with stage 11"
-    },
-    {
-      "id": "L-W-165",
-      "targets": ["ui@2.0.1"],
-      "what": "Open: which embla options (autoplay, fade, loop, drag) the own Carousel keeps"
     }
   ]
 }
