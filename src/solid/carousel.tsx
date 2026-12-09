@@ -5,6 +5,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onCleanup,
   onSettled,
   type ParentComponent,
   untrack,
@@ -26,6 +27,7 @@ import { useUiText } from "./locale.js";
 
 const CAROUSEL_CLAIM = claimKeys(["ArrowLeft", "ArrowRight"]);
 const RELEASE_CLICK_CLAIM = "prevent:click stop:click";
+const DRAG_START_CLAIM = "prevent:dragstart";
 const DEAD_ZONE_PX = 8;
 const SWIPE_PX = 40;
 
@@ -43,6 +45,7 @@ interface CarouselContextProps {
   landing: Accessor<number>;
   slideCount: Accessor<number>;
   slides: Accessor<readonly Element[]>;
+  settle: () => void;
   setTrack: (el: HTMLDivElement) => void;
   addSlide: (el: Element) => void;
   removeSlide: (el: Element) => void;
@@ -57,6 +60,12 @@ function useCarousel() {
 }
 
 const wrap = (index: number, count: number) => ((index % count) + count) % count;
+
+/** A loop goes the shorter way round, forward on a tie; otherwise the way the index moves. */
+const wayTo = (from: number, to: number, count: number, loop: boolean): Direction => {
+  if (!loop) return to > from ? 1 : -1;
+  return wrap(to - from, count) <= count / 2 ? 1 : -1;
+};
 
 const Carousel: ParentComponent<
   Omit<ComponentProps<"div">, "onChange"> & {
@@ -93,6 +102,7 @@ const Carousel: ParentComponent<
   const [landing, setLanding] = createSignal(0);
   const [hovered, setHovered] = createSignal(false);
   const [focused, setFocused] = createSignal(false);
+  const [pressed, setPressed] = createSignal(false);
   const slideCount = () => slides().length;
   const selected = createMemo(() => Math.max(0, Math.min(chosen(), slideCount() - 1)));
 
@@ -114,7 +124,7 @@ const Carousel: ParentComponent<
       const current = selected();
       if (next === current) return;
       setLanding(from);
-      setDirection(toward ?? (next > current ? 1 : -1));
+      setDirection(toward ?? wayTo(current, next, count, loop));
       setPrevious(current);
       setChosen(next);
       props.onChange?.(next);
@@ -123,15 +133,19 @@ const Carousel: ParentComponent<
   const step = (by: Direction, from = 0) => go(untrack(selected) + by, by, from);
 
   createEffect(
-    () => [props.value, slideCount()] as const,
-    ([value]) => {
+    () => props.value,
+    (value) => {
       if (value !== undefined) go(value);
     },
   );
+  const settle = () => {
+    setDirection(undefined);
+    setLanding(0);
+  };
 
   const autoplay = createMemo(() => {
     const delay = props.autoplay;
-    if (!delay || hovered() || focused() || slideCount() < 2) return undefined;
+    if (!delay || hovered() || focused() || pressed() || slideCount() < 2) return undefined;
     return delay;
   });
   createEffect(
@@ -150,8 +164,10 @@ const Carousel: ParentComponent<
     },
   );
 
+  let ending: (() => void) | undefined;
+  onCleanup(() => ending?.());
   const startDrag = (down: PointerEvent, el: HTMLElement) => {
-    if (down.button !== 0 || slideCount() < 2) return;
+    if (ending || down.button !== 0 || slideCount() < 2) return;
     const horizontal = orientation() === "horizontal";
     const along = (e: PointerEvent) =>
       horizontal ? e.clientX - down.clientX : e.clientY - down.clientY;
@@ -166,6 +182,12 @@ const Carousel: ParentComponent<
         if (Math.abs(across(e)) > Math.abs(by)) return end();
         // Held from the move: a widget in a Worker hears the release after its click has gone.
         release = holdClaim(el, RELEASE_CLICK_CLAIM);
+        try {
+          el.setPointerCapture(down.pointerId);
+        } catch {
+          /* pointer already released */
+        }
+        settle();
       }
       setDrag(by);
     };
@@ -183,6 +205,9 @@ const Carousel: ParentComponent<
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", end);
+      el.removeEventListener("lostpointercapture", end);
+      ending = undefined;
+      setPressed(false);
       setDrag(undefined);
       if (!release) return;
       release();
@@ -190,9 +215,12 @@ const Carousel: ParentComponent<
       el.addEventListener("click", swallow, { capture: true, once: true });
       setTimeout(() => el.removeEventListener("click", swallow, { capture: true }), 0);
     };
+    ending = end;
+    setPressed(true);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", end);
+    el.addEventListener("lostpointercapture", end);
   };
 
   const handleKeyDown = (e: KeyboardEvent) => {
@@ -218,6 +246,7 @@ const Carousel: ParentComponent<
         landing,
         slideCount,
         slides,
+        settle,
         setTrack,
         addSlide,
         removeSlide,
@@ -230,7 +259,7 @@ const Carousel: ParentComponent<
         onKeyDown={handleKeyDown}
         onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
         onPointerLeave={() => setHovered(false)}
-        onFocusIn={() => setFocused(true)}
+        onFocusIn={(e) => setFocused(!!track()?.contains(e.target as Node))}
         onFocusOut={() => setFocused(false)}
         data-claim={CAROUSEL_CLAIM}
         class={cn("relative", props.class)}
@@ -247,9 +276,11 @@ const Carousel: ParentComponent<
 
 const CarouselContent: Component<ComponentProps<"div">> = (props) => {
   const rest = omit(props, "class");
-  const { setTrack, orientation, transition, direction, drag, landing, startDrag } = useCarousel();
+  const { setTrack, orientation, transition, direction, drag, landing, settle, startDrag } =
+    useCarousel();
   let viewport: HTMLDivElement | undefined;
   let track: HTMLDivElement | undefined;
+  onSettled(() => viewport && holdClaim(viewport, DRAG_START_CLAIM));
   createEffect(
     () => drag() ?? landing(),
     (offset) => {
@@ -264,6 +295,7 @@ const CarouselContent: Component<ComponentProps<"div">> = (props) => {
       class={cn(CAROUSEL_VIEWPORT, orientation() === "horizontal" ? "touch-pan-y" : "touch-pan-x")}
       data-slot="carousel-content"
       onPointerDown={(e) => viewport && startDrag(e, viewport)}
+      onDragStart={(e) => e.preventDefault()}
     >
       <div
         ref={(el) => {
@@ -276,6 +308,9 @@ const CarouselContent: Component<ComponentProps<"div">> = (props) => {
         data-orientation={orientation()}
         data-dir={DIRECTION_NAMES[direction() ?? 0]}
         data-dragging={drag() === undefined ? undefined : ""}
+        onAnimationEnd={(e) => {
+          if ((e.target as Element).hasAttribute("data-selected")) settle();
+        }}
         {...rest}
       />
     </div>

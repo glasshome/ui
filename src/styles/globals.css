@@ -864,8 +864,11 @@
     calc(var(--carousel-y) * var(--carousel-drag))
   );
 }
-[data-slot="carousel-track"][data-dragging] > [data-prev]:not([data-peek]) {
+[data-slot="carousel-track"]:is([data-dragging], :not([data-dir])) > [data-prev]:not([data-peek]) {
   visibility: hidden;
+}
+[data-slot="carousel-track"][data-dragging] {
+  user-select: none;
 }
 [data-slot="carousel-track"][data-transition="slide"][data-dragging] > [data-peek] {
   --carousel-peek: calc(100% * var(--carousel-side) + var(--carousel-drag));
@@ -904,7 +907,6 @@
       calc(var(--carousel-x) * var(--carousel-leave)),
       calc(var(--carousel-y) * var(--carousel-leave))
     );
-    visibility: hidden;
   }
 }
 @keyframes carousel-fade-in {
@@ -915,7 +917,6 @@
 @keyframes carousel-fade-out {
   to {
     opacity: 0;
-    visibility: hidden;
   }
 }
 
