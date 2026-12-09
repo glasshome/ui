@@ -301,7 +301,9 @@ const CarouselContent: Component<ComponentProps<"div">> = (props) => {
     useCarousel();
   let viewport: HTMLDivElement | undefined;
   let track: HTMLDivElement | undefined;
-  onSettled(() => viewport && holdClaim(viewport, DRAG_START_CLAIM));
+  onSettled(() => {
+    if (viewport) return holdClaim(viewport, DRAG_START_CLAIM);
+  });
   createEffect(
     () => drag() ?? landing(),
     (offset) => {

@@ -1,5 +1,5 @@
 import type { Component } from "solid-js";
-// solid-reactivity-ok: Dynamic picks a component from the scene table
+// oxlint-disable-next-line solid/dynamic-in-polymorphic -- Dynamic picks a component from the scene table
 import { Dynamic } from "@solidjs/web";
 import type { AmbientPlane, AmbientSceneId } from "../lib/ambient-scenes.js";
 import { cn } from "../lib/utils.js";
