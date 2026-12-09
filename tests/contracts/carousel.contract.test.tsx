@@ -1,5 +1,5 @@
 import { render, screen } from "@solidjs/testing-library";
-import { createSignal, flush } from "solid-js";
+import { createSignal, flush, For } from "solid-js";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "../../src/solid/carousel.js";
@@ -198,5 +198,110 @@ describe("Carousel contract", () => {
     ));
     await drag(-120);
     await expect.poll(current).toBe(1);
+  });
+
+  it("C7 a mouse flicked out of the carousel in one move ends the drag outside, and the next click is a click", async () => {
+    const clicks: Element[] = [];
+    const heard = (e: MouseEvent) => clicks.push(e.target as Element);
+    document.addEventListener("click", heard);
+    onTestFinished(() => document.removeEventListener("click", heard));
+    render(() => (
+      <div style={{ "user-select": "none" }}>
+        <Rooms />
+      </div>
+    ));
+    const box = viewportBox();
+    const x = box.left + box.width / 2;
+    await commands.mouse("move", x, box.bottom - 5);
+    await commands.mouse("down", x, box.bottom - 5);
+    await commands.mouse("move", x - 80, box.bottom + 50);
+    await commands.mouse("up", x - 80, box.bottom + 50);
+    const track = document.querySelector('[data-slot="carousel-track"]');
+    await expect.poll(() => track?.hasAttribute("data-dragging")).toBe(false);
+    const at = current();
+    clicks.length = 0;
+    await commands.mouse("press", x - 80, box.bottom - 20);
+    expect(current()).toBe(at);
+    expect(clicks.map((target) => target.textContent)).toEqual([["a", "b", "c"][at]]);
+    await drag(-120);
+    await expect.poll(current).toBe(at + 1);
+  });
+
+  it("C7 a mouse drag whose capture another part takes ends there", async () => {
+    render(() => (
+      <>
+        <Rooms />
+        <div data-testid="taker" />
+      </>
+    ));
+    const taker = screen.getByTestId("taker");
+    let take = false;
+    const steal = (e: PointerEvent) => {
+      if (take) taker.setPointerCapture(e.pointerId);
+    };
+    document.addEventListener("pointermove", steal);
+    onTestFinished(() => document.removeEventListener("pointermove", steal));
+    const box = viewportBox();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    await commands.mouse("move", x, y);
+    await commands.mouse("down", x, y);
+    await commands.mouse("move", x - 30, y);
+    const track = document.querySelector('[data-slot="carousel-track"]');
+    expect(track?.hasAttribute("data-dragging")).toBe(true);
+    take = true;
+    await commands.mouse("move", x - 40, y);
+    take = false;
+    await commands.mouse("move", x - 50, y);
+    await expect.poll(() => track?.hasAttribute("data-dragging")).toBe(false);
+    await commands.mouse("move", x - 120, y);
+    await commands.mouse("up", x - 120, y);
+    expect(current()).toBe(0);
+  });
+
+  it("C8 an animation inside the arriving slide leaves its move running", async () => {
+    render(() => (
+      <Carousel>
+        <style>
+          {'[data-slot="carousel-item"][data-selected] .inner{animation:carousel-fade-in 0s}'}
+        </style>
+        <CarouselContent>
+          <CarouselItem class="h-40">a</CarouselItem>
+          <CarouselItem class="h-40">
+            <div class="inner" data-selected>
+              b
+            </div>
+          </CarouselItem>
+        </CarouselContent>
+        <CarouselDots />
+      </Carousel>
+    ));
+    const inner = document.querySelector(".inner") as HTMLElement;
+    const innerEnded = new Promise((done) =>
+      inner.addEventListener("animationend", done, { once: true }),
+    );
+    await press(dots()[1] as HTMLElement);
+    await innerEnded;
+    const track = document.querySelector('[data-slot="carousel-track"]');
+    expect(track?.getAttribute("data-dir")).toBe("next");
+  });
+
+  it("C2 a value set before any slide registers shows its slide once they do", async () => {
+    const [items, setItems] = createSignal<string[]>([]);
+    const [value, setValue] = createSignal(0);
+    render(() => (
+      <Carousel value={value()}>
+        <CarouselContent>
+          <For each={items()}>{(item) => <CarouselItem class="h-40">{item}</CarouselItem>}</For>
+        </CarouselContent>
+        <CarouselDots />
+      </Carousel>
+    ));
+    setValue(2);
+    flush();
+    setItems(["a", "b", "c"]);
+    flush();
+    await expect.poll(() => dots().length).toBe(3);
+    await expect.poll(current).toBe(2);
   });
 });

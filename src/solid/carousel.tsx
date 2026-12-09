@@ -135,7 +135,10 @@ const Carousel: ParentComponent<
   createEffect(
     () => props.value,
     (value) => {
-      if (value !== undefined) go(value);
+      if (value === undefined) return;
+      // Kept for the slides still to register: selected clamps it until they do.
+      if (untrack(slideCount) === 0) setChosen(value);
+      else go(value);
     },
   );
   const settle = () => {
@@ -167,7 +170,11 @@ const Carousel: ParentComponent<
   let ending: (() => void) | undefined;
   onCleanup(() => ending?.());
   const startDrag = (down: PointerEvent, el: HTMLElement) => {
-    if (ending || down.button !== 0 || slideCount() < 2) return;
+    if (!down.isPrimary || down.button !== 0 || slideCount() < 2) return;
+    ending?.();
+    // A finger is captured where it pressed; a mouse or pen is heard wherever it goes.
+    const hears: EventTarget = down.pointerType === "touch" ? el : el.ownerDocument;
+    const ours = (e: PointerEvent) => e.pointerId === down.pointerId;
     const horizontal = orientation() === "horizontal";
     const along = (e: PointerEvent) =>
       horizontal ? e.clientX - down.clientX : e.clientY - down.clientY;
@@ -175,7 +182,7 @@ const Carousel: ParentComponent<
       horizontal ? e.clientY - down.clientY : e.clientX - down.clientX;
     let release: (() => void) | undefined;
     const move = (e: PointerEvent) => {
-      if (e.pointerId !== down.pointerId) return;
+      if (!ours(e)) return;
       const by = along(e);
       if (drag() === undefined) {
         if (Math.abs(by) < DEAD_ZONE_PX) return;
@@ -192,7 +199,7 @@ const Carousel: ParentComponent<
       setDrag(by);
     };
     const up = (e: PointerEvent) => {
-      if (e.pointerId !== down.pointerId) return;
+      if (!ours(e)) return;
       const by = drag() ?? 0;
       end();
       if (Math.abs(by) >= SWIPE_PX) step(by < 0 ? 1 : -1, by);
@@ -201,11 +208,18 @@ const Carousel: ParentComponent<
       e.preventDefault();
       e.stopPropagation();
     };
+    const cancel = (e: PointerEvent) => {
+      if (ours(e)) end();
+    };
+    // A finger's implicit capture on the pressed slide moves to the viewport, and that slide's loss bubbles here.
+    const lost = (e: PointerEvent) => {
+      if (ours(e) && e.target === el) end();
+    };
     const end = () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerup", up);
-      el.removeEventListener("pointercancel", end);
-      el.removeEventListener("lostpointercapture", end);
+      hears.removeEventListener("pointermove", move as EventListener);
+      hears.removeEventListener("pointerup", up as EventListener);
+      hears.removeEventListener("pointercancel", cancel as EventListener);
+      el.removeEventListener("lostpointercapture", lost);
       ending = undefined;
       setPressed(false);
       setDrag(undefined);
@@ -217,10 +231,10 @@ const Carousel: ParentComponent<
     };
     ending = end;
     setPressed(true);
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", end);
-    el.addEventListener("lostpointercapture", end);
+    hears.addEventListener("pointermove", move as EventListener);
+    hears.addEventListener("pointerup", up as EventListener);
+    hears.addEventListener("pointercancel", cancel as EventListener);
+    el.addEventListener("lostpointercapture", lost);
   };
 
   const handleKeyDown = (e: KeyboardEvent) => {
@@ -309,7 +323,9 @@ const CarouselContent: Component<ComponentProps<"div">> = (props) => {
         data-dir={DIRECTION_NAMES[direction() ?? 0]}
         data-dragging={drag() === undefined ? undefined : ""}
         onAnimationEnd={(e) => {
-          if ((e.target as Element).hasAttribute("data-selected")) settle();
+          const slide = e.target as Element;
+          if (slide.parentElement === e.currentTarget && slide.hasAttribute("data-selected"))
+            settle();
         }}
         {...rest}
       />
