@@ -15,14 +15,14 @@ import {
 } from "../../src/solid";
 import { DEMO_AREAS, DEMO_PEOPLE } from "../fixtures";
 
-export interface StepSubChoice {
+interface StepSubChoice {
   value: string;
   label: string;
   hint?: string;
   icon?: string;
 }
 
-export interface StepOption {
+interface StepOption {
   value: string;
   title: string;
   description: string;
