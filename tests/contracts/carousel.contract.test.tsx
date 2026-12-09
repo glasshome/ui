@@ -304,4 +304,63 @@ describe("Carousel contract", () => {
     await expect.poll(() => dots().length).toBe(3);
     await expect.poll(current).toBe(2);
   });
+
+  it("C2 a value past the slides registered so far shows its slide once enough arrive, and a loop wraps it", async () => {
+    const [items, setItems] = createSignal(["a"]);
+    const [value, setValue] = createSignal(0);
+    const { unmount } = render(() => (
+      <Carousel value={value()}>
+        <CarouselContent>
+          <For each={items()}>{(item) => <CarouselItem class="h-40">{item}</CarouselItem>}</For>
+        </CarouselContent>
+        <CarouselDots />
+      </Carousel>
+    ));
+    await expect.poll(() => dots().length).toBe(1);
+    setValue(2);
+    flush();
+    setItems(["a", "b", "c"]);
+    flush();
+    await expect.poll(() => dots().length).toBe(3);
+    await expect.poll(current).toBe(2);
+    unmount();
+    const [looped, setLooped] = createSignal<string[]>([]);
+    render(() => (
+      <Carousel loop value={4}>
+        <CarouselContent>
+          <For each={looped()}>{(item) => <CarouselItem class="h-40">{item}</CarouselItem>}</For>
+        </CarouselContent>
+        <CarouselDots />
+      </Carousel>
+    ));
+    setLooped(["a", "b", "c"]);
+    flush();
+    await expect.poll(() => dots().length).toBe(3);
+    await expect.poll(current).toBe(1);
+  });
+
+  it("C7 a mouse release a slide's content keeps to itself still ends the drag", async () => {
+    render(() => (
+      <>
+        <Rooms />
+        <button type="button">elsewhere</button>
+      </>
+    ));
+    const slide = document.querySelector('[data-slot="carousel-item"]') as HTMLElement;
+    const keep = (e: PointerEvent) => e.stopPropagation();
+    slide.addEventListener("pointerup", keep);
+    const box = viewportBox();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    await commands.mouse("move", x, y);
+    await commands.mouse("down", x, y);
+    await commands.mouse("move", x - 3, y);
+    await commands.mouse("up", x - 3, y);
+    slide.removeEventListener("pointerup", keep);
+    await commands.mouse("move", x - 120, y);
+    const track = document.querySelector('[data-slot="carousel-track"]');
+    expect(track?.hasAttribute("data-dragging")).toBe(false);
+    await press(screen.getByRole("button", { name: "elsewhere" }));
+    expect(current()).toBe(0);
+  });
 });

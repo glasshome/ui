@@ -104,7 +104,11 @@ const Carousel: ParentComponent<
   const [focused, setFocused] = createSignal(false);
   const [pressed, setPressed] = createSignal(false);
   const slideCount = () => slides().length;
-  const selected = createMemo(() => Math.max(0, Math.min(chosen(), slideCount() - 1)));
+  const selected = createMemo(() => {
+    const count = slideCount();
+    if (count === 0) return 0;
+    return props.loop ? wrap(chosen(), count) : Math.max(0, Math.min(chosen(), count - 1));
+  });
 
   const addSlide = (el: Element) =>
     setSlides((list) => {
@@ -136,8 +140,9 @@ const Carousel: ParentComponent<
     () => props.value,
     (value) => {
       if (value === undefined) return;
-      // Kept for the slides still to register: selected clamps it until they do.
-      if (untrack(slideCount) === 0) setChosen(value);
+      const count = untrack(slideCount);
+      // Kept for the slides still to register: selected clamps or wraps it until they do.
+      if (count === 0 || (!props.loop && value >= count)) setChosen(value);
       else go(value);
     },
   );
@@ -183,6 +188,8 @@ const Carousel: ParentComponent<
     let release: (() => void) | undefined;
     const move = (e: PointerEvent) => {
       if (!ours(e)) return;
+      // A release something stopped before it reached us: a mouse or pen moving with no button held.
+      if (e.pointerType !== "touch" && e.buttons === 0) return end();
       const by = along(e);
       if (drag() === undefined) {
         if (Math.abs(by) < DEAD_ZONE_PX) return;
