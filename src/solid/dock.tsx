@@ -17,6 +17,7 @@ import { CARD_SURFACE } from "../lib/card-classes.js";
 import { DOCK_SLOT_RADIUS, DOCK_SLOT_SHAPE } from "../lib/dock-slot-classes.js";
 import { DOCK_EDIT_MOTION, HOLD_MOTION, PRESS_DIP } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
+import { createCompanionHidden } from "./dock-companion.js";
 import { createDockReorder, DockMoveGrip } from "./dock-edit.js";
 import { DockIconButton } from "./dock-item.js";
 import { pageOf, pageOffset } from "./dock-paging.js";
@@ -101,8 +102,10 @@ const Dock: Component<DockProps> = (props) => {
   let surfaceSize: ResizeObserverSize | undefined;
   let dotsRef: HTMLDivElement | undefined;
   let companionRef: HTMLDivElement | undefined;
+  const [reveal, setReveal] = createSignal<HTMLDivElement>();
   const lead = children(() => props.lead);
   const companion = children(() => props.companion);
+  createCompanionHidden(() => Boolean(props.companionOpen), reveal);
   const holdPoint = createMemo<{ x: number; y: number; r: number }>((drained) => {
     const h = props.hold;
     if (!h) return drained ?? { x: 0, y: 0, r: 0 };
@@ -559,7 +562,7 @@ const Dock: Component<DockProps> = (props) => {
         <div
           data-slot="dock-companion-reveal"
           data-open={props.companionOpen ? "" : undefined}
-          aria-hidden={props.companionOpen ? undefined : "true"}
+          ref={setReveal}
           inert={!props.companionOpen}
           class={cn(
             "grid shrink-0 grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-(--duration-micro) ease-(--ease-contract) data-[open]:grid-rows-[1fr] data-[open]:opacity-100 data-[open]:duration-(--duration-expand) data-[open]:ease-(--ease-expand)",

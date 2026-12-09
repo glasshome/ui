@@ -3,6 +3,12 @@ import { createEffect, createSignal } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { AlertDialog, AlertDialogContent, AlertDialogHead } from "../../src/solid/alert-dialog.js";
+import {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetPortal,
+  BottomSheetTitle,
+} from "../../src/solid/bottom-sheet/bottom-sheet.js";
 import { Button } from "../../src/solid/button.js";
 import { Dialog, DialogContent, DialogHead } from "../../src/solid/dialog.js";
 import {
@@ -268,4 +274,122 @@ describe("a modal in the page while a seat holds focus in a closed shadow root",
     expect(hiddenFocusChain().map((el) => el.tagName)).toEqual([]);
     expect(seen.body).toEqual([]);
   });
+});
+
+describe("opening a layer from a focused trigger", () => {
+  const triggered: Record<string, (open: () => boolean) => JSX.Element> = {
+    dialog: (open) => (
+      <Dialog open={open()}>
+        <DialogContent>
+          <DialogHead icon="mdi:cog" title="Edit" />
+          <Button>Save</Button>
+        </DialogContent>
+      </Dialog>
+    ),
+    popover: (open) => (
+      <Popover open={open()}>
+        <PopoverTrigger as={Button}>Open</PopoverTrigger>
+        <PopoverContent>
+          <Button>Inside</Button>
+        </PopoverContent>
+      </Popover>
+    ),
+    bottomSheet: (open) => (
+      <BottomSheet open={open()}>
+        <BottomSheetPortal>
+          <BottomSheetContent>
+            <BottomSheetTitle>Edit</BottomSheetTitle>
+            <Button>Save</Button>
+          </BottomSheetContent>
+        </BottomSheetPortal>
+      </BottomSheet>
+    ),
+  };
+  for (const [name, ui] of Object.entries(triggered)) {
+    it(`${name} hides the trigger's branch only after focus has left it`, async () => {
+      const page = document.createElement("div");
+      document.body.appendChild(page);
+      const trigger = document.createElement("button");
+      trigger.textContent = "trigger";
+      page.appendChild(trigger);
+      trigger.focus();
+      const hiddenWhileFocused: string[] = [];
+      const onFocusOut = () => {
+        for (const el of focusChain()) {
+          if (el.getAttribute("aria-hidden") === "true") hiddenWhileFocused.push(describeEl(el));
+        }
+      };
+      document.addEventListener("focusout", onFocusOut, true);
+      const [open, setOpen] = createSignal(false);
+      render(() => ui(open), { container: page });
+      setOpen(true);
+      await settle();
+      document.removeEventListener("focusout", onFocusOut, true);
+      expect(hiddenWhileFocused).toEqual([]);
+      expect(hiddenFocusChain().map(describeEl)).toEqual([]);
+      expect(document.activeElement).not.toBe(trigger);
+      expect(document.activeElement?.closest("[data-top-layer], [role=dialog]")).not.toBeNull();
+      cleanup();
+    });
+  }
+});
+
+describe("opening a layer from a focused control inside another layer", () => {
+  const nested: Record<string, (open: () => boolean) => JSX.Element> = {
+    "dialog over a dialog": (open) => (
+      <Dialog open={open()}>
+        <DialogContent>
+          <DialogHead icon="mdi:cog" title="Inner" />
+          <Button>Inner button</Button>
+        </DialogContent>
+      </Dialog>
+    ),
+    "dialog over a bottom sheet": (open) => (
+      <BottomSheet open={open()}>
+        <BottomSheetPortal>
+          <BottomSheetContent>
+            <BottomSheetTitle>Inner</BottomSheetTitle>
+            <Button>Inner button</Button>
+          </BottomSheetContent>
+        </BottomSheetPortal>
+      </BottomSheet>
+    ),
+  };
+  for (const [name, inner] of Object.entries(nested)) {
+    it(`${name} hides the opener's branch only after focus has left it`, async () => {
+      const [open, setOpen] = createSignal(false);
+      let opener: HTMLButtonElement | undefined;
+      render(() => (
+        <Dialog open>
+          <DialogContent>
+            <DialogHead icon="mdi:cog" title="Outer" />
+            <button
+              type="button"
+              ref={(el) => {
+                opener = el;
+              }}
+            >
+              Opener
+            </button>
+            {inner(open)}
+          </DialogContent>
+        </Dialog>
+      ));
+      await settle();
+      opener?.focus();
+      const hiddenWhileFocused: string[] = [];
+      const onFocusOut = () => {
+        for (const el of focusChain()) {
+          if (el.getAttribute("aria-hidden") === "true") hiddenWhileFocused.push(describeEl(el));
+        }
+      };
+      document.addEventListener("focusout", onFocusOut, true);
+      setOpen(true);
+      await settle();
+      document.removeEventListener("focusout", onFocusOut, true);
+      expect(hiddenWhileFocused).toEqual([]);
+      expect(hiddenFocusChain().map(describeEl)).toEqual([]);
+      expect(document.activeElement).not.toBe(opener);
+    });
+  }
 });

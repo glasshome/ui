@@ -206,3 +206,56 @@ describe("ToggleGroup orientation", () => {
     expect(Math.abs((a?.left ?? 0) - (c?.left ?? 0))).toBeLessThan(1);
   });
 });
+
+describe("Dock companion closed from the start", () => {
+  it("is out of the accessibility tree", async () => {
+    const { view } = await mount("bottom", false);
+    const reveal = view.container.querySelector('[data-slot="dock-companion-reveal"]');
+    expect(reveal?.getAttribute("aria-hidden")).toBe("true");
+  });
+});
+
+describe("Dock companion closing around its focused button", () => {
+  it("never marks an ancestor of the focused element aria-hidden", async () => {
+    const [open, setOpen] = createSignal(true);
+    const view = render(() => (
+      <div class="reduce-motion flex items-start" style={{ width: "800px", height: "600px" }}>
+        <Dock
+          items={items(3)}
+          placement="bottom"
+          companion={<button type="button">Done</button>}
+          companionOpen={open()}
+        />
+      </div>
+    ));
+    await settle();
+    const done = view.container.querySelector<HTMLButtonElement>(
+      '[data-slot="dock-companion"] button',
+    );
+    done?.focus();
+    expect(document.activeElement).toBe(done);
+    const hiddenOverFocus: string[] = [];
+    const observer = new MutationObserver((changes) => {
+      for (const change of changes) {
+        const el = change.target;
+        if (
+          el instanceof Element &&
+          el.getAttribute("aria-hidden") === "true" &&
+          el.contains(document.activeElement)
+        ) {
+          hiddenOverFocus.push(el.getAttribute("data-slot") ?? el.tagName);
+        }
+      }
+    });
+    observer.observe(view.container, {
+      attributes: true,
+      attributeFilter: ["aria-hidden"],
+      subtree: true,
+    });
+    setOpen(false);
+    await settle();
+    observer.disconnect();
+    expect(hiddenOverFocus).toEqual([]);
+    expect(document.activeElement).not.toBe(done);
+  });
+});
