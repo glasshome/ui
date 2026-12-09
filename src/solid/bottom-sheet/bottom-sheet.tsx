@@ -3,6 +3,7 @@ import {
   createContext,
   createEffect,
   createMemo,
+  createRenderEffect,
   createSignal,
   onCleanup,
   type ParentComponent,
@@ -16,6 +17,7 @@ import { Polymorphic } from "../../lib/behavior/polymorphic.js";
 import { usePortalMount } from "../portal-mount.js";
 import { createControllableSignal } from "../../lib/behavior/controllable.js";
 import { Z } from "../../lib/layers.js";
+import { SHEET_LAYER_ROOT } from "../../lib/overlay-classes.js";
 import {
   OVERLAY_SURFACE_OPAQUE,
   SCRIM_CONTAIN,
@@ -39,7 +41,7 @@ import { attachDrag } from "./drag-controller.js";
 import { createDismiss } from "../../lib/behavior/dismiss.js";
 import { createFocusScope, type InitialFocus } from "../../lib/behavior/focus-scope.js";
 import { createHideOutside } from "../../lib/behavior/hide-outside.js";
-import { registerLayer } from "../../lib/behavior/layer-stack.js";
+import { inside, layerStack, registerLayer } from "../../lib/behavior/layer-stack.js";
 import { watchKeyboard } from "./keyboard.js";
 import { assertTransition, followOpen, type SheetState } from "./state-machine.js";
 
@@ -49,6 +51,8 @@ interface BottomSheetContextValue {
   open: () => boolean;
   setOpen: (next: boolean) => void;
   dismissible: () => boolean;
+  keep: () => boolean;
+  dormant: () => boolean;
   contentRef: () => HTMLDivElement | undefined;
   setContentRef: (el: HTMLDivElement | undefined) => void;
 }
@@ -70,6 +74,8 @@ interface BottomSheetRootProps {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   dismissible?: boolean;
+  /** Stays mounted and dormant after it closes, so the next open shows the same nodes instead of building them. */
+  keep?: boolean;
   children: JSX.Element;
 }
 
@@ -97,6 +103,8 @@ const BottomSheet: ParentComponent<BottomSheetRootProps> = (props) => {
   };
 
   const dismissible = () => props.dismissible !== false;
+  const keep = () => props.keep ?? false;
+  const dormant = () => state() === "closed" && keep();
 
   return (
     <BottomSheetContext
@@ -106,6 +114,8 @@ const BottomSheet: ParentComponent<BottomSheetRootProps> = (props) => {
         open,
         setOpen,
         dismissible,
+        keep,
+        dormant,
         contentRef,
         setContentRef,
       }}
@@ -148,9 +158,21 @@ interface BottomSheetPortalProps {
 const BottomSheetPortal: Component<BottomSheetPortalProps> = (props) => {
   const ctx = useBottomSheetContext();
   const portalMount = usePortalMount();
-  const mounted = () => ctx.state() !== "closed";
+  const mounted = () => ctx.state() !== "closed" || ctx.keep();
+  const [root, setRoot] = createSignal<HTMLDivElement>();
+  createRenderEffect(
+    () => [root(), ctx.dormant()] as const,
+    ([el, dormant]) => {
+      el?.toggleAttribute("data-dormant", dormant);
+    },
+  );
   return (
-    <Layer mount={props.mount ?? portalMount} when={mounted()}>
+    <Layer
+      mount={props.mount ?? portalMount}
+      when={mounted()}
+      class={SHEET_LAYER_ROOT}
+      ref={setRoot}
+    >
       {props.children}
     </Layer>
   );
@@ -191,7 +213,15 @@ interface BottomSheetContentProps extends ComponentProps<"div"> {
 }
 
 const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => {
-  const rest = omit(props, "class", "children", "initialFocus", "aria-label", "style", "withHandle");
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "initialFocus",
+    "aria-label",
+    "style",
+    "withHandle",
+  );
   const withHandle = untrack(() => props.withHandle);
   const ctx = useBottomSheetContext();
   const labels = createModalLabels();
@@ -201,6 +231,13 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
 
   createEffect(present, (on) => {
     if (on && el) return coverNow(el);
+    // Kept, the panel outlives the close, so whatever it opened closes with it.
+    const panel = el;
+    if (on || !panel || !untrack(ctx.keep)) return;
+    for (const layer of untrack(() => [...layerStack.layers()].reverse())) {
+      if (untrack(() => inside(panel, layer.trigger()) || inside(panel, layer.element())))
+        layer.dismiss?.();
+    }
   });
 
   const clearAnimInline = () => {
@@ -291,8 +328,8 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
       <div
         {...rest}
         ref={setRef}
-        role="dialog"
-        aria-modal="true"
+        role={ctx.dormant() ? undefined : "dialog"}
+        aria-modal={ctx.dormant() ? undefined : "true"}
         aria-label={labels.labelledBy() ? undefined : props["aria-label"]}
         aria-labelledby={labels.labelledBy()}
         aria-describedby={labels.describedBy()}

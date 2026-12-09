@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Button } from "../../src/solid/button.js";
 import {
@@ -162,5 +163,29 @@ describe("ResponsiveDialogContent naming", () => {
       </ResponsiveDialog>
     ));
     expect(await screen.findByRole("dialog", { name: "Porch" })).toBeTruthy();
+  });
+});
+
+describe("ResponsiveDialog keep on the phone", () => {
+  beforeEach(() => setViewportWidth(PHONE_WIDTH));
+
+  it("keeps the bottom sheet dormant between opens", async () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <ResponsiveDialog keep open={open()} onOpenChange={setOpen}>
+        <ResponsiveDialogContent>
+          <ResponsiveDialogHead icon="mdi:cog" title="Kept" />
+          <ResponsiveDialogBody>body</ResponsiveDialogBody>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+    ));
+    const sheet = () => document.querySelector<HTMLElement>("[data-sheet-content]");
+    await expect.poll(() => sheet()?.getAttribute("data-state")).toBe("open");
+    const first = sheet();
+    setOpen(false);
+    flush();
+    await expect.poll(() => sheet()?.getAttribute("data-state")).toBe("closed");
+    expect(sheet()).toBe(first);
+    expect(first?.parentElement?.hasAttribute("data-dormant")).toBe(true);
   });
 });

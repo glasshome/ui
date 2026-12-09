@@ -19,7 +19,7 @@ import { createControllableSignal } from "./controllable.js";
 import { createDismiss } from "./dismiss.js";
 import { focusedIn, createFocusScope, focusWithoutTracking } from "./focus-scope.js";
 import { createHideOutside } from "./hide-outside.js";
-import { layerStack, registerLayer } from "./layer-stack.js";
+import { inside, layerStack, registerLayer } from "./layer-stack.js";
 import { createSlot } from "./slot.js";
 import { Polymorphic } from "./polymorphic.js";
 import { Layer } from "./layer.js";
@@ -261,16 +261,6 @@ export function interactOutside<T extends PointerEvent | FocusEvent>(
     target.dispatchEvent(event);
   }
   return event;
-}
-
-function inside(container: Element, node: Element | undefined): boolean {
-  for (
-    let n: Node | null | undefined = node;
-    n;
-    n = n instanceof ShadowRoot ? n.host : n.parentNode
-  )
-    if (n === container) return true;
-  return false;
 }
 
 // Skipped content stops ticking: an exit the timeout ended early would freeze mid-way, not at rest.

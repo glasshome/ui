@@ -41,4 +41,6 @@ export const FLOATING_PANEL_SURFACE = `${OVERLAY_SURFACE} ${PANEL_TAIL}`;
 export const FLOATING_PANEL = `${OVERLAY_SURFACE} relative ${PANEL_TAIL}`;
 
 /* The modal layer's own root. Its box, containment and stacking never change, so going dormant only adds skipping. */
-export const LAYER_ROOT = `pointer-events-none fixed inset-0 ${Z_CLASS.overlay} [contain:layout_paint_style] *:pointer-events-auto data-[dormant]:[content-visibility:hidden] not-supports-[content-visibility:hidden]:data-[dormant]:hidden`;
+const KEPT_LAYER = `pointer-events-none fixed inset-0 [contain:layout_paint_style] *:pointer-events-auto data-[dormant]:[content-visibility:hidden] not-supports-[content-visibility:hidden]:data-[dormant]:hidden`;
+export const LAYER_ROOT = `${KEPT_LAYER} ${Z_CLASS.overlay}`;
+export const SHEET_LAYER_ROOT = `${KEPT_LAYER} ${Z_CLASS.sheet}`;

@@ -34,7 +34,7 @@ interface ResponsiveDialogProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   defaultOpen?: boolean;
-  /** The centred dialog stays mounted and dormant between opens; the bottom sheet ignores it. */
+  /** Stays mounted and dormant between opens, on both branches. */
   keep?: boolean;
 }
 
@@ -59,7 +59,7 @@ const ResponsiveDialog: ParentComponent<ResponsiveDialogProps> = (props) => {
           </Dialog>
         }
       >
-        <BottomSheet open={open()} onOpenChange={setOpen}>
+        <BottomSheet open={open()} onOpenChange={setOpen} keep={props.keep}>
           {props.children}
         </BottomSheet>
       </Show>

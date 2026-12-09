@@ -194,3 +194,92 @@ describe("BottomSheet body", () => {
     await expect.poll(() => body?.hasAttribute("data-scrolled")).toBe(false);
   });
 });
+
+describe("BottomSheet keep", () => {
+  const TEXT = "Humidity reads forty percent";
+  function KeptSheet(props: {
+    open: () => boolean;
+    setOpen: (v: boolean) => void;
+    keep: () => boolean;
+  }) {
+    return (
+      <BottomSheet keep={props.keep()} open={props.open()} onOpenChange={props.setOpen}>
+        <BottomSheetPortal>
+          <BottomSheetOverlay />
+          <BottomSheetContent aria-label="Kept">
+            <p>{TEXT}</p>
+            <button type="button">Kept warmer</button>
+          </BottomSheetContent>
+        </BottomSheetPortal>
+      </BottomSheet>
+    );
+  }
+  const panel = () => document.querySelector<HTMLElement>('[data-slot="bottom-sheet-content"]');
+
+  it("closes into a dormant layer and reopens on the same nodes", async () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => <KeptSheet open={open} setOpen={setOpen} keep={() => true} />);
+    await expect.poll(() => panel()?.getAttribute("data-state")).toBe("open");
+    const first = panel();
+    const layer = first?.parentElement;
+    expect(first?.getAttribute("role")).toBe("dialog");
+    expect(first?.getAttribute("aria-modal")).toBe("true");
+
+    setOpen(false);
+    flush();
+    await expect.poll(() => panel()?.getAttribute("data-state")).toBe("closed");
+    expect(panel()).toBe(first);
+    expect(layer?.hasAttribute("data-dormant")).toBe(true);
+    expect(first?.hasAttribute("role")).toBe(false);
+    expect(first?.hasAttribute("aria-modal")).toBe(false);
+
+    setOpen(true);
+    flush();
+    expect(panel()).toBe(first);
+    expect(layer?.hasAttribute("data-dormant")).toBe(false);
+    expect(first?.getAttribute("role")).toBe("dialog");
+    await expect.poll(() => panel()?.getAttribute("data-state")).toBe("open");
+  });
+
+  it("takes no focus, no hit and no find while dormant", async () => {
+    const beside = document.body.appendChild(document.createElement("button"));
+    const [open, setOpen] = createSignal(true);
+    render(() => <KeptSheet open={open} setOpen={setOpen} keep={() => true} />);
+    await expect.poll(() => panel()?.getAttribute("data-state")).toBe("open");
+    const warmer = panel()?.querySelector("button");
+    const layer = panel()?.parentElement;
+    if (!warmer || !layer) throw new Error("no kept sheet");
+    const box = warmer.getBoundingClientRect();
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+    setOpen(false);
+    flush();
+    await expect.poll(() => layer.hasAttribute("data-dormant")).toBe(true);
+    beside.focus();
+    warmer.focus();
+    expect(document.activeElement).toBe(beside);
+    expect(layer.contains(document.elementFromPoint(at.x, at.y))).toBe(false);
+    getSelection()?.removeAllRanges();
+    expect((window as unknown as { find(t: string): boolean }).find(TEXT)).toBe(false);
+  });
+
+  it("unmounts at once when keep turns off while dormant, and unmounts on close without keep", async () => {
+    const [open, setOpen] = createSignal(true);
+    const [keep, setKeep] = createSignal(true);
+    render(() => <KeptSheet open={open} setOpen={setOpen} keep={keep} />);
+    await expect.poll(() => panel()?.getAttribute("data-state")).toBe("open");
+    setOpen(false);
+    flush();
+    await expect.poll(() => panel()?.getAttribute("data-state")).toBe("closed");
+    setKeep(false);
+    flush();
+    expect(panel()).toBeNull();
+
+    setOpen(true);
+    flush();
+    await expect.poll(() => panel()?.getAttribute("data-state")).toBe("open");
+    setOpen(false);
+    flush();
+    await expect.poll(() => panel()).toBeNull();
+  });
+});

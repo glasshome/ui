@@ -162,3 +162,14 @@ export function registerLayer(options: LayerOptions): LayerHandle {
     },
   };
 }
+
+/** Whether `node` sits in `container`, through any shadow roots between them. */
+export function inside(container: Element, node: Element | undefined): boolean {
+  for (
+    let n: Node | null | undefined = node;
+    n;
+    n = n instanceof ShadowRoot ? n.host : n.parentNode
+  )
+    if (n === container) return true;
+  return false;
+}
