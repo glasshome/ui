@@ -7,6 +7,7 @@ import {
   onCleanup,
   type ParentComponent,
   omit,
+  untrack,
 } from "solid-js";
 import { useRequired } from "../../lib/context.js";
 import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
@@ -185,10 +186,13 @@ const BottomSheetOverlay: Component<ComponentProps<"div">> = (props) => {
 
 interface BottomSheetContentProps extends ComponentProps<"div"> {
   initialFocus?: InitialFocus;
+  /** Draws the grab handle as the content's first child. */
+  withHandle?: boolean;
 }
 
 const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => {
-  const rest = omit(props, "class", "children", "initialFocus", "aria-label", "style");
+  const rest = omit(props, "class", "children", "initialFocus", "aria-label", "style", "withHandle");
+  const withHandle = untrack(() => props.withHandle);
   const ctx = useBottomSheetContext();
   const labels = createModalLabels();
   let el: HTMLDivElement | undefined;
@@ -310,6 +314,7 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
           props.class,
         )}
       >
+        {withHandle && <BottomSheetHandle />}
         {props.children}
       </div>
     </ModalLabelsProvider>

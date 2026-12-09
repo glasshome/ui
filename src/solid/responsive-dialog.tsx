@@ -7,7 +7,6 @@ import {
   BottomSheet,
   BottomSheetContent,
   BottomSheetDescription,
-  BottomSheetHandle,
   BottomSheetOverlay,
   BottomSheetPortal,
   BottomSheetTitle,
@@ -97,8 +96,12 @@ const ResponsiveDialogContent: ParentComponent<ResponsiveDialogContentProps> = (
     >
       <BottomSheetPortal>
         <BottomSheetOverlay />
-        <BottomSheetContent class={props.class} aria-label={props["aria-label"]} {...rest}>
-          <BottomSheetHandle />
+        <BottomSheetContent
+          withHandle
+          class={props.class}
+          aria-label={props["aria-label"]}
+          {...rest}
+        >
           {props.children}
         </BottomSheetContent>
       </BottomSheetPortal>

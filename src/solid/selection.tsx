@@ -1,12 +1,4 @@
-import {
-  createContext,
-  createSignal,
-  onSettled,
-  Show,
-  omit,
-  useContext,
-  createEffect,
-} from "solid-js";
+import { createContext, createSignal, onSettled, omit, useContext, createEffect } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { cn } from "../lib/utils.js";
 import { forwardRef } from "../lib/behavior/solid.js";
@@ -14,7 +6,7 @@ import { forwardRef } from "../lib/behavior/solid.js";
 /** The attribute (without `data-`) that marks the active item: Kobalte's, or the caller's own. */
 type SelectionMarker = "pressed" | "selected" | "highlighted" | "lit";
 
-interface SelectionContextValue {
+export interface SelectionContextValue {
   marker: SelectionMarker;
   report: (item: HTMLElement, active: boolean) => void;
 }
@@ -29,34 +21,37 @@ const SelectionContext = createContext<SelectionContextValue | null>(null);
  */
 export function SelectionHighlight(props: { active: boolean }) {
   const scope = useContext(SelectionContext);
-  let span: HTMLSpanElement | undefined;
+  if (!scope) return null;
+  let span!: HTMLSpanElement;
+  const el = (
+    <span
+      ref={span}
+      data-selection-highlight=""
+      data-on={scope.marker}
+      data-sliding-indicator=""
+      aria-hidden="true"
+      class="glass glass-tint"
+    />
+  );
+  trackHighlight(scope, span, () => props.active);
+  return el;
+}
+
+/** Reports the highlight's item to its scope whenever `active` changes, once the item is in the page. */
+export function trackHighlight(scope: SelectionContextValue, span: HTMLElement, active: () => boolean) {
   const [item, setItem] = createSignal<HTMLElement>();
   onSettled(() => {
-    setItem(span?.parentElement ?? undefined);
+    setItem(span.parentElement ?? undefined);
   });
   createEffect(
-    () => [item(), props.active] as const,
-    ([item, active]) => {
-      if (!scope || !item) return;
-      scope.report(item, active);
+    () => [item(), active()] as const,
+    ([item, on]) => {
+      if (!item) return;
+      scope.report(item, on);
       return () => {
-        if (active) scope.report(item, false);
+        if (on) scope.report(item, false);
       };
     },
-  );
-  return (
-    <Show when={scope}>
-      {(on) => (
-        <span
-          ref={span}
-          data-selection-highlight=""
-          data-on={on().marker}
-          data-sliding-indicator=""
-          aria-hidden="true"
-          class="glass glass-tint"
-        />
-      )}
-    </Show>
   );
 }
 
@@ -214,18 +209,12 @@ interface SelectionScopeProps extends Omit<ComponentProps<"div">, "style"> {
 }
 
 /**
- * Wraps items that each render a `SelectionHighlight`. When the marker moves to another item,
- * one flyer animates from the old item to the new one and hands off to its resting highlight.
+ * The flyer logic of a selection scope, for a component that draws the scope's element and its
+ * flyer itself: `root` is the element items sit in, `flyer` the span that travels between them.
  */
-export function SelectionScope(props: SelectionScopeProps) {
-  const rest = omit(props, "marker", "tone", "radius", "class", "style", "children", "ref");
-  let root: HTMLDivElement | undefined;
-  let flyer: HTMLSpanElement | undefined;
-  const setRoot = (el: HTMLDivElement) => {
-    root = el;
-    forwardRef(() => props.ref, el);
-  };
-
+export function createSelectionScope(options: { marker: SelectionMarker; radius: () => string }) {
+  let root: HTMLElement | undefined;
+  let flyer: HTMLElement | undefined;
   let move: ((next: HTMLElement | undefined) => void) | undefined;
   const reported = new Set<HTMLElement>();
   let queued = false;
@@ -247,8 +236,8 @@ export function SelectionScope(props: SelectionScopeProps) {
     const scope = root;
     const travel = flyer;
     if (!scope || !travel) return;
-    const attribute = `data-${props.marker}`;
-    const flight = createFlight(scope, travel, () => props.radius);
+    const attribute = `data-${options.marker}`;
+    const flight = createFlight(scope, travel, options.radius);
     let active = [...reported].at(-1) ?? activeIn(scope, attribute);
     let left: { item: HTMLElement; box: Box | undefined; at: number } | undefined;
 
@@ -283,31 +272,50 @@ export function SelectionScope(props: SelectionScopeProps) {
     };
   });
 
+  const value: SelectionContextValue = { marker: options.marker, report };
+  return {
+    value,
+    setRoot: (el: HTMLElement) => {
+      root = el;
+    },
+    setFlyer: (el: HTMLElement) => {
+      flyer = el;
+    },
+  };
+}
+
+/** The span a scope's flyer is drawn with; `ref` takes the scope's `setFlyer`. */
+export const SelectionFlyer = (props: { ref: (el: HTMLElement) => void }) => (
+  <span
+    ref={props.ref}
+    data-selection-flyer=""
+    data-sliding-indicator=""
+    aria-hidden="true"
+    class="glass glass-tint"
+  />
+);
+
+/**
+ * Wraps items that each render a `SelectionHighlight`. When the marker moves to another item,
+ * one flyer animates from the old item to the new one and hands off to its resting highlight.
+ */
+export function SelectionScope(props: SelectionScopeProps) {
+  const rest = omit(props, "marker", "tone", "radius", "class", "style", "children", "ref");
+  const scope = createSelectionScope({ marker: props.marker, radius: () => props.radius });
+
   return (
     <div
-      ref={setRoot}
+      ref={(el: HTMLDivElement) => {
+        scope.setRoot(el);
+        forwardRef(() => props.ref, el);
+      }}
       data-selection-scope=""
       class={cn("relative isolate", props.class)}
       style={props.tone ? { ...props.style, "--selection-tone": props.tone } : props.style}
       {...rest}
     >
-      <SelectionContext
-        value={{
-          get marker() {
-            return props.marker;
-          },
-          report,
-        }}
-      >
-        {props.children}
-      </SelectionContext>
-      <span
-        ref={flyer}
-        data-selection-flyer=""
-        data-sliding-indicator=""
-        aria-hidden="true"
-        class="glass glass-tint"
-      />
+      <SelectionContext value={scope.value}>{props.children}</SelectionContext>
+      <SelectionFlyer ref={scope.setFlyer} />
     </div>
   );
 }

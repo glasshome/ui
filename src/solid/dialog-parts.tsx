@@ -12,6 +12,7 @@ import {
   type ParentComponent,
   Show,
   omit,
+  untrack,
   useContext,
 } from "solid-js";
 import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
@@ -255,21 +256,30 @@ export function createModalParts(slot: string): ModalParts {
       el?.removeEventListener("scroll", watchTop);
       observer?.disconnect();
     });
+    const as = untrack(() => props.as);
+    const setEl = (node: HTMLElement) => {
+      el = node;
+      forwardRef(() => props.ref, node);
+    };
+    if (as)
+      return (
+        <Polymorphic
+          defaultAs="div"
+          as={as}
+          ref={setEl}
+          data-slot={`${slot}-body`}
+          class={cn(MODAL_BODY, props.class)}
+          {...rest}
+        >
+          <span ref={top} aria-hidden="true" class={MODAL_BODY_TOP} />
+          {props.children}
+        </Polymorphic>
+      );
     return (
-      <Polymorphic
-        defaultAs="div"
-        as={props.as}
-        ref={(node: HTMLElement) => {
-          el = node;
-          forwardRef(() => props.ref, node);
-        }}
-        data-slot={`${slot}-body`}
-        class={cn(MODAL_BODY, props.class)}
-        {...rest}
-      >
+      <div ref={setEl} data-slot={`${slot}-body`} class={cn(MODAL_BODY, props.class)} {...rest}>
         <span ref={top} aria-hidden="true" class={MODAL_BODY_TOP} />
         {props.children}
-      </Polymorphic>
+      </div>
     );
   };
 
