@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "baseline 2026-12-04, measured 4 in the realm with three flake layers, plus 25% and at least one"
+      "workPolls": {
+        "max": 1031,
+        "reason": "polls 2026-12-09: measured 1015 (highest of three runs) +16; was a workUnits row of 5; new row: main's scenario came with a workUnits row from main's guest, which counts other work, so this lane's first row is its own measurement"
       }
     }
   },
@@ -41,9 +41,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "baseline 2026-12-04, measured 4 in the realm with three flake layers, plus 25% and at least one"
+      "workPolls": {
+        "max": 1032,
+        "reason": "polls 2026-12-09: measured 1016 (highest of three runs) +16; was a workUnits row of 5; new row: main's scenario came with a workUnits row from main's guest, which counts other work, so this lane's first row is its own measurement"
       }
     }
   }

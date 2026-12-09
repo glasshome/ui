@@ -90,8 +90,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 863,
-        "reason": "polls 2026-12-08: measured 847 (highest of five runs, steps settled on the engine going quiet) +16; was 934"
+        "max": 951,
+        "reason": "polls 2026-12-09: measured 935 (highest of three runs) +16; was 863; the realm overlay's own stacking context (widget-realm 243b8fa16) and the lane hiding a resting kept layer let Done close and the trigger reopen; the old row measured presses that missed"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -278,8 +278,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 981,
-        "reason": "polls 2026-12-08: measured 965 (highest of five runs, steps settled on the engine going quiet) +16; was 1063"
+        "max": 1068,
+        "reason": "polls 2026-12-09: measured 1052 (highest of three runs) +16; was 981; the realm overlay's own stacking context (widget-realm 243b8fa16) and the lane hiding a resting kept layer let Done close and the trigger reopen; the old row measured presses that missed"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -364,8 +364,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1063,
-        "reason": "polls 2026-12-08: measured 1047 (highest of five runs, steps settled on the engine going quiet) +16; was 1145"
+        "max": 1098,
+        "reason": "polls 2026-12-09: measured 1082 (highest of three runs) +16; was 1063; the realm overlay's own stacking context (widget-realm 243b8fa16) and the lane hiding a resting kept layer let Done close and the trigger reopen; the old row measured presses that missed"
       },
       "domCalls": {
         "getComputedStyle": 0,

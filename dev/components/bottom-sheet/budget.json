@@ -32,8 +32,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1652,
-        "reason": "polls 2026-12-08: measured 1636 (highest of five runs, steps settled on the engine going quiet) +16; was 1789"
+        "max": 1677,
+        "reason": "polls 2026-12-09: measured 1661 (highest of three runs) +16; was 1652; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -91,8 +91,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1768,
-        "reason": "polls 2026-12-08: measured 1752 (highest of five runs, steps settled on the engine going quiet) +16; was 1818"
+        "max": 1797,
+        "reason": "polls 2026-12-09: measured 1781 (highest of three runs) +16; was 1768; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -150,8 +150,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1729,
-        "reason": "polls 2026-12-08: measured 1713 (highest of five runs, steps settled on the engine going quiet) +16; was 1877"
+        "max": 1759,
+        "reason": "polls 2026-12-09: measured 1743 (highest of three runs) +16; was 1729; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -202,8 +202,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1809,
-        "reason": "polls 2026-12-08: measured 1793 (highest of five runs, steps settled on the engine going quiet) +16; was 1833"
+        "max": 1838,
+        "reason": "polls 2026-12-09: measured 1822 (highest of three runs) +16; was 1809; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -254,8 +254,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1809,
-        "reason": "polls 2026-12-08: measured 1793 (highest of five runs, steps settled on the engine going quiet) +16; was 1833"
+        "max": 1839,
+        "reason": "polls 2026-12-09: measured 1823 (highest of three runs) +16; was 1809; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -321,8 +321,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 2321,
-        "reason": "polls 2026-12-08: measured 2305 (highest of five runs, steps settled on the engine going quiet) +16; was 2080, which held a cut-off window; the 40-unit row before it allowed 2623"
+        "max": 2345,
+        "reason": "polls 2026-12-09: measured 2329 (highest of three runs) +16; was 2321; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -373,8 +373,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1737,
-        "reason": "polls 2026-12-08: measured 1721 (highest of five runs, steps settled on the engine going quiet) +16; was 1807"
+        "max": 1766,
+        "reason": "polls 2026-12-09: measured 1750 (highest of three runs) +16; was 1737; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   }

@@ -74,7 +74,8 @@ const KeptModal = () => {
   );
 };
 
-const OUTSIDE = { x: 8, y: 8 };
+// Beside the panel on the page and in the realm lane, which moves a press by its widget host's offset.
+const OUTSIDE = { x: 400, y: 8 };
 const OPEN = { press: { role: "button", name: "Open modal" } };
 
 export default defineScenarios({

@@ -57,8 +57,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 1900,
-        "reason": "polls 2026-12-08: measured 1884 (highest of five runs, steps settled on the engine going quiet) +16; was 2072"
+        "max": 1921,
+        "reason": "polls 2026-12-09: measured 1905 (highest of three runs) +16; was 1900; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -149,8 +149,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 2293,
-        "reason": "polls 2026-12-08: measured 2277 (highest of five runs, steps settled on the engine going quiet) +16; was 2500"
+        "max": 2313,
+        "reason": "polls 2026-12-09: measured 2297 (highest of three runs) +16; was 2293; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },

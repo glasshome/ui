@@ -18,8 +18,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1082,
-        "reason": "polls 2026-12-08: measured 1066 (highest of five runs, steps settled on the engine going quiet) +16; was 1169"
+        "max": 1110,
+        "reason": "polls 2026-12-09: measured 1094 (highest of three runs) +16; was 1082; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -77,8 +77,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1117,
-        "reason": "polls 2026-12-08: measured 1101 (highest of five runs, steps settled on the engine going quiet) +16; was 1213"
+        "max": 1150,
+        "reason": "polls 2026-12-09: measured 1134 (highest of three runs) +16; was 1117; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -199,8 +199,8 @@
     "mainThreadMotion": ["--glass-light"],
     "guest": {
       "workPolls": {
-        "max": 1018,
-        "reason": "polls 2026-12-08: measured 1002 (highest of five runs, steps settled on the engine going quiet) +16; was 1104"
+        "max": 1042,
+        "reason": "polls 2026-12-09: measured 1026 (highest of three runs) +16; was 1018; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -288,9 +288,9 @@
       "borderTopColor"
     ],
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "new scenario 2026-12-04, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 965,
+        "reason": "polls 2026-12-09: measured 949 (highest of three runs) +16; was a workUnits row of 5; new row: main's Button current scenario came with a workUnits row from main's guest, which counts other work, so this lane's first row is its own measurement"
       }
     }
   },

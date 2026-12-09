@@ -40,8 +40,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1369,
-        "reason": "polls 2026-12-08: measured 1353 (highest of five runs, steps settled on the engine going quiet) +16; was 1398"
+        "max": 1394,
+        "reason": "polls 2026-12-09: measured 1378 (highest of three runs) +16; was 1369; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   }
