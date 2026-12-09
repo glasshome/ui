@@ -187,6 +187,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | a status chip | `<Badge tone="var(--success)">` | `rounded-lg bg-green-500/10` |
 | a callout | `<Alert tone="warning">` | `border-amber-500/30 bg-amber-500/10` |
 | a button while the work its press started runs | `<Button busy={saving()}>`: keeps focus, so the popover or dialog around it stays open | `disabled={saving()}`, which drops focus to the page |
+| a button that is the choice already in effect (a worn theme's "In use") | `<Button current={worn()}>`: sets `aria-current`, keeps focus, ignores the press, dims without a progress cursor | `busy={worn()}`, which claims work is running, or `disabled={worn()}` |
 | a switch, select or text field while the work its change started runs | `<Switch busy={saving()}>` / `<Select busy={saving()}>` / `<Input busy={saving()}>`: keeps focus, ignores the press or edit | `disabled={saving()}` |
 | a switch's name | `<Switch aria-label="…">`, or `aria-labelledby` naming its visible label: tsc refuses a Switch with neither | an unnamed `<Switch>` |
 | a menu row while the work its press started runs | `<DropdownMenuRadioItem busy={saving()}>` (any menu row): keeps focus, ignores the press, keeps the menu open | `disabled={saving()}` |
@@ -210,6 +211,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | tinted text alone | `glassToneText(tone)` | ad-hoc color-mix |
 | a metallic tier chip | `<TierBadge>` | gradients by hand |
 | the ambient motion window | `startMotionWindow()` | an app-local timer writing `data-motion` |
+| weather drifting behind content (snow) | `<AmbientScene scene intensity>` from `AMBIENT_SCENE_IDS`, mounted last in a positioned parent, above the backdrop layers and below the content; the snow is white, so it needs a dark or photo backdrop: it moves inside the motion window and rests still under reduced motion, `.reduce-blur` and a still preview | a falling-flake keyframe loop or a canvas in the app |
 | a press-and-hold | `createHold({ onHold, onArm, onDisarm })`, its `down`, `move`, `up`, `cancel` on the pointer handlers (it spends the press and its release) | a `setTimeout` beside a `pointerdown`; `HOLD_MS` or `spendLongPress` by hand |
 | copying text or an image | `<CopyButton>`, `useCopyText()`, `copyText()` / `copyImage()` (from the click; text still loading goes in as a promise) | `navigator.clipboard`, `document.execCommand("copy")` |
 | a built-in wallpaper | a row in dash's background registry (`features/background/background-registry.ts`) | a wallpaper in ui |
@@ -297,7 +299,10 @@ Motion is one system, not per-component flair. The rules are held by
    window after mount or a touch, then freezes mid-phase; an idle screen
    animates nothing. `startMotionWindow()` (package root) holds
    `html[data-motion="live"]` for the window: 30 s, woken by `pointerdown`,
-   frozen on tab hide. Dash wraps it as `createMotionWindow` for Solid's
+   frozen on tab hide. An ambient scene (falling snow) moves only in the
+   scene window, `html[data-ambient="live"]`: it opens with the motion window
+   on load and on return to the tab, and on `openAmbientWindow()`, never on a
+   touch, so a scene never costs a scroll its frames. Dash wraps it as `createMotionWindow` for Solid's
    lifecycle; hub calls it directly. Light-DOM loops gate on that attribute,
    widget shadow roots on the inherited `--motion-ambient` (1 live, else 0)
    or, for a loop that can only pause, `--motion-play` (`running` live, else

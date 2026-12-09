@@ -5,6 +5,7 @@ export { COVERING_ATTR, coverPage } from "../lib/page-cover.js";
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./accordion.js";
 // Wave 1: Pure HTML+CSS Components
 export { Alert, AlertDescription, AlertTitle } from "./alert.js";
+export { AmbientScene } from "./ambient-scene.js";
 export {
   AlertDialog,
   AlertDialogAction,

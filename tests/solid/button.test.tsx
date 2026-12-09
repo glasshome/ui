@@ -99,3 +99,35 @@ describe("Button size scale", () => {
     expect(buttonVariants({ size: "md" })).toBe(buttonVariants());
   });
 });
+
+describe("Button current", () => {
+  it("keeps the focus it holds when it becomes the choice in effect", async () => {
+    const [current, setCurrent] = createSignal(false);
+    const view = render(() => <Button current={current()}>Use</Button>);
+    const button = view.getByRole("button");
+    button.focus();
+    setCurrent(true);
+    await Promise.resolve();
+    expect(document.activeElement).toBe(button);
+    expect(button.getAttribute("aria-current")).toBe("true");
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.hasAttribute("aria-busy")).toBe(false);
+    expect(button.hasAttribute("disabled")).toBe(false);
+  });
+
+  it("ignores a press while current and answers one after", () => {
+    const [current, setCurrent] = createSignal(true);
+    const onClick = vi.fn();
+    const view = render(() => (
+      <Button current={current()} onClick={onClick}>
+        Use
+      </Button>
+    ));
+    view.getByRole("button").click();
+    expect(onClick).not.toHaveBeenCalled();
+    setCurrent(false);
+    flush();
+    view.getByRole("button").click();
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});

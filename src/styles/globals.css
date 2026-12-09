@@ -1140,3 +1140,105 @@
     }
   }
 }
+
+/* AmbientScene (solid/ambient-scene.tsx). Keyframe values stay literal: a var() in one keeps the loop off the compositor. */
+[data-slot="ambient-scene"] {
+  container-type: size;
+}
+/* The front plane shows only while the scene window is live, so no flake rests on a widget. */
+[data-slot="ambient-scene"][data-plane="front"] {
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+html[data-ambient="live"] [data-slot="ambient-scene"][data-plane="front"] {
+  opacity: 1;
+}
+:is(.reduce-blur, .reduce-motion) [data-slot="ambient-scene"][data-plane="front"] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="ambient-scene"][data-plane="front"] {
+    display: none;
+  }
+}
+/* A quarter tile, so a loop still moves its layer a whole number of tiles. */
+[data-slot="ambient-scene"][data-swatch] {
+  --_ambient-tile: 0.25;
+}
+/* A loop moves its layer one tile down its skewed axis, so its last frame draws its first; the side overhang is height x tan(skew). */
+[data-slot="ambient-scene-layer"] {
+  position: absolute;
+  bottom: 0;
+  background-image: var(--ambient-flakes);
+  animation: linear infinite;
+  animation-play-state: paused;
+  &[data-depth="far"] {
+    top: -304px;
+    right: 0;
+    left: calc(-5.25cqh - 1px);
+    transform-origin: 100% 100%;
+    background-size: calc(320px * var(--_ambient-tile, 1)) calc(304px * var(--_ambient-tile, 1));
+    transform: skewX(-3deg);
+    animation-name: ambient-snow-far;
+    animation-duration: 8s;
+  }
+  &[data-depth="mid"] {
+    top: -368px;
+    right: calc(-7cqh - 1px);
+    left: 0;
+    transform-origin: 0 100%;
+    background-size: calc(384px * var(--_ambient-tile, 1)) calc(368px * var(--_ambient-tile, 1));
+    transform: skewX(4deg);
+    animation-name: ambient-snow-mid;
+    animation-duration: 6.5s;
+  }
+  &[data-depth="near"] {
+    top: -432px;
+    right: calc(-12.3cqh - 1px);
+    left: 0;
+    transform-origin: 0 100%;
+    background-size: calc(448px * var(--_ambient-tile, 1)) calc(432px * var(--_ambient-tile, 1));
+    transform: skewX(7deg);
+    animation-name: ambient-snow-near;
+    animation-duration: 5s;
+  }
+}
+html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
+  animation-play-state: running;
+}
+[data-page][data-covered] [data-slot="ambient-scene-layer"] {
+  animation-play-state: paused;
+}
+/* Stays after the depth rules, which it ties on specificity; a still layer rests where the paused loop holds it at mount. */
+:is(.reduce-blur, .reduce-motion, [data-motion="still"]) [data-slot="ambient-scene-layer"] {
+  animation-name: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="ambient-scene-layer"][data-depth] {
+    animation-name: none;
+  }
+}
+@keyframes ambient-snow-far {
+  from {
+    transform: skewX(-3deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: skewX(-3deg) translate3d(0, 304px, 0);
+  }
+}
+@keyframes ambient-snow-mid {
+  from {
+    transform: skewX(4deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: skewX(4deg) translate3d(0, 368px, 0);
+  }
+}
+@keyframes ambient-snow-near {
+  from {
+    transform: skewX(7deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: skewX(7deg) translate3d(0, 432px, 0);
+  }
+}

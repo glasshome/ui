@@ -6,6 +6,7 @@ export {
   alertFill,
   alertIconBgStyle,
 } from "./lib/alert-tones.js";
+export { AMBIENT_SCENE_IDS, type AmbientPlane, type AmbientSceneId } from "./lib/ambient-scenes.js";
 export { buttonVariants, ICON_BUTTON_CLASS, OUTLINE_SURFACE } from "./lib/button-variants.js";
 export {
   CARD_BLUR,
@@ -51,7 +52,7 @@ export {
   STALE_CONTENT,
 } from "./lib/motion-classes.js";
 export { HOLD_GRACE_MS, HOLD_MS } from "./lib/hold-timing.js";
-export { MOTION_WINDOW_MS, startMotionWindow } from "./lib/motion-window.js";
+export { MOTION_WINDOW_MS, openAmbientWindow, startMotionWindow } from "./lib/motion-window.js";
 export {
   OVERLAY_BLUR,
   OVERLAY_SURFACE,

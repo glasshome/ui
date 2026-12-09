@@ -249,6 +249,51 @@
       }
     }
   },
+  "current": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 8,
+          "reason": "new scenario 2026-12-04, max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "new scenario 2026-12-04, max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-04, max of 3 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 30,
+          "reason": "new scenario 2026-12-04, max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 3,
+          "reason": "new scenario 2026-12-04, max of 3 runs"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "new scenario 2026-12-04, max of 3 runs"
+        }
+      }
+    },
+    "mainThreadMotion": [
+      "--glass-wash",
+      "borderBottomColor",
+      "borderLeftColor",
+      "borderRightColor",
+      "borderTopColor"
+    ],
+    "guest": {
+      "workUnits": {
+        "max": 5,
+        "reason": "new scenario 2026-12-04, guest lane total plus 25% and at least one"
+      }
+    }
+  },
   "in-shadow-root": {
     "steps": {
       "0": {

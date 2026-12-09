@@ -1,0 +1,156 @@
+import { type Component, createMemo, For, Show } from "solid-js";
+import type { AmbientPlane } from "../lib/ambient-scenes.js";
+
+type Range = readonly [min: number, max: number];
+type Point = readonly [x: number, y: number];
+
+interface Depth {
+  name: "far" | "mid" | "near";
+  cap: number;
+  diameter: Range;
+  alpha: Range;
+}
+
+// Flakes per tile; each tile's size, speed and drift live with its loop in styles/globals.css.
+const DEPTHS: readonly Depth[] = [
+  { name: "far", cap: 8, diameter: [1.5, 2.3], alpha: [0.4, 0.6] },
+  { name: "mid", cap: 8, diameter: [2.3, 3.3], alpha: [0.55, 0.8] },
+  { name: "near", cap: 7, diameter: [3.3, 4.5], alpha: [0.75, 0.95] },
+];
+
+// A gradient stops at its tile's edge, so every flake keeps clear of it on the smallest tile, a swatch's far one.
+const EDGE = 0.03;
+const CANDIDATES = 12;
+
+function seededSequence(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const round = (value: number, places: number) => {
+  const scale = 10 ** places;
+  return Math.round(value * scale) / scale;
+};
+
+const lerp = ([min, max]: Range, t: number) => min + (max - min) * t;
+
+const wrappedGap = (a: number, b: number) => {
+  const gap = Math.abs(a - b);
+  return Math.min(gap, 1 - gap);
+};
+
+const distance = (a: Point, b: Point) => Math.hypot(wrappedGap(a[0], b[0]), wrappedGap(a[1], b[1]));
+
+/** Best of several candidates across the tile's wrap, so any prefix stays spread and no clump repeats tile after tile. */
+function spreadOverTile(count: number, next: () => number): Point[] {
+  const points: Point[] = [];
+  while (points.length < count) {
+    let best: Point = [next(), next()];
+    let bestGap = Math.min(...points.map((point) => distance(point, best)));
+    for (let tries = 1; tries < CANDIDATES; tries++) {
+      const candidate: Point = [next(), next()];
+      const gap = Math.min(...points.map((point) => distance(point, candidate)));
+      if (gap > bestGap) [best, bestGap] = [candidate, gap];
+    }
+    points.push(best);
+  }
+  return points;
+}
+
+const percentIn = (at: number) => round((EDGE + at * (1 - 2 * EDGE)) * 100, 2);
+
+function flakeImage(depth: Depth, [x, y]: Point, next: () => number): string {
+  const radius = lerp(depth.diameter, next()) / 2;
+  const alpha = round(lerp(depth.alpha, next()), 2);
+  return `radial-gradient(circle at ${percentIn(x)}% ${percentIn(y)}%, rgb(255 255 255 / ${alpha}) ${round(radius, 2)}px, transparent ${round(radius * 1.3 + 0.4, 2)}px)`;
+}
+
+const next = seededSequence(2026);
+const SHEETS = DEPTHS.map((depth) => ({
+  depth: depth.name,
+  flakes: spreadOverTile(depth.cap, next).map((point) => flakeImage(depth, point, next)),
+}));
+
+function tileImage(flakes: readonly string[], intensity: number): string {
+  const count = Math.round(Math.min(1, Math.max(0, intensity)) * flakes.length);
+  return count > 0 ? flakes.slice(0, count).join(", ") : "none";
+}
+
+const PLANES: Record<AmbientPlane, readonly Depth["name"][]> = {
+  back: ["far", "mid"],
+  front: ["near"],
+  pane: [],
+};
+
+const CORNERS = ["bl", "br", "tl", "tr"] as const;
+const FERN_VARIANTS = 3;
+
+interface Growth {
+  corner: (typeof CORNERS)[number];
+  fern: number;
+  scale: number;
+  strength: number;
+}
+
+/** Each pane grows its own frost from its seed: which ferns, how far, how thick, and a top corner sometimes bare. */
+function growth(seed: number): Growth[] {
+  const next = seededSequence(seed);
+  const bareTop = next() < 0.5 ? (next() < 0.5 ? "tl" : "tr") : null;
+  return CORNERS.filter((corner) => corner !== bareTop).map((corner) => ({
+    corner,
+    fern: Math.floor(next() * FERN_VARIANTS),
+    scale: round(0.7 + next() * 0.55, 2),
+    strength: round(0.6 + next() * 0.4, 2),
+  }));
+}
+
+/** Ice ferns in a pane's corners, the stronger the heavier the snow. */
+const Frost: Component<{ intensity: number; seed: number }> = (props) => (
+  <div data-slot="ambient-scene-frost" style={{ "--_ambient-frost": props.intensity }}>
+    <For each={growth(props.seed)}>
+      {(grown) => (
+        <div
+          data-corner={grown.corner}
+          style={{
+            "--_frost-fern": `var(--_frost-fern-${grown.fern})`,
+            "--_frost-scale": grown.scale,
+            opacity: grown.strength,
+          }}
+        />
+      )}
+    </For>
+  </div>
+);
+
+const Fall: Component<{ intensity: number; plane?: AmbientPlane }> = (props) => (
+  <For each={SHEETS.filter((sheet) => !props.plane || PLANES[props.plane].includes(sheet.depth))}>
+    {(sheet) => {
+      const image = createMemo(() => tileImage(sheet.flakes, props.intensity));
+      return (
+        <div
+          data-slot="ambient-scene-layer"
+          data-depth={sheet.depth}
+          // The sealed realm refuses background-image as an inline property; a custom one passes.
+          style={{ "--ambient-flakes": image() }}
+        />
+      );
+    }}
+  </For>
+);
+
+export const SnowScene: Component<{ intensity: number; plane?: AmbientPlane; seed?: number }> = (
+  props,
+) => (
+  <Show
+    when={props.plane === "pane"}
+    fallback={<Fall intensity={props.intensity} plane={props.plane} />}
+  >
+    <Frost intensity={props.intensity} seed={props.seed ?? 0} />
+  </Show>
+);
