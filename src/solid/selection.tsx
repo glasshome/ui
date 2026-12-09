@@ -38,7 +38,11 @@ export function SelectionHighlight(props: { active: boolean }) {
 }
 
 /** Reports the highlight's item to its scope whenever `active` changes, once the item is in the page. */
-export function trackHighlight(scope: SelectionContextValue, span: HTMLElement, active: () => boolean) {
+export function trackHighlight(
+  scope: SelectionContextValue,
+  span: HTMLElement,
+  active: () => boolean,
+) {
   const [item, setItem] = createSignal<HTMLElement>();
   onSettled(() => {
     setItem(span.parentElement ?? undefined);

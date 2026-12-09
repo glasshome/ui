@@ -1,6 +1,5 @@
 import {
   type Accessor,
-
   type Component,
   createContext,
   createSignal,
@@ -19,7 +18,12 @@ import { SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
 import { SEGMENT_RADIUS } from "../lib/segment-classes.js";
 import { createToggleItem, createToggleSet, type ToggleSet } from "../lib/toggle-set.js";
 import { cn } from "../lib/utils.js";
-import { createSelectionScope, SelectionFlyer, type SelectionContextValue, trackHighlight } from "./selection.js";
+import {
+  createSelectionScope,
+  SelectionFlyer,
+  type SelectionContextValue,
+  trackHighlight,
+} from "./selection.js";
 import { type ToggleSize, type ToggleVariant, toggleVariants } from "./toggle.js";
 import { forwardRef } from "../lib/behavior/solid.js";
 
@@ -229,7 +233,9 @@ const ToggleGroup: ParentComponent<ToggleGroupProps> = (props) => {
 
   if (as)
     return (
-      <Polymorphic {...merge(own, { as, defaultAs: "div" as ValidComponent })}>{body()}</Polymorphic>
+      <Polymorphic {...merge(own, { as, defaultAs: "div" as ValidComponent })}>
+        {body()}
+      </Polymorphic>
     );
   return <div {...own}>{body()}</div>;
 };
@@ -329,7 +335,9 @@ const ToggleGroupItem: Component<ToggleGroupItemProps> = (props) => {
 
   if (as)
     return (
-      <Polymorphic {...merge(own, { as, defaultAs: "button" as ValidComponent })}>{inner()}</Polymorphic>
+      <Polymorphic {...merge(own, { as, defaultAs: "button" as ValidComponent })}>
+        {inner()}
+      </Polymorphic>
     );
   return <button {...own}>{inner()}</button>;
 };
