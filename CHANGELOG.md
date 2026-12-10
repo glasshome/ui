@@ -18,6 +18,34 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.0.1-rc.1](https://github.com/glasshome/ui/compare/v1.48.0...v2.0.1-rc.1) (2026-12-10)
+
+
+### Features
+
+* **schema-form:** a field error draws under its own control ([c43c47e](https://github.com/glasshome/ui/commit/c43c47e3a1ed98528ac440db392e09c51c3929c8))
+* **schema-form:** a setting shows only while its when condition holds ([fb615ef](https://github.com/glasshome/ui/commit/fb615ef840039e6820948e73a8153182bc385e82))
+* **schema-form:** a switch says Off and On ([3cfca66](https://github.com/glasshome/ui/commit/3cfca6610b0d6784b86edb9e3ea818802794d44c))
+
+
+### Bug Fixes
+
+* a radio group is one focus stop, its checked radio, before its roving tabindex lands ([b098840](https://github.com/glasshome/ui/commit/b09884045e8e988b8f7ddd766eef0af12183afd2))
+* a radio group whose checked radio is disabled stops on its first usable radio ([5ca3b43](https://github.com/glasshome/ui/commit/5ca3b4335a8504eaed865f347eedcdfb07bdd083))
+* **api-baseline:** follow owned re-exports, split a const's own type, resolve a module reached twice ([b00b2cf](https://github.com/glasshome/ui/commit/b00b2cf5563128922bab61a12233a847bc6ed88b))
+* **carousel:** a stopped release ends the drag; a kept value waits for its slide ([a853b69](https://github.com/glasshome/ui/commit/a853b693efee5421594776f021821b4db2e0fe8b))
+* **carousel:** drags end outside, nothing replays, loops go the short way ([5e09f68](https://github.com/glasshome/ui/commit/5e09f689fee109e70d21ba72bdd5fd005ab82b21))
+* **carousel:** finger swipes work, a drag is heard wherever the mouse goes ([fafbcb8](https://github.com/glasshome/ui/commit/fafbcb8d263fafc008f6c55122e52dfa0b56276f))
+* **carousel:** slides move by CSS and nothing is measured ([6488b0b](https://github.com/glasshome/ui/commit/6488b0b30923cc5d1e56ea5714549bda79bcec9a))
+* **deps:** pin the SDK 2 release candidates ([8a1259f](https://github.com/glasshome/ui/commit/8a1259fc00f0bd4fe31c7674f91cde9e4366e17a))
+* focus lands on a pick-one's checked option; carousel dots are tabs ([dcf6257](https://github.com/glasshome/ui/commit/dcf62572031bdb9f76168efb5cba8c94b0a7d001))
+* **gallery:** the coverage allow list names the exports whose specimen is their parent or their module ([47199df](https://github.com/glasshome/ui/commit/47199dfc5f7707b043fdd7a92aab5ada6175b174))
+* **schema-form:** parse when, decide each setting once, and read hidden tests as unknown ([20086ac](https://github.com/glasshome/ui/commit/20086ac59dc8a2d5f1239ce4dd7db1a6e3c09fa4))
+* **ui:** solid-reactivity reads the oxlint disable form and an explicit cleanup return ([88b1581](https://github.com/glasshome/ui/commit/88b15813ea1a8a51ab8703a4720dde434a8712d4))
+* **ui:** the carousel reads focus from the focus tracker, not activeElement ([ad10fc6](https://github.com/glasshome/ui/commit/ad10fc6c03d6e35e96a8b64f7ad65bb75764d39d))
+* **ui:** the carousel's arrow-key focus moves without tracking ([099cfcc](https://github.com/glasshome/ui/commit/099cfcc8e5d7fe0d60a5addc8cc36a4833128d6b))
+* **ui:** the dock companion blurs its focused button before it hides from assistive tech ([51e2292](https://github.com/glasshome/ui/commit/51e2292d55a728c59a67815c6a160ea5f6065858))
+
 ## [1.48.0](https://github.com/glasshome/ui/compare/v1.47.0...v1.48.0) (2026-12-06)
 
 
