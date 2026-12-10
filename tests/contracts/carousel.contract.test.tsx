@@ -43,6 +43,15 @@ async function drag(by: number, out = 0) {
 const shownSlide = () =>
   document.querySelector<HTMLElement>('[data-slot="carousel-item"][data-selected]');
 const settled = () => shownSlide()?.getAnimations().length ?? -1;
+// The arrival animation's end clears data-dir, so the direction is read as the slide starts arriving.
+const arrivalDirection = (index: number) => {
+  const track = document.querySelector('[data-slot="carousel-track"]') as HTMLElement;
+  return new Promise<string | null>((done) =>
+    track.addEventListener("animationstart", (e) => {
+      if (e.target === track.children[index]) done(track.getAttribute("data-dir"));
+    }),
+  );
+};
 
 describe("Carousel contract", () => {
   it("C1 a tab per slide, the first selected and in reach, and only its slide visible", () => {
@@ -77,10 +86,10 @@ describe("Carousel contract", () => {
     render(() => <Rooms loop />);
     await press(dots()[2] as HTMLElement);
     dots()[2]?.focus();
+    const arrived = arrivalDirection(0);
     await userEvent.keyboard("{ArrowRight}");
     await expect.poll(current).toBe(0);
-    const track = document.querySelector('[data-slot="carousel-track"]');
-    expect(track?.getAttribute("data-dir")).toBe("next");
+    expect(await arrived).toBe("next");
   });
 
   it("C3 a value moved from the last slide to the first in a loop goes forward", async () => {
@@ -95,11 +104,11 @@ describe("Carousel contract", () => {
         <CarouselDots />
       </Carousel>
     ));
+    const arrived = arrivalDirection(0);
     setValue(0);
     flush();
     await expect.poll(current).toBe(0);
-    const track = document.querySelector('[data-slot="carousel-track"]');
-    expect(track?.getAttribute("data-dir")).toBe("next");
+    expect(await arrived).toBe("next");
   });
 
   it("C4 a drag past its threshold shows the neighbour and swallows its click; a short one does nothing", async () => {
