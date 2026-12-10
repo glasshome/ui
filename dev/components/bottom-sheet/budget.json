@@ -17,12 +17,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 89,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 113,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 18,
-          "reason": "owned baseline 2026-11-17, max of 3 T50 runs"
+          "max": 26,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs"
         },
         "layouts": {
           "max": 4,
@@ -55,12 +55,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 89,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 113,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 18,
-          "reason": "owned baseline 2026-11-17, max of 3 T50 runs"
+          "max": 26,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs"
         },
         "layouts": {
           "max": 4,
@@ -114,12 +114,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 89,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 113,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 18,
-          "reason": "owned baseline 2026-11-17, max of 3 T50 runs"
+          "max": 26,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs"
         },
         "layouts": {
           "max": 4,
@@ -173,12 +173,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 89,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 113,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 18,
-          "reason": "2026-11-19: the modal Body's top sentinel adds one element to the opening sheet's recalc, as in the open scenario; max of 3 T50 runs"
+          "max": 26,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs"
         },
         "layouts": {
           "max": 4,
@@ -229,8 +229,8 @@
           "reason": "2026-11-24: max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 18,
-          "reason": "2026-11-24: max of 3 runs"
+          "max": 26,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs"
         },
         "layouts": {
           "max": 4,
@@ -281,8 +281,8 @@
           "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 25,
-          "reason": "owned baseline 2026-11-17, max of 3 T50 runs"
+          "max": 33,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs"
         },
         "layouts": {
           "max": 4,
@@ -344,12 +344,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 89,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 113,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 18,
-          "reason": "owned baseline 2026-11-17, max of 3 T50 runs"
+          "max": 26,
+          "reason": "rebaseline 2026-12-10 after ui db4e214 (one modal head door) put the media head in every sheet and dialog; max of 3 runs"
         },
         "layouts": {
           "max": 4,
