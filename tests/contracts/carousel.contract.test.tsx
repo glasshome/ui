@@ -278,13 +278,14 @@ describe("Carousel contract", () => {
       </Carousel>
     ));
     const inner = document.querySelector(".inner") as HTMLElement;
-    const innerEnded = new Promise((done) =>
-      inner.addEventListener("animationend", done, { once: true }),
+    const track = document.querySelector('[data-slot="carousel-track"]');
+    const innerEnded = new Promise<string | null | undefined>((done) =>
+      inner.addEventListener("animationend", () => done(track?.getAttribute("data-dir")), {
+        once: true,
+      }),
     );
     await press(dots()[1] as HTMLElement);
-    await innerEnded;
-    const track = document.querySelector('[data-slot="carousel-track"]');
-    expect(track?.getAttribute("data-dir")).toBe("next");
+    expect(await innerEnded).toBe("next");
   });
 
   it("C2 a value set before any slide registers shows its slide once they do", async () => {
