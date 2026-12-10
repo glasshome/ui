@@ -1,4 +1,12 @@
-import { createSignal, createUniqueId, For, Match, Show, Switch as SwitchFlow } from "solid-js";
+import {
+  createSignal,
+  createUniqueId,
+  For,
+  Match,
+  Show,
+  Switch as SwitchFlow,
+  untrack,
+} from "solid-js";
 import {
   AreaPicker,
   Avatar,
@@ -13,7 +21,6 @@ import {
   EmptyTitle,
   type EntityViewLike,
   Field,
-  FieldContent,
   FieldDescription,
   FieldGroup,
   FieldLabel,
@@ -27,15 +34,13 @@ import {
   ResponsiveDialogBody,
   ResponsiveDialogClose,
   ResponsiveDialogContent,
-  ResponsiveDialogDescription,
   ResponsiveDialogFooter,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
   SectionCard,
   SectionIcon,
   SectionRowSkeletons,
   Slider,
   Switch,
+  ResponsiveDialogHead,
 } from "../../src/solid";
 import { DEMO_AREAS, DEMO_BY_ID, DEMO_PEOPLE, DemoHost } from "../fixtures";
 
@@ -87,27 +92,19 @@ export function ModalForm(props: {
 }) {
   const formId = createUniqueId();
   const roomLabelId = createUniqueId();
-  const [room, setRoom] = createSignal(props.entity.areaId ?? "");
+  const [room, setRoom] = createSignal(untrack(() => props.entity.areaId) ?? "");
   const [onDashboard, setOnDashboard] = createSignal(true);
 
   return (
     <ResponsiveDialog open={props.open} onOpenChange={props.onOpenChange}>
       <ResponsiveDialogContent size="lg">
-        <ResponsiveDialogHeader
-          media={
-            <SectionIcon
-              icon={props.entity.icon ?? "mdi:lightbulb"}
-              size="md"
-              tone="var(--primary)"
-            />
-          }
+        <ResponsiveDialogHead
+          icon={props.entity.icon ?? "mdi:lightbulb"}
+          tone="var(--primary)"
           action={<Badge tone="var(--success)">{stateLabel(props.entity)}</Badge>}
-        >
-          <ResponsiveDialogTitle>{props.entity.name}</ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>
-            Signify Hue White · last seen a moment ago
-          </ResponsiveDialogDescription>
-        </ResponsiveDialogHeader>
+          title={props.entity.name}
+          line="Signify Hue White · last seen a moment ago"
+        />
 
         <ResponsiveDialogBody
           as="form"
@@ -129,21 +126,25 @@ export function ModalForm(props: {
             </Field>
 
             <Field orientation="horizontal">
-              <FieldContent>
+              <div data-slot="field-content" class="flex flex-1 flex-col gap-1.5 leading-snug">
                 <FieldTitle>Show on the dashboard</FieldTitle>
                 <FieldDescription>
                   Off keeps it working, and takes its tile off the home screen.
                 </FieldDescription>
-              </FieldContent>
-              <Switch checked={onDashboard()} onChange={setOnDashboard} />
+              </div>
+              <Switch
+                aria-label="Show on the dashboard"
+                checked={onDashboard()}
+                onChange={setOnDashboard}
+              />
             </Field>
 
             <FieldSubGroup>
               <Field orientation="horizontal">
-                <FieldContent>
+                <div data-slot="field-content" class="flex flex-1 flex-col gap-1.5 leading-snug">
                   <FieldTitle>Count it in the room summary</FieldTitle>
-                </FieldContent>
-                <Switch defaultChecked />
+                </div>
+                <Switch aria-label="Count it in the room summary" defaultChecked />
               </Field>
             </FieldSubGroup>
 

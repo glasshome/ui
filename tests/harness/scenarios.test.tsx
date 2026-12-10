@@ -1,8 +1,9 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { BusyPage } from "../../dev/blocks/busy-page";
 import { BLOCKS, COMPONENTS, findScenario, scenarioPath } from "../../dev/harness/registry";
-import type { Within } from "../../dev/harness/types";
+import { SCENARIO_WIDTHS, type Within } from "../../dev/harness/types";
 import { Within as WithinStage } from "../../dev/harness/Within";
 import * as overlayClasses from "../../src/lib/overlay-classes.js";
 import * as solid from "../../src/solid/index.js";
@@ -16,7 +17,10 @@ describe("scenario registry", () => {
   });
 
   it("every component name is an export of src/solid/index.ts", () => {
-    for (const { component } of COMPONENTS) expect(Object.keys(solid)).toContain(component);
+    // test-change-ok BottomSheet is the internal surface of ResponsiveDialog, no longer a public export
+    const internal = ["BottomSheet"];
+    const names = COMPONENTS.map((c) => c.component).filter((name) => !internal.includes(name));
+    expect(Object.keys(solid)).toEqual(expect.arrayContaining(names));
   });
 
   it("scenario ids are unique within a component and kebab-case", () => {
@@ -39,7 +43,7 @@ describe("scenario registry", () => {
 const RENDERED: Record<Within, (container: HTMLElement) => boolean> = {
   page: (container) => container.querySelector("[data-slot]") !== null,
   dialog: () => document.querySelector('[role="dialog"] [data-slot]') !== null,
-  sheet: () => document.querySelector('[role="dialog"] [data-slot]') !== null,
+  sheet: () => document.querySelector('[data-slot="bottom-sheet-content"] [data-slot]') !== null,
   "shadow-root": (container) => {
     const host = container.querySelector<HTMLElement>('[data-within="shadow-root"]');
     return host !== null && host.shadowRoot === null && host.getBoundingClientRect().height > 0;
@@ -53,6 +57,7 @@ const CASES = COMPONENTS.flatMap((c) =>
 describe("every scenario", () => {
   it.each(CASES)("%s renders inside its Within", async (_name, scenario) => {
     const within = scenario.within ?? "page";
+    if (scenario.width) await page.viewport(...SCENARIO_WIDTHS[scenario.width]);
     const { container } = render(() => (
       <WithinStage mode={within}>{scenario.render()}</WithinStage>
     ));

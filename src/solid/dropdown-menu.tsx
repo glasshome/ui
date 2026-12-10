@@ -1,25 +1,20 @@
 import {
   type Component,
-  type ComponentProps,
   createSignal,
   createUniqueId,
-  type JSX,
-  splitProps,
+  omit,
   untrack,
-  type ValidComponent,
+  createEffect,
+  merge,
 } from "solid-js";
+import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
 import type { AnchorLike } from "../lib/behavior/anchored.js";
 import { ButtonRoot, type ButtonRootProps } from "../lib/behavior/button-root.js";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { createMenuButton } from "../lib/behavior/menu.js";
-import { callEventHandler, effect, merge } from "../lib/behavior/solid.js";
+import { callEventHandler, forwardRef } from "../lib/behavior/solid.js";
 import { MORPH_MOTION, MOTION_EXIT_MS } from "../lib/motion-classes.js";
-import { cn } from "../lib/utils.js";
 import {
-  createMenuLevel,
-  MenuArrow,
-  type MenuCheckboxItemProps,
-  MenuCheckboxItemPart,
   MenuContentPart,
   type MenuContentProps,
   MenuGroup,
@@ -28,27 +23,23 @@ import {
   MenuItemPart,
   type MenuLabelProps,
   MenuLabelPart,
-  MenuLevelProvider,
-  type MenuPlacement,
-  MenuPortal,
   MenuRadioGroup,
   type MenuRadioItemProps,
   MenuRadioItemPart,
   MenuSeparatorPart,
-  MenuSub,
-  MenuSubContentPart,
-  type MenuSubTriggerProps,
-  MenuSubTriggerPart,
-  MenuTextPart,
+} from "./menu-parts.js";
+import {
+  createMenuLevel,
+  MenuLevelProvider,
+  type MenuPlacement,
   parsePlacement,
   useMenuLevel,
-} from "./menu-parts.js";
-import type { DeprecatedMenuRootProps } from "./menu-deprecated.js";
+} from "./menu-level.js";
 import { controlRadius } from "../lib/anchor-placement.js";
 
 type AnchorRect = { x?: number; y?: number; width?: number; height?: number };
 
-interface DropdownMenuRootProps extends DeprecatedMenuRootProps {
+interface DropdownMenuRootProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -89,10 +80,10 @@ const DropdownMenuRoot: Component<DropdownMenuRootProps> = (props) => {
       const read = props.getAnchorRect;
       return read && trigger ? rectOf(trigger, read) : trigger;
     },
-    coverAnchor: !props.getAnchorRect,
+    coverAnchor: untrack(() => !props.getAnchorRect),
     side: () => placement()[0],
     align: () => placement()[1],
-    offset: untrack(() => props.gutter ?? 0),
+    offset: () => props.gutter ?? 0,
   });
   return <MenuLevelProvider value={level}>{props.children}</MenuLevelProvider>;
 };
@@ -112,32 +103,33 @@ function DropdownMenuTrigger<T extends ValidComponent = "button">(
 ): JSX.Element {
   const level = useMenuLevel();
   const menu = level.menu;
-  const [local, rest] = splitProps(props as ButtonRootProps<ValidComponent> & TriggerHandlers, [
+  const rest = omit(
+    props as ButtonRootProps<ValidComponent> & TriggerHandlers,
     "id",
     "ref",
     "disabled",
     "onPointerDown",
     "onKeyDown",
     "onClick",
-  ]);
+  );
   const fallback = createUniqueId();
-  const id = (): string => local.id ?? fallback;
-  effect(id, (value) => {
+  const id = (): string => props.id || fallback;
+  createEffect(id, (value) => {
     level.setTriggerId(value);
     return () => level.setTriggerId(undefined);
   });
-  const button = createMenuButton(menu, () => local.disabled ?? false);
+  const button = createMenuButton(menu, () => props.disabled ?? false);
   const [el, setEl] = createSignal<HTMLElement>();
 
   // Bound on the element, since Solid's delegated handlers never reach inside a closed shadow root.
-  effect(el, (node) => {
+  createEffect(el, (node) => {
     if (!node) return;
     const down = (event: PointerEvent) => {
-      callEventHandler(event as Bound<PointerEvent>, local.onPointerDown);
+      callEventHandler(event as Bound<PointerEvent>, props.onPointerDown);
       button.onPointerDown(event);
     };
     const key = (event: KeyboardEvent) => {
-      callEventHandler(event as Bound<KeyboardEvent>, local.onKeyDown);
+      callEventHandler(event as Bound<KeyboardEvent>, props.onKeyDown);
       button.onKeyDown(event);
     };
     node.addEventListener("pointerdown", down);
@@ -145,7 +137,7 @@ function DropdownMenuTrigger<T extends ValidComponent = "button">(
     return () => {
       node.removeEventListener("pointerdown", down);
       node.removeEventListener("keydown", key);
-      if (untrack(menu.trigger) === node) menu.setTrigger(undefined);
+      menu.releaseTrigger(node);
     };
   });
 
@@ -153,7 +145,7 @@ function DropdownMenuTrigger<T extends ValidComponent = "button">(
     <ButtonRoot
       {...merge({ "data-slot": "dropdown-menu-trigger" }, rest, {
         get disabled() {
-          return local.disabled;
+          return props.disabled;
         },
         get id() {
           return id();
@@ -161,14 +153,14 @@ function DropdownMenuTrigger<T extends ValidComponent = "button">(
         ref: (node: HTMLElement) => {
           setEl(node);
           menu.setTrigger(node);
-          if (typeof local.ref === "function") local.ref(node);
+          forwardRef(() => props.ref, node);
         },
         "aria-haspopup": "true",
         get "data-claim"() {
           return button.claim();
         },
         get "aria-expanded"() {
-          return menu.open();
+          return menu.open() ? "true" : "false";
         },
         get "aria-controls"() {
           return menu.open() ? level.contentId() : undefined;
@@ -180,7 +172,7 @@ function DropdownMenuTrigger<T extends ValidComponent = "button">(
           return menu.open() ? undefined : "";
         },
         onClick: (event: Bound<MouseEvent>) => {
-          callEventHandler(event, local.onClick);
+          callEventHandler(event, props.onClick);
           button.onClick();
         },
       })}
@@ -192,7 +184,7 @@ function DropdownMenuTrigger<T extends ValidComponent = "button">(
 function writeMorphStart(trigger: HTMLElement | undefined, el: HTMLElement) {
   if (!trigger) return;
   const box = trigger.getBoundingClientRect();
-  el.style.setProperty("--kb-popper-anchor-width", `${box.width}px`);
+  el.style.setProperty("--popover-anchor-width", `${box.width}px`);
   el.style.setProperty("--morph-h", `${box.height}px`);
   el.style.setProperty("--morph-radius", controlRadius(box.height));
 }
@@ -216,32 +208,6 @@ function DropdownMenuItem<T extends ValidComponent = "div">(props: MenuItemProps
   );
 }
 
-function DropdownMenuSubTrigger<T extends ValidComponent = "div">(
-  props: MenuSubTriggerProps<T>,
-): JSX.Element {
-  return (
-    <MenuSubTriggerPart
-      slotName="dropdown-menu-sub-trigger"
-      {...(props as MenuSubTriggerProps<ValidComponent>)}
-    />
-  );
-}
-
-const DropdownMenuSubContent: Component<MenuContentProps> = (props) => (
-  <MenuSubContentPart slotName="dropdown-menu-sub-content" {...props} />
-);
-
-function DropdownMenuCheckboxItem<T extends ValidComponent = "div">(
-  props: MenuCheckboxItemProps<T>,
-): JSX.Element {
-  return (
-    <MenuCheckboxItemPart
-      slotName="dropdown-menu-checkbox-item"
-      {...(props as MenuCheckboxItemProps<ValidComponent>)}
-    />
-  );
-}
-
 function DropdownMenuRadioItem<T extends ValidComponent = "div">(
   props: MenuRadioItemProps<T>,
 ): JSX.Element {
@@ -261,46 +227,24 @@ const DropdownMenuLabel: Component<MenuLabelProps> = (props) => (
   <MenuLabelPart slotName="dropdown-menu-label" {...props} />
 );
 
-const DropdownMenuShortcut: Component<ComponentProps<"span">> = (props) => {
-  const [local, others] = splitProps(props, ["class"]);
-  return (
-    <span
-      data-slot="dropdown-menu-shortcut"
-      class={cn("text-muted-foreground ml-auto text-xs tracking-widest", local.class)}
-      {...others}
-    />
-  );
-};
-
 const DropdownMenuGroup = MenuGroup;
-const DropdownMenuSub = MenuSub;
 const DropdownMenuRadioGroup = MenuRadioGroup;
 
 const DropdownMenu = Object.assign(DropdownMenuRoot, {
   Root: DropdownMenuRoot,
   Trigger: DropdownMenuTrigger,
-  Portal: MenuPortal,
   Content: DropdownMenuContent,
-  Arrow: MenuArrow,
   Item: DropdownMenuItem,
-  CheckboxItem: DropdownMenuCheckboxItem,
   RadioGroup: DropdownMenuRadioGroup,
   RadioItem: DropdownMenuRadioItem,
   Group: DropdownMenuGroup,
   GroupLabel: DropdownMenuLabel,
   Separator: DropdownMenuSeparator,
-  Sub: DropdownMenuSub,
-  SubTrigger: DropdownMenuSubTrigger,
-  SubContent: DropdownMenuSubContent,
   ItemIndicator: MenuItemIndicator,
-  Icon: MenuTextPart,
-  ItemLabel: MenuTextPart,
-  ItemDescription: MenuTextPart,
 });
 
 export {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -308,9 +252,5 @@ export {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 };

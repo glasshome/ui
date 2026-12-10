@@ -1,5 +1,5 @@
 import { cleanup, render, waitFor } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { press } from "../press.js";
 
@@ -11,7 +11,7 @@ import {
   type EntityViewLike,
 } from "../../src/solid/entity-data.js";
 import { EntitySelector } from "../../src/solid/entity-selector.js";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
+import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
 
 const AREAS: AreaViewLike[] = [
   { id: "kitchen", name: "Kitchen", icon: "mdi:silverware", entityIds: ["light.counter"] },
@@ -57,19 +57,19 @@ async function rowHighlight(open: () => void | Promise<void>, rowSelector: strin
 }
 
 const withData = (ui: () => JSX.Element) =>
-  render(() => <EntityDataContext.Provider value={adapter}>{ui()}</EntityDataContext.Provider>);
+  render(() => <EntityDataContext value={adapter}>{ui()}</EntityDataContext>);
 
 describe("picker highlight", () => {
   it("Select rows carry their own highlight", async () => {
     render(() => (
-      <Select
+      <SelectRoot
         options={["Apple", "Banana"]}
         open
         itemComponent={(p) => <SelectItem item={p.item}>{String(p.item.rawValue)}</SelectItem>}
       >
         <SelectTrigger>Pick</SelectTrigger>
         <SelectContent />
-      </Select>
+      </SelectRoot>
     ));
     const highlight = await rowHighlight(() => {}, '[data-slot="select-item"]');
     expect(highlight?.getAttribute("data-on")).toBe("highlighted");
@@ -85,7 +85,7 @@ describe("picker highlight", () => {
 
   it("EntitySelector rows carry their own highlight", async () => {
     const { container } = withData(() => (
-      <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} />
+      <EntitySelector domain="light" value={[]} onChange={() => {}} />
     ));
     const trigger = container.querySelector("button");
     if (!trigger) throw new Error("no trigger");

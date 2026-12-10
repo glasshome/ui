@@ -1,25 +1,19 @@
 import {
   type Accessor,
   type Component,
-  type ComponentProps,
   createContext,
   createSignal,
   Show,
-  splitProps,
-  useContext,
+  omit,
+  createEffect,
 } from "solid-js";
-import { effect } from "../lib/behavior/solid.js";
+import { useRequired } from "../lib/context.js";
+import { type ComponentProps } from "@solidjs/web";
 import { cn } from "../lib/utils.js";
 
 type LoadingStatus = "idle" | "loading" | "loaded" | "error";
 
-type AvatarProps = ComponentProps<"span"> & {
-  fallbackDelay?: number;
-  onLoadingStatusChange?: (status: LoadingStatus) => void;
-};
-
 interface AvatarContextValue {
-  fallbackDelay: Accessor<number | undefined>;
   status: Accessor<LoadingStatus>;
   report: (status: LoadingStatus) => void;
 }
@@ -27,40 +21,35 @@ interface AvatarContextValue {
 const AvatarContext = createContext<AvatarContextValue>();
 
 function useAvatar(): AvatarContextValue {
-  const ctx = useContext(AvatarContext);
-  if (!ctx) throw new Error("An avatar part renders inside an Avatar");
+  const ctx = useRequired(AvatarContext, "An avatar part", "Avatar");
   return ctx;
 }
 
-const Avatar: Component<AvatarProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "fallbackDelay", "onLoadingStatusChange"]);
+const Avatar: Component<ComponentProps<"span">> = (props) => {
+  const rest = omit(props, "class");
   const [status, setStatus] = createSignal<LoadingStatus>("idle");
   const ctx: AvatarContextValue = {
-    fallbackDelay: () => local.fallbackDelay,
     status,
-    report: (next) => {
-      setStatus(next);
-      local.onLoadingStatusChange?.(next);
-    },
+    report: setStatus,
   };
   return (
-    <AvatarContext.Provider value={ctx}>
+    <AvatarContext value={ctx}>
       <span
         data-slot="avatar"
-        class={cn("relative flex size-10 shrink-0 overflow-hidden rounded-full", local.class)}
+        class={cn("relative flex size-10 shrink-0 overflow-hidden rounded-full", props.class)}
         {...rest}
       />
-    </AvatarContext.Provider>
+    </AvatarContext>
   );
 };
 
 const AvatarImage: Component<ComponentProps<"img">> = (props) => {
   const ctx = useAvatar();
-  const [local, rest] = splitProps(props, ["class"]);
+  const rest = omit(props, "class");
   const [status, setStatus] = createSignal<LoadingStatus>("idle");
 
   // A detached probe, so the photo replaces the fallback only once it has decoded.
-  effect(
+  createEffect(
     () => props.src,
     (src) => {
       if (!src) return void setStatus("error");
@@ -68,8 +57,8 @@ const AvatarImage: Component<ComponentProps<"img">> = (props) => {
       const probe = document.createElement("img");
       const settle = (next: LoadingStatus) => () => live && setStatus(next);
       setStatus("loading");
-      if (props.crossOrigin !== undefined) probe.crossOrigin = props.crossOrigin;
-      if (props.referrerPolicy !== undefined) probe.referrerPolicy = props.referrerPolicy;
+      if (typeof props.crossorigin === "string") probe.crossOrigin = props.crossorigin;
+      if (typeof props.referrerpolicy === "string") probe.referrerPolicy = props.referrerpolicy;
       probe.onload = settle("loaded");
       probe.onerror = settle("error");
       probe.src = src;
@@ -78,33 +67,27 @@ const AvatarImage: Component<ComponentProps<"img">> = (props) => {
       };
     },
   );
-  effect(status, (next) => {
+  createEffect(status, (next) => {
     if (next !== "idle") ctx.report(next);
   });
 
   return (
     <Show when={status() === "loaded"}>
-      <img data-slot="avatar-image" class={cn("aspect-square size-full", local.class)} {...rest} />
+      <img data-slot="avatar-image" class={cn("aspect-square size-full", props.class)} {...rest} />
     </Show>
   );
 };
 
 const AvatarFallback: Component<ComponentProps<"span">> = (props) => {
   const ctx = useAvatar();
-  const [local, rest] = splitProps(props, ["class"]);
-  const [due, setDue] = createSignal(ctx.fallbackDelay() === undefined);
-  effect(ctx.fallbackDelay, (delay) => {
-    if (delay === undefined) return;
-    const timer = setTimeout(() => setDue(true), delay);
-    return () => clearTimeout(timer);
-  });
+  const rest = omit(props, "class");
   return (
-    <Show when={due() && ctx.status() !== "loaded"}>
+    <Show when={ctx.status() !== "loaded"}>
       <span
         data-slot="avatar-fallback"
         class={cn(
           "glass flex size-full items-center justify-center rounded-full font-semibold [--glass-tone:var(--primary)]",
-          local.class,
+          props.class,
         )}
         {...rest}
       />

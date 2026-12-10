@@ -1,3 +1,4 @@
+import { buttonVariants } from "../../src";
 import { createSignal, For, Show } from "solid-js";
 import {
   AlertDialog,
@@ -6,49 +7,24 @@ import {
   AlertDialogContent,
   AlertDialogFooter,
   AlertDialogHead,
-  AlertDialogTrigger,
   Avatar,
   AvatarFallback,
-  BottomSheet,
-  BottomSheetBody,
-  BottomSheetClose,
-  BottomSheetContent,
-  BottomSheetDescription,
-  BottomSheetHandle,
-  BottomSheetOverlay,
-  BottomSheetPortal,
-  BottomSheetTitle,
-  BottomSheetTrigger,
   Button,
-  buttonVariants,
   Collapsible,
   ConfirmDialog,
   CollapsibleContent,
   CollapsibleTrigger,
   ContextMenu,
-  ContextMenuCheckboxItem,
   ContextMenuContent,
-  ContextMenuGroup,
   ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
   ContextMenuTrigger,
   Dialog,
   DialogBody,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHead,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
   DockedPanel,
   DockedPanelBody,
   DockedPanelFooter,
@@ -61,10 +37,8 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
   Popover,
-  PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
   ResponsiveDialog,
@@ -73,16 +47,6 @@ import {
   ResponsiveDialogContent,
   ResponsiveDialogFooter,
   ResponsiveDialogHead,
-  ResponsiveDialogTrigger,
-  Sheet,
-  SheetBody,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
   Spotlight,
   Switch,
   Tabs,
@@ -90,6 +54,18 @@ import {
   TabsList,
   TabsTrigger,
 } from "../../src/solid";
+import {
+  BottomSheet,
+  BottomSheetBody,
+  BottomSheetClose,
+  BottomSheetContent,
+  BottomSheetDescription,
+  BottomSheetHandle,
+  BottomSheetOverlay,
+  BottomSheetPortal,
+  BottomSheetTitle,
+  BottomSheetTrigger,
+} from "../../src/solid/bottom-sheet/index.js";
 import { Icon } from "../../src/solid/icon.js";
 import { CatalogGroup, Specimen } from "../CatalogKit";
 
@@ -131,13 +107,13 @@ function HeaderAction() {
 
 export function OverlaysCatalog() {
   const [dialogOpen, setDialogOpen] = usePersistentOpen("dialog");
-  const [sheetOpen, setSheetOpen] = usePersistentOpen("sheet");
   const [docked, setDocked] = createSignal(false);
   const [dockedCollapsed, setDockedCollapsed] = createSignal(false);
   const [tabsOpen, setTabsOpen] = usePersistentOpen("dialog-header-tabs");
+  const [alertOpen, setAlertOpen] = createSignal(false);
+  const [responsiveOpen, setResponsiveOpen] = createSignal(false);
   const [tab, setTab] = createSignal("controls");
   const [confirmOpen, setConfirmOpen] = createSignal(false);
-  const [anchorOpen, setAnchorOpen] = createSignal(false);
   const [spotlightOpen, setSpotlightOpen] = createSignal(false);
   const [spotlightScrim, setSpotlightScrim] = createSignal(true);
   const [spotlightTarget, setSpotlightTarget] = createSignal<HTMLButtonElement>();
@@ -145,9 +121,9 @@ export function OverlaysCatalog() {
     <CatalogGroup id="cat-overlays" title="Overlays">
       <Specimen name="Dialog" try="Open dialog">
         <Dialog open={dialogOpen()} onOpenChange={setDialogOpen}>
-          <DialogTrigger as={Button} variant="outline">
+          <Button variant="outline" onClick={() => setDialogOpen(true)}>
             Open dialog
-          </DialogTrigger>
+          </Button>
           <DialogContent>
             <DialogHead
               avatar={
@@ -171,10 +147,10 @@ export function OverlaysCatalog() {
       </Specimen>
 
       <Specimen name="AlertDialog" try="Delete widget">
-        <AlertDialog>
-          <AlertDialogTrigger as={Button} variant="destructive">
+        <AlertDialog open={alertOpen()} onOpenChange={setAlertOpen}>
+          <Button variant="destructive" onClick={() => setAlertOpen(true)}>
             Delete widget
-          </AlertDialogTrigger>
+          </Button>
           <AlertDialogContent>
             <AlertDialogHead
               icon="lucide:trash-2"
@@ -196,7 +172,7 @@ export function OverlaysCatalog() {
         </Button>
         <DockedPanel
           open={docked()}
-          ariaLabel="Theme studio"
+          aria-label="Theme studio"
           collapsed={dockedCollapsed()}
           onCollapsedChange={setDockedCollapsed}
         >
@@ -213,27 +189,6 @@ export function OverlaysCatalog() {
             <Button class="flex-1">Save</Button>
           </DockedPanelFooter>
         </DockedPanel>
-      </Specimen>
-
-      <Specimen name="Sheet" try="Open sheet">
-        <Sheet open={sheetOpen()} onOpenChange={setSheetOpen}>
-          <SheetTrigger as={Button} variant="outline">
-            Open sheet
-          </SheetTrigger>
-          <SheetContent side="right">
-            <SheetHeader action={<HeaderAction />}>
-              <SheetTitle>Widget settings</SheetTitle>
-              <SheetDescription>Edit-in-place panel that slides from the edge.</SheetDescription>
-            </SheetHeader>
-            <SheetBody>
-              <DemoRows />
-            </SheetBody>
-            <SheetFooter>
-              <SheetClose>Cancel</SheetClose>
-              <Button>Save</Button>
-            </SheetFooter>
-          </SheetContent>
-        </Sheet>
       </Specimen>
 
       {/* The raw surface: handle plus one scrolling Body, the shape the mobile
@@ -286,7 +241,6 @@ export function OverlaysCatalog() {
               <DropdownMenuLabel>Widget</DropdownMenuLabel>
               <DropdownMenuItem>
                 <Icon icon="lucide:pencil" width={16} height={16} /> Edit
-                <DropdownMenuShortcut>⌘E</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <Icon icon="lucide:copy" width={16} height={16} /> Duplicate
@@ -306,44 +260,16 @@ export function OverlaysCatalog() {
             Right-click me
           </ContextMenuTrigger>
           <ContextMenuContent>
-            <ContextMenuGroup>
-              <ContextMenuLabel>Widget</ContextMenuLabel>
-              <ContextMenuItem>
-                <Icon icon="lucide:pencil" width={16} height={16} /> Edit
-                <ContextMenuShortcut>⌘E</ContextMenuShortcut>
-              </ContextMenuItem>
-              <ContextMenuItem>
-                <Icon icon="lucide:copy" width={16} height={16} /> Duplicate
-              </ContextMenuItem>
-              <ContextMenuSeparator />
-              <ContextMenuItem variant="destructive">
-                <Icon icon="lucide:trash-2" width={16} height={16} /> Delete
-              </ContextMenuItem>
-            </ContextMenuGroup>
-          </ContextMenuContent>
-        </ContextMenu>
-      </Specimen>
-
-      <Specimen name="ContextMenuSub" try="Right-click for view options">
-        <ContextMenu>
-          <ContextMenuTrigger class="border-border/60 bg-muted/20 text-muted-foreground flex h-16 w-full items-center justify-center rounded-md border border-dashed text-xs">
-            Right-click for view options
-          </ContextMenuTrigger>
-          <ContextMenuContent>
-            <ContextMenuCheckboxItem defaultChecked>Show hidden widgets</ContextMenuCheckboxItem>
+            <ContextMenuItem>
+              <Icon icon="lucide:pencil" width={16} height={16} /> Edit
+            </ContextMenuItem>
+            <ContextMenuItem>
+              <Icon icon="lucide:copy" width={16} height={16} /> Duplicate
+            </ContextMenuItem>
             <ContextMenuSeparator />
-            <ContextMenuRadioGroup defaultValue="grid">
-              <ContextMenuRadioItem value="grid">Grid</ContextMenuRadioItem>
-              <ContextMenuRadioItem value="list">List</ContextMenuRadioItem>
-            </ContextMenuRadioGroup>
-            <ContextMenuSeparator />
-            <ContextMenuSub>
-              <ContextMenuSubTrigger>Sort by</ContextMenuSubTrigger>
-              <ContextMenuSubContent>
-                <ContextMenuItem>Name</ContextMenuItem>
-                <ContextMenuItem>Last changed</ContextMenuItem>
-              </ContextMenuSubContent>
-            </ContextMenuSub>
+            <ContextMenuItem tone="var(--destructive)">
+              <Icon icon="lucide:trash-2" width={16} height={16} /> Delete
+            </ContextMenuItem>
           </ContextMenuContent>
         </ContextMenu>
       </Specimen>
@@ -364,24 +290,6 @@ export function OverlaysCatalog() {
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
-      </Specimen>
-
-      <Specimen name="PopoverAnchor" try="Choose a scene">
-        <Popover surface="field" open={anchorOpen()} onOpenChange={setAnchorOpen}>
-          <PopoverAnchor as="div" class="w-full max-w-xs">
-            <Button
-              variant="outline"
-              class="w-full justify-between"
-              onClick={() => setAnchorOpen(!anchorOpen())}
-            >
-              Choose a scene
-              <Icon icon="lucide:chevron-down" width={16} height={16} />
-            </Button>
-          </PopoverAnchor>
-          <PopoverContent>
-            <p class="text-muted-foreground p-3 text-sm">Evening, Movie night, Away</p>
-          </PopoverContent>
-        </Popover>
       </Specimen>
 
       <Specimen name="Spotlight" try="Point at me">
@@ -431,15 +339,18 @@ export function OverlaysCatalog() {
         </Collapsible>
       </Specimen>
 
-      <Specimen name="DialogHeader" try="Open tabbed dialog">
+      <Specimen name="DialogHead" try="Open tabbed dialog">
         <Dialog open={tabsOpen()} onOpenChange={setTabsOpen}>
-          <DialogTrigger as={Button} variant="outline">
+          <Button variant="outline" onClick={() => setTabsOpen(true)}>
             Open tabbed dialog
-          </DialogTrigger>
+          </Button>
           <DialogContent size="xl">
             <Tabs value={tab()} onChange={setTab} layout="split">
-              <DialogHeader
+              <DialogHead
+                icon="lucide:lamp"
                 wrap
+                title="Living room lamp"
+                line="The tab row rides the header action slot."
                 action={
                   <TabsList class="w-auto">
                     <TabsTrigger value="controls">
@@ -456,10 +367,7 @@ export function OverlaysCatalog() {
                     </TabsTrigger>
                   </TabsList>
                 }
-              >
-                <DialogTitle>Living room lamp</DialogTitle>
-                <DialogDescription>The tab row rides the header action slot.</DialogDescription>
-              </DialogHeader>
+              />
               <DialogBody>
                 <TabsContent value="controls">
                   <DemoRows count={12} />
@@ -496,10 +404,10 @@ export function OverlaysCatalog() {
       </Specimen>
 
       <Specimen name="ResponsiveDialog" try="Open responsive">
-        <ResponsiveDialog>
-          <ResponsiveDialogTrigger class={buttonVariants({ variant: "outline" })}>
+        <ResponsiveDialog open={responsiveOpen()} onOpenChange={setResponsiveOpen}>
+          <Button variant="outline" onClick={() => setResponsiveOpen(true)}>
             Open responsive
-          </ResponsiveDialogTrigger>
+          </Button>
           <ResponsiveDialogContent>
             <ResponsiveDialogHead
               icon="lucide:smartphone"

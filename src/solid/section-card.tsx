@@ -1,4 +1,5 @@
-import { type ComponentProps, children, type JSX, Show, splitProps } from "solid-js";
+import { children, Repeat, Show, omit } from "solid-js";
+import { type ComponentProps, type JSX } from "@solidjs/web";
 import {
   CARD_BLUR,
   CARD_SURFACE_BASE,
@@ -15,20 +16,6 @@ import { cn } from "../lib/utils.js";
 import { CountPill } from "./count-pill.js";
 import { Icon } from "./icon.js";
 
-/* Performant-blur injection (dash): when active() the card gates CARD_BLUR off
- * and paints the engine's precomputed slice via style() instead. */
-export type GlassSurface = {
-  ref?: (el: HTMLElement) => void;
-  style?: () => JSX.CSSProperties;
-  active?: () => boolean;
-};
-
-export const NOOP_GLASS: Required<GlassSurface> = {
-  ref: () => {},
-  style: () => ({}),
-  active: () => false,
-};
-
 type SectionCardProps = {
   icon?: string;
   title?: JSX.Element;
@@ -39,14 +26,11 @@ type SectionCardProps = {
   headerClass?: string;
   subtitleClass?: string;
   class?: string;
-  glass?: GlassSurface;
   children?: JSX.Element;
 };
 
 // The section owns every gap; the header, toolbar and rows inside it add none.
 export function SectionCard(props: SectionCardProps) {
-  const glass = () => props.glass ?? NOOP_GLASS;
-  const active = () => glass().active?.() ?? false;
   const title = children(() => props.title);
   const subtitle = children(() => props.subtitle);
   const action = children(() => props.action);
@@ -60,16 +44,14 @@ export function SectionCard(props: SectionCardProps) {
   return (
     <section
       data-slot="section-card"
-      ref={glass().ref}
       class={cn(
         CARD_SURFACE_BASE,
+        CARD_BLUR,
         SECTION_OUTER_RADIUS,
         SECTION_PADDING,
         "transition-glass relative flex flex-col gap-3 overflow-hidden [contain:layout_style_paint] md:gap-4",
         props.class,
       )}
-      classList={{ [CARD_BLUR]: !active() }}
-      style={glass().style?.() ?? {}}
     >
       <Show when={hasHeader()}>
         <header
@@ -121,7 +103,7 @@ export function SectionCard(props: SectionCardProps) {
 }
 
 export function SectionRow(props: ComponentProps<"div"> & { interactive?: boolean }) {
-  const [local, rest] = splitProps(props, ["class", "interactive"]);
+  const rest = omit(props, "class", "interactive");
   return (
     <div
       data-slot="section-row"
@@ -129,8 +111,8 @@ export function SectionRow(props: ComponentProps<"div"> & { interactive?: boolea
         SECTION_ROW_SURFACE,
         SECTION_INNER_RADIUS,
         SECTION_PADDING,
-        local.interactive && SECTION_ROW_INTERACTIVE,
-        local.class,
+        props.interactive && SECTION_ROW_INTERACTIVE,
+        props.class,
       )}
       {...rest}
     />
@@ -262,25 +244,15 @@ const ICON_DIMENSIONS: Record<SectionIconSize, string> = {
   lg: "size-12 sm:size-14 [&>[data-slot=icon]]:text-[24px] sm:[&>[data-slot=icon]]:text-[28px]",
 };
 
-/** @deprecated Pass a CSS color to `tone`; removed in 2.0.0. */
-const LEGACY_TONES: Record<string, string | undefined> = {
-  neutral: undefined,
-  primary: "var(--primary)",
-};
-
 export function SectionIcon(props: {
   icon?: string;
   children?: JSX.Element;
   size?: SectionIconSize;
-  /** Any CSS color. `"neutral"` and `"primary"` are the deprecated old enum. */
+  /** Any CSS color. */
   tone?: string;
   class?: string;
 }) {
-  const tone = () => {
-    const t = props.tone;
-    if (t == null) return undefined;
-    return t in LEGACY_TONES ? LEGACY_TONES[t] : t;
-  };
+  const tone = () => props.tone ?? undefined;
   const glyph = children(() => props.children);
   return (
     <span
@@ -314,7 +286,7 @@ export function SectionTitle(props: { children: JSX.Element; class?: string }) {
   );
 }
 
-function SectionHeading(props: { children: JSX.Element; class?: string }) {
+export function SectionHeading(props: { children: JSX.Element; class?: string }) {
   return (
     <h3
       data-slot="section-subtitle"
@@ -323,11 +295,6 @@ function SectionHeading(props: { children: JSX.Element; class?: string }) {
       {props.children}
     </h3>
   );
-}
-
-/** @deprecated `SectionGroup`, or `FieldLegend` for a titled group of form rows; removed in 2.0.0. */
-export function SectionSubtitle(props: { children: JSX.Element; class?: string }) {
-  return <SectionHeading class={props.class}>{props.children}</SectionHeading>;
 }
 
 /** One labelled group inside a `SectionCard`: icon, label, optional count and
@@ -362,11 +329,6 @@ export function SectionGroup(props: {
   );
 }
 
-/** @deprecated `SectionMeta`, or `FieldLegend` for a titled group of rows; removed in 2.0.0. */
-export function SectionLabel(props: { children: JSX.Element; class?: string }) {
-  return <SectionMeta class={cn("font-medium", props.class)}>{props.children}</SectionMeta>;
-}
-
 export function SectionMeta(props: { children: JSX.Element; class?: string }) {
   return (
     <p data-slot="section-meta" class={cn("text-muted-foreground text-xs", props.class)}>
@@ -375,7 +337,7 @@ export function SectionMeta(props: { children: JSX.Element; class?: string }) {
   );
 }
 
-export function SectionRowSkeleton(props: { class?: string }) {
+function SectionRowSkeleton(props: { class?: string }) {
   return (
     <div
       data-slot="section-row-skeleton"
@@ -391,12 +353,9 @@ export function SectionRowSkeleton(props: { class?: string }) {
 }
 
 export function SectionRowSkeletons(props: { count?: number }) {
-  const n = props.count ?? 3;
   return (
     <div data-slot="section-row-skeletons" class="flex flex-col gap-2" aria-busy="true">
-      {Array.from({ length: n }, () => (
-        <SectionRowSkeleton />
-      ))}
+      <Repeat count={props.count ?? 3}>{() => <SectionRowSkeleton />}</Repeat>
     </div>
   );
 }

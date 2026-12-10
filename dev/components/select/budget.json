@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 7,
-        "reason": "kobalte baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1180,
+        "reason": "polls 2026-12-08: measured 1164 (highest of five runs, steps settled on the engine going quiet) +16; was 1281"
       }
     }
   },
@@ -56,9 +56,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 28,
-        "reason": "kobalte baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1601,
+        "reason": "polls 2026-12-08: measured 1585 (highest of five runs, steps settled on the engine going quiet) +16; was 1737"
       }
     }
   },
@@ -109,9 +109,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 38,
-        "reason": "kobalte baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1812,
+        "reason": "polls 2026-12-08: measured 1796 (highest of five runs, steps settled on the engine going quiet) +16; was 1946"
       }
     }
   },
@@ -176,9 +176,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 240,
-        "reason": "kobalte baseline 2026-11-15, raised 2026-11-16 by 2 when the modal Head and ConfirmDialog made every guest load more of ui, and by 1 when the realm honoured an IntersectionObserver's root, so floating-ui sees the trigger move when End scrolls the page and Enter resizes it: measured 213; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 4909,
+        "reason": "polls 2026-12-08: measured 4893 (highest of five runs, steps settled on the engine going quiet) +16; was 5230"
       }
     }
   },
@@ -229,9 +229,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 30,
-        "reason": "kobalte baseline 2026-11-15, raised 2026-11-16 by 2 when the modal Head and ConfirmDialog made every guest load more of ui: measured 28; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1690,
+        "reason": "polls 2026-12-08: measured 1674 (highest of five runs, steps settled on the engine going quiet) +16; was 1809"
       }
     }
   },
@@ -268,9 +268,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 32,
-        "reason": "kobalte baseline 2026-11-15, raised 2026-11-16 by 2 when the modal Head and ConfirmDialog made every guest load more of ui: measured 28; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1931,
+        "reason": "polls 2026-12-08: measured 1915 (highest of five runs, steps settled on the engine going quiet) +16; was 2084"
       }
     }
   },
@@ -321,9 +321,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 17,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 2030,
+        "reason": "polls 2026-12-08: measured 2014 (highest of five runs, steps settled on the engine going quiet) +16; was 2178"
       }
     }
   },

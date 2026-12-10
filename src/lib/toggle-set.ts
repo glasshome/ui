@@ -1,7 +1,13 @@
-import { type Accessor, createSignal, createUniqueId, onCleanup } from "solid-js";
+import {
+  type Accessor,
+  createSignal,
+  createUniqueId,
+  onCleanup,
+  createEffect,
+  flush,
+} from "solid-js";
 import { type Collection, createCollection } from "./behavior/collection.js";
 import { focusWithoutTracking, trackFocus } from "./behavior/focus-scope.js";
-import { effect } from "./behavior/solid.js";
 
 type Orientation = "horizontal" | "vertical";
 
@@ -64,11 +70,13 @@ export function createToggleItem(
 ) {
   const id = `${set.id()}-item-${createUniqueId()}`;
   const [el, setEl] = createSignal<HTMLElement>();
-  effect(item.disabled, () => set.collection.refresh());
+  createEffect(item.disabled, () => {
+    set.collection.refresh();
+  });
   onCleanup(() => set.collection.refresh());
   const pressed = () => set.isPressed(item.value());
 
-  effect(el, (node) => {
+  createEffect(el, (node) => {
     if (!node) return;
     set.joined(1);
     let mousePressed = false;
@@ -76,6 +84,8 @@ export function createToggleItem(
     const choose = () => {
       if (item.disabled() || item.locked?.()) return;
       set.toggle(item.value());
+      // Pressed state lands before the tab stop moves: a focused item's tabindex write forces a style recalc.
+      flush();
       set.collection.highlight(item.value(), "pointer");
     };
     // A mouse toggles on press, so focus lands on an item already toggled and is announced so.
@@ -114,7 +124,7 @@ export function createToggleItem(
         return item.disabled();
       },
       get "aria-pressed"() {
-        return pressed();
+        return pressed() ? "true" : "false";
       },
       get "data-pressed"() {
         return pressed() ? "" : undefined;

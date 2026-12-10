@@ -14,7 +14,7 @@ const EXIT_MS = 120;
 const Done = () => {
   const ctx = useDialogContext();
   return (
-    <button type="button" on:click={() => ctx.close()}>
+    <button type="button" onClick={() => ctx.close()}>
       Done
     </button>
   );
@@ -47,7 +47,7 @@ const KeptModal = () => {
   const [reading, setReading] = createSignal("Humidity 40%");
   return (
     <>
-      <button type="button" on:click={() => setReading("Humidity 55%")}>
+      <button type="button" onClick={() => setReading("Humidity 55%")}>
         Change reading
       </button>
       <ModalRoot modal keep>
@@ -74,7 +74,8 @@ const KeptModal = () => {
   );
 };
 
-const OUTSIDE = { x: 8, y: 8 };
+// Beside the panel on the page and in the realm lane, which moves a press by its widget host's offset.
+const OUTSIDE = { x: 400, y: 8 };
 const OPEN = { press: { role: "button", name: "Open modal" } };
 
 export default defineScenarios({

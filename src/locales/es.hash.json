@@ -35,21 +35,9 @@
     "source": "65d44c14ad1680f4",
     "value": "6ac644bf24e26034"
   },
-  "ui.breadcrumb.more": {
-    "source": "2b0fc7a9b3a2d413",
-    "value": "dd7ab474d5a405f1"
-  },
   "ui.carousel.go-to-slide": {
     "source": "675c2b4165b5aaea",
     "value": "db64ef3d29c26140"
-  },
-  "ui.carousel.next": {
-    "source": "6c786a1e5d1d098d",
-    "value": "8d9733e43351f16e"
-  },
-  "ui.carousel.previous": {
-    "source": "d42c04af7e5cf2f2",
-    "value": "f677ef496385384a"
   },
   "ui.carousel.role": {
     "source": "cc48ab522b3216e2",
@@ -78,162 +66,6 @@
   "ui.color-disc.value": {
     "source": "f5022559977a96c8",
     "value": "a1b2936aa70d1b97"
-  },
-  "ui.color-wheel.label": {
-    "source": "a25e0753527db6f5",
-    "value": "2ca0602adc4f407f"
-  },
-  "ui.color.alpha": {
-    "source": "85481715d482ab97",
-    "value": "53b594867db378f4"
-  },
-  "ui.color.black": {
-    "source": "34cda49ca0b04d29",
-    "value": "f59e28f8bb6499dd"
-  },
-  "ui.color.blue": {
-    "source": "4b74afb2c85c71aa",
-    "value": "b0bf526b23af1961"
-  },
-  "ui.color.blue-purple": {
-    "source": "7e8cb2b95836bba2",
-    "value": "150753db4ac0b4cf"
-  },
-  "ui.color.brightness": {
-    "source": "5261e189576d0175",
-    "value": "97eba63984eab3ff"
-  },
-  "ui.color.brown": {
-    "source": "c5c5f9b5f78ce1f3",
-    "value": "fb679dbb5c2356ce"
-  },
-  "ui.color.brown-yellow": {
-    "source": "3b98703c48fa5de2",
-    "value": "39578b2dd44f04f5"
-  },
-  "ui.color.cyan": {
-    "source": "4ec46a54ff988742",
-    "value": "fb62298dba5f7c33"
-  },
-  "ui.color.cyan-blue": {
-    "source": "b43740345694c6f2",
-    "value": "d02714c57614f0fa"
-  },
-  "ui.color.dark": {
-    "source": "eafe90d9167864dc",
-    "value": "056d81558cc32d69"
-  },
-  "ui.color.gray": {
-    "source": "b2d48acc01204c2d",
-    "value": "d1637253d0d2012a"
-  },
-  "ui.color.grayish": {
-    "source": "f9a075b024f8580a",
-    "value": "5c8eacd64d8807fc"
-  },
-  "ui.color.green": {
-    "source": "4ad151b6b3fe959d",
-    "value": "40598e1cb1d239fd"
-  },
-  "ui.color.green-cyan": {
-    "source": "1ef98cfff751d3e0",
-    "value": "66e43c34d2f844cb"
-  },
-  "ui.color.hue": {
-    "source": "a25e0753527db6f5",
-    "value": "2ca0602adc4f407f"
-  },
-  "ui.color.light": {
-    "source": "2d4a46343ed1697b",
-    "value": "bdae5d555cce9e9b"
-  },
-  "ui.color.lightness": {
-    "source": "0d3ca2e1440ba954",
-    "value": "89ead2f28eefa010"
-  },
-  "ui.color.magenta": {
-    "source": "77973c630ff8c830",
-    "value": "c7941b6920e2ed43"
-  },
-  "ui.color.magenta-pink": {
-    "source": "0365b66134569ab8",
-    "value": "d72d46caa0241277"
-  },
-  "ui.color.name": {
-    "source": "d66ab2226d078add",
-    "value": "f106b7f97ed955bd"
-  },
-  "ui.color.orange": {
-    "source": "a49e91bc36afea43",
-    "value": "9be302ff7ed8dcad"
-  },
-  "ui.color.orange-yellow": {
-    "source": "f8e7f221450b0622",
-    "value": "5826c551bc655552"
-  },
-  "ui.color.pale": {
-    "source": "9de0031d9d9cd8e6",
-    "value": "7e9c733da6b1b452"
-  },
-  "ui.color.pink": {
-    "source": "25eb525beba0829a",
-    "value": "6a61eb7383e868f2"
-  },
-  "ui.color.pink-red": {
-    "source": "9bf7a77f0c6cdd3f",
-    "value": "330c572b9d8202d2"
-  },
-  "ui.color.purple": {
-    "source": "8bb92cc07442bac7",
-    "value": "113a75f9a6ae0b18"
-  },
-  "ui.color.purple-magenta": {
-    "source": "0ea2137b22ea556c",
-    "value": "0f0ece3485a38a29"
-  },
-  "ui.color.red": {
-    "source": "8d935c315f8393bf",
-    "value": "7069e90c206b0e2d"
-  },
-  "ui.color.red-orange": {
-    "source": "9f5247ec8df44dd1",
-    "value": "7d7012a6ce71493f"
-  },
-  "ui.color.saturation": {
-    "source": "c9f60ee65eaa3066",
-    "value": "031e83ce72904e5c"
-  },
-  "ui.color.transparent-name": {
-    "source": "a0b0b01159acd8c1",
-    "value": "1c2b30966689277a"
-  },
-  "ui.color.value-named": {
-    "source": "46f24978a00dca33",
-    "value": "a228a352a465e66e"
-  },
-  "ui.color.very-dark": {
-    "source": "378d32e4a3feb829",
-    "value": "e48fd03131f86a77"
-  },
-  "ui.color.very-light": {
-    "source": "5e794eb5ad2ef0dc",
-    "value": "8fb6c59da5bf97cb"
-  },
-  "ui.color.vibrant": {
-    "source": "c7e79c5b630f1e3e",
-    "value": "69337578b2468a88"
-  },
-  "ui.color.white": {
-    "source": "1218d8469e4e5211",
-    "value": "d599668f93b812a8"
-  },
-  "ui.color.yellow": {
-    "source": "c173574336b8a261",
-    "value": "e07198ba050a3249"
-  },
-  "ui.color.yellow-green": {
-    "source": "7c9667a6fd8aa317",
-    "value": "57ba3ea2ed29f4c0"
   },
   "ui.copy-button.copied": {
     "source": "c6a34f3f02631845",
@@ -382,10 +214,6 @@
   "ui.face-toggle.always-sees": {
     "source": "83c9b39a062cd051",
     "value": "f3a24d17077c1658"
-  },
-  "ui.hero-action.recommended": {
-    "source": "f7f0e59ed8176a84",
-    "value": "5fa7218b756e8f6d"
   },
   "ui.icon-picker.all": {
     "source": "fb7730c5ee1c42fd",
@@ -563,10 +391,6 @@
     "source": "29c851c1bcd0ac93",
     "value": "9c342e0a4302f1f2"
   },
-  "ui.pagination.more": {
-    "source": "4270452464ec3974",
-    "value": "b282e4a1fbd12834"
-  },
   "ui.pagination.next": {
     "source": "e5ad2c650944f976",
     "value": "49683b71c6acf522"
@@ -595,33 +419,17 @@
     "source": "50ba3e4f1de31ed8",
     "value": "f41b474299b5f672"
   },
-  "ui.row-actions.delete": {
-    "source": "9b3d949c5147d3c3",
-    "value": "c9894cf002f90bd0"
-  },
-  "ui.row-actions.delete-named": {
-    "source": "44f115e1430b8870",
-    "value": "70702571ffa6a37a"
-  },
-  "ui.row-actions.edit": {
-    "source": "aadce3374a597204",
-    "value": "2eba946b2e1ee4b6"
-  },
-  "ui.row-actions.edit-named": {
-    "source": "f15c1692569e1b39",
-    "value": "8c7a59f0b604289c"
-  },
   "ui.schema-form.add-item": {
     "source": "d6ba95769c1fc624",
     "value": "5be5b5be2aaf19bd"
   },
   "ui.schema-form.disabled": {
-    "source": "e5efa7afd661dbce",
-    "value": "e252efe6974743f6"
+    "source": "597ea32f8215307d",
+    "value": "2d9936793ba3ca2d"
   },
   "ui.schema-form.enabled": {
-    "source": "6c83651736009cc0",
-    "value": "0a0ca661486c7ebc"
+    "source": "875016a04e20fb98",
+    "value": "fe934b8ea03cf54e"
   },
   "ui.schema-form.errors": {
     "source": "314c57ece0779b9f",
@@ -650,14 +458,6 @@
   "ui.schema-form.unknown": {
     "source": "cce92c49aef3c39e",
     "value": "b01668031503f441"
-  },
-  "ui.scope-indicator.org": {
-    "source": "c90f91de76574bb8",
-    "value": "e87cb45c05ad389d"
-  },
-  "ui.scope-indicator.personal": {
-    "source": "ecdef4472026a68e",
-    "value": "4a0a339b0c6d0553"
   },
   "ui.settings-row.add": {
     "source": "eada026f1b4f7106",
@@ -691,9 +491,9 @@
     "source": "008a86d73dec3b7b",
     "value": "86aa1ed6c240d002"
   },
-  "ui.toast.loading": {
-    "source": "8a9d1a0ba788809c",
-    "value": "8a8aad457bb91bbd"
+  "ui.toast.close": {
+    "source": "dc42c79ba64492fd",
+    "value": "5170568e6dcfa870"
   },
   "ui.widget-identity.unlisted": {
     "source": "0a8ae06601f2447e",

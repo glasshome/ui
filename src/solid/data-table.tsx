@@ -1,17 +1,14 @@
 import {
   type Accessor,
   children,
-  createEffect,
   createMemo,
   createSignal,
-  For,
-  type JSX,
-  on,
-  onCleanup,
-  onMount,
+  onSettled,
+  Repeat,
   Show,
-  splitProps,
+  omit,
 } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { SECTION_PADDING } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
@@ -19,9 +16,9 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia } from "
 import { Icon } from "./icon.js";
 import { Input } from "./input.js";
 import { useUiText } from "./locale.js";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select.js";
+import { SelectContent, SelectItem, SelectRoot, SelectTrigger, SelectValue } from "./select.js";
 import { Skeleton } from "./skeleton.js";
-import { TABLE_HEAD_CELL_CLASS, TABLE_HEAD_LABEL_CLASS } from "./table.js";
+import { TABLE_HEAD_LABEL_CLASS } from "./table.js";
 
 /**
  * Generic data-table vocabulary: head strip, row height/padding, border
@@ -34,7 +31,7 @@ import { TABLE_HEAD_CELL_CLASS, TABLE_HEAD_LABEL_CLASS } from "./table.js";
  * card's p-3) and re-add the inset via the cell padding tokens.
  */
 
-export { TABLE_HEAD_CELL_CLASS, TABLE_HEAD_LABEL_CLASS };
+export { TABLE_HEAD_LABEL_CLASS };
 
 // Literal counterpart of SECTION_PADDING's spacing number, kept for
 // Tailwind's static scanner (same split as lib/layers.ts's Z/Z_CLASS). Keying
@@ -43,7 +40,6 @@ export { TABLE_HEAD_CELL_CLASS, TABLE_HEAD_LABEL_CLASS };
 const BLEED_BY_SECTION_PADDING: Record<typeof SECTION_PADDING, string> = { "p-3": "-mx-3" };
 export const TABLE_BLEED = `${BLEED_BY_SECTION_PADDING[SECTION_PADDING]} border-border/50 border-t`;
 
-export const TABLE_CELL_X = "px-4";
 export const TABLE_ROW_CLASS =
   "flex items-center gap-4 border-border/50 border-b px-4 py-2.5 transition-colors last:border-b-0 hover:bg-foreground/[0.03]";
 export const TABLE_HEAD_CLASS = "flex items-center gap-4 border-border/50 border-b px-4 py-2";
@@ -62,14 +58,14 @@ export function TableFilterSelect(props: {
   value: string;
   onChange: (value: string) => void;
   label: (value: string) => JSX.Element;
-  ariaLabel: string;
+  "aria-label": string;
   /** Leading icon, `prefix:name`; defaults to the filter funnel. */
   icon?: string;
   class?: string;
 }) {
   const icon = createMemo(() => props.icon ?? "lucide:funnel");
   return (
-    <Select<string>
+    <SelectRoot<string>
       options={[...props.options]}
       value={props.value}
       onChange={(next) => {
@@ -81,7 +77,7 @@ export function TableFilterSelect(props: {
     >
       <SelectTrigger
         class={cn("h-9 w-auto gap-1.5 text-xs", props.class)}
-        aria-label={props.ariaLabel}
+        aria-label={props["aria-label"]}
       >
         <Icon
           icon={icon()}
@@ -92,7 +88,7 @@ export function TableFilterSelect(props: {
         <SelectValue<string>>{(state) => props.label(state.selectedOption())}</SelectValue>
       </SelectTrigger>
       <SelectContent />
-    </Select>
+    </SelectRoot>
   );
 }
 
@@ -325,7 +321,7 @@ export function TableLoadMore(props: {
 }) {
   const text = useUiText();
   let sentinel: HTMLDivElement | undefined;
-  onMount(() => {
+  onSettled(() => {
     const target = sentinel;
     if (!target || typeof IntersectionObserver === "undefined") return;
     let frame = 0;
@@ -345,11 +341,11 @@ export function TableLoadMore(props: {
       unwatch ??= watchNearEnd(target, onNear);
     };
     window.addEventListener("scroll", arm, { capture: true, passive: true, once: true });
-    onCleanup(() => {
+    return () => {
       window.removeEventListener("scroll", arm, { capture: true });
       cancelAnimationFrame(frame);
       unwatch?.();
-    });
+    };
   });
   return (
     <div
@@ -374,9 +370,10 @@ export function createTableWindow<T>(
   options: { pageSize?: number; resetOn?: Accessor<unknown> } = {},
 ) {
   const pageSize = options.pageSize ?? 50;
-  const [limit, setLimit] = createSignal(pageSize);
-  const resetOn = options.resetOn;
-  if (resetOn) createEffect(on(resetOn, () => setLimit(pageSize), { defer: true }));
+  const [limit, setLimit] = createSignal(() => {
+    options.resetOn?.();
+    return pageSize;
+  });
   return {
     shown: createMemo(() => items().slice(0, limit())),
     hasMore: () => items().length > limit(),
@@ -389,21 +386,20 @@ const SKELETON_META_WIDTHS = ["w-1/2", "w-2/5", "w-3/5", "w-1/2", "w-3/5"] as co
 
 /** Table-shaped loading skeleton: N rows at the shared row height. */
 export function TableSkeleton(props: { count?: number; class?: string }) {
-  const n = props.count ?? 5;
   return (
     <div data-slot="table-skeleton" aria-busy="true">
-      <For each={Array.from({ length: n })}>
-        {(_, i) => (
+      <Repeat count={props.count ?? 5}>
+        {(i) => (
           <div data-slot="table-skeleton-row" class={cn(TABLE_ROW_CLASS, props.class)}>
             <Skeleton class="h-4 w-4 shrink-0" />
             <div class="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
               <Skeleton class="size-9 shrink-0 rounded-full sm:size-7" />
               <div class="flex min-w-0 flex-1 flex-col gap-1.5">
                 <Skeleton
-                  class={cn("h-3", SKELETON_TITLE_WIDTHS[i() % SKELETON_TITLE_WIDTHS.length])}
+                  class={cn("h-3", SKELETON_TITLE_WIDTHS[i % SKELETON_TITLE_WIDTHS.length])}
                 />
                 <Skeleton
-                  class={cn("h-2.5", SKELETON_META_WIDTHS[i() % SKELETON_META_WIDTHS.length])}
+                  class={cn("h-2.5", SKELETON_META_WIDTHS[i % SKELETON_META_WIDTHS.length])}
                 />
                 <div class="flex gap-1 pt-0.5 sm:hidden">
                   <Skeleton class="h-4 w-12 rounded-lg" />
@@ -414,24 +410,24 @@ export function TableSkeleton(props: { count?: number; class?: string }) {
             </div>
           </div>
         )}
-      </For>
+      </Repeat>
     </div>
   );
 }
 
 /** Bulk-action bar above the rows when a selection is active. */
 export function TableBulkBar(props: { class?: string; children: JSX.Element }) {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+  const rest = omit(props, "class", "children");
   return (
     <div
       data-slot="table-bulk-bar"
       class={cn(
         "border-border/50 bg-foreground/[0.03] flex flex-wrap items-center gap-2 border-b px-4 py-2",
-        local.class,
+        props.class,
       )}
       {...rest}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 }

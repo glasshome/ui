@@ -53,9 +53,9 @@ describe("Progress contract", () => {
     }
   });
 
-  it("PG5 minValue and maxValue set the range, the percent and the clamp", async () => {
+  it("PG5 min and max set the range, the percent and the clamp", async () => {
     const [value, setValue] = createSignal(15);
-    render(() => <Progress value={value()} minValue={10} maxValue={30} aria-label="Battery" />);
+    render(() => <Progress value={value()} min={10} max={30} aria-label="Battery" />);
     await settle();
     expect(aria(bar(), ...VALUES)).toEqual({
       "aria-valuenow": "15",
@@ -63,6 +63,7 @@ describe("Progress contract", () => {
       "aria-valuemax": "30",
       "aria-valuetext": "25%",
     });
+    expect(parts()[2]?.style.transform).toBe("translateX(-75%)");
     setValue(50);
     await settle();
     expect(aria(bar(), "aria-valuenow", "aria-valuetext")).toEqual({
@@ -78,7 +79,7 @@ describe("Progress contract", () => {
     render(() => (
       <Progress
         value={3}
-        maxValue={8}
+        max={8}
         getValueLabel={({ value, max }) => `${value} of ${max} widgets`}
         aria-label="Installed"
       />

@@ -17,8 +17,8 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 35,
-          "reason": "rebaseline 2026-11-21 after the fixture's exit became a CSS animation, so the step now always includes the unmount; max of 4 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 24,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 8,
@@ -31,9 +31,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 8,
-        "reason": "owned baseline 2026-11-18; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 855,
+        "reason": "polls 2026-12-08: measured 839 (highest of five runs, steps settled on the engine going quiet) +16; was 912"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -61,8 +61,8 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 35,
-          "reason": "rebaseline 2026-11-21 after the fixture's exit became a CSS animation, so the step now always includes the unmount; max of 4 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 24,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 8,
@@ -75,8 +75,8 @@
       },
       "2": {
         "elementsRestyled": {
-          "max": 22,
-          "reason": "rebaseline 2026-11-21 after the fixture's exit became a CSS animation, so the step now always includes the unmount; max of 4 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 18,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 6,
@@ -89,9 +89,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 8,
-        "reason": "owned baseline 2026-11-18; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 951,
+        "reason": "polls 2026-12-09: measured 935 (highest of three runs) +16; was 863; the realm overlay's own stacking context (widget-realm 243b8fa16) and the lane hiding a resting kept layer let Done close and the trigger reopen; the old row measured presses that missed"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -119,8 +119,8 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 35,
-          "reason": "rebaseline 2026-11-21 after the fixture's exit became a CSS animation, so the step now always includes the unmount; max of 4 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 24,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 8,
@@ -133,8 +133,8 @@
       },
       "2": {
         "elementsRestyled": {
-          "max": 20,
-          "reason": "rebaseline 2026-11-21 after the fixture's exit became a CSS animation, so the step now always includes the unmount; max of 4 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 17,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 6,
@@ -147,9 +147,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 10,
-        "reason": "2026-11-26: Worker realm baseline, guest lane total plus 25% and at least one; the old max had no room for a frame tick under load"
+      "workPolls": {
+        "max": 918,
+        "reason": "polls 2026-12-08: measured 902 (highest of five runs, steps settled on the engine going quiet) +16; was 954"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -177,8 +177,8 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 35,
-          "reason": "rebaseline 2026-11-21 after the fixture's exit became a CSS animation, so the step now always includes the unmount; max of 4 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 24,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 8,
@@ -191,8 +191,8 @@
       },
       "2": {
         "elementsRestyled": {
-          "max": 25,
-          "reason": "rebaseline 2026-11-21 after the fixture's exit became a CSS animation, so the step now always includes the unmount; max of 4 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 18,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 6,
@@ -205,9 +205,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 9,
-        "reason": "owned baseline 2026-11-18; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 970,
+        "reason": "polls 2026-12-08: measured 954 (highest of five runs, steps settled on the engine going quiet) +16; was 1011"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -249,8 +249,8 @@
       },
       "2": {
         "elementsRestyled": {
-          "max": 14,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 13,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 6,
@@ -277,9 +277,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 12,
-        "reason": "owned baseline 2026-11-18; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1068,
+        "reason": "polls 2026-12-09: measured 1052 (highest of three runs) +16; was 981; the realm overlay's own stacking context (widget-realm 243b8fa16) and the lane hiding a resting kept layer let Done close and the trigger reopen; the old row measured presses that missed"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -321,8 +321,8 @@
       },
       "2": {
         "elementsRestyled": {
-          "max": 14,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 13,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 6,
@@ -363,9 +363,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 13,
-        "reason": "owned baseline 2026-11-18; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1098,
+        "reason": "polls 2026-12-09: measured 1082 (highest of three runs) +16; was 1063; the realm overlay's own stacking context (widget-realm 243b8fa16) and the lane hiding a resting kept layer let Done close and the trigger reopen; the old row measured presses that missed"
       },
       "domCalls": {
         "getComputedStyle": 0,

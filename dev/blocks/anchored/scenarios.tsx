@@ -1,5 +1,7 @@
-import { createSignal, type JSX, Show } from "solid-js";
-import { Portal } from "solid-js/web";
+import { createSignal, Show, untrack } from "solid-js";
+import { type JSX } from "@solidjs/web";
+// oxlint-disable-next-line solid/portal-in-layer -- the block drives the behavior under a bare Portal
+import { Portal } from "@solidjs/web";
 import { createAnchored } from "../../../src/lib/behavior/anchored";
 import { defineScenarios } from "../../harness/types";
 
@@ -19,8 +21,8 @@ const Placed = (props: {
     anchor,
     floating,
     open,
-    offset: OFFSET,
-    matchAnchorWidth: props.matchAnchorWidth,
+    offset: () => OFFSET,
+    matchAnchorWidth: untrack(() => props.matchAnchorWidth),
   });
   const part = () => (
     <div ref={setFloating} role="dialog" aria-label="Part" style={props.partStyle}>
@@ -31,9 +33,9 @@ const Placed = (props: {
     <button
       ref={setAnchor}
       type="button"
-      aria-expanded={open()}
+      aria-expanded={open() ? "true" : "false"}
       style={props.anchorStyle}
-      on:click={() => setOpen(!open())}
+      onClick={() => setOpen(!open())}
     >
       Anchor
     </button>

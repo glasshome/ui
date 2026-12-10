@@ -1,19 +1,16 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { commands } from "vitest/browser";
 import { findAll } from "../../dev/harness/steps";
 import { createDismiss, type DismissReason } from "../../src/lib/behavior/dismiss";
 import { type LayerKind, registerLayer } from "../../src/lib/behavior/layer-stack";
+import { AlertDialog, AlertDialogContent, AlertDialogHead } from "../../src/solid";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
   BottomSheet,
   BottomSheetContent,
   BottomSheetPortal,
-} from "../../src/solid";
+} from "../../src/solid/bottom-sheet/index.js";
 import { useFakeTime } from "../../src/testing";
 import { input } from "../harness/input";
 import { focusedElement, settle } from "../harness/mount";
@@ -212,13 +209,12 @@ describe("dismiss contract", () => {
       <>
         <BottomSheet defaultOpen>
           <BottomSheetPortal>
-            <BottomSheetContent ariaLabel="Sheet">Body</BottomSheetContent>
+            <BottomSheetContent aria-label="Sheet">Body</BottomSheetContent>
           </BottomSheetPortal>
         </BottomSheet>
         <AlertDialog open={notice()}>
           <AlertDialogContent onEscapeKeyDown={(e: Event) => e.preventDefault()}>
-            <AlertDialogTitle>Notice</AlertDialogTitle>
-            <AlertDialogDescription>Stay</AlertDialogDescription>
+            <AlertDialogHead icon="mdi:cog" title="Notice" line="Stay" />
           </AlertDialogContent>
         </AlertDialog>
       </>
@@ -354,6 +350,7 @@ describe("dismiss contract", () => {
     trigger.focus();
     expect(reasons).toEqual([]);
     outside.focus();
+    flush();
     expect(reasons).toEqual(["focus-outside"]);
     expect(open()).toBe(false);
 

@@ -1,5 +1,5 @@
 import { cleanup, render, screen, waitFor } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { ImagePicker } from "../../src/solid/image-picker.jsx";
@@ -7,7 +7,7 @@ import {
   type MediaStore,
   MediaStoreContext,
   MediaUrlsContext,
-  mediaUrl,
+  imageUrl,
   provideMediaStore,
   provideMediaUrls,
 } from "../../src/solid/media-store.js";
@@ -21,12 +21,15 @@ const store: MediaStore = {
   url: (id) => `${PIXEL}#${id}`,
 };
 const trigger = () => document.querySelector('[data-slot="image-picker-trigger"]') as HTMLElement;
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  provideMediaStore(() => null);
+});
 
 it("resolves an uploaded id through the url source when no store is provided", () => {
   provideMediaUrls({ url: (id) => (id === "abc" ? `${PIXEL}#abc` : undefined) });
-  expect(mediaUrl("abc")).toBe(`${PIXEL}#abc`);
-  expect(mediaUrl("zzz")).toBeUndefined();
+  expect(imageUrl("abc")).toBe(`${PIXEL}#abc`);
+  expect(imageUrl("zzz")).toBeUndefined();
 });
 
 it("shows the current upload and says uploading is unavailable, beside the built-ins", async () => {
@@ -44,12 +47,12 @@ it("still resolves urls in a tree whose store is withheld", () => {
   provideMediaUrls({ url: (id) => `${PIXEL}#${id}` });
   let resolved: string | undefined;
   render(() => (
-    <MediaStoreContext.Provider value={null}>
+    <MediaStoreContext value={null}>
       {(() => {
-        resolved = mediaUrl("abc");
+        resolved = imageUrl("abc");
         return null;
       })()}
-    </MediaStoreContext.Provider>
+    </MediaStoreContext>
   ));
   expect(resolved).toBe(`${PIXEL}#abc`);
 });
@@ -61,6 +64,7 @@ it("reads a store accessor each time a picker mounts", async () => {
   expect(screen.getByText("Uploading images isn't available here.")).toBeTruthy();
   cleanup();
   setLent(store);
+  flush();
   render(() => <ImagePicker value="" onChange={() => {}} presets={presets} />);
   await userEvent.click(trigger());
   await waitFor(() =>
@@ -74,21 +78,21 @@ it("a tree's own url source wins over the one the host provided", () => {
   provideMediaUrls({ url: (id) => `${PIXEL}#host-${id}` });
   let resolved: string | undefined;
   render(() => (
-    <MediaUrlsContext.Provider value={{ url: (id) => `${PIXEL}#tree-${id}` }}>
+    <MediaUrlsContext value={{ url: (id) => `${PIXEL}#tree-${id}` }}>
       {(() => {
-        resolved = mediaUrl("abc");
+        resolved = imageUrl("abc");
         return null;
       })()}
-    </MediaUrlsContext.Provider>
+    </MediaUrlsContext>
   ));
   expect(resolved).toBe(`${PIXEL}#tree-abc`);
 });
 
 it("an upload the store gives no url for reads as no image, never a broken one", () => {
   render(() => (
-    <MediaStoreContext.Provider value={{ ...store, url: () => "" }}>
+    <MediaStoreContext value={{ ...store, url: () => "" }}>
       <ImagePicker value="abc" onChange={() => {}} presets={presets} />
-    </MediaStoreContext.Provider>
+    </MediaStoreContext>
   ));
   expect(trigger().querySelector("img")).toBeNull();
   expect(trigger().textContent).toContain("Choose image");

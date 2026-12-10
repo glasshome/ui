@@ -6,7 +6,7 @@
  * - unknown formType renders a read-only notice, never a broken control,
  * - formType "list" and "variants" branches per sdk-2.md D.3. */
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { press } from "../press.js";
@@ -98,6 +98,7 @@ describe("SchemaForm is controlled", () => {
     const input = view.getByLabelText("Name") as HTMLInputElement;
     expect(input.value).toBe("Alpha");
     setData({ name: "Beta" });
+    flush();
     expect(input.value).toBe("Beta");
   });
 
@@ -141,9 +142,9 @@ describe("recursive dispatch", () => {
       },
     };
     const { container } = render(() => (
-      <EntityDataContext.Provider value={stubEntityData}>
+      <EntityDataContext value={stubEntityData}>
         <SchemaForm schema={schema} data={{}} onChange={() => {}} />
-      </EntityDataContext.Provider>
+      </EntityDataContext>
     ));
     expect(container.querySelector('input[id$="-group.entities"]')).toBeNull();
     const combobox = container.querySelector('[role="combobox"]');
@@ -260,9 +261,9 @@ describe("formType list", () => {
 
   it("expands a row to the recursive item editor", async () => {
     const view = render(() => (
-      <EntityDataContext.Provider value={stubEntityData}>
+      <EntityDataContext value={stubEntityData}>
         <SchemaForm schema={listSchema} data={{ nodes: twoNodes }} onChange={() => {}} />
-      </EntityDataContext.Provider>
+      </EntityDataContext>
     ));
     expect(view.container.querySelector('[data-slot="schema-form-variants"]')).toBeNull();
     await press(view.getByRole("button", { name: "Solar", expanded: false }));
@@ -314,13 +315,13 @@ describe("formType variants", () => {
   it("renders the discriminator select and the active branch's fields", () => {
     const schema: ExtendedJSONSchema = { type: "object", properties: { node: nodeItemSchema } };
     const { container } = render(() => (
-      <EntityDataContext.Provider value={stubEntityData}>
+      <EntityDataContext value={stubEntityData}>
         <SchemaForm
           schema={schema}
           data={{ node: { kind: "output", label: "Main", entities: [], remainder: true } }}
           onChange={() => {}}
         />
-      </EntityDataContext.Provider>
+      </EntityDataContext>
     ));
     const variants = container.querySelector('[data-slot="schema-form-variants"]');
     expect(variants).toBeTruthy();
@@ -389,9 +390,9 @@ describe("formType image-picker", () => {
     const artField: ExtendedJSONSchema = { type: "string", formType: "image-picker", title: "Art" };
     const schema: ExtendedJSONSchema = { type: "object", properties: { art: artField } };
     const { container } = render(() => (
-      <MediaStoreContext.Provider value={stubMediaStore}>
+      <MediaStoreContext value={stubMediaStore}>
         <SchemaForm schema={schema} data={{}} onChange={() => {}} />
-      </MediaStoreContext.Provider>
+      </MediaStoreContext>
     ));
     expect(container.querySelector('[data-slot="image-picker"]')).toBeTruthy();
     expect(container.querySelector('[data-slot="schema-form-unknown"]')).toBeNull();
@@ -425,9 +426,9 @@ describe("list rows preview their picture", () => {
 
   const renderList = (schema: ExtendedJSONSchema, data: Record<string, unknown>) =>
     render(() => (
-      <MediaStoreContext.Provider value={store}>
+      <MediaStoreContext value={store}>
         <SchemaForm schema={schema} data={data} onChange={() => {}} />
-      </MediaStoreContext.Provider>
+      </MediaStoreContext>
     ));
 
   const thumb = (container: Element) =>
@@ -485,9 +486,9 @@ describe("list rows preview their picture", () => {
       pictures: [{ image: "slow-gone" }],
     });
     const { container } = render(() => (
-      <MediaStoreContext.Provider value={store}>
+      <MediaStoreContext value={store}>
         <SchemaForm schema={oneImage} data={data()} onChange={() => {}} />
-      </MediaStoreContext.Provider>
+      </MediaStoreContext>
     ));
     const img = thumb(container)?.querySelector("img");
     expect(img).toBeTruthy();
@@ -605,6 +606,29 @@ describe("field stack", () => {
     expect(alert?.textContent).toContain("Name is required.");
   });
 
+  it("draws a field error under its own control and nowhere else", () => {
+    const { container } = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: {
+            name: { title: "Name", type: "string" },
+            size: { title: "Size", type: "number" },
+          },
+        }}
+        data={{}}
+        onChange={() => {}}
+        fieldErrors={{ size: "Size needs a name." }}
+      />
+    ));
+    const errors = [...container.querySelectorAll('[data-slot="field-error"]')];
+    expect(errors.map((e) => e.textContent)).toEqual(["Size needs a name."]);
+    const field = errors[0]?.closest('[data-slot="field"]');
+    expect(field?.textContent).toContain("Size");
+    expect(field?.textContent).not.toContain("Name");
+    expect(container.querySelector('[data-slot="alert"]')).toBeNull();
+  });
+
   it("renders string-list chips as badges", () => {
     const { container } = render(() => (
       <SchemaForm
@@ -704,11 +728,11 @@ describe("SchemaForm labelling", () => {
 
   const renderEveryKind = () =>
     render(() => (
-      <EntityDataContext.Provider value={stubEntityData}>
-        <MediaStoreContext.Provider value={labelStore}>
+      <EntityDataContext value={stubEntityData}>
+        <MediaStoreContext value={labelStore}>
           <SchemaForm schema={everyKind} data={{}} onChange={() => {}} />
-        </MediaStoreContext.Provider>
-      </EntityDataContext.Provider>
+        </MediaStoreContext>
+      </EntityDataContext>
     ));
 
   it("never points a label's `for` at an element that does not exist", () => {
@@ -749,6 +773,55 @@ describe("SchemaForm labelling", () => {
         `${label.textContent} has no labelled control`,
       ).not.toBeNull();
     }
+  });
+});
+
+describe("boolean fields", () => {
+  it("name their switch from the field label at the top, in a group and in a list item", async () => {
+    const view = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: {
+            top: { type: "boolean", title: "Top flag" },
+            group: {
+              type: "object",
+              title: "Group",
+              properties: { inner: { type: "boolean", title: "Inner flag" } },
+            },
+            rows: {
+              type: "array",
+              formType: "list",
+              title: "Rows",
+              items: {
+                type: "object",
+                properties: { on: { type: "boolean", title: "Row flag" } },
+              },
+            },
+          },
+        }}
+        data={{ rows: [{ on: true }] }}
+        onChange={() => {}}
+      />
+    ));
+    await press(view.getByRole("button", { name: "Item 1", expanded: false }));
+    for (const name of ["Top flag", "Inner flag", "Row flag"])
+      expect(view.getByRole("switch", { name }), name).toBeTruthy();
+  });
+
+  it("say Off and On beside their switch", async () => {
+    const [data, setData] = createSignal<Record<string, unknown>>({ on: false });
+    const view = render(() => (
+      <SchemaForm
+        schema={{ type: "object", properties: { on: { type: "boolean", title: "Porch" } } }}
+        data={data()}
+        onChange={setData}
+      />
+    ));
+    const word = () => view.getByRole("switch", { name: "Porch" }).parentElement?.textContent;
+    expect(word()).toBe("Off");
+    await press(view.getByRole("switch", { name: "Porch" }));
+    await expect.poll(word).toBe("On");
   });
 });
 

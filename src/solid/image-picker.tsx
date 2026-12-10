@@ -1,12 +1,15 @@
 import {
-  createEffect,
+  createDeferred,
   createMemo,
-  createResource,
   createSignal,
   For,
   Match,
+  onFlush,
+  refresh,
+  Repeat,
   Show,
   Switch,
+  untrack,
 } from "solid-js";
 import { focusedIn, focusWithoutTracking } from "../lib/behavior/focus-scope.js";
 import { FIELD_CHROME } from "../lib/input-classes.js";
@@ -45,6 +48,7 @@ import {
   type MediaStoreError,
   type MediaUrls,
   presetValue,
+  type MediaIndex,
   type StoredMedia,
   sortMediaForClearing,
   useMediaStore,
@@ -91,8 +95,14 @@ export function ImagePicker(props: ImagePickerProps) {
   );
 }
 
-type MediaGalleryTile = { kind: "media"; image: StoredMedia };
-type GalleryTile = { kind: "preset"; key: string; preset: ImagePreset } | MediaGalleryTile;
+type GalleryTile =
+  | { kind: "preset"; key: string; preset: ImagePreset }
+  | { kind: "media"; image: StoredMedia };
+
+const tileKey = (tile: GalleryTile) =>
+  tile.kind === "preset" ? `preset:${tile.key}` : `media:${tile.image.id}`;
+const presetOf = (tile: GalleryTile) => (tile.kind === "preset" ? tile : undefined);
+const mediaOf = (tile: GalleryTile) => (tile.kind === "media" ? tile.image : undefined);
 
 function PresetTile(props: { preset: ImagePreset; selected: boolean; onSelect: () => void }) {
   const text = useUiText();
@@ -101,7 +111,7 @@ function PresetTile(props: { preset: ImagePreset; selected: boolean; onSelect: (
       <button
         type="button"
         aria-label={text("ui.image-picker.use", { name: props.preset.label })}
-        aria-pressed={props.selected}
+        aria-pressed={props.selected ? "true" : "false"}
         onClick={() => props.onSelect()}
         class={cn(
           FIELD_CHROME,
@@ -131,7 +141,7 @@ function PresetTile(props: { preset: ImagePreset; selected: boolean; onSelect: (
 function ImageGallery(
   props: ImagePickerProps & { store: MediaStore | undefined; urls: MediaUrls | undefined },
 ) {
-  const store = props.store;
+  const store = untrack(() => props.store);
   const text = useUiText();
   const format = useUiFormat();
   const uploadedUrl = () => props.urls?.url(props.value);
@@ -149,16 +159,19 @@ function ImageGallery(
   let uploadButton: HTMLButtonElement | undefined;
   let panel: HTMLElement | undefined;
 
-  const [index, { refetch }] = createResource(
-    () => everOpened() && store !== undefined,
-    () => (store ? store.index() : Promise.reject(new Error("no media store"))),
-  );
-  // Reading index() on a rejected resource rethrows, which crashes the popover's
-  // portal and leaves its overlay swallowing clicks. Every read goes through this.
-  const indexError = createMemo(() =>
-    index.error === undefined ? undefined : toMediaStoreError(index.error),
-  );
-  const loaded = () => (index.error === undefined ? index() : undefined);
+  // Deferred: a reload keeps the gallery up, and an older answer never lands over a newer one.
+  const index = createDeferred<{ value?: MediaIndex; error?: unknown }>(() => {
+    if (!everOpened() || !store) return {};
+    return store.index().then(
+      (value) => ({ value }),
+      (error: unknown) => ({ error }),
+    );
+  });
+  const indexError = createMemo(() => {
+    const error = index().error;
+    return error === undefined ? undefined : toMediaStoreError(error);
+  });
+  const loaded = () => index().value;
   const sorted = createMemo(() => sortMediaForClearing(loaded()?.media ?? []));
   const presetTiles = createMemo(() =>
     Object.entries(props.presets ?? {}).map(([key, preset]): GalleryTile => ({
@@ -167,13 +180,11 @@ function ImageGallery(
       preset,
     })),
   );
-  // A reload hands back fresh objects; an unchanged upload keeps its tile, and the focus on it.
-  const mediaTiles = createMemo<MediaGalleryTile[]>((before) => {
-    const kept = new Map(before.map((tile) => [JSON.stringify(tile.image), tile]));
-    return sorted().map((image) => kept.get(JSON.stringify(image)) ?? { kind: "media", image });
-  }, []);
   // Built-in pictures lead the grid; the household's uploads follow them.
-  const tiles = createMemo<GalleryTile[]>(() => [...presetTiles(), ...mediaTiles()]);
+  const tiles = createMemo<GalleryTile[]>(() => [
+    ...presetTiles(),
+    ...sorted().map((image): GalleryTile => ({ kind: "media", image })),
+  ]);
   const pageCount = createMemo(() => Math.max(1, Math.ceil(tiles().length / MEDIA_PAGE_SIZE)));
   const current = createMemo(() => Math.min(page(), pageCount() - 1));
   const pageTiles = createMemo(() =>
@@ -190,9 +201,10 @@ function ImageGallery(
   };
 
   const pick = (value: string) => {
+    // Its own flush: async work onChange starts would hold a close written beside it.
+    onFlush(() => setOpen(false));
     props.onChange(props.value === value ? "" : value);
     setThumbBroken(false);
-    setOpen(false);
   };
 
   const clearImage = () => {
@@ -200,18 +212,15 @@ function ImageGallery(
     setThumbBroken(false);
   };
 
-  const openGallery = (next: boolean) => {
-    if (next) setEverOpened(true);
-    setOpen(next);
-  };
-
   // A gallery reopened after a failed upload starts clean; a stale banner reads as a fresh failure.
-  createEffect(() => {
-    if (open()) {
+  const openGallery = (next: boolean) => {
+    if (next && !open()) {
+      setEverOpened(true);
       setError(undefined);
       setPage(0);
     }
-  });
+    setOpen(next);
+  };
 
   const step = (delta: number) =>
     setPage(Math.min(Math.max(current() + delta, 0), pageCount() - 1));
@@ -240,7 +249,7 @@ function ImageGallery(
     try {
       if (!store) return;
       const uploaded = await store.upload(file);
-      await refetch();
+      await refresh(index);
       props.onChange(uploaded.id);
     } catch (cause) {
       fail(cause);
@@ -257,7 +266,7 @@ function ImageGallery(
     try {
       await store?.remove(target.id);
       if (focusLeaving()) holdFocus();
-      await refetch();
+      await refresh(index);
     } catch (cause) {
       fail(cause);
     } finally {
@@ -310,7 +319,7 @@ function ImageGallery(
         </PopoverAnchor>
         <PopoverContent
           ref={(el: HTMLElement) => (panel = el)}
-          tabIndex={-1}
+          tabindex={-1}
           class="min-w-72"
           // A key pressed as the gallery opens lands on the panel, never on a tile it would pick.
           onOpenAutoFocus={(event: Event) => {
@@ -337,7 +346,7 @@ function ImageGallery(
                 // role="status": the gallery is explaining itself, not raising an alarm.
                 <Empty role="status">
                   <EmptyHeader>
-                    <EmptyMedia variant="icon">
+                    <EmptyMedia media="icon">
                       <Icon icon="lucide:image-off" width={24} height={24} />
                     </EmptyMedia>
                     <EmptyTitle>{text("ui.image-picker.index-failed")}</EmptyTitle>
@@ -351,7 +360,7 @@ function ImageGallery(
                       data-slot="image-picker-retry"
                       onClick={async () => {
                         holdFocus();
-                        await Promise.resolve(refetch()).catch(() => undefined);
+                        await refresh(index);
                         const again = panel?.querySelector<HTMLElement>(
                           '[data-slot="image-picker-retry"]',
                         );
@@ -370,15 +379,13 @@ function ImageGallery(
                 <Switch>
                   <Match when={store && !loaded() && !indexError()}>
                     <div data-slot="image-picker-loading" class="grid grid-cols-3 gap-2">
-                      <For each={[0, 1, 2, 3, 4, 5]}>
-                        {() => <Skeleton class="aspect-square" />}
-                      </For>
+                      <Repeat count={6}>{() => <Skeleton class="aspect-square" />}</Repeat>
                     </div>
                   </Match>
                   <Match when={loaded()}>
                     <Empty>
                       <EmptyHeader>
-                        <EmptyMedia variant="icon">
+                        <EmptyMedia media="icon">
                           <Icon icon="lucide:image" width={24} height={24} />
                         </EmptyMedia>
                         <EmptyTitle>{text("ui.image-picker.empty")}</EmptyTitle>
@@ -393,36 +400,43 @@ function ImageGallery(
                 data-slot="image-picker-gallery"
                 class={cn("grid grid-cols-3 gap-2", PICKER_LIST, "overflow-x-hidden")}
               >
-                <For each={pageTiles()}>
-                  {(tile) =>
-                    tile.kind === "preset" ? (
-                      <PresetTile
-                        preset={tile.preset}
-                        selected={props.value === presetValue(tile.key)}
-                        onSelect={() => pick(presetValue(tile.key))}
-                      />
-                    ) : (
-                      <MediaTile
-                        item={tile.image}
-                        thumbUrl={thumbUrl(tile.image.id)}
-                        label={text("ui.image-picker.use", { name: tile.image.id })}
-                        broken={brokenTiles.isBroken(tile.image)}
-                        markUnused
-                        selected={props.value === tile.image.id}
-                        onSelect={() => pick(tile.image.id)}
-                        onBroken={() => brokenTiles.markBroken(tile.image)}
-                        onDelete={
-                          store?.canRemove === false
-                            ? undefined
-                            : () => {
-                                deleteFrom = focused();
-                                deleteConfirmed = false;
-                                setPendingDelete(tile.image);
-                              }
-                        }
-                      />
-                    )
-                  }
+                <For each={pageTiles()} keyed={tileKey}>
+                  {(tile) => (
+                    <Switch>
+                      <Match when={presetOf(tile())}>
+                        {(preset) => (
+                          <PresetTile
+                            preset={preset().preset}
+                            selected={props.value === presetValue(preset().key)}
+                            onSelect={() => pick(presetValue(preset().key))}
+                          />
+                        )}
+                      </Match>
+                      <Match when={mediaOf(tile())}>
+                        {(image) => (
+                          <MediaTile
+                            item={image()}
+                            thumbUrl={thumbUrl(image().id)}
+                            label={text("ui.image-picker.use", { name: image().id })}
+                            broken={brokenTiles.isBroken(image())}
+                            markUnused
+                            selected={props.value === image().id}
+                            onSelect={() => pick(image().id)}
+                            onBroken={() => brokenTiles.markBroken(image())}
+                            onDelete={
+                              store?.canRemove === false
+                                ? undefined
+                                : () => {
+                                    deleteFrom = focused();
+                                    deleteConfirmed = false;
+                                    setPendingDelete(image());
+                                  }
+                            }
+                          />
+                        )}
+                      </Match>
+                    </Switch>
+                  )}
                 </For>
               </div>
               <Show when={pageCount() > 1}>
@@ -431,7 +445,7 @@ function ImageGallery(
                     <PaginationItem>
                       <PaginationPrevious
                         href="#"
-                        aria-disabled={current() === 0}
+                        aria-disabled={current() === 0 ? "true" : "false"}
                         class={current() === 0 ? "pointer-events-none opacity-50" : undefined}
                         onClick={(event) => {
                           event.preventDefault();
@@ -447,7 +461,7 @@ function ImageGallery(
                     <PaginationItem>
                       <PaginationNext
                         href="#"
-                        aria-disabled={current() === pageCount() - 1}
+                        aria-disabled={current() === pageCount() - 1 ? "true" : "false"}
                         class={
                           current() === pageCount() - 1
                             ? "pointer-events-none opacity-50"

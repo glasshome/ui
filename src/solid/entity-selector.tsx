@@ -4,8 +4,8 @@ import {
   createSignal,
   createUniqueId,
   For,
-  on,
   onCleanup,
+  onFlush,
   type ParentComponent,
   Show,
 } from "solid-js";
@@ -13,7 +13,6 @@ import { focusWithoutTracking } from "../lib/behavior/focus-scope.js";
 import { MENU_ITEM_RADIUS, MENU_LABEL } from "../lib/menu-classes.js";
 import { PICKER_LIST } from "../lib/picker-classes.js";
 import { createIsMobile } from "../lib/use-is-mobile.js";
-import type { UiText } from "../lib/text.js";
 import { cn } from "../lib/utils.js";
 import {
   BottomSheet,
@@ -22,18 +21,36 @@ import {
   BottomSheetOverlay,
   BottomSheetPortal,
 } from "./bottom-sheet/index.js";
-import { type EntityViewLike, useEntityData } from "./entity-data.js";
+import { EntityChips } from "./entity-chips.js";
+import { useEntityData } from "./entity-data.js";
+import {
+  type EntityListRow,
+  entityOf,
+  FALLBACK_ICON,
+  groupRows,
+  HEADER_HEIGHT,
+  headerLabel,
+  isUnavailable,
+  type ListRow,
+  matchesDeviceClass,
+  matchesQuery,
+  ROW_HEIGHT,
+  rowOffsets,
+  sameRows,
+  stateLabel,
+  visibleWindow,
+} from "./entity-rows.js";
 import { Icon } from "./icon.js";
 import { useUiFormat, useUiText } from "./locale.js";
-import { PICKER_ROW_HEIGHT, PickerRow } from "./picker-row.js";
+import { PickerRow } from "./picker-row.js";
 import { PickerSearch } from "./picker-search.js";
 import { PickerTrigger } from "./picker-trigger.js";
 import { Popover, PopoverAnchor, PopoverContent } from "./popover.js";
 import { SelectionScope } from "./selection.js";
 
 interface EntitySelectorProps {
-  entityIds: string[];
-  onEntityIdsChange: (ids: string[]) => void;
+  value: string[];
+  onChange: (value: string[]) => void;
   domain: string;
   /** Restrict the list to entities of this device_class (with a
    *  unit-of-measurement fallback for power/energy sensors that lack one). */
@@ -43,43 +60,6 @@ interface EntitySelectorProps {
   "aria-labelledby"?: string;
 }
 
-// Many real-world power/energy sensors carry a unit but no device_class.
-const DEVICE_CLASS_UNIT_FALLBACK: Record<string, readonly string[]> = {
-  power: ["W", "kW"],
-  energy: ["Wh", "kWh"],
-};
-
-const HEADER_HEIGHT = 30;
-const ROW_HEIGHT = PICKER_ROW_HEIGHT;
-const OVERSCAN_PX = 200;
-const NO_AREA_KEY = "__no_area__";
-const FALLBACK_ICON = "mdi:shape-outline";
-
-// Rows carry only stable identity (no live EntityView): row objects must keep
-// referential equality across entity state ticks so <For> never remounts DOM
-// (remounting <iconify-icon> blanks the icon for a frame). Live state is read
-// per-row via getEntityView.
-type ListRow =
-  | { kind: "header"; key: string; label: string }
-  | { kind: "entity"; key: string; id: string; entityIndex: number };
-
-function sameRow(a: ListRow, b: ListRow): boolean {
-  if (a.kind === "header" && b.kind === "header") return a.label === b.label;
-  if (a.kind === "entity" && b.kind === "entity")
-    return a.id === b.id && a.entityIndex === b.entityIndex;
-  return false;
-}
-
-function isUnavailable(view: EntityViewLike) {
-  return view.state === "unavailable" || view.state === "unknown";
-}
-
-function stateLabel(view: EntityViewLike, text: UiText) {
-  if (isUnavailable(view)) return text("ui.entity-selector.unavailable");
-  const unit = view.unitOfMeasurement;
-  return unit ? `${view.state} ${unit}` : view.state;
-}
-
 export function EntitySelector(props: EntitySelectorProps) {
   const data = useEntityData();
   const text = useUiText();
@@ -87,32 +67,31 @@ export function EntitySelector(props: EntitySelectorProps) {
   const isMobile = createIsMobile();
   const listboxId = createUniqueId();
   const [open, setOpen] = createSignal(false);
+  // Apart from open: it narrows the subscription to the selection, which a held save may still be writing.
+  const [listing, setListing] = createSignal(false);
   const [search, setSearch] = createSignal("");
   const [showDiagnostics, setShowDiagnostics] = createSignal(false);
-  const [activeIndex, setActiveIndex] = createSignal(0);
 
   let inputRef: HTMLInputElement | undefined;
   let scrollRef: HTMLDivElement | undefined;
-  const [scrollTop, setScrollTop] = createSignal(0);
+  const [scrollTop, setScrollTop] = createSignal(() => {
+    search();
+    return 0;
+  });
   const [viewportHeight, setViewportHeight] = createSignal(320);
 
   const domainEntityIds = createMemo(() => data.entityIdsByDomain()[props.domain] ?? []);
-  const subscribedIds = createMemo(() => (open() ? domainEntityIds() : props.entityIds));
+  const subscribedIds = createMemo(() => (listing() ? domainEntityIds() : props.value));
   const allViews = data.useEntities(subscribedIds);
   const areas = data.useAreas();
   const areaNameById = createMemo(() => new Map(areas().map((a) => [a.id, a.name])));
-  const selectedSet = createMemo(() => new Set(props.entityIds));
+  const selectedSet = createMemo(() => new Set(props.value));
 
   const usableViews = createMemo(() => allViews().filter((v) => !v.isHidden && !v.isDisabled));
 
   const classFiltered = createMemo(() => {
     const wanted = props.deviceClass;
-    if (!wanted) return usableViews();
-    const units = DEVICE_CLASS_UNIT_FALLBACK[wanted];
-    return usableViews().filter((v) => {
-      if (v.deviceClass === wanted) return true;
-      return units != null && v.unitOfMeasurement != null && units.includes(v.unitOfMeasurement);
-    });
+    return wanted ? usableViews().filter((v) => matchesDeviceClass(v, wanted)) : usableViews();
   });
 
   const classExcludedCount = createMemo(() =>
@@ -138,107 +117,40 @@ export function EntitySelector(props: EntitySelectorProps) {
     const q = search().trim().toLowerCase();
     if (!q) return pool();
     const names = areaNameById();
-    return pool().filter((v) => {
-      if (v.id.toLowerCase().includes(q)) return true;
-      if (v.friendlyName.toLowerCase().includes(q)) return true;
-      if (v.name.toLowerCase().includes(q)) return true;
-      if (v.aliases.some((a) => a.toLowerCase().includes(q))) return true;
-      const areaName = v.areaId ? names.get(v.areaId) : undefined;
-      return areaName?.toLowerCase().includes(q) ?? false;
-    });
+    return pool().filter((v) => matchesQuery(v, q, names));
   });
 
-  // Reuse previous row objects when nothing changed so downstream memos and
-  // <For> see identical references on every entity state tick.
-  let prevRows: ListRow[] = [];
-  const rows = createMemo<ListRow[]>(() => {
-    const byAreaKey = new Map<string, EntityViewLike[]>();
-    for (const v of searched()) {
-      const key = v.areaId ?? NO_AREA_KEY;
-      const bucket = byAreaKey.get(key);
-      if (bucket) bucket.push(v);
-      else byAreaKey.set(key, [v]);
-    }
-    const names = areaNameById();
-    const groups = Array.from(byAreaKey.entries())
-      .map(([key, views]) => ({
-        areaKey: key,
-        label: key === NO_AREA_KEY ? text("ui.entity-selector.other") : (names.get(key) ?? key),
-        noArea: key === NO_AREA_KEY,
-        views: views.sort((a, b) => format.compare(a.friendlyName, b.friendlyName)),
-      }))
-      .sort((a, b) => {
-        if (a.noArea !== b.noArea) return a.noArea ? 1 : -1;
-        return format.compare(a.label, b.label);
-      });
-
-    const flat: ListRow[] = [];
-    let entityIndex = 0;
-    for (const group of groups) {
-      flat.push({ kind: "header", key: `h:${group.areaKey}`, label: group.label });
-      for (const view of group.views) {
-        flat.push({ kind: "entity", key: `e:${view.id}`, id: view.id, entityIndex });
-        entityIndex++;
-      }
-    }
-
-    const prevByKey = new Map(prevRows.map((r) => [r.key, r]));
-    let changed = flat.length !== prevRows.length;
-    const out = flat.map((row, i) => {
-      const prev = prevByKey.get(row.key);
-      if (prev && sameRow(prev, row)) {
-        if (prev !== prevRows[i]) changed = true;
-        return prev;
-      }
-      changed = true;
-      return row;
-    });
-    if (!changed) return prevRows;
-    prevRows = out;
-    return out;
-  });
-
-  const entityRows = createMemo(
-    () => rows().filter((r) => r.kind === "entity") as Extract<ListRow, { kind: "entity" }>[],
+  const rows = createMemo<ListRow[]>(
+    () =>
+      groupRows(searched(), areaNameById(), text("ui.entity-selector.other"), (x, y) =>
+        format.compare(x, y),
+      ),
+    { equals: sameRows },
   );
 
-  // Prefix-summed pixel offsets; offsets()[i] is the top of row i.
-  const offsets = createMemo(() => {
-    const r = rows();
-    const out = new Array<number>(r.length + 1);
-    out[0] = 0;
-    for (let i = 0; i < r.length; i++) {
-      const row = r[i];
-      const h = row && row.kind === "header" ? HEADER_HEIGHT : ROW_HEIGHT;
-      out[i + 1] = (out[i] ?? 0) + h;
-    }
-    return out;
+  const entityRows = createMemo(() => rows().filter((r) => r.kind === "entity") as EntityListRow[]);
+  // Held by entity id too, so a refetch that shifts the rows keeps the same entity active.
+  const [active, setActive] = createSignal<{ id?: string; index: number }>(() => {
+    search();
+    return { index: 0 };
   });
+  const activeIndex = createMemo(() => {
+    const { id, index } = active();
+    const list = entityRows();
+    const at = id === undefined ? -1 : list.findIndex((row) => row.id === id);
+    return at >= 0 ? at : Math.min(index, Math.max(0, list.length - 1));
+  });
+  const setActiveIndex = (index: number) => setActive({ id: entityRows()[index]?.id, index });
+  const resetActive = () => setActive({ index: 0 });
+
+  const offsets = createMemo(() => rowOffsets(rows()));
 
   const totalHeight = () => offsets()[rows().length] ?? 0;
 
-  const visibleSlice = createMemo(() => {
-    const off = offsets();
-    const count = rows().length;
-    if (count === 0) return { start: 0, end: 0 };
-    const topEdge = scrollTop() - OVERSCAN_PX;
-    const bottomEdge = scrollTop() + viewportHeight() + OVERSCAN_PX;
-    let lo = 0;
-    let hi = count - 1;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if ((off[mid + 1] ?? 0) > topEdge) hi = mid;
-      else lo = mid + 1;
-    }
-    const start = lo;
-    let end = start;
-    while (end < count && (off[end] ?? 0) < bottomEdge) end++;
-    return { start, end };
-  });
+  const visibleSlice = createMemo(() =>
+    visibleWindow(offsets(), rows().length, scrollTop(), viewportHeight()),
+  );
 
-  // Slice arrays are new per scroll tick, but the row objects inside keep
-  // their references, so <For> only mounts/unmounts rows entering/leaving
-  // the overscan window and repositions the rest.
   const visibleRows = createMemo(() => {
     const { start, end } = visibleSlice();
     return rows().slice(start, end);
@@ -252,41 +164,36 @@ export function EntitySelector(props: EntitySelectorProps) {
     return map;
   });
 
-  const rowTop = (row: ListRow) => {
-    const idx = rowIndexByKey().get(row.key);
+  const rowTop = (key: string) => {
+    const idx = rowIndexByKey().get(key);
     return idx == null ? 0 : (offsets()[idx] ?? 0);
   };
 
-  // The scroll container mounts lazily (popover/sheet open), so the observer
-  // attaches via ref callback rather than component onMount.
-  const attachScrollRef = (el: HTMLDivElement) => {
-    scrollRef = el;
-    setScrollTop(el.scrollTop);
-    setViewportHeight(el.clientHeight);
-    const observer = new ResizeObserver(() => setViewportHeight(el.clientHeight));
-    observer.observe(el);
+  // The scroll container mounts lazily (popover/sheet open); called as it renders, so its owner holds the observer.
+  const scrollListRef = () => {
+    let observer: ResizeObserver | undefined;
+    let attached: HTMLDivElement | undefined;
     onCleanup(() => {
-      observer.disconnect();
-      if (scrollRef === el) scrollRef = undefined;
+      observer?.disconnect();
+      if (scrollRef === attached) scrollRef = undefined;
     });
+    return (el: HTMLDivElement) => {
+      attached = el;
+      scrollRef = el;
+      setScrollTop(el.scrollTop);
+      setViewportHeight(el.clientHeight);
+      observer = new ResizeObserver(() => setViewportHeight(el.clientHeight));
+      observer.observe(el);
+    };
   };
 
   createEffect(
-    on(
-      search,
-      () => {
-        setActiveIndex(0);
-        scrollRef?.scrollTo({ top: 0 });
-        setScrollTop(0);
-      },
-      { defer: true },
-    ),
+    search,
+    () => {
+      scrollRef?.scrollTo({ top: 0 });
+    },
+    { defer: true },
   );
-
-  createEffect(() => {
-    const max = entityRows().length - 1;
-    if (activeIndex() > max) setActiveIndex(Math.max(0, max));
-  });
 
   const ensureActiveVisible = (entityIndex: number) => {
     if (!scrollRef) return;
@@ -307,29 +214,36 @@ export function EntitySelector(props: EntitySelectorProps) {
       ? optionId(activeIndex())
       : undefined;
 
+  const openPicker = () => {
+    setListing(true);
+    setOpen(true);
+  };
+
   const closePicker = () => {
     setOpen(false);
     setSearch("");
-    setActiveIndex(0);
+    resetActive();
+    onFlush(() => setListing(false));
   };
 
   // A re-tap on the picked entity clears it, the way every picker toggles.
   const toggleEntity = (entityId: string) => {
     if (props.multiple === false) {
-      props.onEntityIdsChange(props.entityIds.includes(entityId) ? [] : [entityId]);
-      closePicker();
+      // Its own flush: async work the change starts would hold a close written beside it.
+      onFlush(closePicker);
+      props.onChange(props.value.includes(entityId) ? [] : [entityId]);
       return;
     }
-    const current = props.entityIds;
+    const current = props.value;
     if (current.includes(entityId)) {
-      props.onEntityIdsChange(current.filter((id) => id !== entityId));
+      props.onChange(current.filter((id) => id !== entityId));
     } else {
-      props.onEntityIdsChange([...current, entityId]);
+      props.onChange([...current, entityId]);
     }
   };
 
   const removeEntity = (entityId: string) => {
-    props.onEntityIdsChange(props.entityIds.filter((id) => id !== entityId));
+    props.onChange(props.value.filter((id) => id !== entityId));
   };
 
   const handleKeyDown = (e: KeyboardEvent) => {
@@ -363,10 +277,10 @@ export function EntitySelector(props: EntitySelectorProps) {
   };
 
   const triggerLabel = () => {
-    const count = props.entityIds.length;
+    const count = props.value.length;
     if (count === 0) return null;
     if (count === 1) {
-      const id = props.entityIds[0] ?? "";
+      const id = props.value[0] ?? "";
       const view = data.getEntityView(id);
       return view?.friendlyName ?? id;
     }
@@ -374,16 +288,16 @@ export function EntitySelector(props: EntitySelectorProps) {
   };
 
   const triggerIcon = () => {
-    if (props.entityIds.length !== 1) return null;
-    const id = props.entityIds[0] ?? "";
+    if (props.value.length !== 1) return null;
+    const id = props.value[0] ?? "";
     return data.getEntityView(id)?.icon ?? null;
   };
 
   const isSingle = () => props.multiple === false;
-  const showTriggerClear = () => props.entityIds.length > 0;
+  const showTriggerClear = () => props.value.length > 0;
 
   const clearSelection = () => {
-    props.onEntityIdsChange([]);
+    props.onChange([]);
   };
 
   const TriggerButton = (p: { onClick: () => void }) => (
@@ -393,7 +307,7 @@ export function EntitySelector(props: EntitySelectorProps) {
       open={open()}
       onToggle={p.onClick}
       aria-labelledby={props["aria-labelledby"]}
-      aria-expanded={open()}
+      aria-expanded={open() ? "true" : "false"}
       aria-controls={listboxId}
       aria-haspopup="listbox"
       onClear={showTriggerClear() ? clearSelection : undefined}
@@ -434,7 +348,7 @@ export function EntitySelector(props: EntitySelectorProps) {
         role="option"
         id={optionId(p.entityIndex)}
         data-slot="entity-selector-row"
-        aria-selected={selected()}
+        aria-selected={selected() ? "true" : "false"}
         highlighted={!isMobile() && activeIndex() === p.entityIndex}
         class="absolute inset-x-0"
         style={{ top: `${p.top}px`, height: `${ROW_HEIGHT}px` }}
@@ -461,21 +375,21 @@ export function EntitySelector(props: EntitySelectorProps) {
         role="combobox"
         aria-label={text("ui.entity-selector.search", { domain: props.domain })}
         aria-controls={listboxId}
-        aria-expanded
+        aria-expanded="true"
         aria-activedescendant={activeOptionId()}
         placeholder={text("ui.entity-selector.search-placeholder")}
         value={search()}
-        onValueChange={setSearch}
+        onChange={setSearch}
         onKeyDown={handleKeyDown}
         clearLabel={text("ui.entity-selector.clear-search")}
-        size={isMobile() ? "touch" : "default"}
+        size={isMobile() ? "touch" : "md"}
         class="[&_input::-webkit-search-cancel-button]:hidden"
       />
       <div
-        ref={attachScrollRef}
+        ref={scrollListRef()}
         id={listboxId}
         role="listbox"
-        aria-multiselectable={!isSingle()}
+        aria-multiselectable={isSingle() ? "false" : "true"}
         aria-label={text("ui.entity-selector.list", { domain: props.domain })}
         class={cn(
           "min-h-0 flex-1 touch-pan-y overscroll-contain px-1 py-1",
@@ -539,23 +453,32 @@ export function EntitySelector(props: EntitySelectorProps) {
             role="presentation"
             style={{ height: `${totalHeight()}px` }}
           >
-            <For each={visibleRows()}>
-              {(row) =>
-                row.kind === "header" ? (
-                  <div
-                    class={cn(MENU_LABEL, "absolute inset-x-0 flex items-end px-2 pb-1")}
-                    style={{
-                      top: `${rowTop(row)}px`,
-                      height: `${HEADER_HEIGHT}px`,
-                    }}
-                    aria-hidden="true"
-                  >
-                    {row.label}
-                  </div>
-                ) : (
-                  <EntityRow id={row.id} entityIndex={row.entityIndex} top={rowTop(row)} />
-                )
-              }
+            <For each={visibleRows()} keyed={(row) => row.key}>
+              {(row) => (
+                <Show
+                  when={entityOf(row())}
+                  fallback={
+                    <div
+                      class={cn(MENU_LABEL, "absolute inset-x-0 flex items-end px-2 pb-1")}
+                      style={{
+                        top: `${rowTop(row().key)}px`,
+                        height: `${HEADER_HEIGHT}px`,
+                      }}
+                      aria-hidden="true"
+                    >
+                      {headerLabel(row())}
+                    </div>
+                  }
+                >
+                  {(entity) => (
+                    <EntityRow
+                      id={entity().id}
+                      entityIndex={entity().entityIndex}
+                      top={rowTop(entity().key)}
+                    />
+                  )}
+                </Show>
+              )}
             </For>
           </SelectionScope>
         </Show>
@@ -581,49 +504,6 @@ export function EntitySelector(props: EntitySelectorProps) {
         </div>
       </Show>
     </div>
-  );
-
-  const SelectedChips = () => (
-    <Show when={!isSingle() && props.entityIds.length > 0}>
-      <div class="flex flex-wrap gap-1.5">
-        <For each={props.entityIds}>
-          {(id) => {
-            const view = createMemo(() => data.getEntityView(id));
-            const unavailable = () => {
-              const v = view();
-              return v != null && isUnavailable(v);
-            };
-            return (
-              <span
-                class={`border-border bg-secondary/50 text-secondary-foreground inline-flex max-w-full items-stretch overflow-hidden rounded-md border text-xs ${
-                  unavailable() ? "opacity-60" : ""
-                }`}
-              >
-                <span class="flex min-w-0 items-center gap-1.5 py-1.5 pl-2">
-                  <Icon
-                    icon={view()?.icon ?? FALLBACK_ICON}
-                    width={14}
-                    height={14}
-                    class="text-muted-foreground shrink-0"
-                  />
-                  <span class="truncate">{view()?.friendlyName ?? id}</span>
-                </span>
-                <button
-                  type="button"
-                  aria-label={text("ui.entity-selector.remove", {
-                    name: view()?.friendlyName ?? id,
-                  })}
-                  class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive flex w-8 shrink-0 cursor-pointer items-center justify-center transition-colors"
-                  onClick={() => removeEntity(id)}
-                >
-                  <Icon icon="lucide:x" width={14} height={14} class="size-3.5" />
-                </button>
-              </span>
-            );
-          }}
-        </For>
-      </div>
-    </Show>
   );
 
   // One shell per viewport, one list: the sheet and the panel host the same
@@ -656,7 +536,7 @@ export function EntitySelector(props: EntitySelectorProps) {
           <BottomSheetOverlay />
           <BottomSheetContent
             class="h-[85dvh] pb-[env(safe-area-inset-bottom)]"
-            ariaLabel={text("ui.entity-selector.sheet", { domain: props.domain })}
+            aria-label={text("ui.entity-selector.sheet", { domain: props.domain })}
           >
             <BottomSheetHandle />
             {p.children}
@@ -677,13 +557,15 @@ export function EntitySelector(props: EntitySelectorProps) {
         modal
       >
         <PopoverAnchor as="div">
-          <TriggerButton onClick={() => (open() ? closePicker() : setOpen(true))} />
+          <TriggerButton onClick={() => (open() ? closePicker() : openPicker())} />
         </PopoverAnchor>
         <ContentHost>
           <PickerContent />
         </ContentHost>
       </Popover>
-      <SelectedChips />
+      <Show when={!isSingle() && props.value.length > 0}>
+        <EntityChips ids={props.value} onRemove={removeEntity} />
+      </Show>
     </div>
   );
 }

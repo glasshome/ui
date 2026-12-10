@@ -16,10 +16,8 @@ import {
   PRESS_DIP,
   SCRIM_MOTION,
   SETTLE_MOTION,
-  STAGGER,
 } from "../../src/lib/motion-classes.js";
 import {
-  anchorToTriggerTop,
   FLOATING_PANEL,
   FLOATING_PANEL_SURFACE,
   OVERLAY_SURFACE,
@@ -29,9 +27,9 @@ import { SECTION_INNER_RADIUS, SECTION_PADDING } from "../../src/lib/section-tok
 import { MOBILE_BREAKPOINT } from "../../src/lib/use-is-mobile.js";
 
 describe("field recipes compose from named parts", () => {
-  it("INPUT_CLASS is built from FOCUS_RING, CONTROL_H.default and FIELD_TEXT", () => {
+  it("INPUT_CLASS is built from FOCUS_RING, CONTROL_H.md and FIELD_TEXT", () => {
     expect(INPUT_CLASS).toContain(FOCUS_RING);
-    expect(INPUT_CLASS).toContain(CONTROL_H.default);
+    expect(INPUT_CLASS).toContain(CONTROL_H.md);
     expect(INPUT_CLASS).toContain(FIELD_TEXT);
   });
 
@@ -42,7 +40,7 @@ describe("field recipes compose from named parts", () => {
   });
 
   it("CONTROL_H has the three heights every control shares", () => {
-    expect(CONTROL_H).toEqual({ sm: "h-8", default: "h-9", lg: "h-10" });
+    expect(CONTROL_H).toEqual({ sm: "h-8", md: "h-9", lg: "h-10" });
   });
 });
 
@@ -69,7 +67,7 @@ describe("floating panel recipe", () => {
 
 describe("motion vocabulary", () => {
   it("arrives by growing, leaves faster, on theme tokens only", () => {
-    expect(OVERLAY_MOTION).toContain("origin-(--kb-popper-content-transform-origin)");
+    expect(MORPH_MOTION).toContain("min-w-[var(--popover-anchor-width)]");
     expect(OVERLAY_MOTION).toContain("data-[expanded]:zoom-in-90");
     expect(MODAL_MOTION).toContain("data-[expanded]:zoom-in-[0.94]");
     expect(MODAL_MOTION).toContain("data-[expanded]:slide-in-from-bottom-2");
@@ -79,16 +77,7 @@ describe("motion vocabulary", () => {
       expect(recipe).toContain("duration-(--duration-");
     }
     expect(MORPH_MOTION).toContain("data-[expanded]:animate-morph-in");
-    expect(STAGGER).toBe("gh-stagger");
     expect(PRESS_DIP).toBe("active:scale-[0.97]");
-  });
-
-  it("anchorToTriggerTop returns a zero-height rect on the trigger's top edge", () => {
-    expect(anchorToTriggerTop(undefined)).toEqual({ x: 0, y: 0, width: 0, height: 0 });
-    const trigger = document.body.appendChild(document.createElement("button"));
-    trigger.style.cssText = "position: fixed; left: 10px; top: 20px; width: 200px; height: 36px;";
-    expect(anchorToTriggerTop(trigger)).toEqual({ x: 10, y: 20, width: 200, height: 0 });
-    trigger.remove();
   });
 });
 

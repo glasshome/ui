@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { Alert, AlertDescription, AlertTitle } from "../../src/solid/alert.js";
 import { Badge } from "../../src/solid/badge.js";
 import { Button } from "../../src/solid/button.js";
-import { Card, CardContent, CardHeader, CardTitle } from "../../src/solid/card.js";
+import { Card } from "../../src/solid/card.js";
 import { Input } from "../../src/solid/input.js";
 import { Kbd } from "../../src/solid/kbd.js";
 import { Label } from "../../src/solid/label.js";
@@ -30,17 +30,9 @@ describe("solid primitives render", () => {
     expect(container.textContent).toContain("Online");
   });
 
-  it("Card family", () => {
-    const { container } = render(() => (
-      <Card>
-        <CardHeader>
-          <CardTitle>Living Room</CardTitle>
-        </CardHeader>
-        <CardContent>3 lights</CardContent>
-      </Card>
-    ));
-    expect(container.textContent).toContain("Living Room");
-    expect(container.textContent).toContain("3 lights");
+  it("Card", () => {
+    const { container } = render(() => <Card>Living Room, 3 lights</Card>);
+    expect(container.textContent).toContain("Living Room, 3 lights");
   });
 
   it("Alert family", () => {
@@ -84,7 +76,7 @@ describe("solid primitives render", () => {
   });
 
   it("Switch", () => {
-    const { container } = render(() => <Switch checked />);
+    const { container } = render(() => <Switch aria-label="Specimen" checked />);
     expect(container.querySelector("input[type=checkbox], [role=switch]")).toBeTruthy();
   });
 

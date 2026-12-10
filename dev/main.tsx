@@ -3,13 +3,12 @@
 
 import { bundled } from "virtual:gallery-icons";
 import { createSignal, For, onCleanup, Show } from "solid-js";
-import { Dynamic, render } from "solid-js/web";
+import { Dynamic, render } from "@solidjs/web";
 import { CARD_SURFACE } from "../src/index.js";
 import { cn } from "../src/lib/utils.js";
 import {
   Button,
   Card,
-  CardTitle,
   Dock,
   Empty,
   EmptyDescription,
@@ -50,7 +49,7 @@ function AreaIndex() {
             class="gap-5 py-8"
           >
             <Icon icon={area.icon} width="32" height="32" class="text-primary" />
-            <CardTitle class="text-lg">{area.title}</CardTitle>
+            <div class="text-lg leading-none font-semibold">{area.title}</div>
           </Card>
         )}
       </For>
@@ -145,11 +144,13 @@ function Gallery() {
                     <a
                       href={`#/${areaId()}/${e.id}`}
                       aria-current={e.id === entryId() ? "page" : undefined}
-                      class="rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors"
-                      classList={{
-                        "bg-muted text-foreground": e.id === entryId(),
-                        "text-muted-foreground hover:text-primary": e.id !== entryId(),
-                      }}
+                      class={[
+                        "rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
+                        {
+                          "bg-muted text-foreground": e.id === entryId(),
+                          "text-muted-foreground hover:text-primary": e.id !== entryId(),
+                        },
+                      ]}
                     >
                       {e.title}
                     </a>

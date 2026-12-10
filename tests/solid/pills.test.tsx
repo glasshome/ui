@@ -14,7 +14,6 @@ import { Dock } from "../../src/solid/dock.js";
 import { ItemMedia } from "../../src/solid/item.js";
 import { Kbd } from "../../src/solid/kbd.js";
 import { Progress } from "../../src/solid/progress.js";
-import { ScopeIndicator } from "../../src/solid/scope-indicator.js";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../src/solid/tooltip.js";
 
 afterEach(() => {
@@ -49,22 +48,11 @@ describe("one tinted material", () => {
     expect(pill.getAttribute("style")).toContain("var(--muted-foreground)");
   });
 
-  it("ScopeIndicator is a mono Badge", () => {
-    const { container } = render(() => <ScopeIndicator scope="ihsen" type="personal" />);
-    const pill = slot(container, "badge");
-    expectChipMaterial(pill);
-    expect(pill.className).toContain("font-mono");
-    expect(pill.textContent).toContain("@ihsen");
-  });
-
-  it("ItemMedia takes the icon well from a media prop and still accepts the old variant", () => {
+  it("ItemMedia takes the icon well from a media prop", () => {
     const byMedia = render(() => <ItemMedia media="icon" />);
     const media = slot(byMedia.container, "item-media");
     expect(media.className).toContain(ICON_PILL);
     expect(media.getAttribute("data-media")).toBe("icon");
-
-    const byVariant = render(() => <ItemMedia variant="icon" />);
-    expect(slot(byVariant.container, "item-media").className).toContain(ICON_PILL);
   });
 
   it("Progress rides a recessed rail with a tinted glass fill", () => {
@@ -94,7 +82,7 @@ describe("Tooltip", () => {
 
   it("keeps Kobalte's namespace on the root", () => {
     expect(typeof Tooltip).toBe("function");
-    for (const member of ["Trigger", "Content", "Portal", "Arrow"] as const) {
+    for (const member of ["Trigger", "Content"] as const) {
       expect(typeof Tooltip[member], member).toBe("function");
     }
   });

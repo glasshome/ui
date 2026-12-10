@@ -31,15 +31,11 @@
   --color-primary-tint-foreground: var(--primary-tint-foreground);
   --color-accent-tint-foreground: var(--accent-tint-foreground);
   --color-warning-tint-foreground: var(--warning-tint-foreground);
-  --color-love: var(--love);
   --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
   --font-caveat: var(--font-caveat);
   --font-bebas: var(--font-bebas);
 
@@ -54,7 +50,6 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 16px);
 
-  --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
   --shadow: var(--shadow);
@@ -63,15 +58,9 @@
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
 
-  --animate-collapsible-down: collapsible-down var(--duration-expand) ease-out;
-  --animate-collapsible-up: collapsible-up var(--duration-expand) ease-out;
   --animate-disclosure-open: disclosure-open var(--duration-expand) ease-out;
   --animate-disclosure-close: disclosure-close var(--duration-expand) ease-out;
 
-  /* Select "native expand": the panel unfolds out of the trigger edge. Kobalte
-	 * exposes no data-side, only --kb-select-content-transform-origin (set to the
-	 * trigger edge per placement), so a scaleY from that origin grows the panel
-	 * down when it opens below and up when above, no direction class needed. */
   --animate-select-in: select-in var(--duration-expand) var(--ease-expand) both;
   --animate-select-out: select-out var(--duration-micro) var(--ease-contract) both;
 
@@ -106,24 +95,6 @@
   }
   to {
     opacity: 0;
-  }
-}
-
-@keyframes collapsible-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--collapsible-content-height);
-  }
-}
-
-@keyframes collapsible-up {
-  from {
-    height: var(--collapsible-content-height);
-  }
-  to {
-    height: 0;
   }
 }
 
@@ -234,7 +205,6 @@
   --primary-tint-foreground: oklch(0.42 0.2 215.221);
   --accent-tint-foreground: oklch(0.46 0.16 195);
   --warning-tint-foreground: oklch(0.52 0.11 70);
-  --love: oklch(0.66 0.22 16);
   --destructive: oklch(0.54 0.19 23.0704);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.855 0.014 250);
@@ -258,12 +228,9 @@
 	 * (--material-control-knob) on its accent track. */
   --thumb-face-off: oklch(0.62 0.015 250);
   --chart-1: oklch(0.7459 0.1483 156.4499);
-  --chart-2: oklch(0.48 0.2 215.221);
   --chart-3: oklch(0.7336 0.1758 50.5517);
   --chart-4: oklch(0.5828 0.1809 259.7276);
-  --chart-5: oklch(0.559 0 0);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "GeistMono Variable", "JetBrains Mono", "Fira Code", Consolas, monospace;
   --font-caveat: "Caveat Variable", cursive;
   --font-bebas: "Bebas Neue", ui-sans-serif, system-ui, sans-serif;
@@ -272,13 +239,19 @@
   --material-blur: 24px;
   --material-clarity: 60%;
   --material-depth: 1;
+  --_material-depth: 1;
   --material-tint: 1;
   --material-edge-width: 1px;
+  --_material-edge-width: 1px;
   --material-edge-ink: 0;
+  --_material-edge-ink: 0;
   --material-edge-accent: 0;
+  --_material-edge-accent: 0;
   --material-glow: 0px;
   --material-ink-level: 0;
+  --_material-ink-level: 0;
   --material-ink-lift: 0;
+  --_material-ink-lift: 0;
   --_material-vibrancy: 1;
   --_material-edge: 1;
   --_material-sheen: 1;
@@ -307,13 +280,13 @@
   --material-accent: var(--primary);
   --_material-fill: 0;
   --material-ink: oklch(0.16 0 0);
+  --_material-ink: oklch(0.16 0 0);
   --shadow-x: 0px;
   --shadow-y: 2px;
   --shadow-blur: 3px;
   --shadow-spread: 0px;
   --shadow-opacity: 0.16;
   --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-sm: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
   --shadow: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
@@ -383,7 +356,6 @@ html[data-motion="live"] [data-motion-reader] {
   --primary-tint-foreground: oklch(0.78 0.16 215.221);
   --accent-tint-foreground: oklch(0.8 0.14 195);
   --warning-tint-foreground: oklch(0.82 0.13 85);
-  --love: oklch(0.72 0.19 14);
   --destructive: oklch(0.7106 0.1661 22.2162);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.26 0.012 250);
@@ -400,12 +372,9 @@ html[data-motion="live"] [data-motion-reader] {
   --field-edge: color-mix(in srgb, var(--border) 60%, transparent);
   --thumb-face-off: oklch(0.45 0.015 250);
   --chart-1: oklch(0.8003 0.1821 151.711);
-  --chart-2: oklch(0.48 0.2 215.221);
   --chart-3: oklch(0.8077 0.1035 19.5706);
   --chart-4: oklch(0.6691 0.1569 260.1063);
-  --chart-5: oklch(0.7058 0 0);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "GeistMono Variable", "JetBrains Mono", "Fira Code", Consolas, monospace;
   --font-caveat: "Caveat Variable", cursive;
   --font-bebas: "Bebas Neue", ui-sans-serif, system-ui, sans-serif;
@@ -416,7 +385,6 @@ html[data-motion="live"] [data-motion-reader] {
   --shadow-spread: 0px;
   --shadow-opacity: 0.16;
   --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-sm: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
   --shadow: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
@@ -425,6 +393,7 @@ html[data-motion="live"] [data-motion-reader] {
   --shadow-xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 8px 10px -1px hsl(0 0% 0% / 0.16);
   --shadow-2xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.4);
   --material-ink: oklch(0.68 0 0);
+  --_material-ink: oklch(0.68 0 0);
 }
 
 @layer base {
@@ -457,82 +426,6 @@ html[data-motion="live"] [data-motion-reader] {
   display: none;
 }
 
-/* Weather widget animations */
-@keyframes rainFall {
-  to {
-    transform: translateY(110vh);
-  }
-}
-
-@keyframes snowFall {
-  to {
-    transform: translateY(110vh);
-  }
-}
-
-@keyframes sway {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(20px);
-  }
-}
-
-@keyframes windBlow {
-  to {
-    transform: translateX(calc(100vw + 200px));
-  }
-}
-
-@keyframes swirl {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate(30px, -20px) rotate(180deg);
-  }
-}
-
-@keyframes cloudDrift {
-  to {
-    transform: translateX(calc(100vw + 200px));
-  }
-}
-
-@keyframes fogDrift {
-  to {
-    transform: translateX(50vw);
-  }
-}
-
-@keyframes shootingStar {
-  0% {
-    transform: translate(0, 0) rotate(-45deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-400px, 400px) rotate(-45deg);
-    opacity: 0;
-  }
-}
-
-/* Loading and Error screen animations */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
 @keyframes spin-slow {
   from {
     transform: rotate(0deg);
@@ -542,96 +435,7 @@ html[data-motion="live"] [data-motion-reader] {
   }
 }
 
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-spin-slow {
-  animation: spin-slow 8s linear infinite;
-}
-
-/* Line clamp utilities */
-.line-clamp-1 {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-}
-
-.line-clamp-2 {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.line-clamp-3 {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-/* Widget fade-in and slide animation */
-@keyframes widget-slot-in {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.widget-slot-in {
-  opacity: 0;
-  animation: widget-slot-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-/* Area title transition animations only */
-::view-transition-old(area-title),
-::view-transition-new(area-title) {
-  animation-duration: 0.4s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-::view-transition-old(area-title) {
-  animation-name: fade-out-scale;
-}
-
-::view-transition-new(area-title) {
-  animation-name: fade-in-scale;
-}
-
-@keyframes fade-out-scale {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-}
-
-@keyframes fade-in-scale {
-  from {
-    opacity: 0;
-    transform: scale(1.05);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @media (prefers-reduced-motion) {
-  ::view-transition-old(area-title),
-  ::view-transition-new(area-title) {
-    animation: none !important;
-  }
-
   /* Anything timed off the motion scale stops moving, no per-component opt-in. */
   :root {
     --duration-micro: 0ms;
@@ -686,12 +490,6 @@ html[data-motion="live"] [data-motion-reader] {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
-}
-
-/* Inline SVG background houses: position lives in keyframes, restore static spot. */
-.reduce-motion .house-shape {
-  animation: none !important;
-  transform: translate(var(--tx), var(--ty)) rotate(var(--rot));
 }
 
 /* BottomSheet animations */

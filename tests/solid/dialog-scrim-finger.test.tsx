@@ -1,7 +1,7 @@
 import "../real-time-animations";
 import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
-import { Dialog, DialogContent, DialogTitle } from "../../src/solid/dialog.js";
+import { Dialog, DialogContent, DialogHead } from "../../src/solid/dialog.js";
 
 afterEach(cleanup);
 
@@ -10,7 +10,7 @@ describe("Dialog scrim, finger", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogTitle>Title</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Title" />
         </DialogContent>
       </Dialog>
     ));

@@ -3,31 +3,19 @@ import type { ExtendedJSONSchema } from "../../src/solid";
 import {
   Checkbox,
   Field,
-  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
   FieldLegend,
-  FieldSeparator,
   FieldSet,
   FieldSubGroup,
   FieldTitle,
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  HeroAction,
   Input,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-  InputGroupText,
-  InputGroupTextarea,
   InputOTP,
   InputOTPGroup,
   InputOTPSeparator,
@@ -42,10 +30,6 @@ import {
   RadioGroupItem,
   SchemaForm,
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Slider,
   Switch,
   SwitchRow,
@@ -154,13 +138,16 @@ export function FormsCatalog() {
               <Input id="fld-name" placeholder="Ada Lovelace" />
               <FieldDescription>Shown on your public profile.</FieldDescription>
             </Field>
-            <FieldSeparator>then</FieldSeparator>
             <Field orientation="horizontal">
-              <FieldContent>
+              <div data-slot="field-content" class="flex flex-1 flex-col gap-1.5 leading-snug">
                 <FieldTitle>Notifications</FieldTitle>
                 <FieldDescription>Email me about account activity.</FieldDescription>
-              </FieldContent>
-              <Switch checked={fieldSwitch()} onChange={setFieldSwitch} />
+              </div>
+              <Switch
+                aria-label="Notifications"
+                checked={fieldSwitch()}
+                onChange={setFieldSwitch}
+              />
             </Field>
             <Field data-invalid="true">
               <FieldLabel for="fld-email">Email</FieldLabel>
@@ -198,25 +185,15 @@ export function FormsCatalog() {
           </InputGroup>
           <InputGroup>
             <InputGroupAddon>
-              <InputGroupText>https://</InputGroupText>
+              <span class="text-muted-foreground text-sm">https://</span>
             </InputGroupAddon>
             <InputGroupInput placeholder="glasshome.app" />
-          </InputGroup>
-          <InputGroup>
-            <InputGroupTextarea placeholder="Leave a note…" />
-            <InputGroupAddon align="block-end">
-              <InputGroupText>0 / 280</InputGroupText>
-              <InputGroupButton class="ml-auto">
-                Send
-                <Icon icon="lucide:arrow-right" width={16} height={16} />
-              </InputGroupButton>
-            </InputGroupAddon>
           </InputGroup>
         </Axis>
       </Specimen>
 
       <Specimen name="InputOTP" state={`value: "${otp()}"`}>
-        <InputOTP maxLength={6} value={otp()} onValueChange={setOtp}>
+        <InputOTP maxLength={6} value={otp()} onChange={setOtp}>
           <InputOTPGroup>
             <InputOTPSlot index={0} />
             <InputOTPSlot index={1} />
@@ -284,32 +261,11 @@ export function FormsCatalog() {
         </OptionCardGroup>
       </Specimen>
 
-      <Specimen name="HeroAction" span={2}>
-        <Axis of="recommended">
-          <HeroAction
-            icon="simple-icons:homeassistant"
-            title="Home Assistant"
-            description="Sign in once. We never store your password."
-            accentVar="oklch(0.75 0.13 226)"
-            recommended
-            recommendedHint="Works best when you're home"
-            onClick={() => {}}
-          />
-          <HeroAction
-            icon="mdi:play-circle"
-            title="Demo mode"
-            description="Sample devices, no setup needed."
-            accentVar="var(--primary)"
-            onClick={() => {}}
-          />
-        </Axis>
-      </Specimen>
-
       <Specimen name="Switch" state={switchOn() ? "on" : "off"}>
         <Axis of="checked">
-          <Switch checked={switchOn()} onChange={setSwitchOn} />
+          <Switch aria-label="Controlled" checked={switchOn()} onChange={setSwitchOn} />
           <Switch defaultChecked aria-label="Uncontrolled, starts on" />
-          <Switch checked={false} disabled />
+          <Switch aria-label="Disabled" checked={false} disabled />
         </Axis>
       </Specimen>
 
@@ -362,32 +318,15 @@ export function FormsCatalog() {
 
       <Specimen name="Select" state={`value: ${fruit()}`}>
         <Select
-          value={fruit()}
+          value={fruit() ?? undefined}
           onChange={setFruit}
-          options={["Apple", "Banana", "Cherry", "Elderberry"]}
+          options={["Apple", "Banana", "Cherry", "Elderberry"].map((name) => ({
+            value: name,
+            label: name,
+          }))}
           placeholder="Pick a fruit…"
-          itemComponent={(itemProps) => (
-            <SelectItem item={itemProps.item}>{itemProps.item.rawValue}</SelectItem>
-          )}
-        >
-          <SelectTrigger class="w-[180px]">
-            <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
-          </SelectTrigger>
-          <SelectContent />
-        </Select>
-      </Specimen>
-
-      <Specimen name="Form" span={2}>
-        <Form class="w-full" errors={{ email: "Email is required." }}>
-          <FormField name="email">
-            <FormItem>
-              <FormLabel>Email</FormLabel>
-              <FormControl type="email" placeholder="you@example.com" />
-              <FormDescription>We only use it for account recovery.</FormDescription>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-        </Form>
+          class="w-[180px]"
+        />
       </Specimen>
 
       <Specimen name="SchemaForm" span={2}>

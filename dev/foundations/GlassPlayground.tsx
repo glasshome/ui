@@ -1,8 +1,8 @@
-import { createMemo, createSignal, For, onMount } from "solid-js";
+import { createMemo, createSignal, For, onSettled } from "solid-js";
 import { CARD_BLUR } from "../../src";
 import { Button, Slider, ToggleGroup, ToggleGroupItem } from "../../src/solid";
 import themeCss from "../../src/styles/theme.css?raw";
-import { parseThemeBlock } from "../../src/tokens";
+import { parseThemeBlock } from "../../src/tokens/theme-css";
 
 /** Every `--glass-*` knob SPEC.md documents, set inline on one bare `.glass`
  *  element. No default is typed here: each one is read back from the theme, so
@@ -118,7 +118,7 @@ export default function GlassPlayground() {
   const [sink, setSink] = createSignal("");
   let sample: HTMLDivElement | undefined;
 
-  onMount(() => {
+  onSettled(() => {
     const el = sample;
     if (!el) return;
     const root = getComputedStyle(document.documentElement);

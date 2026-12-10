@@ -7,7 +7,7 @@ import {
   BottomSheetBody,
   BottomSheetContent,
   BottomSheetPortal,
-} from "../../src/solid";
+} from "../../src/solid/bottom-sheet/index.js";
 
 afterEach(cleanup);
 
@@ -16,7 +16,7 @@ const tallSheet = () => {
   render(() => (
     <BottomSheet open={open()} onOpenChange={setOpen}>
       <BottomSheetPortal>
-        <BottomSheetContent ariaLabel="Sheet">
+        <BottomSheetContent aria-label="Sheet">
           <BottomSheetBody>
             <div style={{ height: "3000px", flex: "none" }}>tall</div>
           </BottomSheetBody>

@@ -31,9 +31,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 17,
-        "reason": "baseline 2026-11-17; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1970,
+        "reason": "polls 2026-12-09: measured 1954 (highest of three runs) +16; was 1936; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -84,9 +84,9 @@
     },
     "mainThreadMotion": ["--glass-light", "--glass-wash"],
     "guest": {
-      "workUnits": {
-        "max": 18,
-        "reason": "baseline 2026-11-17; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 2104,
+        "reason": "polls 2026-12-09: measured 2088 (highest of three runs) +16; was 2065; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -143,9 +143,9 @@
       "borderTopColor"
     ],
     "guest": {
-      "workUnits": {
-        "max": 18,
-        "reason": "baseline 2026-11-17; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 2083,
+        "reason": "polls 2026-12-09: measured 2067 (highest of three runs) +16; was 2044; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -210,9 +210,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 39,
-        "reason": "baseline 2026-11-17; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 2620,
+        "reason": "polls 2026-12-09: measured 2604 (highest of three runs) +16; was 2589; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -262,9 +262,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 18,
-        "reason": "baseline 2026-11-17; the outside press now dismisses in the guest lane, so the step does work; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 2097,
+        "reason": "polls 2026-12-09: measured 2081 (highest of three runs) +16; was 2058; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   }

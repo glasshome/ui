@@ -1,13 +1,6 @@
-import {
-  children,
-  createContext,
-  createSignal,
-  type JSX,
-  onCleanup,
-  onMount,
-  Show,
-  useContext,
-} from "solid-js";
+import { children, createContext, createSignal, onSettled, Show } from "solid-js";
+import { useRequired } from "../lib/context.js";
+import { type JSX } from "@solidjs/web";
 import { CARD_SURFACE } from "../lib/card-classes.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
@@ -51,16 +44,17 @@ export function OptionChoice(props: {
   icon?: string;
   disabled?: boolean;
 }) {
-  const card = useContext(OptionChoiceContext);
-  if (!card) throw new Error("OptionChoice renders inside an OptionCard");
-  onMount(() => onCleanup(card.register(props.value)));
+  const card = useRequired(OptionChoiceContext, "OptionChoice", "OptionCard");
+  onSettled(() => {
+    return card.register(props.value);
+  });
   const selected = () => card.subValue() === props.value;
   return (
     <PickerRow
       as="button"
       type="button"
       role="radio"
-      aria-checked={selected()}
+      aria-checked={selected() ? "true" : "false"}
       data-slot="option-choice"
       class={OPTION_CHOICE_ROW}
       disabled={props.disabled}
@@ -132,7 +126,7 @@ export function OptionCard(props: {
     },
   };
   const kids = children(() => (
-    <OptionChoiceContext.Provider value={choice}>{props.children}</OptionChoiceContext.Provider>
+    <OptionChoiceContext value={choice}>{props.children}</OptionChoiceContext>
   ));
   return (
     <div
@@ -213,6 +207,3 @@ function OptionIconWell(props: { icon?: string; image?: string }) {
     </Show>
   );
 }
-
-/** @deprecated `OptionCard`; removed in 2.0.0. */
-export const HeroOption = OptionCard;

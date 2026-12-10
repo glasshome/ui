@@ -1,7 +1,9 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { createSignal, type JSX } from "solid-js";
+import { createSignal } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { commands } from "vitest/browser";
+import { Dialog, DialogBody, DialogContent } from "../../src/solid";
 import {
   BottomSheet,
   BottomSheetBody,
@@ -9,10 +11,7 @@ import {
   BottomSheetOverlay,
   BottomSheetPortal,
   BottomSheetTitle,
-  Dialog,
-  DialogBody,
-  DialogContent,
-} from "../../src/solid";
+} from "../../src/solid/bottom-sheet/index.js";
 import { settle } from "../harness/mount";
 import { corner, find, openBlock, type Parts, pageY } from "./scroll-contain-parts";
 
@@ -70,7 +69,7 @@ async function openDialog(): Promise<Parts> {
   setDialogOpen(false);
   render(() => (
     <Dialog open={dialogOpen()} onOpenChange={setDialogOpen}>
-      <DialogContent ariaLabel="Real dialog">
+      <DialogContent aria-label="Real dialog">
         <DialogBody>{LONG}</DialogBody>
       </DialogContent>
     </Dialog>

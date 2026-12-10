@@ -2,7 +2,6 @@ import { createSignal } from "solid-js";
 import {
   Button,
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -10,16 +9,12 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "../../../src/solid";
 import { defineScenarios } from "../../harness/types";
 
 export const Actions = () => {
   const [chosen, setChosen] = createSignal("nothing");
-  const [grid, setGrid] = createSignal(false);
   const [size, setSize] = createSignal("small");
   return (
     <div class="flex items-center gap-4">
@@ -34,23 +29,10 @@ export const Actions = () => {
             <DropdownMenuItem disabled>Paste</DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuCheckboxItem checked={grid()} onChange={setGrid}>
-            Show grid
-          </DropdownMenuCheckboxItem>
           <DropdownMenuRadioGroup value={size()} onChange={setSize}>
             <DropdownMenuRadioItem value="small">Small</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="large">Large</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem onSelect={() => setChosen("Rename")}>Rename</DropdownMenuItem>
-              <DropdownMenuItem tone="destructive" onSelect={() => setChosen("Delete")}>
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
         </DropdownMenuContent>
       </DropdownMenu>
       <span role="status" aria-label="Chosen" class="text-muted-foreground text-sm">
@@ -74,17 +56,6 @@ export default defineScenarios({
       render: Actions,
       steps: [OPEN, { press: { role: "menuitem", name: "Copy" } }],
       keyboard: [{ key: "Tab" }, { key: "Enter" }, { key: "Enter" }],
-    },
-    {
-      id: "submenu",
-      title: "Open the submenu and choose in it",
-      render: Actions,
-      steps: [
-        OPEN,
-        { press: { role: "menuitem", name: "More" } },
-        { press: { role: "menuitem", name: "Rename" } },
-      ],
-      keyboard: [{ key: "Tab" }, { key: "ArrowUp" }, { key: "ArrowRight" }, { key: "Enter" }],
     },
     {
       id: "in-dialog",

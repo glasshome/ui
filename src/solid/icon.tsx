@@ -1,15 +1,7 @@
 import type { IconifyIcon } from "@iconify/types";
 import { iconToSVG } from "@iconify/utils";
-import {
-  batch,
-  createMemo,
-  createSignal,
-  type JSX,
-  mergeProps,
-  type Signal,
-  splitProps,
-} from "solid-js";
-import { isServer } from "solid-js/web";
+import { createMemo, createSignal, merge, type Signal, omit } from "solid-js";
+import { isServer, type JSX } from "@solidjs/web";
 import { iconNodes, trusted } from "./icon-nodes.js";
 
 export type IconData = IconifyIcon;
@@ -31,6 +23,7 @@ export interface IconSource {
 let source: IconSource | undefined;
 const loaded = new Map<string, IconData | null>();
 // A new source re-resolves every icon; a batch landing wakes only the names it answered.
+// oxlint-disable-next-line solid/ssr-module-state -- icon data is the same for every visitor
 const [generation, setGeneration] = createSignal(0);
 const arrivals = new Map<string, Signal<number>>();
 const arrivalOf = (name: string) => {
@@ -75,13 +68,11 @@ function request(name: string): void {
       result = {};
     }
     if (source?.load !== load) return;
-    batch(() => {
-      for (const n of names) {
-        loaded.set(n, result[n] ?? null);
-        requested.delete(n);
-        arrivals.get(n)?.[1]((v) => v + 1);
-      }
-    });
+    for (const n of names) {
+      loaded.set(n, result[n] ?? null);
+      requested.delete(n);
+      arrivals.get(n)?.[1]((v) => v + 1);
+    }
   });
 }
 
@@ -110,12 +101,12 @@ const EMPTY = { attributes: { viewBox: "0 0 16 16", width: "1em", height: "1em" 
 
 /** One inline `<svg>` per icon: no shadow root, no observer, rendered once and kept. */
 export function Icon(props: IconProps) {
-  const [local, rest] = splitProps(props, ["icon", "width", "height"]);
+  const rest = omit(props, "icon", "width", "height");
   const built = createMemo(() => {
-    const data = lookup(local.icon);
+    const data = lookup(props.icon);
     const size = {
-      width: local.width == null ? null : String(local.width),
-      height: local.height == null ? null : String(local.height),
+      width: props.width == null ? null : String(props.width),
+      height: props.height == null ? null : String(props.height),
     };
     if (!data) return { ...EMPTY, attributes: { ...EMPTY.attributes, ...sizeOrDefault(size) } };
     return iconToSVG(data, size);
@@ -123,12 +114,12 @@ export function Icon(props: IconProps) {
   const body = createMemo(() => built().body);
   const named = () =>
     rest["aria-label"] != null || rest["aria-labelledby"] != null || rest.role != null;
-  const shell = mergeProps(
+  const shell = merge(
     {
       xmlns: "http://www.w3.org/2000/svg",
       "data-slot": "icon",
       get "data-icon"() {
-        return local.icon;
+        return props.icon;
       },
       get "aria-hidden"() {
         return named() ? undefined : ("true" as const);
@@ -151,7 +142,12 @@ export function Icon(props: IconProps) {
   if (isServer) {
     // A TrustedHTML is a fresh object per call, which the spread would write as a new innerHTML.
     const html = createMemo(() => trusted(body()));
-    return <svg {...shell} innerHTML={html()} />;
+    // oxlint-disable-next-line solid/no-innerhtml -- html() is trusted(body()), held in a memo
+    const svg = <svg {...shell} innerHTML={html()} />;
+    // The client's child insert takes one hydration id after the svg; take it here too.
+    createMemo(() => undefined);
+    // oxlint-disable-next-line solid/components-return-once -- isServer is a build constant
+    return svg;
   }
   const nodes = createMemo(() => iconNodes(body()));
   return <svg {...shell}>{nodes()}</svg>;

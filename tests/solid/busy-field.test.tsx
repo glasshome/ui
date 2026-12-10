@@ -1,7 +1,7 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Input } from "../../src/solid/input.js";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
+import { Select } from "../../src/solid/select.js";
 import { Switch } from "../../src/solid/switch.js";
 import { press } from "../press.js";
 
@@ -10,7 +10,7 @@ afterEach(cleanup);
 describe("Switch busy", () => {
   it("ignores a press and stays focusable while its own work runs", async () => {
     const onChange = vi.fn();
-    const view = render(() => <Switch checked busy onChange={onChange} />);
+    const view = render(() => <Switch aria-label="Specimen" checked busy onChange={onChange} />);
     const el = view.getByRole("switch");
     expect(el.getAttribute("aria-busy")).toBe("true");
     expect(el.getAttribute("aria-disabled")).toBe("true");
@@ -24,7 +24,7 @@ describe("Switch busy", () => {
 
   it("toggles as usual when not busy", async () => {
     const onChange = vi.fn();
-    const view = render(() => <Switch busy={false} onChange={onChange} />);
+    const view = render(() => <Switch aria-label="Specimen" busy={false} onChange={onChange} />);
     const el = view.getByRole("switch");
     expect(el.hasAttribute("aria-busy")).toBe(false);
     await press(el);
@@ -51,6 +51,11 @@ describe("Input busy", () => {
   });
 
   it("keeps a caller's readOnly when not busy", () => {
+    const view = render(() => <Input readonly />);
+    expect((view.getByRole("textbox") as HTMLInputElement).readOnly).toBe(true);
+  });
+
+  it("takes readOnly as ui's other fields do", () => {
     const view = render(() => <Input readOnly />);
     expect((view.getByRole("textbox") as HTMLInputElement).readOnly).toBe(true);
   });
@@ -61,13 +66,14 @@ describe("Select busy", () => {
     render(() => (
       <Select
         busy={busy}
-        options={["en", "fr"]}
+        options={[
+          { value: "en", label: "en" },
+          { value: "fr", label: "fr" },
+        ]}
         value="en"
-        itemComponent={(p) => <SelectItem item={p.item}>{p.item.rawValue}</SelectItem>}
-      >
-        <SelectTrigger aria-label="Language">en</SelectTrigger>
-        <SelectContent />
-      </Select>
+        onChange={() => {}}
+        aria-label="Language"
+      />
     )).getByRole("button", { name: /Language/ });
 
   it("stays shut and keeps focus while its own work runs", async () => {

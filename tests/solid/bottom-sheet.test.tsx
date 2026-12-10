@@ -1,5 +1,5 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { commands } from "vitest/browser";
 import {
@@ -69,6 +69,7 @@ describe("BottomSheet labelling", () => {
     const panel = document.querySelector<HTMLElement>('[data-slot="bottom-sheet-content"]');
     expect(panel?.getAttribute("aria-labelledby")).toBe("first-title");
     setTitleId("second-title");
+    flush();
     expect(panel?.getAttribute("aria-labelledby")).toBe("second-title");
     expect(document.querySelector('[data-slot="bottom-sheet-title"]')?.id).toBe("second-title");
   });
@@ -121,7 +122,7 @@ describe("BottomSheet focus trap", () => {
         </button>
         <BottomSheet open={open()} onOpenChange={setOpen}>
           <BottomSheetPortal>
-            <BottomSheetContent ariaLabel="Thermostat">Controls</BottomSheetContent>
+            <BottomSheetContent aria-label="Thermostat">Controls</BottomSheetContent>
           </BottomSheetPortal>
         </BottomSheet>
       </>
@@ -139,7 +140,7 @@ describe("BottomSheet motion", () => {
     render(() => (
       <BottomSheet open>
         <BottomSheetPortal>
-          <BottomSheetContent ariaLabel="Sheet">body</BottomSheetContent>
+          <BottomSheetContent aria-label="Sheet">body</BottomSheetContent>
         </BottomSheetPortal>
       </BottomSheet>
     ));
@@ -155,7 +156,7 @@ describe("BottomSheet motion", () => {
       <BottomSheet open>
         <BottomSheetPortal>
           <BottomSheetOverlay />
-          <BottomSheetContent ariaLabel="Sheet">body</BottomSheetContent>
+          <BottomSheetContent aria-label="Sheet">body</BottomSheetContent>
         </BottomSheetPortal>
       </BottomSheet>
     ));
@@ -177,7 +178,7 @@ describe("BottomSheet body", () => {
     render(() => (
       <BottomSheet open>
         <BottomSheetPortal>
-          <BottomSheetContent ariaLabel="Sheet">
+          <BottomSheetContent aria-label="Sheet">
             <BottomSheetBody>
               <div style={{ height: "3000px", flex: "none" }}>tall</div>
             </BottomSheetBody>

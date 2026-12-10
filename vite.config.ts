@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 
 export default defineConfig({
   plugins: [solid()],
@@ -12,20 +12,12 @@ export default defineConfig({
         index: "src/index.ts",
         "solid/index": "src/solid/index.ts",
         "tokens/index": "src/tokens/index.ts",
-        "backgrounds/index": "src/backgrounds/index.ts",
         "testing/index": "src/testing/index.ts",
       },
       formats: ["es"],
     },
     rollupOptions: {
-      external: [
-        "vitest",
-        "solid-js",
-        "solid-js/web",
-        "solid-js/store",
-        "@glasshome/sync-layer",
-        "@glasshome/sync-layer/solid",
-      ],
+      external: ["vitest", "solid-js", "@solidjs/web"],
       output: {
         entryFileNames: "[name].js",
       },

@@ -1,23 +1,20 @@
 import "../real-time-animations";
 import { cleanup, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
-import { DelegatedEvents, delegateEvents } from "solid-js/web";
+import { createSignal, flush } from "solid-js";
+import { DelegatedEvents, delegateEvents, registerDelegatedRoot } from "@solidjs/web";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 import {
   BottomSheet,
   BottomSheetContent,
   BottomSheetTitle,
 } from "../../src/solid/bottom-sheet/index.js";
 import { Button } from "../../src/solid/button.js";
-import { Dialog, DialogContent, DialogTitle } from "../../src/solid/dialog.js";
+import { Dialog, DialogContent, DialogHead } from "../../src/solid/dialog.js";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "../../src/solid/dropdown-menu.js";
 import { Popover, PopoverContent, PopoverTrigger } from "../../src/solid/popover.js";
@@ -57,13 +54,7 @@ for (const name of DelegatedEvents) document.addEventListener(name, unpin);
 
 /** The realm's wiring (widget-sdk's `delegateInside`): the document cannot see into a closed root, so Solid listens on it. */
 function delegateInside(root: ShadowRoot) {
-  const target = {
-    addEventListener: (type: string, listener: EventListener) =>
-      root.addEventListener(type, listener),
-    removeEventListener: (type: string, listener: EventListener) =>
-      root.removeEventListener(type, listener),
-  } as unknown as Document;
-  delegateEvents([...DelegatedEvents], target);
+  registerDelegatedRoot(root);
   for (const name of DelegatedEvents) root.addEventListener(name, unpin);
   root.adoptedStyleSheets = [uiSheet];
 }
@@ -89,14 +80,11 @@ const layersListening = async () => {
   await vi.advanceTimersByTimeAsync(20);
 };
 
-/** A real press on the target (its centre unless a spot inside it is given), aimed at the page: no locator reaches into a closed root. */
+/** A real press on the target (its centre unless a spot inside it is given), aimed at the page: no locator reaches into a closed root, and commands.mouse leaves the fake clock alone. */
 async function press(target: Element, spot?: { x: number; y: number }) {
   const box = target.getBoundingClientRect();
-  const page = document.documentElement.getBoundingClientRect();
   const { x, y } = spot ?? { x: box.width / 2, y: box.height / 2 };
-  await userEvent.click(document.documentElement, {
-    position: { x: box.x - page.x + x, y: box.y - page.y + y },
-  });
+  await commands.mouse("press", box.x + x, box.y + y);
 }
 
 // The scrim's centre sits under the dialog itself.
@@ -107,12 +95,6 @@ function corner<K extends keyof HTMLElementTagNameMap>(tag: K): HTMLElementTagNa
   const el = document.createElement(tag);
   el.style.cssText = "position: fixed; top: 0; right: 0; width: 40px; height: 40px;";
   return el;
-}
-
-function subTriggerIn(root: ShadowRoot): Element {
-  const trigger = root.querySelector('[data-slot="dropdown-menu-sub-trigger"]');
-  if (!trigger) throw new Error("no submenu trigger");
-  return trigger;
 }
 
 const dispatchPress = (target: Element) => {
@@ -129,14 +111,14 @@ describe("a portal mount inside a closed shadow root", () => {
     const [open, setOpen] = createSignal(true);
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <Dialog open={open()} onOpenChange={setOpen}>
             <DialogContent>
-              <DialogTitle>Edit</DialogTitle>
+              <DialogHead icon="mdi:cog" title="Edit" />
               <Button data-testid="inside">Save</Button>
             </DialogContent>
           </Dialog>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -158,13 +140,13 @@ describe("a portal mount inside a closed shadow root", () => {
       const [open, setOpen] = createSignal(true);
       const dispose = render(
         () => (
-          <PortalMountContext.Provider value={mount}>
+          <PortalMountContext value={mount}>
             <Dialog open={open()} onOpenChange={setOpen}>
               <DialogContent>
-                <DialogTitle>Edit</DialogTitle>
+                <DialogHead icon="mdi:cog" title="Edit" />
               </DialogContent>
             </Dialog>
-          </PortalMountContext.Provider>
+          </PortalMountContext>
         ),
         { container: mount },
       );
@@ -182,14 +164,14 @@ describe("a portal mount inside a closed shadow root", () => {
     const [open, setOpen] = createSignal(true);
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <Dialog open={open()} onOpenChange={setOpen}>
             <DialogContent>
-              <DialogTitle>Edit</DialogTitle>
+              <DialogHead icon="mdi:cog" title="Edit" />
               <Button data-testid="inside">Save</Button>
             </DialogContent>
           </Dialog>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -204,15 +186,15 @@ describe("a portal mount inside a closed shadow root", () => {
     const { root, mount } = closedRoot();
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <Dialog open>
             <DialogContent>
-              <DialogTitle>Edit</DialogTitle>
+              <DialogHead icon="mdi:cog" title="Edit" />
               <Button data-testid="first">One</Button>
               <Button data-testid="last">Two</Button>
             </DialogContent>
           </Dialog>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -227,12 +209,12 @@ describe("a portal mount inside a closed shadow root", () => {
     const { root, mount } = closedRoot();
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <Popover open>
             <PopoverTrigger>Open</PopoverTrigger>
             <PopoverContent>Hello</PopoverContent>
           </Popover>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -245,14 +227,14 @@ describe("a portal mount inside a closed shadow root", () => {
     const [open, setOpen] = createSignal(true);
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <BottomSheet open={open()} onOpenChange={setOpen}>
             <BottomSheetContent>
               <BottomSheetTitle>Sheet</BottomSheetTitle>
               <Button data-testid="inside">Save</Button>
             </BottomSheetContent>
           </BottomSheet>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -313,10 +295,10 @@ describe("layers stacked inside a closed shadow root", () => {
     const icon = iconLike();
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <Dialog open={dialog()} onOpenChange={setDialog}>
             <DialogContent>
-              <DialogTitle>Edit</DialogTitle>
+              <DialogHead icon="mdi:cog" title="Edit" />
               <input data-testid="field" />
               {icon}
               <Popover open={popover()} onOpenChange={setPopover}>
@@ -327,7 +309,7 @@ describe("layers stacked inside a closed shadow root", () => {
               </Popover>
             </DialogContent>
           </Dialog>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -384,15 +366,15 @@ describe("focus in a dialog inside a closed shadow root", () => {
     root.appendChild(outside);
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <Dialog open={open()} onOpenChange={setOpen}>
             <DialogContent>
-              <DialogTitle>Edit</DialogTitle>
+              <DialogHead icon="mdi:cog" title="Edit" />
               <Button data-testid="first">One</Button>
               <Button data-testid="last">Two</Button>
             </DialogContent>
           </Dialog>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -421,41 +403,6 @@ describe("focus in a dialog inside a closed shadow root", () => {
 });
 
 describe("the rest of the shadow-root review's cases", () => {
-  it("a press inside an open submenu keeps the menu and the submenu open", async () => {
-    const { root, mount } = closedRoot();
-    const [menu, setMenu] = createSignal(true);
-    const [sub, setSub] = createSignal(false);
-    render(
-      () => (
-        <PortalMountContext.Provider value={mount}>
-          <DropdownMenu open={menu()} onOpenChange={setMenu}>
-            <DropdownMenuTrigger>Open</DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuSub onOpenChange={setSub}>
-                <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuItem data-testid="nested" closeOnSelect={false}>
-                    Nested
-                  </DropdownMenuItem>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </PortalMountContext.Provider>
-      ),
-      { container: mount },
-    );
-    await layersListening();
-    await press(subTriggerIn(root));
-    await layersListening();
-    const nested = root.querySelector<HTMLElement>('[data-testid="nested"]');
-    if (!nested) throw new Error("no submenu item");
-    nested.focus();
-    await press(nested);
-    await layersListening();
-    expect([menu(), sub()]).toEqual([true, true]);
-  });
-
   it("a touch that starts outside a popover closes it on its click, never on the touch alone", async () => {
     const { root, mount } = closedRoot();
     const outside = document.createElement("div");
@@ -463,12 +410,12 @@ describe("the rest of the shadow-root review's cases", () => {
     const [open, setOpen] = createSignal(true);
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <Popover open={open()} onOpenChange={setOpen}>
             <PopoverTrigger>Open</PopoverTrigger>
             <PopoverContent>Hello</PopoverContent>
           </Popover>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -476,8 +423,10 @@ describe("the rest of the shadow-root review's cases", () => {
     outside.dispatchEvent(
       new PointerEvent("pointerdown", { bubbles: true, composed: true, pointerType: "touch" }),
     );
+    flush();
     expect(open()).toBe(true);
     outside.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+    flush();
     expect(open()).toBe(false);
   });
 
@@ -487,14 +436,14 @@ describe("the rest of the shadow-root review's cases", () => {
     let held: HTMLElement | undefined;
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <Popover open={open()} onOpenChange={setOpen}>
             <PopoverTrigger>Open</PopoverTrigger>
             <PopoverContent ref={(el: HTMLElement) => (held = el)}>
               <Button data-testid="in-popover">Pick</Button>
             </PopoverContent>
           </Popover>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -511,14 +460,14 @@ describe("the rest of the shadow-root review's cases", () => {
     const [open, setOpen] = createSignal(true);
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <Popover open={open()} onOpenChange={setOpen}>
             <PopoverTrigger>Open</PopoverTrigger>
             <PopoverContent onInteractOutside={() => setOpen(false)}>
               <Button data-testid="in-popover">Pick</Button>
             </PopoverContent>
           </Popover>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -537,13 +486,13 @@ describe("the rest of the shadow-root review's cases", () => {
     const [open, setOpen] = createSignal(true);
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <BottomSheet open={open()} onOpenChange={setOpen}>
             <BottomSheetContent>
               <BottomSheetTitle>Sheet</BottomSheetTitle>
             </BottomSheetContent>
           </BottomSheet>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -563,14 +512,14 @@ describe("the second shadow-root review's cases", () => {
     const [open, setOpen] = createSignal(true);
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <Popover open={open()} onOpenChange={setOpen}>
             <PopoverTrigger data-testid="trigger">Open</PopoverTrigger>
             <PopoverContent onCloseAutoFocus={props.onCloseAutoFocus}>
               <Button data-testid="in-popover">Pick</Button>
             </PopoverContent>
           </Popover>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -608,14 +557,14 @@ describe("the second shadow-root review's cases", () => {
     const [open, setOpen] = createSignal(true);
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <DropdownMenu open={open()} onOpenChange={setOpen}>
             <DropdownMenuTrigger>Open</DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuItem>One</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -631,50 +580,19 @@ describe("the second shadow-root review's cases", () => {
     const { holder, mount } = closedRoot();
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <DropdownMenu open>
             <DropdownMenuTrigger>Open</DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuItem>One</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
     await layersListening();
     expect(holder.getAttribute("aria-hidden")).toBeNull();
-  });
-
-  it("one press outside a menu and its open submenu closes both", async () => {
-    const { root, mount } = closedRoot();
-    const outside = corner("div");
-    root.appendChild(outside);
-    const [menu, setMenu] = createSignal(true);
-    render(
-      () => (
-        <PortalMountContext.Provider value={mount}>
-          <DropdownMenu open={menu()} onOpenChange={setMenu}>
-            <DropdownMenuTrigger>Open</DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuItem>Nested</DropdownMenuItem>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </PortalMountContext.Provider>
-      ),
-      { container: mount },
-    );
-    await layersListening();
-    await press(subTriggerIn(root));
-    await layersListening();
-    expect(root.querySelector('[data-slot="dropdown-menu-sub-content"]')).not.toBeNull();
-    await press(outside);
-    expect(menu()).toBe(false);
   });
 
   it("a bottom sheet in a realm that sits inside a page dialog still closes on a press elsewhere in the realm", async () => {
@@ -691,13 +609,13 @@ describe("the second shadow-root review's cases", () => {
     const [open, setOpen] = createSignal(true);
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <BottomSheet open={open()} onOpenChange={setOpen}>
             <BottomSheetContent>
               <BottomSheetTitle>Sheet</BottomSheetTitle>
             </BottomSheetContent>
           </BottomSheet>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -714,14 +632,14 @@ describe("the second shadow-root review's cases", () => {
     const [open, setOpen] = createSignal(true);
     render(
       () => (
-        <PortalMountContext.Provider value={mount}>
+        <PortalMountContext value={mount}>
           <Popover open={open()} onOpenChange={() => {}}>
             <PopoverTrigger>Open</PopoverTrigger>
             <PopoverContent onCloseAutoFocus={(e: Event) => prevented.push(e.defaultPrevented)}>
               Hello
             </PopoverContent>
           </Popover>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: mount },
     );
@@ -743,12 +661,12 @@ describe("the second shadow-root review's cases", () => {
     // The other realm's layer stays open on presses outside it, as one whose caller refuses the close does.
     render(
       () => (
-        <PortalMountContext.Provider value={a.mount}>
+        <PortalMountContext value={a.mount}>
           <Popover open onOpenChange={() => {}}>
             <PopoverTrigger>Open</PopoverTrigger>
             <PopoverContent>Stays</PopoverContent>
           </Popover>
-        </PortalMountContext.Provider>
+        </PortalMountContext>
       ),
       { container: a.mount },
     );

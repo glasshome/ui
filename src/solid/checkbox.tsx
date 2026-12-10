@@ -1,25 +1,27 @@
 import {
   children,
-  type ComponentProps,
   createSignal,
   createUniqueId,
-  type JSX,
   type ParentComponent,
   Show,
-  splitProps,
+  omit,
+  createEffect,
+  onFlush,
+  untrack,
 } from "solid-js";
+import { type ComponentProps, type JSX } from "@solidjs/web";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
-import { effect } from "../lib/behavior/solid.js";
 import { FIELD_CHROME } from "../lib/input-classes.js";
 import { cn } from "../lib/utils.js";
 import { VISUALLY_HIDDEN } from "../lib/visually-hidden.js";
 import { Icon } from "./icon.js";
+import { forwardRef } from "../lib/behavior/solid.js";
 
 /* Two box sizes and the glyph that fits each: `sm` is the row-embedded control
- * (picker rows, dense lists), `default` the touch target of a standalone one. */
+ * (picker rows, dense lists), `md` the touch target of a standalone one. */
 const CHECKBOX_SIZE = {
   sm: { box: "size-5", glyph: "size-3.5", px: 14 },
-  default: { box: "size-7", glyph: "size-5", px: 20 },
+  md: { box: "size-7", glyph: "size-5", px: 20 },
 } as const;
 
 type CheckboxSize = keyof typeof CHECKBOX_SIZE;
@@ -50,92 +52,96 @@ type CheckboxProps = Omit<ComponentProps<"div">, "onChange" | "children"> & {
 };
 
 const Checkbox = (props: CheckboxProps) => {
-  const [local, field, others] = splitProps(
+  const others = omit(
     props,
-    [
-      "class",
-      "children",
-      "size",
-      "checked",
-      "defaultChecked",
-      "onChange",
-      "indeterminate",
-      "value",
-      "name",
-      "required",
-      "disabled",
-      "readOnly",
-      "id",
-      "ref",
-    ],
-    ["aria-label", "aria-labelledby", "aria-describedby"],
+    "class",
+    "children",
+    "size",
+    "checked",
+    "defaultChecked",
+    "onChange",
+    "indeterminate",
+    "value",
+    "name",
+    "required",
+    "disabled",
+    "readOnly",
+    "id",
+    "ref",
+    "aria-label",
+    "aria-labelledby",
+    "aria-describedby",
   );
   const fallbackId = `checkbox-${createUniqueId()}`;
-  const id = () => local.id ?? fallbackId;
-  const size = () => CHECKBOX_SIZE[local.size ?? "default"];
+  const id = () => props.id || fallbackId;
+  const size = () => CHECKBOX_SIZE[props.size ?? "md"];
   const [checked, setChecked] = createControllableSignal({
-    value: () => local.checked,
-    defaultValue: () => local.defaultChecked ?? false,
-    onChange: (next) => local.onChange?.(next),
+    value: () => props.checked,
+    defaultValue: () => props.defaultChecked ?? false,
+    onChange: (next) => props.onChange?.(next),
   });
   const [input, setInput] = createSignal<HTMLInputElement>();
   const [root, setRoot] = createSignal<HTMLDivElement>();
   const [focused, setFocused] = createSignal(false);
 
-  effect(
-    () => [input(), local.indeterminate ?? false, checked()] as const,
+  createEffect(
+    () => [input(), props.indeterminate ?? false, checked()] as const,
     ([el, indeterminate]) => {
       if (el) el.indeterminate = indeterminate;
     },
   );
-  // The browser's own reset restores this, so a reset lands where the state does.
-  effect(
-    () => [input(), local.defaultChecked ?? false] as const,
-    ([el, defaultChecked]) => {
-      if (el) el.defaultChecked = defaultChecked;
+  // The browser's own reset restores defaultChecked; value stays out of the input's attribute group, which writes it on every checked change.
+  createEffect(
+    () => [input(), props.defaultChecked ?? false, props.value ?? "on"] as const,
+    ([el, defaultChecked, value]) => {
+      if (!el) return;
+      el.defaultChecked = defaultChecked;
+      el.value = value;
     },
   );
-  effect(
+  createEffect(
     () => root()?.closest("form"),
     (form) => {
       if (!form) return;
-      const reset = () => setChecked(local.defaultChecked ?? false);
+      const reset = () => setChecked(props.defaultChecked ?? false);
       form.addEventListener("reset", reset);
       return () => form.removeEventListener("reset", reset);
     },
   );
 
   const state = () => ({
-    "data-required": local.required ? "" : undefined,
-    "data-disabled": local.disabled ? "" : undefined,
-    "data-readonly": local.readOnly ? "" : undefined,
+    "data-required": props.required ? "" : undefined,
+    "data-disabled": props.disabled ? "" : undefined,
+    "data-readonly": props.readOnly ? "" : undefined,
     "data-checked": checked() ? "" : undefined,
-    "data-indeterminate": local.indeterminate ? "" : undefined,
+    "data-indeterminate": props.indeterminate ? "" : undefined,
   });
   const labelledBy = () =>
     [
       `${id()}-label`,
-      field["aria-labelledby"],
-      field["aria-labelledby"] || field["aria-label"] ? `${id()}-input` : undefined,
+      props["aria-labelledby"],
+      props["aria-labelledby"] || props["aria-label"] ? `${id()}-input` : undefined,
     ]
       .filter(Boolean)
       .join(" ");
 
   const change = (event: Event) => {
     const target = event.currentTarget as HTMLInputElement;
-    if (!local.readOnly) setChecked(target.checked);
-    target.checked = checked();
+    if (!props.readOnly) setChecked(target.checked);
+    onFlush(() => {
+      target.checked = untrack(checked);
+    });
   };
 
   return (
     <div
       ref={(el) => {
         setRoot(el);
-        if (typeof local.ref === "function") local.ref(el);
+        forwardRef(() => props.ref, el);
       }}
       role="group"
       id={id()}
-      on:pointerdown={(event) => {
+      onPointerDown={(event) => {
         if (focused()) event.preventDefault();
       }}
       data-claim={focused() ? "prevent:pointerdown" : undefined}
@@ -154,29 +160,28 @@ const Checkbox = (props: CheckboxProps) => {
           ref={setInput}
           type="checkbox"
           id={`${id()}-input`}
-          name={local.name ?? id()}
-          value={local.value ?? "on"}
+          name={props.name ?? id()}
           checked={checked()}
-          required={local.required}
-          disabled={local.disabled}
-          readOnly={local.readOnly}
+          required={props.required}
+          disabled={props.disabled}
+          readonly={props.readOnly}
           style={VISUALLY_HIDDEN}
-          aria-label={field["aria-label"]}
+          aria-label={props["aria-label"]}
           aria-labelledby={labelledBy()}
-          aria-describedby={field["aria-describedby"]}
-          aria-required={local.required || undefined}
-          aria-disabled={local.disabled || undefined}
-          aria-readonly={local.readOnly || undefined}
+          aria-describedby={props["aria-describedby"]}
+          aria-required={props.required ? "true" : undefined}
+          aria-disabled={props.disabled ? "true" : undefined}
+          aria-readonly={props.readOnly ? "true" : undefined}
           {...state()}
           class="peer"
-          on:change={change}
-          on:focus={() => setFocused(true)}
-          on:blur={() => setFocused(false)}
+          onChange={change}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
         />
         <span
           aria-hidden="true"
           data-slot="checkbox-box"
-          data-size={local.size ?? "default"}
+          data-size={props.size ?? "md"}
           class={cn(
             "transition-glass box-border inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xs duration-(--duration-expand) ease-out group-active:scale-90",
             size().box,
@@ -184,8 +189,8 @@ const Checkbox = (props: CheckboxProps) => {
             checked()
               ? "glass glass-tint text-foreground [--glass-tone:var(--material-accent)]"
               : FIELD_CHROME,
-            local.disabled && "cursor-not-allowed opacity-40",
-            local.class,
+            props.disabled && "cursor-not-allowed opacity-40",
+            props.class,
           )}
         >
           {/* Always mounted so the box keeps constant height. */}
@@ -200,7 +205,7 @@ const Checkbox = (props: CheckboxProps) => {
             )}
           />
         </span>
-        <CheckboxText>{local.children}</CheckboxText>
+        <CheckboxText>{props.children}</CheckboxText>
       </label>
     </div>
   );

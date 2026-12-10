@@ -1,6 +1,16 @@
 import { createSignal } from "solid-js";
 import { cn } from "../../src/lib/utils.js";
 import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../src/solid/table";
+import {
   AreaChart,
   Avatar,
   AvatarFallback,
@@ -9,33 +19,14 @@ import {
   BarList,
   Button,
   Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
   ContextMenu,
   ContextMenuContent,
-  ContextMenuGroup,
   ContextMenuItem,
-  ContextMenuLabel,
   ContextMenuSeparator,
   ContextMenuTrigger,
   CountPill,
   DataTableHead,
   DataTableRow,
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -46,14 +37,10 @@ import {
   ItemActions,
   ItemContent,
   ItemDescription,
-  ItemFooter,
   ItemGroup,
-  ItemHeader,
   ItemMedia,
-  ItemSeparator,
   ItemTitle,
   RangeToggle,
-  ScopeIndicator,
   SectionCard,
   SectionGroup,
   SectionIcon,
@@ -64,31 +51,31 @@ import {
   StackedBar,
   TABLE_HEAD_LABEL_CLASS,
   TABLE_NUM_CELL_CLASS,
-  Table,
-  TableBody,
   TableBulkBar,
-  TableCaption,
-  TableCell,
   TableEmpty,
   TableLoadMore,
   TableFilterSelect,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
   TableSearchInput,
   TableSkeleton,
   TableSortHeader,
   SourceMarks,
   TierBadge,
   WidgetIdentity,
+  WidgetMeta,
   WidgetTrustBadge,
 } from "../../src/solid";
 import { Icon } from "../../src/solid/icon.js";
 import { Axis, CatalogGroup, Specimen } from "../CatalogKit";
 
+const META_WIDGET = {
+  scope: "glasshome",
+  name: "energy-flow",
+  latestVersion: "1.2.0",
+  downloadCount: 4820,
+  versionCount: 7,
+};
+
 export function DataCatalog() {
-  const [showArchived, setShowArchived] = createSignal(false);
   const [search, setSearch] = createSignal("");
   const [scopeFilter, setScopeFilter] = createSignal("all");
   const [rangeDays, setRangeDays] = createSignal(30);
@@ -159,31 +146,29 @@ export function DataCatalog() {
       <Specimen name="Card" span={2}>
         <Axis of="padding">
           <Card padding="slots" class="w-full max-w-sm">
-            <CardHeader>
-              <CardTitle>Home Assistant</CardTitle>
-              <CardDescription>Connected via managed tunnel</CardDescription>
-              <CardAction>
-                <Badge tone="var(--success)">Live</Badge>
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <p class="text-muted-foreground text-sm">
-                42 entities exposed. Last sync 2 minutes ago.
-              </p>
-            </CardContent>
-            <CardFooter class="justify-between">
+            <div class="flex items-start justify-between gap-3">
+              <div class="grid gap-1.5">
+                <div class="leading-none font-semibold">Home Assistant</div>
+                <div class="text-muted-foreground text-sm">Connected via managed tunnel</div>
+              </div>
+              <Badge tone="var(--success)">Live</Badge>
+            </div>
+            <p class="text-muted-foreground text-sm">
+              42 entities exposed. Last sync 2 minutes ago.
+            </p>
+            <div class="flex items-center justify-between">
               <span class="text-muted-foreground text-xs">v2026.7</span>
               <Button variant="outline" size="sm">
                 Manage
               </Button>
-            </CardFooter>
+            </div>
           </Card>
           <Card padding="md" class="w-full max-w-sm">
-            <CardTitle>Fixed padding</CardTitle>
-            <CardDescription>
+            <div class="leading-none font-semibold">Fixed padding</div>
+            <div class="text-muted-foreground text-sm">
               padding="md" stays p-4 at every width; padding="slots" steps p-3 to p-4 at the md
               breakpoint.
-            </CardDescription>
+            </div>
           </Card>
         </Axis>
       </Specimen>
@@ -207,21 +192,12 @@ export function DataCatalog() {
                 </Button>
               </ItemActions>
             </Item>
-            <ItemSeparator class="mx-4" />
+            <Separator class="mx-4" />
             <Item>
-              <ItemHeader>
-                <ItemTitle>Header row</ItemTitle>
-                <Badge tone="var(--muted-foreground)">meta</Badge>
-              </ItemHeader>
               <ItemContent>
-                <ItemDescription>ItemHeader + ItemFooter span full width.</ItemDescription>
+                <ItemTitle>Scenes</ItemTitle>
+                <ItemDescription>3 configured</ItemDescription>
               </ItemContent>
-              <ItemFooter>
-                <span class="text-muted-foreground text-xs">Updated today</span>
-                <Button variant="link" size="sm">
-                  View
-                </Button>
-              </ItemFooter>
             </Item>
           </ItemGroup>
         </Card>
@@ -259,7 +235,7 @@ export function DataCatalog() {
             </TableBody>
             <TableFooter>
               <TableRow>
-                <TableCell colSpan={3}>Total</TableCell>
+                <TableCell colspan={3}>Total</TableCell>
                 <TableCell class="text-right">$59.98</TableCell>
               </TableRow>
             </TableFooter>
@@ -279,7 +255,7 @@ export function DataCatalog() {
                 value={scopeFilter()}
                 onChange={setScopeFilter}
                 label={(v) => v}
-                ariaLabel="Filter by scope"
+                aria-label="Filter by scope"
               />
               <TableSortHeader label="Name" active dir="asc" onClick={() => {}} />
             </div>
@@ -364,44 +340,13 @@ export function DataCatalog() {
         </Axis>
       </Specimen>
 
-      <Specimen name="DropdownMenuSub" try="Actions" span={2}>
-        <DropdownMenu>
-          <DropdownMenuTrigger as={Button} variant="outline">
-            Actions
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>Widget</DropdownMenuLabel>
-              <DropdownMenuItem>
-                <Icon icon="lucide:pencil" width={16} height={16} />
-                Edit
-              </DropdownMenuItem>
-              <DropdownMenuCheckboxItem checked={showArchived()} onChange={setShowArchived}>
-                Show archived
-              </DropdownMenuCheckboxItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>Move to</DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                <DropdownMenuItem>Living room</DropdownMenuItem>
-                <DropdownMenuItem>Kitchen</DropdownMenuItem>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </Specimen>
-
       <Specimen name="ContextMenuItem" try="Right-click here">
         <ContextMenu>
           <ContextMenuTrigger class="border-border/60 bg-muted/20 text-muted-foreground flex h-16 w-full items-center justify-center rounded-md border border-dashed text-xs">
             Right-click here
           </ContextMenuTrigger>
           <ContextMenuContent>
-            <ContextMenuGroup>
-              <ContextMenuLabel>Widget</ContextMenuLabel>
-              <ContextMenuItem>Duplicate</ContextMenuItem>
-            </ContextMenuGroup>
+            <ContextMenuItem>Duplicate</ContextMenuItem>
             <ContextMenuSeparator />
             <ContextMenuItem tone="var(--destructive)">
               <Icon icon="lucide:trash-2" width={16} height={16} />
@@ -451,7 +396,7 @@ export function DataCatalog() {
       <Specimen name="Empty" span={2}>
         <Empty class="w-full">
           <EmptyHeader>
-            <EmptyMedia variant="icon">
+            <EmptyMedia media="icon">
               <Icon icon="lucide:inbox" width={24} height={24} />
             </EmptyMedia>
             <EmptyTitle>No devices yet</EmptyTitle>
@@ -557,13 +502,6 @@ export function DataCatalog() {
         </Axis>
       </Specimen>
 
-      <Specimen name="ScopeIndicator">
-        <Axis of="type">
-          <ScopeIndicator scope="ihsen" type="personal" />
-          <ScopeIndicator scope="glasshome" type="organization" />
-        </Axis>
-      </Specimen>
-
       <Specimen name="WidgetIdentity" span={3}>
         <WidgetIdentity
           widget={{
@@ -573,11 +511,21 @@ export function DataCatalog() {
             icon: "lucide:zap",
             isOfficial: true,
             latestVersion: "1.2.0",
-            ownerType: "organization",
           }}
           iconSize="md"
-          showScopeIndicator
         />
+      </Specimen>
+
+      <Specimen name="WidgetMeta">
+        <Axis of="showVersions">
+          <div class="flex flex-col gap-2">
+            <WidgetMeta widget={META_WIDGET} />
+            <WidgetMeta widget={META_WIDGET} showVersions />
+          </div>
+        </Axis>
+        <Axis of="showLatestVersion">
+          <WidgetMeta widget={META_WIDGET} showLatestVersion />
+        </Axis>
       </Specimen>
     </CatalogGroup>
   );

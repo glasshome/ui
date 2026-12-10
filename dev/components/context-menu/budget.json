@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1098,
+        "reason": "polls 2026-12-08: measured 1082 (highest of five runs, steps settled on the engine going quiet) +16; was 1185"
       }
     }
   },
@@ -41,23 +41,23 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 74,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 70,
+          "reason": "rebaseline 2026-11-27 S2-09: the part mounts in the flush that opens it, with one recalc fewer; max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 28,
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
         },
         "layouts": {
-          "max": 5,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 4,
+          "reason": "rebaseline 2026-11-27 S2-09: the part mounts in the flush that opens it, with one layout fewer; max of 3 runs"
         }
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 14,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1491,
+        "reason": "polls 2026-12-08: measured 1475 (highest of five runs, steps settled on the engine going quiet) +16; was 1619"
       }
     }
   },
@@ -79,16 +79,16 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 74,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 70,
+          "reason": "rebaseline 2026-11-27 S2-09: the part mounts in the flush that opens it, with one recalc fewer; max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 28,
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
         },
         "layouts": {
-          "max": 5,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 4,
+          "reason": "rebaseline 2026-11-27 S2-09: the part mounts in the flush that opens it, with one layout fewer; max of 3 runs"
         }
       },
       "2": {
@@ -121,75 +121,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 17,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
-      }
-    }
-  },
-  "submenu": {
-    "steps": {
-      "0": {
-        "elementsRestyled": {
-          "max": 5,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
-        },
-        "largestRecalc": {
-          "max": 4,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        },
-        "layouts": {
-          "max": 1,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        }
-      },
-      "1": {
-        "elementsRestyled": {
-          "max": 74,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
-        },
-        "largestRecalc": {
-          "max": 28,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        },
-        "layouts": {
-          "max": 5,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        }
-      },
-      "2": {
-        "elementsRestyled": {
-          "max": 48,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
-        },
-        "largestRecalc": {
-          "max": 23,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        },
-        "layouts": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        }
-      },
-      "3": {
-        "elementsRestyled": {
-          "max": 93,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
-        },
-        "largestRecalc": {
-          "max": 39,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        },
-        "layouts": {
-          "max": 3,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        }
-      }
-    },
-    "guest": {
-      "workUnits": {
-        "max": 25,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1590,
+        "reason": "polls 2026-12-08: measured 1574 (highest of five runs, steps settled on the engine going quiet) +16; was 1701"
       }
     }
   },
@@ -211,23 +145,23 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 74,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 70,
+          "reason": "rebaseline 2026-11-27 S2-09: the part mounts in the flush that opens it, with one recalc fewer; max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 28,
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
         },
         "layouts": {
-          "max": 5,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 4,
+          "reason": "rebaseline 2026-11-27 S2-09: the part mounts in the flush that opens it, with one layout fewer; max of 3 runs"
         }
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 14,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1120,
+        "reason": "polls 2026-12-08: measured 1104 (highest of five runs, steps settled on the engine going quiet) +16; was 1636"
       }
     }
   },
@@ -249,23 +183,23 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 68,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 64,
+          "reason": "rebaseline 2026-11-27 S2-09: the part mounts in the flush that opens it, with one recalc fewer; max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 30,
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
         },
         "layouts": {
-          "max": 3,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 2,
+          "reason": "rebaseline 2026-11-27 S2-09: the part mounts in the flush that opens it, with one layout fewer; max of 3 runs"
         }
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 18,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1861,
+        "reason": "polls 2026-12-08: measured 1845 (highest of five runs, steps settled on the engine going quiet) +16; was 2022"
       }
     }
   },
@@ -287,16 +221,16 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 75,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 72,
+          "reason": "rebaseline 2026-11-27 S2-09: the part mounts in the flush that opens it, with one recalc fewer; max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 28,
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
         },
         "layouts": {
-          "max": 5,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 4,
+          "reason": "rebaseline 2026-11-27 S2-09: the part mounts in the flush that opens it, with one layout fewer; max of 3 runs"
         }
       },
       "2": {

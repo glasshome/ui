@@ -1,28 +1,30 @@
 import {
   type Accessor,
-  type ComponentProps,
   createContext,
   createRenderEffect,
   createSignal,
   createUniqueId,
-  type JSX,
   onCleanup,
   Show,
-  splitProps,
+  omit,
+  onFlush,
   untrack,
-  useContext,
-  type ValidComponent,
+  createEffect,
+  merge,
 } from "solid-js";
-import { Portal } from "solid-js/web";
+import { useRequired } from "../context.js";
+import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
 import { LAYER_ROOT } from "../overlay-classes.js";
 import { createControllableSignal } from "./controllable.js";
 import { createDismiss } from "./dismiss.js";
 import { focusedIn, createFocusScope, focusWithoutTracking } from "./focus-scope.js";
 import { createHideOutside } from "./hide-outside.js";
 import { layerStack, registerLayer } from "./layer-stack.js";
+import { createSlot } from "./slot.js";
 import { Polymorphic } from "./polymorphic.js";
+import { Layer } from "./layer.js";
 import { createPresence } from "./presence.js";
-import { callEventHandler, effect, merge } from "./solid.js";
+import { callEventHandler, forwardRef } from "./solid.js";
 
 export type ModalRole = "dialog" | "alertdialog";
 
@@ -53,30 +55,24 @@ export interface ModalContext {
   registerContent: (id: string) => () => void;
   triggerRef: Accessor<HTMLElement | undefined>;
   setTriggerRef: (el: HTMLElement | undefined) => void;
+  releaseTriggerRef: (el: HTMLElement) => void;
   panel: Accessor<HTMLElement | undefined>;
   setPanel: (el: HTMLElement | undefined) => void;
+  releasePanel: (el: HTMLElement) => void;
 }
 
-const ModalContextValue = createContext<ModalContext>();
+const ModalContextValue = createContext<ModalContext | null>(null);
 
 export function useDialogContext(): ModalContext {
-  const context = useContext(ModalContextValue);
-  if (!context) throw new Error("Dialog parts must be used within <Dialog>");
+  const context = useRequired(ModalContextValue, "Dialog parts", "Dialog");
   return context;
 }
 
-/** Whether the modal around the caller is closed and kept; false outside one, so a ticker inside can pause. */
-export function useDialogDormant(): Accessor<boolean> {
-  return useContext(ModalContextValue)?.dormant ?? (() => false);
-}
-
 function createRegistry(): [Accessor<string | undefined>, (id: string) => () => void] {
-  const [current, setCurrent] = createSignal<string>();
+  const [current, setCurrent, release] = createSlot<string>();
   const register = (id: string) => {
     setCurrent(id);
-    return () => {
-      if (untrack(current) === id) setCurrent(undefined);
-    };
+    return () => release(id);
   };
   return [current, register];
 }
@@ -90,17 +86,21 @@ export function ModalRoot(props: ModalRootProps): JSX.Element {
   const [titleId, registerTitle] = createRegistry();
   const [descriptionId, registerDescription] = createRegistry();
   const [contentId, registerContent] = createRegistry();
-  const [triggerRef, setTriggerRef] = createSignal<HTMLElement>();
-  const [panel, setPanel] = createSignal<HTMLElement>();
-  const [dormantSource, setDormantSource] = createSignal<Accessor<boolean>>(() => false);
+  const [triggerRef, setTriggerRef, releaseTriggerRef] = createSlot<HTMLElement>();
+  const [panel, setPanel, releasePanel] = createSlot<HTMLElement>();
+  // ModalFrame binds its presence from its own body.
+  const [dormantSource, setDormantSource] = createSignal(
+    { read: (): boolean => false },
+    { ownedWrite: true },
+  );
   const context: ModalContext = {
     isOpen,
     close: () => setOpen(false),
     toggle: () => setOpen(!untrack(isOpen)),
     modal: () => props.modal ?? true,
     keep: () => props.keep ?? false,
-    dormant: () => dormantSource()(),
-    bindDormant: (source) => setDormantSource(() => source),
+    dormant: () => dormantSource().read(),
+    bindDormant: (source) => setDormantSource({ read: source }),
     get role() {
       return props.role ?? "dialog";
     },
@@ -111,11 +111,13 @@ export function ModalRoot(props: ModalRootProps): JSX.Element {
     contentId,
     registerContent,
     triggerRef,
-    setTriggerRef: (el) => setTriggerRef(el),
+    setTriggerRef,
+    releaseTriggerRef,
     panel,
-    setPanel: (el) => setPanel(el),
+    setPanel,
+    releasePanel,
   };
-  return <ModalContextValue.Provider value={context}>{props.children}</ModalContextValue.Provider>;
+  return <ModalContextValue value={context}>{props.children}</ModalContextValue>;
 }
 
 export type ModalPartProps<T extends ValidComponent> = { as?: T } & Omit<ComponentProps<T>, "as">;
@@ -124,28 +126,24 @@ export function ModalTrigger<T extends ValidComponent = "button">(
   props: ModalPartProps<T>,
 ): JSX.Element {
   const ctx = useDialogContext();
-  const [local, rest] = splitProps(props as ModalPartProps<ValidComponent>, [
-    "as",
-    "ref",
-    "onClick",
-  ]);
+  const rest = omit(props as ModalPartProps<ValidComponent>, "as", "ref", "onClick");
   let own: HTMLElement | undefined;
   onCleanup(() => {
-    if (own && untrack(ctx.triggerRef) === own) ctx.setTriggerRef(undefined);
+    if (own) ctx.releaseTriggerRef(own);
   });
   return (
     <Polymorphic
       {...merge(rest, {
-        as: local.as,
+        as: props.as,
         defaultAs: "button" as ValidComponent,
         ref: (el: HTMLElement) => {
           own = el;
           ctx.setTriggerRef(el);
-          if (typeof local.ref === "function") local.ref(el);
+          forwardRef(() => props.ref, el);
         },
         "aria-haspopup": "dialog",
         get "aria-expanded"() {
-          return ctx.isOpen();
+          return ctx.isOpen() ? "true" : "false";
         },
         get "aria-controls"() {
           return ctx.isOpen() ? ctx.contentId() : undefined;
@@ -159,7 +157,7 @@ export function ModalTrigger<T extends ValidComponent = "button">(
         onClick: (event: MouseEvent & { currentTarget: HTMLElement; target: Element }) => {
           callEventHandler(
             event,
-            local.onClick as JSX.EventHandlerUnion<HTMLElement, MouseEvent> | undefined,
+            props.onClick as JSX.EventHandlerUnion<HTMLElement, MouseEvent> | undefined,
           );
           ctx.toggle();
         },
@@ -170,14 +168,14 @@ export function ModalTrigger<T extends ValidComponent = "button">(
 
 function createLabelPart(defaultAs: ValidComponent, register: (id: string) => () => void) {
   return (props: ModalPartProps<ValidComponent>): JSX.Element => {
-    const [local, rest] = splitProps(props, ["as", "id"]);
+    const rest = omit(props, "as", "id");
     const fallback = createUniqueId();
-    const id = (): string => local.id ?? fallback;
-    effect(id, register);
+    const id = (): string => props.id || fallback;
+    createEffect(id, register);
     return (
       <Polymorphic
         {...merge(rest, {
-          as: local.as,
+          as: props.as,
           defaultAs,
           get id() {
             return id();
@@ -202,16 +200,15 @@ export function ModalDescription<T extends ValidComponent = "p">(
 
 export interface ModalFrameProps extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
-  "ref" | "style" | "role" | "class"
+  "ref" | "style" | "role" | "class" | "slot"
 > {
   slot: string;
   panelClass: string;
   scrimClass: string;
   panelStyle?: JSX.CSSProperties;
-  ariaLabel?: string;
   ref?: (el: HTMLElement) => void;
   as?: ValidComponent;
-  mount?: Node;
+  mount?: Element;
   exitMs: number;
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   onPointerDownOutside?: (event: PointerDownOutsideEvent) => void;
@@ -287,12 +284,13 @@ function finishMotion(root: Element): void {
 
 export function ModalFrame(props: ModalFrameProps): JSX.Element {
   const ctx = useDialogContext();
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "slot",
     "panelClass",
     "scrimClass",
     "panelStyle",
-    "ariaLabel",
+    "aria-label",
     "ref",
     "as",
     "mount",
@@ -304,16 +302,16 @@ export function ModalFrame(props: ModalFrameProps): JSX.Element {
     "onCloseAutoFocus",
     "children",
     "id",
-  ]);
+  );
   const fallbackId = createUniqueId();
-  const id = (): string => local.id ?? fallbackId;
-  effect(id, ctx.registerContent);
+  const id = (): string => props.id || fallbackId;
+  createEffect(id, ctx.registerContent);
 
   const presence = createPresence({
     present: ctx.isOpen,
     element: ctx.panel,
     get exitMs() {
-      return local.exitMs;
+      return props.exitMs;
     },
     keep: ctx.keep,
   });
@@ -336,19 +334,21 @@ export function ModalFrame(props: ModalFrameProps): JSX.Element {
     escapeFrom: "document",
     onDismiss: (reason, original) => {
       if (reason === "escape") {
-        if (vetoed(local.onEscapeKeyDown, original as KeyboardEvent)) return;
+        if (vetoed(props.onEscapeKeyDown, original as KeyboardEvent)) return;
       } else {
         const event = interactOutside(original as PointerEvent, (e) => {
-          local.onPointerDownOutside?.(e);
+          props.onPointerDownOutside?.(e);
           if (ctx.modal() && e.detail.isContextMenu) e.preventDefault();
-          local.onInteractOutside?.(e);
+          props.onInteractOutside?.(e);
         });
         if (event.defaultPrevented) return;
         closedByOutside = true;
       }
       ctx.close();
-      // A controlled `open` refused the close.
-      if (untrack(ctx.isOpen)) closedByOutside = false;
+      onFlush(() => {
+        // A controlled `open` refused the close.
+        if (untrack(ctx.isOpen)) closedByOutside = false;
+      });
     },
   });
 
@@ -360,14 +360,14 @@ export function ModalFrame(props: ModalFrameProps): JSX.Element {
     active: trapping,
     trapped: () => true,
     initialFocus: (container) => {
-      if (!vetoed(local.onOpenAutoFocus, new Event("openautofocus", { cancelable: true })))
+      if (!vetoed(props.onOpenAutoFocus, new Event("openautofocus", { cancelable: true })))
         return null;
       const active = focusedIn(container);
       return active instanceof HTMLElement && container.contains(active) ? active : container;
     },
   });
 
-  effect(
+  createEffect(
     () => ctx.isOpen() && ctx.panel() !== undefined,
     (open) => {
       if (open) {
@@ -375,19 +375,22 @@ export function ModalFrame(props: ModalFrameProps): JSX.Element {
         setTrapping(true);
         return;
       }
-      const panel = ctx.panel();
+      const panel = untrack(ctx.panel);
       if (panel) {
         // Newest first: a list opened from inside goes before the one it came from.
-        for (const layer of [...layerStack.layers()].reverse()) {
-          if (inside(panel, layer.trigger()) || inside(panel, layer.element())) layer.dismiss?.();
+        for (const layer of untrack(() => [...layerStack.layers()].reverse())) {
+          const opened = untrack(
+            () => inside(panel, layer.trigger()) || inside(panel, layer.element()),
+          );
+          if (opened) layer.dismiss?.();
         }
       }
-      if (!trapping()) return;
+      if (!untrack(trapping)) return;
       scope.untrap();
       const kept =
-        vetoed(local.onCloseAutoFocus, new Event("closeautofocus", { cancelable: true })) ||
+        vetoed(props.onCloseAutoFocus, new Event("closeautofocus", { cancelable: true })) ||
         (closedByOutside && !ctx.modal());
-      const trigger = ctx.triggerRef();
+      const trigger = untrack(ctx.triggerRef);
       const toTrigger = !kept && trigger?.isConnected === true;
       if (kept || toTrigger) scope.skipRestore();
       setTrapping(false);
@@ -398,54 +401,57 @@ export function ModalFrame(props: ModalFrameProps): JSX.Element {
   return (
     <Show when={presence.mounted()}>
       {(_) => {
-        onCleanup(() => ctx.setPanel(undefined));
+        let own: HTMLElement | undefined;
+        onCleanup(() => {
+          if (own) ctx.releasePanel(own);
+        });
+        const [container, setContainer] = createSignal<HTMLDivElement>();
+        createRenderEffect(
+          () => [container(), presence.dormant()] as const,
+          ([el, dormant]) => {
+            if (!el) return;
+            if (dormant) finishMotion(el);
+            el.toggleAttribute("data-dormant", dormant);
+          },
+        );
         return (
-          <Portal
-            mount={local.mount}
-            ref={(container: HTMLDivElement) => {
-              container.className = LAYER_ROOT;
-              createRenderEffect(() => {
-                const dormant = presence.dormant();
-                if (dormant) finishMotion(container);
-                container.toggleAttribute("data-dormant", dormant);
-              });
-            }}
-          >
+          <Layer mount={props.mount} class={LAYER_ROOT} ref={setContainer}>
             <div
-              data-slot={`${local.slot}-overlay`}
-              class={local.scrimClass}
+              data-slot={`${props.slot}-overlay`}
+              class={props.scrimClass}
               data-expanded={expanded() ? "" : undefined}
               data-closed={expanded() ? undefined : ""}
               data-claim="prevent:pointerdown"
-              on:pointerdown={(event) => {
+              onPointerDown={(event) => {
                 // Focus stays in the panel when the scrim is pressed.
                 if (event.target === event.currentTarget) event.preventDefault();
               }}
             />
             <Polymorphic
               defaultAs="div"
-              as={local.as}
+              as={props.as}
               ref={(el: HTMLElement) => {
+                own = el;
                 ctx.setPanel(el);
-                local.ref?.(el);
+                forwardRef(() => props.ref, el);
               }}
               id={id()}
               role={presence.dormant() ? undefined : ctx.role}
               aria-modal={ctx.modal() && !presence.dormant() ? "true" : undefined}
               tabIndex={-1}
               aria-labelledby={ctx.titleId()}
-              aria-label={ctx.titleId() ? undefined : local.ariaLabel}
+              aria-label={ctx.titleId() ? undefined : props["aria-label"]}
               aria-describedby={ctx.descriptionId()}
-              data-slot={`${local.slot}-content`}
+              data-slot={`${props.slot}-content`}
               data-expanded={expanded() ? "" : undefined}
               data-closed={expanded() ? undefined : ""}
-              class={local.panelClass}
-              style={local.panelStyle}
+              class={props.panelClass}
+              style={props.panelStyle}
               {...rest}
             >
-              {local.children}
+              {props.children}
             </Polymorphic>
-          </Portal>
+          </Layer>
         );
       }}
     </Show>

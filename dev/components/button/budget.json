@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 8,
-        "reason": "kobalte baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1110,
+        "reason": "polls 2026-12-09: measured 1094 (highest of three runs) +16; was 1082; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -76,9 +76,9 @@
       "borderTopColor"
     ],
     "guest": {
-      "workUnits": {
-        "max": 8,
-        "reason": "kobalte baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1150,
+        "reason": "polls 2026-12-09: measured 1134 (highest of three runs) +16; was 1117; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -100,9 +100,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 910,
+        "reason": "polls 2026-12-08: measured 894 (highest of five runs, steps settled on the engine going quiet) +16; was 984"
       }
     }
   },
@@ -145,9 +145,9 @@
       "borderTopColor"
     ],
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "kobalte baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 941,
+        "reason": "polls 2026-12-08: measured 925 (highest of five runs, steps settled on the engine going quiet) +16; was 1019"
       }
     }
   },
@@ -198,9 +198,9 @@
     },
     "mainThreadMotion": ["--glass-light"],
     "guest": {
-      "workUnits": {
-        "max": 7,
-        "reason": "kobalte baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1042,
+        "reason": "polls 2026-12-09: measured 1026 (highest of three runs) +16; was 1018; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -243,9 +243,9 @@
       "borderTopColor"
     ],
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "kobalte baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 960,
+        "reason": "polls 2026-12-08: measured 944 (highest of five runs, steps settled on the engine going quiet) +16; was 1030"
       }
     }
   },
@@ -288,9 +288,9 @@
       "borderTopColor"
     ],
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "new scenario 2026-12-04, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 965,
+        "reason": "polls 2026-12-09: measured 949 (highest of three runs) +16; was a workUnits row of 5; new row: main's Button current scenario came with a workUnits row from main's guest, which counts other work, so this lane's first row is its own measurement"
       }
     }
   },

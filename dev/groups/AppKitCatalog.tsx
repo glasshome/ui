@@ -2,10 +2,8 @@ import { createSignal } from "solid-js";
 import {
   Button,
   LabeledField,
-  LabeledIconPicker,
   LabeledInput,
   PageHeader,
-  RowActions,
   SectionAddButton,
   SectionEmpty,
   SwitchRow,
@@ -24,7 +22,6 @@ export function AppKitCatalog() {
   const [on, setOn] = createSignal(true);
   const [digest, setDigest] = createSignal(false);
   const [text, setText] = createSignal("");
-  const [roomIcon, setRoomIcon] = createSignal("mdi:sofa");
   const [search, setSearch] = createSignal("");
   const [filter, setFilter] = createSignal("All");
   const [dir, setDir] = createSignal<"asc" | "desc">("asc");
@@ -91,10 +88,6 @@ export function AppKitCatalog() {
         </div>
       </Specimen>
 
-      <Specimen name="RowActions">
-        <RowActions onEdit={() => {}} onDelete={() => {}} />
-      </Specimen>
-
       <Specimen name="SectionAddButton">
         <SectionAddButton onClick={() => {}} />
       </Specimen>
@@ -102,12 +95,6 @@ export function AppKitCatalog() {
       <Specimen name="SectionEmpty">
         <div class="w-full">
           <SectionEmpty>No schedules yet.</SectionEmpty>
-        </div>
-      </Specimen>
-
-      <Specimen name="LabeledIconPicker">
-        <div class="w-full">
-          <LabeledIconPicker label="Icon" value={roomIcon()} onChange={setRoomIcon} />
         </div>
       </Specimen>
 
@@ -126,7 +113,7 @@ export function AppKitCatalog() {
           value={filter()}
           onChange={setFilter}
           label={(v) => v}
-          ariaLabel="Filter"
+          aria-label="Filter"
         />
       </Specimen>
 

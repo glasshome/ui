@@ -1,27 +1,18 @@
 import { For, onCleanup } from "solid-js";
 import { startMotionWindow } from "../../src/index.js";
 import {
-  AspectRatio,
   Badge,
   Button,
   Carousel,
   CarouselContent,
   CarouselDots,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
   FactRow,
   ListRow,
   Overlay,
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-  RowActions,
   ScrollArea,
-  ScrollBar,
   SectionCard,
   SectionIcon,
-  SectionLabel,
   SectionMeta,
   SectionRow,
   SectionRowSkeletons,
@@ -110,7 +101,6 @@ export function LayoutCatalog() {
               leading={<SectionIcon icon="lucide:key-round" size="sm" />}
               title="Front door code"
               subtitle="Shared with 3 people"
-              actions={<RowActions onEdit={() => {}} onDelete={() => {}} />}
             />
           </div>
         </Axis>
@@ -125,10 +115,9 @@ export function LayoutCatalog() {
         </Axis>
       </Specimen>
 
-      <Specimen name="SectionLabel">
+      <Specimen name="SectionMeta">
         <div class="flex flex-col gap-1">
           <SectionTitle>SectionTitle</SectionTitle>
-          <SectionLabel>SectionLabel</SectionLabel>
           <SectionMeta>SectionMeta</SectionMeta>
         </div>
       </Specimen>
@@ -141,19 +130,6 @@ export function LayoutCatalog() {
         </Axis>
       </Specimen>
 
-      <Specimen name="AspectRatio" state="16 / 9">
-        <div class="w-full max-w-[240px]">
-          <AspectRatio
-            ratio={16 / 9}
-            class="border-border/50 bg-muted overflow-hidden rounded-md border"
-          >
-            <div class="from-muted to-muted/40 text-muted-foreground flex size-full items-center justify-center bg-gradient-to-br font-mono text-xs">
-              16 / 9
-            </div>
-          </AspectRatio>
-        </div>
-      </Specimen>
-
       <Specimen name="ScrollArea">
         <ScrollArea class="border-border/50 bg-muted/20 h-32 w-full rounded-md border">
           <div class="space-y-1 p-3">
@@ -163,7 +139,6 @@ export function LayoutCatalog() {
               )}
             </For>
           </div>
-          <ScrollBar orientation="vertical" />
         </ScrollArea>
       </Specimen>
 
@@ -171,7 +146,7 @@ export function LayoutCatalog() {
         <Axis of="transition">
           <div class="grid w-full gap-4 lg:grid-cols-3">
             <div class="px-12">
-              <Carousel opts={{ loop: true }} class="w-full">
+              <Carousel loop class="w-full">
                 <CarouselContent>
                   <For each={["slide 1", "slide 2", "slide 3"]}>
                     {(slide) => (
@@ -183,12 +158,11 @@ export function LayoutCatalog() {
                     )}
                   </For>
                 </CarouselContent>
-                <CarouselPrevious />
-                <CarouselNext />
+                <CarouselDots class="mt-3" />
               </Carousel>
             </div>
             <div class="px-12">
-              <Carousel transition="wipe" autoplay={2500} opts={{ loop: true }} class="w-full">
+              <Carousel transition="wipe" autoplay={2500} loop class="w-full">
                 <CarouselContent>
                   <For each={["wipe 1", "wipe 2", "wipe 3"]}>
                     {(slide, i) => (
@@ -207,7 +181,7 @@ export function LayoutCatalog() {
               </Carousel>
             </div>
             <div class="px-12">
-              <Carousel transition="fade" autoplay={2000} opts={{ loop: true }} class="w-full">
+              <Carousel transition="fade" autoplay={2000} loop class="w-full">
                 <CarouselContent>
                   <For each={["fade 1", "fade 2", "fade 3"]}>
                     {(slide, i) => (
@@ -250,26 +224,6 @@ export function LayoutCatalog() {
             <span class="text-foreground text-sm font-medium">Floating panel</span>
           </Overlay>
         </div>
-      </Specimen>
-
-      <Specimen name="ResizablePanelGroup" span={2}>
-        <Axis of="direction">
-          <div class="border-border/50 h-40 w-full overflow-hidden rounded-md border">
-            <ResizablePanelGroup direction="horizontal">
-              <ResizablePanel defaultSize={40} minSize={20}>
-                <div class="bg-muted/30 text-muted-foreground flex h-full items-center justify-center p-4 font-mono text-xs">
-                  Sidebar
-                </div>
-              </ResizablePanel>
-              <ResizableHandle withHandle />
-              <ResizablePanel defaultSize={60} minSize={20}>
-                <div class="bg-card/40 text-muted-foreground flex h-full items-center justify-center p-4 font-mono text-xs">
-                  Content
-                </div>
-              </ResizablePanel>
-            </ResizablePanelGroup>
-          </div>
-        </Axis>
       </Specimen>
     </CatalogGroup>
   );

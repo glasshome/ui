@@ -143,7 +143,6 @@ anti-reference (stock Home Assistant / generic Material).
 - **Do** keep color on semantic roles (primary/accent/success/warning/
   destructive). **Don't** introduce a new hue for a one-off component.
 - **Do** use exponential ease-out motion. **Don't** use bounce/elastic
-  easing (`cubic-bezier` with overshoot) outside the one confirmed
-  intentional exception (`widget-slot-in`).
+  easing (`cubic-bezier` with overshoot).
 - **Do** treat the neutral stack as gray-on-purpose. **Don't** invent a hue
   for it that isn't in `theme.css`.

@@ -1,17 +1,15 @@
-/* The toggle family (switch, slider, colour slider, colour wheel) and every
+/* The toggle family (switch, slider, colour disc) and every
  * typed field share two things a caller cannot see from the call site: one
  * draggable thumb and one focus ring. Both are asserted from the recipe
  * constants, so a control that retypes either fails here. */
-import { parseColor } from "../../src/lib/color/index.js";
 import { cleanup, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { FIELD_CHROME, FOCUS_RING } from "../../src/lib/input-classes.js";
 import { THUMB_CLASS, THUMB_COLOR_RING } from "../../src/lib/thumb-classes.js";
 import { Checkbox } from "../../src/solid/checkbox.js";
-import { ColorSlider } from "../../src/solid/color-slider.js";
-import { ColorWheel } from "../../src/solid/color-wheel.js";
+import { ColorDisc } from "../../src/solid/color-disc.js";
 import { Input } from "../../src/solid/input.js";
 import { InputOTP, InputOTPSlot } from "../../src/solid/input-otp.js";
 import { NumberField } from "../../src/solid/number-field.js";
@@ -49,13 +47,9 @@ const FOCUS_CASES: Array<[string, () => JSX.Element, string]> = [
     ),
     '[data-slot="input-otp-slot"]',
   ],
-  ["Switch", () => <Switch />, '[data-slot="switch"]'],
+  ["Switch", () => <Switch aria-label="Specimen" />, '[data-slot="switch"]'],
   ["Slider thumb", () => <Slider value={[10]} aria-label="Level" />, '[data-slot="slider-thumb"]'],
-  [
-    "ColorSlider thumb",
-    () => <ColorSlider channel="hue" defaultValue={parseColor("hsl(200, 98%, 39%)")} />,
-    '[data-slot="color-slider-thumb"]',
-  ],
+  ["ColorDisc thumb", () => <ColorDisc />, '[data-slot="color-disc-thumb"]'],
 ];
 
 describe("one focus ring", () => {
@@ -70,47 +64,29 @@ describe("one focus ring", () => {
 });
 
 describe("one thumb", () => {
-  it("is the same recipe on Switch, Slider and ColorSlider", () => {
-    const s = render(() => <Switch />);
+  it("is the same recipe on Switch and Slider", () => {
+    const s = render(() => <Switch aria-label="Specimen" />);
     const slider = render(() => <Slider value={[10]} aria-label="Level" />);
-    const color = render(() => (
-      <ColorSlider channel="hue" defaultValue={parseColor("hsl(200, 98%, 39%)")} />
-    ));
 
     for (const [label, actual] of [
       ["switch", classOf(s.container, '[data-slot="switch-thumb"]')],
       ["slider", classOf(slider.container, '[data-slot="slider-thumb"]')],
-      ["colour slider", classOf(color.container, '[data-slot="color-slider-thumb"]')],
     ] as const) {
       expectTokens(actual, THUMB_CLASS, `${label} thumb`);
     }
   });
 
-  it("gives the colour thumbs their own edge, since they sit on their own colour", () => {
-    const slider = render(() => (
-      <ColorSlider channel="hue" defaultValue={parseColor("hsl(200, 98%, 39%)")} />
-    ));
-    const wheel = render(() => <ColorWheel />);
+  it("gives the colour disc thumb its own edge, since it sits on its own colour", () => {
+    const { container } = render(() => <ColorDisc />);
     expectTokens(
-      classOf(slider.container, '[data-slot="color-slider-thumb"]'),
+      classOf(container, '[data-slot="color-disc-thumb"]'),
       THUMB_COLOR_RING,
-      "colour slider thumb",
+      "disc thumb",
     );
-    expectTokens(
-      classOf(wheel.container, '[data-slot="color-wheel-thumb"]'),
-      THUMB_COLOR_RING,
-      "wheel thumb",
-    );
-  });
-
-  it("keeps the colour wheel on the same recipe, circular", () => {
-    const { container } = render(() => <ColorWheel />);
-    const thumb = classOf(container, '[data-slot="color-wheel-thumb"]');
-    expectTokens(thumb, THUMB_CLASS.replace("rounded-xl", "rounded-full"), "colour wheel thumb");
   });
 
   it("declares no second shadow recipe inline", () => {
-    const { container } = render(() => <Switch checked />);
+    const { container } = render(() => <Switch aria-label="Specimen" checked />);
     const thumb = container.querySelector<HTMLElement>('[data-slot="switch-thumb"]');
     expect(thumb?.style.boxShadow).toBe("");
   });
@@ -118,14 +94,14 @@ describe("one thumb", () => {
 
 describe("Switch", () => {
   it("honours defaultChecked when nothing controls it", () => {
-    const { container } = render(() => <Switch defaultChecked />);
+    const { container } = render(() => <Switch aria-label="Specimen" defaultChecked />);
     expect(container.querySelector('[data-slot="switch"]')?.getAttribute("aria-checked")).toBe(
       "true",
     );
   });
 
   it("toggles itself when uncontrolled", async () => {
-    const { container } = render(() => <Switch defaultChecked />);
+    const { container } = render(() => <Switch aria-label="Specimen" defaultChecked />);
     const root = container.querySelector<HTMLElement>('[data-slot="switch"]');
     if (!root) throw new Error("no switch");
     await userEvent.click(root);
@@ -133,7 +109,7 @@ describe("Switch", () => {
   });
 
   it("stays controlled when checked is passed", async () => {
-    const { container } = render(() => <Switch checked={false} />);
+    const { container } = render(() => <Switch aria-label="Specimen" checked={false} />);
     const root = container.querySelector<HTMLElement>('[data-slot="switch"]');
     if (!root) throw new Error("no switch");
     await userEvent.click(root);
@@ -141,7 +117,7 @@ describe("Switch", () => {
   });
 
   it("sizes the track with classes, not inline geometry", () => {
-    const { container } = render(() => <Switch />);
+    const { container } = render(() => <Switch aria-label="Specimen" />);
     const root = container.querySelector<HTMLElement>('[data-slot="switch"]');
     expect(root?.className).toContain("h-7");
     expect(root?.className).toContain("w-14");

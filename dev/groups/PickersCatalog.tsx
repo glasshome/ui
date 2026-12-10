@@ -1,10 +1,9 @@
+import { ImagePicker } from "../../src/solid/image-picker";
+import { PickerRow } from "../../src/solid/picker-row";
 import { createSignal, For } from "solid-js";
 import {
   AreaPicker,
-  type Color,
   ColorDisc,
-  ColorSlider,
-  ColorWheel,
   DashboardPreview,
   EntitySelector,
   FaceToggle,
@@ -13,16 +12,13 @@ import {
   GlyphTileGroup,
   Icon,
   IconPicker,
-  ImagePicker,
   MediaStoreContext,
   MediaTile,
-  PickerRow,
   PickerSearch,
   PickerTrigger,
   PreviewTile,
   PreviewTileAction,
   PreviewTileGroup,
-  parseColor,
   SlotButton,
   SourceMarks,
   SwatchPicker,
@@ -32,8 +28,8 @@ import { Axis, CatalogGroup, Specimen } from "../CatalogKit";
 import { DEMO_MEDIA, DemoHost, demoMediaStore } from "../fixtures";
 
 /**
- * Smart-home / rich pickers from @glasshome/ui. ColorWheel and ColorSlider
- * are fully self-contained and driven by local signals below.
+ * Smart-home / rich pickers from @glasshome/ui. ColorDisc is fully
+ * self-contained and driven by a local signal below.
  *
  * AreaPicker and EntitySelector read their options through EntityDataContext,
  * NOT from props. DemoHost (dev/fixtures.tsx) gives them a populated,
@@ -41,9 +37,6 @@ import { DEMO_MEDIA, DemoHost, demoMediaStore } from "../fixtures";
  * chrome are all live.
  */
 export function PickersCatalog() {
-  // Color pickers share one Color value across the wheel + channel sliders.
-  const [color, setColor] = createSignal<Color>(parseColor("hsl(220, 90%, 56%)"));
-
   // AreaPicker / EntitySelector selection state.
   const [icon, setIcon] = createSignal("mdi:lightbulb");
   const [area, setArea] = createSignal<string>("");
@@ -56,47 +49,18 @@ export function PickersCatalog() {
   const [faces, setFaces] = createSignal<string[]>(["leo"]);
   const [swatch, setSwatch] = createSignal<string | null>("var(--primary)");
   const [presetId, setPresetId] = createSignal("preset:coast");
-  const [disc, setDisc] = createSignal<Color>(parseColor("hsb(330, 60%, 100%)"));
+  const [disc, setDisc] = createSignal({ h: 330, s: 60 });
   const [kelvin, setKelvin] = createSignal(2700);
 
   return (
     <DemoHost>
       <CatalogGroup id="cat-pickers" title="Pickers (smart-home)">
-        <Specimen name="ColorWheel" state={color().toString("hex")} span={2}>
-          <div class="flex items-center gap-4">
-            <ColorWheel value={color()} onChange={setColor} size={160} aria-label="Pick a hue" />
-            <div class="flex flex-col gap-2">
-              <div
-                class="border-border/60 size-12 rounded-lg border"
-                style={{ background: color().toString("css") }}
-              />
-              <code class="text-muted-foreground font-mono text-[10px]">
-                {color().toString("hex")}
-              </code>
-            </div>
-          </div>
-        </Specimen>
-
-        <Specimen name="ColorDisc" state={disc().toString("hex")}>
+        <Specimen name="ColorDisc" state={`${disc().h}, ${disc().s}%`}>
           <ColorDisc value={disc()} onChange={setDisc} size={220} />
         </Specimen>
 
         <Specimen name="TemperatureBar" state={`${kelvin()} K`}>
           <TemperatureBar value={kelvin()} onChange={setKelvin} />
-        </Specimen>
-
-        <Specimen name="ColorSlider">
-          <Axis of="channel">
-            <div class="flex w-full flex-col gap-3">
-              <ColorSlider channel="hue" value={color()} onChange={setColor} aria-label="Hue" />
-              <ColorSlider
-                channel="lightness"
-                value={color()}
-                onChange={setColor}
-                aria-label="Lightness"
-              />
-            </div>
-          </Axis>
         </Specimen>
 
         <Specimen name="IconPicker" try={icon()} span={2}>
@@ -160,7 +124,7 @@ export function PickersCatalog() {
           </Axis>
           <Axis of="values">
             <div class="w-full max-w-sm">
-              <AreaPicker values={rooms()} onValuesChange={setRooms} placeholder="Whole home" />
+              <AreaPicker multiple value={rooms()} onChange={setRooms} placeholder="Whole home" />
             </div>
           </Axis>
         </Specimen>
@@ -168,17 +132,13 @@ export function PickersCatalog() {
         <Specimen name="EntitySelector" try="Select light entities..." span={2}>
           <Axis of="domain">
             <div class="w-full max-w-sm">
-              <EntitySelector
-                domain="light"
-                entityIds={lightIds()}
-                onEntityIdsChange={setLightIds}
-              />
+              <EntitySelector domain="light" value={lightIds()} onChange={setLightIds} />
             </div>
           </Axis>
         </Specimen>
 
         <Specimen name="ImagePicker" try="Choose image" span={2}>
-          <MediaStoreContext.Provider value={demoMediaStore}>
+          <MediaStoreContext value={demoMediaStore}>
             <Axis of="presets">
               <div class="w-full max-w-sm">
                 <ImagePicker value={imageId()} onChange={setImageId} />
@@ -200,7 +160,7 @@ export function PickersCatalog() {
                 />
               </div>
             </Axis>
-          </MediaStoreContext.Provider>
+          </MediaStoreContext>
         </Specimen>
 
         <Specimen name="MediaTile" span={2}>

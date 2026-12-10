@@ -36,17 +36,12 @@ const RULES = [
   [
     "tinted callout",
     /border-(?:primary|destructive|warning|success)\/\d+[^"'`]*bg-(?:primary|destructive|warning|success)\/\d+/,
-    "use <Alert tone> (Solid or astro) or ALERT_TONES",
+    "use <Alert tone>",
   ],
   [
     "shadcn field chrome",
     /border-input\s[^"'`]*bg-(?:background|transparent)\b/,
     "use INPUT_CLASS / INPUT_SURFACE / FIELD_CHROME from @glasshome/ui",
-  ],
-  [
-    "hand-rolled group header",
-    /<SectionSubtitle\b/,
-    "a labelled group inside a card is <SectionGroup icon label count action>; an empty state is <Empty> + parts; a list row is <ListRow>",
   ],
   [
     "solid badge",

@@ -13,7 +13,14 @@ export const OUTLINE_SURFACE = `glass ${CONTROL_GLASS} [--glass-edge:var(--borde
  * callers that own height/padding. */
 /* Controls take the theme's corner (rounded-lg is --radius): a capsule at the
  * roundness every preset but the sharp one ships, square at zero. */
-export const buttonVariants = cva({
+export type ButtonVariant = "default" | "destructive" | "secondary" | "outline" | "ghost" | "link";
+export type ButtonSize = "sm" | "md" | "lg" | "icon" | "xl" | "none";
+
+export const buttonVariants: (props?: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  class?: string;
+}) => string = cva({
   // structural-ok: the [&_svg]: utilities stay in Tailwind's utility layer so a
   // caller's own [&_svg]:size-* override can still win; unlayered real CSS in
   // globals.css would beat every consumer utility regardless of specificity.
@@ -28,7 +35,7 @@ export const buttonVariants = cva({
       link: "text-primary-tint-foreground underline-offset-4 hover:underline",
     },
     size: {
-      default: "h-9 px-4 py-2 has-[>svg]:px-3",
+      md: "h-9 px-4 py-2 has-[>svg]:px-3",
       sm: "h-8 gap-1.5 px-3 has-[>svg]:px-2.5",
       lg: "h-10 px-6 has-[>svg]:px-4",
       icon: "size-9 p-2",
@@ -38,15 +45,9 @@ export const buttonVariants = cva({
   },
   defaultVariants: {
     variant: "default",
-    size: "default",
+    size: "md",
   },
 });
-
-// Evaluated once for static/SSR call sites (marketing CTAs, .astro frontmatter)
-// that want a class string without hydrating <Button>. Sizeless: callers add
-// their own height and padding.
-export const BUTTON_DEFAULT_CLASS = buttonVariants({ variant: "default", size: "none" });
-export const BUTTON_OUTLINE_CLASS = buttonVariants({ variant: "outline", size: "none" });
 
 /* Ghost icon button (copy buttons, small icon actions). Size and text color
  * stay at the call site. */

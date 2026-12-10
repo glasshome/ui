@@ -1,6 +1,5 @@
-import { parseColor } from "../../src/lib/color/index.js";
 import { cleanup, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { type EntityDataAdapter, EntityDataContext } from "../../src/solid/entity-data.js";
@@ -11,12 +10,19 @@ afterEach(cleanup);
 // A slot read twice builds its JSX twice; under SSR hydration the first build claims
 // keys the server never emitted, and a Dynamic inside it throws.
 
-const SOURCES = import.meta.glob<string>("../../src/solid/**/*.{ts,tsx}", {
+const SOURCES = import.meta.glob<string>("../../src/**/*.{ts,tsx}", {
   query: "?raw",
   import: "default",
   eager: true,
 });
-const sourceKey = (file: string) => `../../src/solid/${file}`;
+const sourceKey = (file: string) => {
+  const parts: string[] = ["..", "..", "src"];
+  for (const part of `solid/${file}`.split("/")) {
+    if (part === "..") parts.pop();
+    else if (part !== ".") parts.push(part);
+  }
+  return parts.join("/");
+};
 const read = (file: string) => SOURCES[sourceKey(file)] ?? "";
 const moduleFile = (base: string) =>
   [`${base}.tsx`, `${base}.ts`].find((file) => sourceKey(file) in SOURCES) ?? `${base}.tsx`;
@@ -35,7 +41,7 @@ function sourceOf(file: string): string {
 function exportFiles(): Map<string, string> {
   const files = new Map<string, string>();
   for (const block of read("index.ts").matchAll(
-    /export\s*(?:type\s*)?\{([^}]*)\}\s*from\s*"\.\/([^"]+)\.js"/g,
+    /export\s*(?:type\s*)?\{([^}]*)\}\s*from\s*"((?:\.\.?\/)[^"]+)\.js"/g,
   )) {
     const [, names = "", file = ""] = block;
     for (const entry of names.split(",")) {
@@ -82,9 +88,7 @@ const inside =
 
 const inDialog = inside(ui.Dialog as never, { open: true });
 const inAlertDialog = inside(ui.AlertDialog as never, { open: true });
-const inSheet = inside(ui.Sheet as never, { open: true });
 const inResponsive = inside(ui.ResponsiveDialog as never, { open: true });
-const inBottomSheet = inside(ui.BottomSheet as never, { open: true });
 const inPopover = inside(ui.Popover as never, { open: true });
 const inHoverCard = inside(ui.HoverCard as never, { open: true });
 const inTooltip = inside(ui.Tooltip as never, { open: true });
@@ -106,7 +110,7 @@ const inFaceGroup = inside(ui.FaceToggleGroup as never, {
   "aria-label": "Faces",
 });
 const inEntityData = (child: () => JSX.Element) => (
-  <EntityDataContext.Provider value={adapter}>{child()}</EntityDataContext.Provider>
+  <EntityDataContext value={adapter}>{child()}</EntityDataContext>
 );
 const inAccordionItem = (child: () => JSX.Element) => (
   <ui.Accordion defaultValue={["a"]}>
@@ -125,21 +129,12 @@ const inDropdownRadio = (child: () => JSX.Element) =>
   inDropdownContent(() => (
     <ui.DropdownMenuRadioGroup value="a">{child()}</ui.DropdownMenuRadioGroup>
   ));
-const inDropdownSub = (child: () => JSX.Element) =>
-  inDropdownContent(() => <ui.DropdownMenuSub open>{child()}</ui.DropdownMenuSub>);
 const inContextMenu = inside(ui.ContextMenu as never);
 const inContextContent = (child: () => JSX.Element) => (
   <ui.ContextMenu>
     <ui.ContextMenuContent>{child()}</ui.ContextMenuContent>
   </ui.ContextMenu>
 );
-const inContextGroup = (child: () => JSX.Element) =>
-  inContextContent(() => <ui.ContextMenuGroup>{child()}</ui.ContextMenuGroup>);
-const inContextRadio = (child: () => JSX.Element) =>
-  inContextContent(() => <ui.ContextMenuRadioGroup value="a">{child()}</ui.ContextMenuRadioGroup>);
-const inContextSub = (child: () => JSX.Element) =>
-  inContextContent(() => <ui.ContextMenuSub>{child()}</ui.ContextMenuSub>);
-const inSelect = inside(ui.Select as never, { options: [], open: true });
 
 const head = { icon: "lucide:check", title: "Title" };
 const widget = { scope: "glasshome", name: "clock" };
@@ -163,77 +158,40 @@ const FIXTURES: Record<string, Fixture> = {
   AlertDialogAction: { wrap: inAlertDialog },
   AlertDialogCancel: { wrap: inAlertDialog },
   AlertDialogContent: { wrap: inAlertDialog },
-  AlertDialogDescription: { wrap: inAlertDialog },
   AlertDialogHead: { wrap: inAlertDialog, props: { ...head, line: "One line." } },
-  AlertDialogTitle: { wrap: inAlertDialog },
-  AlertDialogTrigger: { wrap: inAlertDialog },
   AreaChart: { props: { data: [] } },
   AreaPicker: { wrap: inEntityData, props: { value: "", onChange: noop } },
   AvatarFallback: { wrap: inAvatar },
   AvatarImage: { wrap: inAvatar },
   BarList: { props: { items: [] } },
-  BottomSheetClose: { wrap: inBottomSheet },
-  BottomSheetContent: { wrap: inBottomSheet },
-  BottomSheetOverlay: { wrap: inBottomSheet },
-  BottomSheetPortal: { wrap: inBottomSheet },
-  BottomSheetTrigger: { wrap: inBottomSheet },
   CarouselContent: { wrap: inCarousel },
   CarouselDots: { wrap: inCarousel },
   CarouselItem: { wrap: inCarousel },
-  CarouselNext: { wrap: inCarousel },
-  CarouselPrevious: { wrap: inCarousel },
   CollapsibleContent: { wrap: inCollapsible },
   CollapsibleTrigger: { wrap: inCollapsible },
-  ColorSlider: { props: { channel: "hue", defaultValue: parseColor("hsl(200, 98%, 39%)") } },
-  ContextMenuCheckboxItem: { wrap: inContextContent },
   ContextMenuContent: { wrap: inContextMenu },
-  ContextMenuGroup: { wrap: inContextContent },
   ContextMenuItem: { wrap: inContextContent },
-  ContextMenuLabel: { wrap: inContextGroup },
-  ContextMenuRadioGroup: { wrap: inContextContent },
-  ContextMenuRadioItem: { wrap: inContextRadio, props: { value: "a" } },
-  ContextMenuSub: { wrap: inContextContent },
-  ContextMenuSubContent: { wrap: inContextSub },
-  ContextMenuSubTrigger: { wrap: inContextSub },
   ContextMenuTrigger: { wrap: inContextMenu },
   DashboardPreview: { props: { columns: 12, tiles: [] } },
   DialogClose: { wrap: inDialog },
   DialogContent: { wrap: inDialog },
-  DialogDescription: { wrap: inDialog },
   DialogHead: { wrap: inDialog, props: head },
-  DialogTitle: { wrap: inDialog },
-  DialogTrigger: { wrap: inDialog },
   Dock: { props: { items: [] } },
   DockedPanel: { props: { open: true } },
-  DropdownMenuCheckboxItem: { wrap: inDropdownContent },
   DropdownMenuContent: { wrap: inDropdown },
   DropdownMenuGroup: { wrap: inDropdownContent },
   DropdownMenuItem: { wrap: inDropdownContent },
   DropdownMenuLabel: { wrap: inDropdownGroup },
   DropdownMenuRadioGroup: { wrap: inDropdownContent },
   DropdownMenuRadioItem: { wrap: inDropdownRadio, props: { value: "a" } },
-  DropdownMenuSub: { wrap: inDropdownContent },
-  DropdownMenuSubContent: { wrap: inDropdownSub },
-  DropdownMenuSubTrigger: { wrap: inDropdownSub },
   DropdownMenuTrigger: { wrap: inDropdown },
   EntitySelector: {
     wrap: inEntityData,
-    props: { domain: "light", entityIds: [], onEntityIdsChange: noop },
+    props: { domain: "light", value: [], onChange: noop },
   },
-  HeroAction: {
-    props: {
-      icon: "lucide:play",
-      title: "t",
-      description: "d",
-      accentVar: "var(--primary)",
-      onClick: noop,
-    },
-  },
-  HeroOption: { wrap: inOptionGroup, props: { value: "a", title: "t" } },
   HoverCardContent: { wrap: inHoverCard },
   HoverCardTrigger: { wrap: inHoverCard },
   IconPicker: { props: { value: "", onChange: noop } },
-  LabeledIconPicker: { props: { label: "Icon", value: "", onChange: noop } },
   MediaTile: {
     props: {
       item: { id: "a", mimeType: "image/png", width: 1, height: 1, size: 1, usedBy: 0 },
@@ -254,7 +212,6 @@ const FIXTURES: Record<string, Fixture> = {
       )),
     props: { value: "b", label: "l" },
   },
-  PopoverAnchor: { wrap: inPopover },
   PopoverContent: { wrap: inPopover },
   PopoverTrigger: { wrap: inPopover },
   PreviewTile: { wrap: inRadioGroup, props: { value: "a", label: "l" } },
@@ -268,24 +225,12 @@ const FIXTURES: Record<string, Fixture> = {
   RangeToggle: { props: { value: 7, onChange: noop } },
   ResponsiveDialogClose: { wrap: inResponsive },
   ResponsiveDialogContent: { wrap: inResponsive },
-  ResponsiveDialogDescription: { wrap: inResponsive },
   ResponsiveDialogHead: { wrap: inResponsive, props: head },
-  ResponsiveDialogTitle: { wrap: inResponsive },
-  ResponsiveDialogTrigger: { wrap: inResponsive },
   SchemaForm: { props: { schema: { type: "object", properties: {} }, data: {}, onChange: noop } },
-  Select: { props: { options: [] } },
-  SelectContent: { wrap: inSelect },
-  SelectLabel: { wrap: inSelect },
-  SelectTrigger: { wrap: inSelect },
-  SelectValue: { wrap: inSelect },
-  SheetClose: { wrap: inSheet },
-  SheetContent: { wrap: inSheet },
-  SheetDescription: { wrap: inSheet },
-  SheetTitle: { wrap: inSheet },
-  SheetTrigger: { wrap: inSheet },
+  Select: { props: { options: [], value: undefined, onChange: noop } },
   StackedBar: { props: { segments: [] } },
   TableFilterSelect: {
-    props: { options: [], value: "", onChange: noop, label: (v: string) => v, ariaLabel: "a" },
+    props: { options: [], value: "", onChange: noop, label: (v: string) => v, "aria-label": "a" },
     notSlots: { label: "a render function, called once per option" },
   },
   TabsContent: { wrap: inTabs, props: { value: "a" } },
@@ -295,15 +240,12 @@ const FIXTURES: Record<string, Fixture> = {
   ToggleGroupItem: { wrap: inToggleGroup, props: { value: "a" } },
   TooltipContent: { wrap: inTooltip },
   TooltipTrigger: { wrap: inTooltip },
-  WidgetCard: { props: { widget } },
   WidgetIdentity: { props: { widget } },
   WidgetMeta: { props: { widget } },
 };
 
 /** Exports that cannot be mounted as a component here, each with why. */
-const SKIPPED: Record<string, string> = {
-  SelectItem: "Select builds it per option through its itemComponent, inside SelectContent's list",
-};
+const SKIPPED: Record<string, string> = {};
 
 const isComponent = ([name, value]: [string, unknown]) =>
   /^[A-Z]/.test(name) &&
@@ -344,7 +286,7 @@ function mountWith(
   return built;
 }
 
-describe("slot props build once", () => {
+describe("slot props build once", { shuffle: false }, () => {
   it("discovers every exported component, or skips it with a reason", () => {
     expect(mounted.length).toBeGreaterThan(150);
     const exported = new Set(components.map(([name]) => name));
@@ -373,6 +315,7 @@ describe("slot props build once", () => {
   // Slotless components (charts, skeletons, inputs) and parts closed in their fixture read
   // no slot; the floor keeps the harness from going quietly vacuous.
   it("reaches a slot in most components", () => {
-    expect(reached.size).toBeGreaterThanOrEqual(230);
+    // test-change-ok the floor drops with the 58 dead families and parts that left the barrel
+    expect(reached.size).toBeGreaterThanOrEqual(159);
   });
 });

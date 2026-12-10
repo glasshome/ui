@@ -12,7 +12,6 @@ import {
   FieldGroup,
   FieldLabel,
   FieldLegend,
-  FieldSeparator,
   FieldSet,
   FieldSubGroup,
   FieldTitle,
@@ -66,7 +65,6 @@ describe("Field stack", () => {
             <Input id="a" />
             <FieldDescription>Shown on your public profile.</FieldDescription>
           </Field>
-          <FieldSeparator>then</FieldSeparator>
         </FieldGroup>
       </FieldSet>
     ));
@@ -76,7 +74,7 @@ describe("Field stack", () => {
     expect(classOf(container, '[data-slot="field-group"]')).not.toContain("gap-7");
     expect(classOf(container, '[data-slot="field"]')).toContain("gap-2");
 
-    for (const slot of ["field-legend", "field-description", "field-separator"]) {
+    for (const slot of ["field-legend", "field-description"]) {
       expect(classOf(container, `[data-slot="${slot}"]`), `${slot} carries a margin`).not.toMatch(
         NO_MARGIN,
       );
@@ -131,13 +129,6 @@ describe("Field stack", () => {
       // the label actually wrapping a Field.
       expect(token, token).toContain("has-[>[data-slot=field]]:");
     }
-  });
-
-  it("masks the separator rule against the card it sits on", () => {
-    const { container } = render(() => <FieldSeparator>or</FieldSeparator>);
-    const content = classOf(container, '[data-slot="field-separator-content"]');
-    expect(content).toContain("bg-card");
-    expect(content).not.toContain("bg-background");
   });
 
   it("keeps no dead group selector on the set", () => {

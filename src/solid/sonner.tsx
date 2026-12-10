@@ -1,39 +1,70 @@
 import {
   children,
   type Component,
-  type ComponentProps,
-  type JSX,
-  mergeProps,
+  createMemo,
+  createContext,
+  merge,
   Show,
+  useContext,
 } from "solid-js";
-import { type ExternalToast, Toaster as SolidSonner, toast as sonnerToast } from "solid-sonner";
+import { type JSX } from "@solidjs/web";
+import { Toaster as SolidSonner, toast as sonnerToast } from "solid-sonner";
 import {
   ALERT_CLASS,
   ALERT_CONTENT_CLASS,
   ALERT_DESCRIPTION_CLASS,
   ALERT_ICON_BG_CLASS,
-  ALERT_ICON_CLASS,
   ALERT_TITLE_CLASS,
   alertIconBgStyle,
 } from "../lib/alert-tones.js";
 import { glassToneText } from "../lib/glass-tone.js";
 import { createIsMobile } from "../lib/use-is-mobile.js";
 import { cn } from "../lib/utils.js";
+import { Button } from "./button.js";
 import { Icon } from "./icon.js";
 import { useUiText } from "./locale.js";
-import { Spinner } from "./spinner.js";
 
-type Position = ComponentProps<typeof SolidSonner>["position"];
+type ToastId = string | number;
+type ToastPosition =
+  | "top-left"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-right"
+  | "top-center"
+  | "bottom-center";
+type ToastOffset =
+  | string
+  | number
+  | {
+      top?: string | number;
+      right?: string | number;
+      bottom?: string | number;
+      left?: string | number;
+    };
 type ToastMessage = JSX.Element | string;
 
-type ToastKind = "success" | "error" | "warning" | "info" | "loading" | "message";
+interface ToastOptions {
+  description?: ToastMessage;
+  action?: { label: string; onClick: () => void };
+  duration?: number;
+  id?: ToastId;
+}
+
+interface ToasterProps {
+  theme?: "light" | "dark" | "system";
+  position?: ToastPosition;
+  offset?: ToastOffset;
+  mobileOffset?: ToastOffset;
+  closeButton?: boolean;
+}
+
+type ToastKind = "success" | "error" | "warning" | "info" | "message";
 
 const KIND_TONE: Record<ToastKind, string | null> = {
   success: "var(--success)",
   error: "var(--destructive)",
   warning: "var(--warning)",
   info: "var(--primary)",
-  loading: null,
   message: null,
 };
 
@@ -42,9 +73,11 @@ const KIND_ICON: Record<ToastKind, string | null> = {
   error: "lucide:octagon-alert",
   warning: "lucide:triangle-alert",
   info: "lucide:info",
-  loading: null,
   message: null,
 };
+
+const PLAIN_MS = 5000;
+const ATTENTION_MS = 9000;
 
 /* No backdrop-blur on toasts: sonner animates transform, and backdrop-filter on
  * a transform-animated element renders solid black mid-animation in Chromium.
@@ -54,22 +87,24 @@ const TONE_TOAST_CLASS = "glass glass-tint [--glass-lift:0.5]";
 const NEUTRAL_TOAST_CLASS =
   "glass [--glass-tone:var(--foreground)] [--glass-wash:6%] [--glass-glow:0%] [--glass-drop:0%] [--glass-edge:color-mix(in_srgb,var(--foreground)_16%,transparent)] [--glass-lift:0.5]";
 
-type GlassToastProps = {
+/* A toast body is a function child, so it renders inside the Toaster and reads its context. */
+const CloseButtonContext = createContext<() => boolean>(() => false);
+
+const ToastBody: Component<{
+  id: ToastId;
   kind: ToastKind;
   title: ToastMessage;
-  description?: ToastMessage;
-  icon?: JSX.Element;
-  action?: JSX.Element;
-};
-
-const GlassToast: Component<GlassToastProps> = (props) => {
-  const tone = KIND_TONE[props.kind];
-  const toneIcon = KIND_ICON[props.kind];
-  const watermarkGlyph: JSX.Element | null =
-    props.icon ?? (toneIcon ? <Icon icon={toneIcon} width={112} height={112} /> : null);
+  options: ToastOptions;
+}> = (props) => {
+  const text = useUiText();
+  const closeButton = useContext(CloseButtonContext);
+  const tone = () => KIND_TONE[props.kind];
+  const watermarkGlyph = createMemo((): JSX.Element | null => {
+    const toneIcon = KIND_ICON[props.kind];
+    return toneIcon ? <Icon icon={toneIcon} width={112} height={112} /> : null;
+  });
   const title = children(() => props.title);
-  const description = children(() => props.description);
-  const action = children(() => props.action);
+  const description = children(() => props.options.description);
 
   return (
     <div
@@ -77,34 +112,26 @@ const GlassToast: Component<GlassToastProps> = (props) => {
       role={props.kind === "error" ? "alert" : "status"}
       class={cn(
         ALERT_CLASS,
-        tone ? TONE_TOAST_CLASS : NEUTRAL_TOAST_CLASS,
+        tone() ? TONE_TOAST_CLASS : NEUTRAL_TOAST_CLASS,
         "w-[356px] max-w-[calc(100vw-2rem)]",
       )}
-      style={tone ? { "--glass-tone": tone, color: "var(--foreground)" } : undefined}
+      style={tone() ? { "--glass-tone": tone() as string, color: "var(--foreground)" } : undefined}
     >
-      <Show when={tone && watermarkGlyph}>
+      <Show when={tone() && watermarkGlyph()}>
         <span
           class={ALERT_ICON_BG_CLASS}
-          style={alertIconBgStyle(tone as string)}
+          style={alertIconBgStyle(tone() as string)}
           aria-hidden="true"
         >
-          {watermarkGlyph}
-        </span>
-      </Show>
-      <Show when={props.kind === "loading"}>
-        <span
-          class={ALERT_ICON_CLASS}
-          style={{
-            "background-color": "color-mix(in srgb, var(--foreground) 8%, transparent)",
-            color: "var(--foreground)",
-          }}
-        >
-          <Spinner class="size-[18px]" />
+          {watermarkGlyph()}
         </span>
       </Show>
       <div class={ALERT_CONTENT_CLASS}>
         <Show when={title()}>
-          <p class={ALERT_TITLE_CLASS} style={tone ? { color: glassToneText(tone) } : undefined}>
+          <p
+            class={ALERT_TITLE_CLASS}
+            style={tone() ? { color: glassToneText(tone() as string) } : undefined}
+          >
             {title()}
           </p>
         </Show>
@@ -112,123 +139,88 @@ const GlassToast: Component<GlassToastProps> = (props) => {
           <div class={ALERT_DESCRIPTION_CLASS}>{description()}</div>
         </Show>
       </div>
-      <Show when={action()}>
-        <div class="flex shrink-0 items-center">{action()}</div>
+      <Show when={props.options.action}>
+        {(action) => (
+          <div class="relative z-10 flex shrink-0 items-center">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                action().onClick();
+                sonnerToast.dismiss(props.id);
+              }}
+            >
+              {action().label}
+            </Button>
+          </div>
+        )}
+      </Show>
+      <Show when={closeButton()}>
+        <div class="relative z-10 flex shrink-0 items-center">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={text("ui.toast.close")}
+            onClick={() => sonnerToast.dismiss(props.id)}
+          >
+            <Icon icon="lucide:x" />
+          </Button>
+        </div>
       </Show>
     </div>
   );
 };
 
+/* solid-sonner types its custom body as an element but inserts it as a child, so a function renders under the Toaster's context. */
+const deferred = (body: () => JSX.Element): JSX.Element => body as unknown as JSX.Element;
+
 const show =
   (kind: ToastKind) =>
-  (message: ToastMessage, data: ExternalToast = {}): string | number => {
-    /* Pull rendered fields out of the sonner options, else sonner renders
-     * `description` a second time as loose text under the toast. */
-    const { description, icon, action, ...rest } = data;
+  (message: ToastMessage, options: ToastOptions = {}): ToastId => {
+    const attention = kind === "error" || options.action !== undefined;
     return sonnerToast.custom(
-      () => (
-        <GlassToast
-          kind={kind}
-          title={message}
-          description={description as ToastMessage | undefined}
-          icon={icon ?? undefined}
-          action={action as JSX.Element | undefined}
-        />
-      ),
-      { unstyled: true, ...rest },
+      (id) => deferred(() => <ToastBody id={id} kind={kind} title={message} options={options} />),
+      {
+        unstyled: true,
+        id: options.id,
+        duration: options.duration ?? (attention ? ATTENTION_MS : PLAIN_MS),
+      },
     );
   };
 
-type PromiseData<T> = Omit<ExternalToast, "description"> & {
-  loading?: ToastMessage;
-  success?: ToastMessage | ((data: T) => ToastMessage);
-  error?: ToastMessage | ((err: unknown) => ToastMessage);
-  finally?: () => void | Promise<void>;
-};
-
-const resolveMsg = <T,>(
-  m: ToastMessage | ((v: T) => ToastMessage) | undefined,
-  v: T,
-): ToastMessage => (typeof m === "function" ? (m as (v: T) => ToastMessage)(v) : (m ?? ""));
-
-function LoadingTitle() {
-  const text = useUiText();
-  return <>{text("ui.toast.loading")}</>;
-}
-
-function glassPromise<T>(
-  promise: Promise<T> | (() => Promise<T>),
-  data: PromiseData<T> = {},
-): { unwrap: () => Promise<T> } {
-  const id = sonnerToast.custom(
-    () => <GlassToast kind="loading" title={data.loading ?? <LoadingTitle />} />,
-    {
-      unstyled: true,
-      duration: Number.POSITIVE_INFINITY,
-    },
-  );
-  const p = typeof promise === "function" ? promise() : promise;
-  p.then((v) => {
-    sonnerToast.custom(() => <GlassToast kind="success" title={resolveMsg(data.success, v)} />, {
-      id,
-      unstyled: true,
-    });
-  })
-    .catch((e: unknown) => {
-      sonnerToast.custom(() => <GlassToast kind="error" title={resolveMsg(data.error, e)} />, {
-        id,
-        unstyled: true,
-      });
-    })
-    .finally(() => data.finally?.());
-  return { unwrap: () => p };
-}
-
 const toast = Object.assign(
-  (message: ToastMessage, data?: ExternalToast) => show("message")(message, data),
+  (message: ToastMessage, options?: ToastOptions) => show("message")(message, options),
   {
     success: show("success"),
     error: show("error"),
     warning: show("warning"),
     info: show("info"),
-    message: show("message"),
-    /** @deprecated `toast.promise`; removed in 2.0.0. */
-    loading: (message: ToastMessage, data: ExternalToast = {}) => {
-      const { description, icon, action, ...rest } = data;
-      return sonnerToast.custom(
-        () => (
-          <GlassToast
-            kind="loading"
-            title={message}
-            description={description as ToastMessage | undefined}
-            icon={icon ?? undefined}
-            action={action as JSX.Element | undefined}
-          />
-        ),
-        { unstyled: true, duration: Number.POSITIVE_INFINITY, ...rest },
-      );
+    dismiss: (id?: ToastId): void => {
+      sonnerToast.dismiss(id);
     },
-    custom: sonnerToast.custom,
-    dismiss: sonnerToast.dismiss,
-    promise: glassPromise,
-    getHistory: sonnerToast.getHistory,
-    getToasts: sonnerToast.getToasts,
   },
 );
 
-const Toaster: Component<ComponentProps<typeof SolidSonner>> = (rawProps) => {
+const Toaster: Component<ToasterProps> = (rawProps) => {
   const isMobile = createIsMobile();
-  const props = mergeProps({ duration: 3000, gap: 8, visibleToasts: 3 }, rawProps);
-  const position = (): Position => props.position ?? (isMobile() ? "top-center" : "bottom-right");
-
+  const props = merge({ closeButton: false }, rawProps);
+  const position = (): ToastPosition =>
+    props.position ?? (isMobile() ? "top-center" : "bottom-right");
   return (
-    <SolidSonner
-      {...props}
-      position={position()}
-      class="toaster group"
-      toastOptions={{ unstyled: true, ...props.toastOptions }}
-    />
+    <CloseButtonContext value={() => props.closeButton}>
+      <SolidSonner
+        theme={props.theme}
+        position={position()}
+        offset={props.offset}
+        mobileOffset={props.mobileOffset}
+        gap={8}
+        visibleToasts={3}
+        class="toaster group"
+        toastOptions={{ unstyled: true }}
+      />
+    </CloseButtonContext>
   );
 };
 
-export { GlassToast, Toaster, toast };
+export { Toaster, toast };
+export type { ToastId, ToastOffset, ToastOptions, ToasterProps, ToastPosition };

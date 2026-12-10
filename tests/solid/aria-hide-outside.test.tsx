@@ -1,9 +1,16 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { createEffect, createSignal, type JSX } from "solid-js";
+import { createEffect, createSignal } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
-import { AlertDialog, AlertDialogContent, AlertDialogTitle } from "../../src/solid/alert-dialog.js";
+import { AlertDialog, AlertDialogContent, AlertDialogHead } from "../../src/solid/alert-dialog.js";
+import {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetPortal,
+  BottomSheetTitle,
+} from "../../src/solid/bottom-sheet/bottom-sheet.js";
 import { Button } from "../../src/solid/button.js";
-import { Dialog, DialogContent, DialogTitle } from "../../src/solid/dialog.js";
+import { Dialog, DialogContent, DialogHead } from "../../src/solid/dialog.js";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,8 +19,7 @@ import {
 } from "../../src/solid/dropdown-menu.js";
 import { Popover, PopoverContent, PopoverTrigger } from "../../src/solid/popover.js";
 import { PortalMountContext } from "../../src/solid/portal-mount.js";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
-import { Sheet, SheetContent, SheetTitle } from "../../src/solid/sheet.js";
+import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "../../src/solid/select.js";
 import { openClosedRoot, settle } from "../harness/mount";
 
 afterEach(() => {
@@ -90,23 +96,15 @@ const alone: Record<string, () => JSX.Element> = {
   dialog: () => (
     <Dialog open>
       <DialogContent>
-        <DialogTitle>Edit</DialogTitle>
+        <DialogHead icon="mdi:cog" title="Edit" />
         <Button>Save</Button>
       </DialogContent>
     </Dialog>
   ),
-  sheet: () => (
-    <Sheet open>
-      <SheetContent>
-        <SheetTitle>Details</SheetTitle>
-        <Button>Save</Button>
-      </SheetContent>
-    </Sheet>
-  ),
   alertDialog: () => (
     <AlertDialog open>
       <AlertDialogContent>
-        <AlertDialogTitle>Sure?</AlertDialogTitle>
+        <AlertDialogHead icon="mdi:cog" title="Sure?" line="This cannot be undone." />
         <Button>Yes</Button>
       </AlertDialogContent>
     </AlertDialog>
@@ -128,14 +126,14 @@ const alone: Record<string, () => JSX.Element> = {
     </DropdownMenu>
   ),
   select: () => (
-    <Select
+    <SelectRoot
       options={fruit}
       open
       itemComponent={(p) => <SelectItem item={p.item}>{String(p.item.rawValue)}</SelectItem>}
     >
       <SelectTrigger>Pick</SelectTrigger>
       <SelectContent />
-    </Select>
+    </SelectRoot>
   ),
 };
 
@@ -143,22 +141,22 @@ const stacked: Record<string, (inner: () => boolean) => JSX.Element> = {
   "dialog over a select": (inner) => (
     <Dialog open>
       <DialogContent>
-        <DialogTitle>Edit</DialogTitle>
-        <Select
+        <DialogHead icon="mdi:cog" title="Edit" />
+        <SelectRoot
           options={fruit}
           open={inner()}
           itemComponent={(p) => <SelectItem item={p.item}>{String(p.item.rawValue)}</SelectItem>}
         >
           <SelectTrigger>Pick</SelectTrigger>
           <SelectContent />
-        </Select>
+        </SelectRoot>
       </DialogContent>
     </Dialog>
   ),
   "dialog over a popover": (inner) => (
     <Dialog open>
       <DialogContent>
-        <DialogTitle>Edit</DialogTitle>
+        <DialogHead icon="mdi:cog" title="Edit" />
         <Popover open={inner()}>
           <PopoverTrigger as={Button}>Open</PopoverTrigger>
           <PopoverContent>
@@ -171,7 +169,7 @@ const stacked: Record<string, (inner: () => boolean) => JSX.Element> = {
   "dialog over a menu": (inner) => (
     <Dialog open>
       <DialogContent>
-        <DialogTitle>Edit</DialogTitle>
+        <DialogHead icon="mdi:cog" title="Edit" />
         <DropdownMenu open={inner()}>
           <DropdownMenuTrigger as={Button}>Open</DropdownMenuTrigger>
           <DropdownMenuContent>
@@ -181,33 +179,22 @@ const stacked: Record<string, (inner: () => boolean) => JSX.Element> = {
       </DialogContent>
     </Dialog>
   ),
-  "sheet over an alert dialog": (inner) => (
-    <Sheet open>
-      <SheetContent>
-        <SheetTitle>Details</SheetTitle>
-        <AlertDialog open={inner()}>
-          <AlertDialogContent>
-            <AlertDialogTitle>Sure?</AlertDialogTitle>
-            <Button>Yes</Button>
-          </AlertDialogContent>
-        </AlertDialog>
-      </SheetContent>
-    </Sheet>
-  ),
   "dialog handing off to a dialog": (inner) => {
     const [which, setWhich] = createSignal<"a" | "b" | null>("a");
-    createEffect(() => inner() && setWhich("b"));
+    createEffect(inner, (value) => {
+      if (value) setWhich("b");
+    });
     return (
       <>
         <Dialog open={which() === "a"}>
           <DialogContent>
-            <DialogTitle>A</DialogTitle>
+            <DialogHead icon="mdi:cog" title="A" />
             <Button>A button</Button>
           </DialogContent>
         </Dialog>
         <Dialog open={which() === "b"}>
           <DialogContent>
-            <DialogTitle>B</DialogTitle>
+            <DialogHead icon="mdi:cog" title="B" />
             <Button>B button</Button>
           </DialogContent>
         </Dialog>
@@ -224,12 +211,9 @@ const seat = (ui: () => JSX.Element, shadow: boolean) => {
   page.appendChild(outside);
   if (!shadow) return render(ui, { container: page });
   const mount = closedRoot();
-  return render(
-    () => <PortalMountContext.Provider value={mount}>{ui()}</PortalMountContext.Provider>,
-    {
-      container: mount,
-    },
-  );
+  return render(() => <PortalMountContext value={mount}>{ui()}</PortalMountContext>, {
+    container: mount,
+  });
 };
 
 for (const [where, shadow] of [
@@ -275,7 +259,7 @@ describe("a modal in the page while a seat holds focus in a closed shadow root",
     render(() => (
       <Dialog open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Edit</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Edit" />
           <Button>Save</Button>
         </DialogContent>
       </Dialog>
@@ -290,4 +274,122 @@ describe("a modal in the page while a seat holds focus in a closed shadow root",
     expect(hiddenFocusChain().map((el) => el.tagName)).toEqual([]);
     expect(seen.body).toEqual([]);
   });
+});
+
+describe("opening a layer from a focused trigger", () => {
+  const triggered: Record<string, (open: () => boolean) => JSX.Element> = {
+    dialog: (open) => (
+      <Dialog open={open()}>
+        <DialogContent>
+          <DialogHead icon="mdi:cog" title="Edit" />
+          <Button>Save</Button>
+        </DialogContent>
+      </Dialog>
+    ),
+    popover: (open) => (
+      <Popover open={open()}>
+        <PopoverTrigger as={Button}>Open</PopoverTrigger>
+        <PopoverContent>
+          <Button>Inside</Button>
+        </PopoverContent>
+      </Popover>
+    ),
+    bottomSheet: (open) => (
+      <BottomSheet open={open()}>
+        <BottomSheetPortal>
+          <BottomSheetContent>
+            <BottomSheetTitle>Edit</BottomSheetTitle>
+            <Button>Save</Button>
+          </BottomSheetContent>
+        </BottomSheetPortal>
+      </BottomSheet>
+    ),
+  };
+  for (const [name, ui] of Object.entries(triggered)) {
+    it(`${name} hides the trigger's branch only after focus has left it`, async () => {
+      const page = document.createElement("div");
+      document.body.appendChild(page);
+      const trigger = document.createElement("button");
+      trigger.textContent = "trigger";
+      page.appendChild(trigger);
+      trigger.focus();
+      const hiddenWhileFocused: string[] = [];
+      const onFocusOut = () => {
+        for (const el of focusChain()) {
+          if (el.getAttribute("aria-hidden") === "true") hiddenWhileFocused.push(describeEl(el));
+        }
+      };
+      document.addEventListener("focusout", onFocusOut, true);
+      const [open, setOpen] = createSignal(false);
+      render(() => ui(open), { container: page });
+      setOpen(true);
+      await settle();
+      document.removeEventListener("focusout", onFocusOut, true);
+      expect(hiddenWhileFocused).toEqual([]);
+      expect(hiddenFocusChain().map(describeEl)).toEqual([]);
+      expect(document.activeElement).not.toBe(trigger);
+      expect(document.activeElement?.closest("[data-top-layer], [role=dialog]")).not.toBeNull();
+      cleanup();
+    });
+  }
+});
+
+describe("opening a layer from a focused control inside another layer", () => {
+  const nested: Record<string, (open: () => boolean) => JSX.Element> = {
+    "dialog over a dialog": (open) => (
+      <Dialog open={open()}>
+        <DialogContent>
+          <DialogHead icon="mdi:cog" title="Inner" />
+          <Button>Inner button</Button>
+        </DialogContent>
+      </Dialog>
+    ),
+    "dialog over a bottom sheet": (open) => (
+      <BottomSheet open={open()}>
+        <BottomSheetPortal>
+          <BottomSheetContent>
+            <BottomSheetTitle>Inner</BottomSheetTitle>
+            <Button>Inner button</Button>
+          </BottomSheetContent>
+        </BottomSheetPortal>
+      </BottomSheet>
+    ),
+  };
+  for (const [name, inner] of Object.entries(nested)) {
+    it(`${name} hides the opener's branch only after focus has left it`, async () => {
+      const [open, setOpen] = createSignal(false);
+      let opener: HTMLButtonElement | undefined;
+      render(() => (
+        <Dialog open>
+          <DialogContent>
+            <DialogHead icon="mdi:cog" title="Outer" />
+            <button
+              type="button"
+              ref={(el) => {
+                opener = el;
+              }}
+            >
+              Opener
+            </button>
+            {inner(open)}
+          </DialogContent>
+        </Dialog>
+      ));
+      await settle();
+      opener?.focus();
+      const hiddenWhileFocused: string[] = [];
+      const onFocusOut = () => {
+        for (const el of focusChain()) {
+          if (el.getAttribute("aria-hidden") === "true") hiddenWhileFocused.push(describeEl(el));
+        }
+      };
+      document.addEventListener("focusout", onFocusOut, true);
+      setOpen(true);
+      await settle();
+      document.removeEventListener("focusout", onFocusOut, true);
+      expect(hiddenWhileFocused).toEqual([]);
+      expect(hiddenFocusChain().map(describeEl)).toEqual([]);
+      expect(document.activeElement).not.toBe(opener);
+    });
+  }
 });

@@ -1,5 +1,6 @@
 import type { CompiledCatalog } from "@glasshome/widget-contract/i18n-format";
-import { createContext, createMemo, createResource, type JSX, useContext } from "solid-js";
+import { createContext, createEffect, createMemo, createSignal, useContext } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { englishFormat, type UiFormat, uiFormat } from "../lib/format.js";
 import { englishUiText, translator, type UiText } from "../lib/text.js";
 import english from "../locales/compiled/en.js";
@@ -34,19 +35,25 @@ export function LocaleProvider(props: {
   messages?: CompiledCatalog;
   children: JSX.Element;
 }): JSX.Element {
-  const [loaded] = createResource(
-    () => (props.messages ? false : props.language),
-    async (language) => {
-      if (language === "en") return undefined;
-      try {
-        return await (props.catalog ?? loadUiCatalog)(language);
-      } catch {
-        return undefined;
+  const [loaded, setLoaded] = createSignal<{ catalog: CompiledCatalog | undefined }>();
+  createEffect(
+    () => (props.messages ? undefined : props.language),
+    (language) => {
+      let live = true;
+      setLoaded(undefined);
+      if (language && language !== "en") {
+        (props.catalog ?? loadUiCatalog)(language).then(
+          (catalog) => live && setLoaded({ catalog }),
+          () => {},
+        );
       }
+      return () => {
+        live = false;
+      };
     },
   );
   const current = createMemo((): UiLocale => {
-    const catalog = props.messages ?? (loaded.state === "ready" ? loaded() : undefined);
+    const catalog = props.messages ?? loaded()?.catalog;
     return {
       text: catalog
         ? translator(catalog, props.language, props.formatting)
@@ -54,7 +61,7 @@ export function LocaleProvider(props: {
       format: uiFormat(props.formatting),
     };
   });
-  return <LocaleContext.Provider value={current}>{props.children}</LocaleContext.Provider>;
+  return <LocaleContext value={current}>{props.children}</LocaleContext>;
 }
 
 export function useUiText(): UiText {

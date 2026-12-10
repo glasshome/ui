@@ -1,8 +1,12 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { cdp, userEvent } from "vitest/browser";
-import { BottomSheet, BottomSheetContent, BottomSheetPortal } from "../../src/solid/index.js";
+import {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetPortal,
+} from "../../src/solid/bottom-sheet/index.js";
 import { Z_CLASS } from "../../src/lib/layers.js";
 import { TRAVEL_MOTION } from "../../src/lib/motion-classes.js";
 import { OVERLAY_SURFACE_OPAQUE, SCRIM_CLASS } from "../../src/lib/overlay-classes.js";
@@ -155,6 +159,7 @@ describe("Spotlight", () => {
       vi.advanceTimersToNextFrame();
       callsInWindow += vi.getTimerCount();
     }
+    flush();
     expect(scrim()?.style.clipPath).toContain(pathCommands("M104 192"));
 
     expect(callsInWindow).toBeGreaterThan(20);
@@ -173,6 +178,7 @@ describe("Spotlight", () => {
       </Spotlight>
     ));
     setTarget(b);
+    flush();
     const scrim = document.querySelector<HTMLElement>('[data-slot="spotlight-scrim"]');
     expect(scrim?.style.clipPath).toContain(pathCommands("M504 592"));
   });
@@ -225,7 +231,7 @@ describe("Spotlight", () => {
       <>
         <BottomSheet defaultOpen>
           <BottomSheetPortal>
-            <BottomSheetContent ariaLabel="Sheet">Body</BottomSheetContent>
+            <BottomSheetContent aria-label="Sheet">Body</BottomSheetContent>
           </BottomSheetPortal>
         </BottomSheet>
         <Spotlight target={undefined} scrim>
@@ -313,6 +319,7 @@ describe("Spotlight", () => {
     delivered = Promise.withResolvers<void>();
     const gap = BUBBLE_GAP + (TAIL_SIZE * Math.SQRT2) / 2;
     setGrow(100);
+    flush();
     const grown = bubble.offsetHeight;
     await delivered.promise;
     const [, y] = bubble.style.translate.split(" ");

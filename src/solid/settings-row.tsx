@@ -1,8 +1,8 @@
-import { createUniqueId, type JSX, Show } from "solid-js";
+import { createUniqueId, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { Button } from "./button.js";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "./field.js";
 import { Icon } from "./icon.js";
-import { IconPicker, type IconPickerProps } from "./icon-picker.js";
 import { Input } from "./input.js";
 import { useUiText } from "./locale.js";
 import { Switch } from "./switch.js";
@@ -30,52 +30,6 @@ export function SectionEmpty(props: { children: JSX.Element }) {
   );
 }
 
-export function RowActions(props: {
-  onEdit: () => void;
-  onDelete: () => void;
-  deleteDisabled?: boolean;
-  deleteTitle?: string;
-  showDelete?: boolean;
-  /** What the row is, so each button is named for it: "Edit Kitchen", "Delete Kitchen". */
-  name?: string;
-}) {
-  const text = useUiText();
-  return (
-    <div data-slot="row-actions" class="flex items-center gap-1">
-      <Button
-        variant="ghost"
-        size="icon"
-        class="size-8"
-        onClick={props.onEdit}
-        aria-label={
-          props.name
-            ? text("ui.row-actions.edit-named", { name: props.name })
-            : text("ui.row-actions.edit")
-        }
-      >
-        <Icon icon="lucide:pencil" width={14} height={14} />
-      </Button>
-      <Show when={props.showDelete ?? true}>
-        <Button
-          variant="ghost"
-          size="icon"
-          class="text-destructive hover:text-destructive size-8"
-          onClick={props.onDelete}
-          disabled={props.deleteDisabled}
-          title={props.deleteTitle}
-          aria-label={
-            props.name
-              ? text("ui.row-actions.delete-named", { name: props.name })
-              : text("ui.row-actions.delete")
-          }
-        >
-          <Icon icon="lucide:trash-2" width={14} height={14} />
-        </Button>
-      </Show>
-    </div>
-  );
-}
-
 /** `for` names one control by the label; without it the label names the group of controls. */
 export function LabeledField(props: { label: string; for?: string; children: JSX.Element }) {
   const id = createUniqueId();
@@ -86,26 +40,6 @@ export function LabeledField(props: { label: string; for?: string; children: JSX
       </label>
       {props.children}
     </div>
-  );
-}
-
-export function LabeledIconPicker(props: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  /** @deprecated Pass `search` to `provideIcons` once; removed in 2.0.0. */
-  searchIcons?: IconPickerProps["searchIcons"];
-}) {
-  return (
-    <LabeledField label={props.label}>
-      <IconPicker
-        value={props.value}
-        onChange={props.onChange}
-        placeholder={props.placeholder}
-        searchIcons={props.searchIcons}
-      />
-    </LabeledField>
   );
 }
 

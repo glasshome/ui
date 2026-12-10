@@ -1,13 +1,10 @@
-import { createSignal, For, type JSX, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import {
   Avatar,
   AvatarFallback,
   Button,
   Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
   Icon,
   OptionCard,
   OptionCardGroup,
@@ -18,14 +15,14 @@ import {
 } from "../../src/solid";
 import { DEMO_AREAS, DEMO_PEOPLE } from "../fixtures";
 
-export interface StepSubChoice {
+interface StepSubChoice {
   value: string;
   label: string;
   hint?: string;
   icon?: string;
 }
 
-export interface StepOption {
+interface StepOption {
   value: string;
   title: string;
   description: string;
@@ -58,11 +55,11 @@ export function ChoiceStep(props: {
         <StepIndicator count={props.count} index={props.index} class="justify-start" />
         {props.aside}
       </div>
-      <CardHeader>
+      <div class="grid gap-1.5">
         <SectionTitle>{props.title}</SectionTitle>
-        <CardDescription>{props.description}</CardDescription>
-      </CardHeader>
-      <CardContent>
+        <div class="text-muted-foreground text-sm">{props.description}</div>
+      </div>
+      <div class="min-w-0">
         <OptionCardGroup value={props.value} onChange={props.onChange} aria-label={props.title}>
           <For each={props.options}>
             {(option) => (
@@ -88,8 +85,8 @@ export function ChoiceStep(props: {
             )}
           </For>
         </OptionCardGroup>
-      </CardContent>
-      <CardFooter class="justify-between gap-3">
+      </div>
+      <div class="flex items-center justify-between gap-3">
         <Button variant="ghost" onClick={props.onBack}>
           <Icon icon="lucide:chevron-left" width={16} height={16} />
           {props.backLabel}
@@ -98,7 +95,7 @@ export function ChoiceStep(props: {
           {props.continueLabel}
           <Icon icon="lucide:chevron-right" width={16} height={16} />
         </Button>
-      </CardFooter>
+      </div>
     </Card>
   );
 }

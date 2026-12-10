@@ -1,0 +1,100 @@
+{
+  "dots": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 17,
+          "reason": "baseline 2026-12-09, max of 3 runs (13) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 13,
+          "reason": "baseline 2026-12-09, max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2026-12-09, max of 3 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 67,
+          "reason": "baseline 2026-12-09, max of 3 runs (53) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 9,
+          "reason": "baseline 2026-12-09, max of 3 runs"
+        },
+        "layouts": {
+          "max": 5,
+          "reason": "baseline 2026-12-09, max of 3 runs"
+        }
+      }
+    },
+    "mainThreadMotion": [
+      "--glass-drop",
+      "--glass-tone",
+      "--glass-wash",
+      "borderBottomColor",
+      "borderLeftColor",
+      "borderRightColor",
+      "borderTopColor",
+      "boxShadow",
+      "width"
+    ],
+    "guest": {
+      "workPolls": {
+        "max": 1011,
+        "reason": "rebaseline 2026-12-09 within F-366 before any push: the drag's pointer handling (review round 2) and the slides' names grew the run, measured 995 (highest of three runs) +16; was 992"
+      }
+    }
+  },
+  "swipe": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 17,
+          "reason": "baseline 2026-12-09 (swipe), max of 3 runs (13) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 13,
+          "reason": "baseline 2026-12-09 (swipe), max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2026-12-09 (swipe), max of 3 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 70,
+          "reason": "baseline 2026-12-09, max of 3 runs (56) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 9,
+          "reason": "baseline 2026-12-09 (swipe), max of 3 runs"
+        },
+        "layouts": {
+          "max": 5,
+          "reason": "baseline 2026-12-09 (swipe), max of 3 runs"
+        }
+      }
+    },
+    "mainThreadMotion": [
+      "--glass-drop",
+      "--glass-tone",
+      "--glass-wash",
+      "borderBottomColor",
+      "borderLeftColor",
+      "borderRightColor",
+      "borderTopColor",
+      "boxShadow",
+      "width"
+    ],
+    "guest": {
+      "workPolls": {
+        "max": 1109,
+        "reason": "baseline 2026-12-09: measured 1093 (highest of three runs, steps settled on the engine going quiet) +16"
+      }
+    }
+  }
+}

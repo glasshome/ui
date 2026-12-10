@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@solidjs/testing-library";
-import { createSignal, For } from "solid-js";
+import { createSignal, flush, For } from "solid-js";
 import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
 import { AMBIENT_SCENE_IDS } from "../../src/index.js";
 import { AmbientScene } from "../../src/solid/index.js";
@@ -58,6 +58,7 @@ describe("AmbientScene", () => {
       [-1, { far: 0, mid: 0, near: 0 }],
     ] as const) {
       setIntensity(value);
+      flush();
       expect(perTile(document), `intensity ${value}`).toEqual(counts);
     }
   });
@@ -68,6 +69,7 @@ describe("AmbientScene", () => {
     const layers = layersIn(document);
     const light = layers.map((layer) => getComputedStyle(layer).backgroundImage);
     setIntensity(1);
+    flush();
     expect(layersIn(document)).toEqual(layers);
     layers.forEach((layer, i) => {
       expect(getComputedStyle(layer).backgroundImage.startsWith(`${light[i]}, `)).toBe(true);
@@ -154,6 +156,7 @@ describe("AmbientScene", () => {
     }
     const heavy = Number(getComputedStyle(frost).opacity);
     setIntensity(0.35);
+    flush();
     const light = Number(getComputedStyle(frost).opacity);
     expect(heavy).toBeGreaterThan(0);
     expect(heavy).toBeLessThanOrEqual(0.5);

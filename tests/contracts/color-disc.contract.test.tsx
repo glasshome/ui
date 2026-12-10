@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { findTarget, runSteps, scenarioScope } from "../../dev/harness/steps";
 import type { Step } from "../../dev/harness/types";
-import { type Color, ColorDisc, parseColor } from "../../src/solid";
+import { ColorDisc } from "../../src/solid";
 import { input } from "../harness/input";
 import { mountScenario, settle } from "../harness/mount";
 
@@ -44,21 +44,23 @@ async function mount(id: string) {
   return helpers(scope);
 }
 
-const Spied = (props: { changes: Color[]; ends: Color[] }) => {
-  const [colour, setColour] = createSignal(parseColor("hsb(0, 50%, 100%)"));
+type Colour = { h: number; s: number };
+
+const Spied = (props: { changes: Colour[]; ends: Colour[] }) => {
+  const [colour, setColour] = createSignal<Colour>({ h: 0, s: 50 });
   return (
     <ColorDisc
       value={colour()}
-      onChange={(c: Color) => {
+      onChange={(c: Colour) => {
         props.changes.push(c);
         setColour(c);
       }}
-      onChangeEnd={(c: Color) => props.ends.push(c)}
+      onChangeEnd={(c: Colour) => props.ends.push(c)}
     />
   );
 };
 
-const hueOf = (colours: Color[]) => colours.map((c) => c.getChannelValue("hue"));
+const hueOf = (colours: Colour[]) => colours.map((c) => c.h);
 
 describe("ColorDisc contract", () => {
   it("CD1 one thumb carries the hue as its value and both channels in its text", async () => {
@@ -73,8 +75,8 @@ describe("ColorDisc contract", () => {
   });
 
   it("CD2 Left and Right turn the hue 2 degrees, 10 with Shift, and each key reports", async () => {
-    const changes: Color[] = [];
-    const ends: Color[] = [];
+    const changes: Colour[] = [];
+    const ends: Colour[] = [];
     render(() => <Spied changes={changes} ends={ends} />);
     await settle();
     const { text, run } = helpers(scenarioScope);
@@ -98,8 +100,8 @@ describe("ColorDisc contract", () => {
   });
 
   it("CD4 a drag picks the hue by angle and the saturation by distance, and ends once", async () => {
-    const changes: Color[] = [];
-    const ends: Color[] = [];
+    const changes: Colour[] = [];
+    const ends: Colour[] = [];
     render(() => <Spied changes={changes} ends={ends} />);
     await settle();
     const { thumb, text, picked } = helpers(scenarioScope);

@@ -1,7 +1,7 @@
 // One entry, no chrome (stage.html#/screens/settings-shape?theme=dark); the theme rides in the hash because a class on the parent's documentElement stops at the iframe.
 import { bundled } from "virtual:gallery-icons";
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
-import { Dynamic, render } from "solid-js/web";
+import { Dynamic, render } from "@solidjs/web";
 import { provideIcons, Toaster } from "../src/solid";
 import { ScenarioStage } from "./harness/ScenarioStage";
 import { scenarioIndex } from "./harness/registry";
@@ -47,7 +47,9 @@ function StageEntry() {
   const isScenario = () => route().parts[0] === "components" && route().parts.length === 3;
   const entry = () => findEntry(route().parts[0] ?? "", route().parts[1] ?? "");
 
-  createEffect(() => document.documentElement.classList.toggle("dark", dark()));
+  createEffect(dark, (isDark) => {
+    document.documentElement.classList.toggle("dark", isDark);
+  });
 
   return (
     <div class="bg-background text-foreground min-h-screen">

@@ -1,4 +1,4 @@
-import { type Accessor, createSignal, onCleanup, untrack } from "solid-js";
+import { type Accessor, onCleanup, untrack, createEffect, flush, onFlush } from "solid-js";
 import type { Align, Side } from "../anchor-placement.js";
 import type { Box } from "../anchor-placement.js";
 import { type AnchorLike, createAnchored } from "./anchored.js";
@@ -7,7 +7,7 @@ import { createDismiss } from "./dismiss.js";
 import { claimKeys, createClaim, keepKeys } from "./claims.js";
 import { focusedIn, focusFell, focusWithoutTracking } from "./focus-scope.js";
 import { registerLayer } from "./layer-stack.js";
-import { effect } from "./solid.js";
+import { createSlot } from "./slot.js";
 
 const MENU_ITEMS = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 const CONTENT_CLAIM = claimKeys(["Tab", " "]);
@@ -48,7 +48,7 @@ export interface MenuOptions {
   coverAnchor?: boolean;
   side?: Accessor<Side>;
   align?: Accessor<Align>;
-  offset?: number;
+  offset?: Accessor<number>;
   dir?: Accessor<Dir>;
   /** A press on the trigger counts as outside: a context menu's trigger is the area it opens over. */
   triggerIsArea?: boolean;
@@ -62,8 +62,10 @@ export interface Menu {
   /** Where the open panel sits, as it was placed. */
   placed: () => Box | undefined;
   setContent: (el: HTMLElement | undefined) => void;
+  releaseContent: (el: HTMLElement) => void;
   trigger: Accessor<HTMLElement | undefined>;
   setTrigger: (el: HTMLElement | undefined) => void;
+  releaseTrigger: (el: HTMLElement) => void;
   highlighted: Accessor<string | undefined>;
   tabIndex: (key: string) => 0 | -1;
   show: (focus: MenuFocus) => void;
@@ -120,9 +122,9 @@ function graceArea(exit: Point, panel: Box, side: "left" | "right"): Point[] {
 
 export function createMenu(options: MenuOptions): Menu {
   const parent = options.parent;
-  const [content, setContent] = createSignal<HTMLElement>();
-  const [trigger, setTrigger] = createSignal<HTMLElement>();
-  const [active, setActive] = createSignal<string>();
+  const [content, setContent, releaseContent] = createSlot<HTMLElement>();
+  const [trigger, setTrigger, releaseTrigger] = createSlot<HTMLElement>();
+  const [active, setActive, releaseActive] = createSlot<string>();
   const entries = new Map<string, MenuItemEntry>();
   const children = new Set<Menu>();
   const dir = (): Dir =>
@@ -214,6 +216,8 @@ export function createMenu(options: MenuOptions): Menu {
     cancelOpenTimer();
     clearGrace();
     if (untrack(options.open)) options.onOpenChange(false);
+    // The content leaves before focus returns, so focus never moves item to trigger in one recalc.
+    flush();
     if (returnFocus && held) focusWithoutTracking(trigger());
   }
 
@@ -224,8 +228,10 @@ export function createMenu(options: MenuOptions): Menu {
     content,
     placed: () => anchored.placed(),
     setContent,
+    releaseContent,
     trigger,
     setTrigger,
+    releaseTrigger,
     highlighted: active,
     tabIndex: collection.tabIndex,
     show,
@@ -236,7 +242,7 @@ export function createMenu(options: MenuOptions): Menu {
       collection.refresh();
       onCleanup(() => {
         if (entries.get(key) === entry) entries.delete(key);
-        if (untrack(active) === key) setActive(undefined);
+        releaseActive(key);
         collection.refresh();
       });
     },
@@ -253,20 +259,10 @@ export function createMenu(options: MenuOptions): Menu {
 
   if (parent) {
     parent.adopt(menu);
-    effect(parent.open, (parentOpen) => {
+    createEffect(parent.open, (parentOpen) => {
       if (!parentOpen && untrack(options.open)) options.onOpenChange(false);
     });
   }
-
-  effect(
-    () => [open(), content()] as const,
-    ([isOpen, el]) => {
-      if (!isOpen || !el) return;
-      const focus = pending;
-      pending = restingFocus;
-      applyFocus(el, focus);
-    },
-  );
 
   const layer = registerLayer({
     element: content,
@@ -278,13 +274,24 @@ export function createMenu(options: MenuOptions): Menu {
   });
   createDismiss({ layer, onDismiss: (reason) => hide(reason === "escape") });
 
+  // After registerLayer: a focus trap below lets focus in only once this layer is on the stack.
+  createEffect(
+    () => [open(), content()] as const,
+    ([isOpen, el]) => {
+      if (!isOpen || !el) return;
+      const focus = pending;
+      pending = restingFocus;
+      applyFocus(el, focus);
+    },
+  );
+
   const anchored = createAnchored({
     anchor: () => (options.anchor ? options.anchor(trigger()) : trigger()),
     floating: content,
     open,
     side: () => options.side?.() ?? (dir() === "rtl" ? "left" : "right"),
     align: () => options.align?.() ?? "start",
-    offset: options.offset ?? 0,
+    offset: options.offset,
     coverAnchor: options.coverAnchor,
   });
 
@@ -292,8 +299,9 @@ export function createMenu(options: MenuOptions): Menu {
     const entry = entryOf(item);
     if (!entry || entry.disabled() || !untrack(open)) return;
     if (entry.submenu) return entry.submenu.show(by === "keyboard" ? "first" : "none");
+    // Closes in its own flush: async work the choice starts would hold a close written beside it.
+    if (entry.closeOnSelect()) onFlush(menu.closeTree);
     entry.onSelect();
-    if (entry.closeOnSelect()) menu.closeTree();
   }
 
   function leaveItem(el: HTMLElement) {
@@ -302,7 +310,7 @@ export function createMenu(options: MenuOptions): Menu {
     if (focused && el.contains(focused)) focusWithoutTracking(el);
   }
 
-  effect(content, (el) => {
+  createEffect(content, (el) => {
     if (!el) return;
     let pressedInside = false;
     let pointerPressed = false;
@@ -432,7 +440,7 @@ export function createMenu(options: MenuOptions): Menu {
       setActive(undefined);
       // An outside press on nothing focusable leaves focus nowhere; it goes back to the trigger.
       if (!focusFell(el) || (parent && !untrack(parent.open))) return;
-      focusWithoutTracking(trigger());
+      focusWithoutTracking(untrack(trigger));
     };
   });
 

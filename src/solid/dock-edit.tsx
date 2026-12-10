@@ -1,5 +1,5 @@
-import { createSignal, For, onCleanup, Show } from "solid-js";
-import { Portal } from "solid-js/web";
+import { createSignal, For, onCleanup, onFlush } from "solid-js";
+import { Layer } from "../lib/behavior/layer.js";
 import { focusWithoutTracking } from "../lib/behavior/focus-scope.js";
 import { Z_CLASS } from "../lib/layers.js";
 import { cn } from "../lib/utils.js";
@@ -136,7 +136,8 @@ export function createDockReorder(options: ReorderOptions) {
     const to = ids.indexOf(id) + step;
     if (ids.indexOf(id) < 0 || to < 0 || to >= ids.length) return;
     options.onReorder(moveId(ids, id, to));
-    requestAnimationFrame(() =>
+    // Rows are kept by position: until the moved one is refocused, focus sits on the neighbour now drawn there.
+    onFlush(() =>
       focusWithoutTracking(
         options.bar()?.querySelector<HTMLElement>(`[data-dock-id="${CSS.escape(id)}"]`),
         { preventScroll: false },
@@ -175,6 +176,7 @@ export function DockMoveGrip(props: {
   placement: EdgeZone;
   onMove: (placement: EdgeZone) => void;
 }) {
+  const portalMount = usePortalMount();
   const [carrying, setCarrying] = createSignal(false);
   const [zone, setZone] = createSignal<EdgeZone | null>(null);
   let stop: (() => void) | undefined;
@@ -235,29 +237,27 @@ export function DockMoveGrip(props: {
           height={16}
         />
       </div>
-      <Show when={carrying()}>
-        <Portal mount={usePortalMount()}>
-          <div
-            data-slot="dock-edge-zones"
-            aria-hidden="true"
-            class={cn("pointer-events-none fixed inset-0", Z_CLASS.overlay)}
-          >
-            <For each={ZONES}>
-              {(name) => (
-                <div
-                  data-zone={name}
-                  data-active={zone() === name ? "" : undefined}
-                  class={cn(
-                    "bg-primary/10 border-primary/30 absolute transition-colors duration-(--duration-state)",
-                    "data-[active]:bg-primary/25 data-[active]:border-primary",
-                    ZONE_BOX[name],
-                  )}
-                />
-              )}
-            </For>
-          </div>
-        </Portal>
-      </Show>
+      <Layer mount={portalMount} when={carrying()}>
+        <div
+          data-slot="dock-edge-zones"
+          aria-hidden="true"
+          class={cn("pointer-events-none fixed inset-0", Z_CLASS.overlay)}
+        >
+          <For each={ZONES}>
+            {(name) => (
+              <div
+                data-zone={name}
+                data-active={zone() === name ? "" : undefined}
+                class={cn(
+                  "bg-primary/10 border-primary/30 absolute transition-colors duration-(--duration-state)",
+                  "data-[active]:bg-primary/25 data-[active]:border-primary",
+                  ZONE_BOX[name],
+                )}
+              />
+            )}
+          </For>
+        </div>
+      </Layer>
     </>
   );
 }

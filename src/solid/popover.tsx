@@ -1,19 +1,20 @@
 import {
   type Accessor,
   type Component,
-  type ComponentProps,
   createContext,
   createSignal,
   createUniqueId,
-  type JSX,
   onCleanup,
-  Show,
-  splitProps,
+  omit,
   untrack,
   useContext,
-  type ValidComponent,
+  createEffect,
+  merge,
+  onFlush,
 } from "solid-js";
-import { Portal } from "solid-js/web";
+import { useRequired } from "../lib/context.js";
+import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
+import { Layer } from "../lib/behavior/layer.js";
 import { type Align, controlRadius, type Side } from "../lib/anchor-placement.js";
 import { createAnchored } from "../lib/behavior/anchored.js";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
@@ -26,6 +27,7 @@ import {
 } from "../lib/behavior/focus-scope.js";
 import { createHideOutside } from "../lib/behavior/hide-outside.js";
 import { registerLayer } from "../lib/behavior/layer-stack.js";
+import { createSlot } from "../lib/behavior/slot.js";
 import {
   type FocusOutsideEvent,
   type InteractOutsideEvent,
@@ -34,8 +36,8 @@ import {
   vetoed,
 } from "../lib/behavior/modal-root.js";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
+import { callEventHandler, forwardRef } from "../lib/behavior/solid.js";
 import { createPresence } from "../lib/behavior/presence.js";
-import { effect, merge } from "../lib/behavior/solid.js";
 import { INPUT_SURFACE } from "../lib/input-classes.js";
 import { nestedLayerAttrs, Z_CLASS } from "../lib/layers.js";
 import { FIELD_MOTION, MORPH_MOTION, MOTION_EXIT_MS } from "../lib/motion-classes.js";
@@ -47,12 +49,12 @@ import { usePortalMount } from "./portal-mount.js";
 type PopoverSurface = "overlay" | "field";
 type Placement = Side | `${Side}-${Exclude<Align, "center">}`;
 
-const ANCHOR_WIDTH = "--kb-popper-anchor-width";
+const ANCHOR_WIDTH = "--popover-anchor-width";
 
 /* The expanding field panel: opaque (the trigger sits underneath it), bound to
  * the anchor width and radius, and padded by whatever part needs padding, never
  * by the panel, so the panel edge and the trigger edge are one rectangle. */
-const FIELD_PANEL = `${INPUT_SURFACE} ${FIELD_MOTION} relative ${Z_CLASS.overlay} w-[var(--kb-popper-anchor-width)] overflow-hidden rounded-md text-popover-foreground outline-hidden`;
+const FIELD_PANEL = `${INPUT_SURFACE} ${FIELD_MOTION} relative ${Z_CLASS.overlay} w-[var(--popover-anchor-width)] overflow-hidden rounded-md text-popover-foreground outline-hidden`;
 
 const OVERLAY_PANEL = `${FLOATING_PANEL} ${MORPH_MOTION} w-72 p-4`;
 
@@ -69,36 +71,6 @@ interface PopoverProps {
   gutter?: number;
   anchorRef?: Accessor<HTMLElement | undefined>;
   children?: JSX.Element;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  id?: string;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  preventScroll?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  forceMount?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  translations?: unknown;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  getAnchorRect?: (anchor?: HTMLElement) => unknown;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  shift?: number;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  flip?: boolean | string;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  slide?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  overlap?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  sameWidth?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  fitViewport?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  hideWhenDetached?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  detachedPadding?: number;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  arrowPadding?: number;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  overflowPadding?: number;
 }
 
 interface PopoverContextValue {
@@ -111,8 +83,10 @@ interface PopoverContextValue {
   gutter: Accessor<number>;
   anchor: Accessor<HTMLElement | undefined>;
   setAnchor: (el: HTMLElement | undefined) => void;
+  releaseAnchor: (el: HTMLElement) => void;
   trigger: Accessor<HTMLElement | undefined>;
   setTrigger: (el: HTMLElement | undefined) => void;
+  releaseTrigger: (el: HTMLElement) => void;
   contentId: Accessor<string | undefined>;
   setContentId: (id: string | undefined) => void;
   titleId: Accessor<string | undefined>;
@@ -121,11 +95,10 @@ interface PopoverContextValue {
   setDescriptionId: (id: string | undefined) => void;
 }
 
-const PopoverContext = createContext<PopoverContextValue | null>(null);
+const PopoverContext = createContext<PopoverContextValue>();
 
 const usePopover = (): PopoverContextValue => {
-  const ctx = useContext(PopoverContext);
-  if (!ctx) throw new Error("Popover parts render inside a Popover");
+  const ctx = useRequired(PopoverContext, "Popover parts", "Popover");
   return ctx;
 };
 
@@ -135,8 +108,8 @@ const PopoverRoot: Component<PopoverProps> = (props) => {
     defaultValue: () => props.defaultOpen ?? false,
     onChange: (next) => props.onOpenChange?.(next),
   });
-  const [anchor, setAnchor] = createSignal<HTMLElement>();
-  const [trigger, setTrigger] = createSignal<HTMLElement>();
+  const [anchor, setAnchor, releaseAnchor] = createSlot<HTMLElement>();
+  const [trigger, setTrigger, releaseTrigger] = createSlot<HTMLElement>();
   const [contentId, setContentId] = createSignal<string>();
   const [titleId, setTitleId] = createSignal<string>();
   const [descriptionId, setDescriptionId] = createSignal<string>();
@@ -150,9 +123,11 @@ const PopoverRoot: Component<PopoverProps> = (props) => {
     align: () => placement()[1] ?? "center",
     gutter: () => props.gutter ?? 0,
     anchor: () => props.anchorRef?.() ?? anchor(),
-    setAnchor: (el) => setAnchor(el),
+    setAnchor,
+    releaseAnchor,
     trigger,
-    setTrigger: (el) => setTrigger(el),
+    setTrigger,
+    releaseTrigger,
     contentId,
     setContentId,
     titleId,
@@ -160,7 +135,7 @@ const PopoverRoot: Component<PopoverProps> = (props) => {
     descriptionId,
     setDescriptionId,
   };
-  return <PopoverContext.Provider value={value}>{props.children}</PopoverContext.Provider>;
+  return <PopoverContext value={value}>{props.children}</PopoverContext>;
 };
 
 type PartProps<T extends ValidComponent> = { as?: T } & Omit<ComponentProps<T>, "as">;
@@ -176,13 +151,13 @@ const expandedAttrs = (open: Accessor<boolean>) => ({
 
 function PopoverTrigger<T extends ValidComponent = "button">(props: PartProps<T>): JSX.Element {
   const ctx = usePopover();
-  const [local, rest] = splitProps(props as PartProps<ValidComponent>, ["as", "ref"]);
+  const rest = omit(props as PartProps<ValidComponent>, "as", "ref");
   const [own, setOwn] = createSignal<HTMLElement>();
   onCleanup(() => {
     const el = untrack(own);
-    if (el && untrack(ctx.trigger) === el) ctx.setTrigger(undefined);
+    if (el) ctx.releaseTrigger(el);
   });
-  effect(own, (el) => {
+  createEffect(own, (el) => {
     if (!el) return;
     // A press never focuses the trigger, so focus stays where the panel left it.
     const down = (event: PointerEvent) => event.preventDefault();
@@ -201,16 +176,16 @@ function PopoverTrigger<T extends ValidComponent = "button">(props: PartProps<T>
         rest,
         expandedAttrs(ctx.isOpen),
         {
-          as: local.as,
+          as: props.as,
           defaultAs: "button" as ValidComponent,
           ref: (el: HTMLElement) => {
             setOwn(el);
             ctx.setTrigger(el);
-            if (typeof local.ref === "function") local.ref(el);
+            forwardRef(() => props.ref, el);
           },
           "aria-haspopup": "dialog",
           get "aria-expanded"() {
-            return ctx.isOpen();
+            return ctx.isOpen() ? "true" : "false";
           },
           get "aria-controls"() {
             return ctx.isOpen() ? ctx.contentId() : undefined;
@@ -226,21 +201,25 @@ const AnchorTriggerContext = createContext<((el: HTMLElement) => void) | null>(n
 
 function PopoverAnchor<T extends ValidComponent = "div">(props: PartProps<T>): JSX.Element {
   const ctx = usePopover();
-  const [local, rest] = splitProps(props as PartProps<ValidComponent>, ["as", "ref"]);
-  onCleanup(() => ctx.setAnchor(undefined));
+  const rest = omit(props as PartProps<ValidComponent>, "as", "ref");
+  let own: HTMLElement | undefined;
+  onCleanup(() => {
+    if (own) ctx.releaseAnchor(own);
+  });
   return (
-    <AnchorTriggerContext.Provider value={ctx.setTrigger}>
+    <AnchorTriggerContext value={ctx.setTrigger}>
       <Polymorphic
         {...merge({ "data-slot": "popover-anchor" }, rest, expandedAttrs(ctx.isOpen), {
-          as: local.as,
+          as: props.as,
           defaultAs: "div" as ValidComponent,
           ref: (el: HTMLElement) => {
+            own = el;
             ctx.setAnchor(el);
-            if (typeof local.ref === "function") local.ref(el);
+            forwardRef(() => props.ref, el);
           },
         })}
       />
-    </AnchorTriggerContext.Provider>
+    </AnchorTriggerContext>
   );
 }
 
@@ -256,29 +235,27 @@ interface PopoverContentProps extends Omit<ComponentProps<"div">, "ref"> {
   onInteractOutside?: (event: InteractOutsideEvent) => void;
   onOpenAutoFocus?: (event: Event) => void;
   onCloseAutoFocus?: (event: Event) => void;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  forceMount?: boolean;
 }
 
 const PopoverContent: Component<PopoverContentProps> = (props) => {
   const ctx = usePopover();
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "class",
     "surface",
     "ref",
     "id",
-    "forceMount",
     "onEscapeKeyDown",
     "onPointerDownOutside",
     "onFocusOutside",
     "onInteractOutside",
     "onOpenAutoFocus",
     "onCloseAutoFocus",
-  ]);
-  const surface = () => local.surface ?? ctx.surface();
+  );
+  const surface = () => props.surface ?? ctx.surface();
   const fallbackId = createUniqueId();
-  const id = () => local.id ?? fallbackId;
-  effect(id, (next) => {
+  const id = () => props.id || fallbackId;
+  createEffect(id, (next) => {
     ctx.setContentId(next);
     return () => ctx.setContentId(undefined);
   });
@@ -313,14 +290,14 @@ const PopoverContent: Component<PopoverContentProps> = (props) => {
     focusOutside: () => !modal(),
     onDismiss: (reason, original) => {
       if (reason === "escape") {
-        if (vetoed(local.onEscapeKeyDown, original as KeyboardEvent)) return;
+        if (vetoed(props.onEscapeKeyDown, original as KeyboardEvent)) return;
       } else {
         closedOutside = true;
         const event = interactOutside(original as PointerEvent | FocusEvent, (e) => {
           if (reason === "outside-press")
-            local.onPointerDownOutside?.(e as PointerDownOutsideEvent);
-          else local.onFocusOutside?.(e as FocusOutsideEvent);
-          local.onInteractOutside?.(e);
+            props.onPointerDownOutside?.(e as PointerDownOutsideEvent);
+          else props.onFocusOutside?.(e as FocusOutsideEvent);
+          props.onInteractOutside?.(e);
         });
         if (event.defaultPrevented) {
           closedOutside = false;
@@ -328,8 +305,10 @@ const PopoverContent: Component<PopoverContentProps> = (props) => {
         }
       }
       ctx.setOpen(false);
-      // A controlled `open` refused the close.
-      if (untrack(ctx.isOpen)) closedOutside = false;
+      onFlush(() => {
+        // A controlled `open` refused the close.
+        if (untrack(ctx.isOpen)) closedOutside = false;
+      });
     },
   });
 
@@ -341,7 +320,7 @@ const PopoverContent: Component<PopoverContentProps> = (props) => {
     open: ctx.isOpen,
     side: ctx.side,
     align: ctx.align,
-    offset: untrack(ctx.gutter),
+    offset: ctx.gutter,
     coverAnchor: true,
     widthVar: ANCHOR_WIDTH,
   });
@@ -352,14 +331,14 @@ const PopoverContent: Component<PopoverContentProps> = (props) => {
     active: scoping,
     trapped: modal,
     initialFocus: (container) => {
-      if (!vetoed(local.onOpenAutoFocus, new Event("openautofocus", { cancelable: true })))
+      if (!vetoed(props.onOpenAutoFocus, new Event("openautofocus", { cancelable: true })))
         return null;
       const active = focusedIn(container);
       return active instanceof HTMLElement && container.contains(active) ? active : container;
     },
   });
 
-  effect(
+  createEffect(
     () => ctx.isOpen() && panel() !== undefined,
     (open) => {
       if (open) {
@@ -372,9 +351,9 @@ const PopoverContent: Component<PopoverContentProps> = (props) => {
       closedOutside = false;
       scope.skipRestore();
       setScoping(false);
-      if (vetoed(local.onCloseAutoFocus, new Event("closeautofocus", { cancelable: true }))) return;
-      const trigger = ctx.trigger();
-      const from = panel();
+      if (vetoed(props.onCloseAutoFocus, new Event("closeautofocus", { cancelable: true }))) return;
+      const trigger = untrack(ctx.trigger);
+      const from = untrack(panel);
       if (!trigger || !from) return;
       if (!outside) {
         queueMicrotask(() => focusWithoutTracking(trigger));
@@ -405,29 +384,27 @@ const PopoverContent: Component<PopoverContentProps> = (props) => {
         {...rest}
         ref={(el) => {
           setPanel(el);
-          writeMorphStart(el);
-          if (typeof local.ref === "function") local.ref(el);
+          untrack(() => writeMorphStart(el));
+          forwardRef(() => props.ref, el);
         }}
         id={id()}
         role="dialog"
-        tabIndex={-1}
+        tabindex={-1}
         aria-labelledby={ctx.titleId()}
         aria-describedby={ctx.descriptionId()}
         data-slot="popover-content"
         data-surface={surface()}
         data-expanded={ctx.isOpen() ? "" : undefined}
         data-closed={ctx.isOpen() ? undefined : ""}
-        class={cn(surface() === "field" ? FIELD_PANEL : OVERLAY_PANEL, local.class)}
+        class={cn(surface() === "field" ? FIELD_PANEL : OVERLAY_PANEL, props.class)}
       />
     );
   };
 
   return (
-    <Show when={presence.mounted()}>
-      <Portal mount={mount}>
-        <Panel />
-      </Portal>
-    </Show>
+    <Layer mount={mount} when={presence.mounted()}>
+      <Panel />
+    </Layer>
   );
 };
 
@@ -437,17 +414,17 @@ function labelPart(
 ) {
   return <T extends ValidComponent>(props: PartProps<T>): JSX.Element => {
     const set = register(usePopover());
-    const [local, rest] = splitProps(props as PartProps<ValidComponent>, ["as", "id"]);
+    const rest = omit(props as PartProps<ValidComponent>, "as", "id");
     const fallback = createUniqueId();
-    const id = (): string => local.id ?? fallback;
-    effect(id, (next) => {
+    const id = (): string => props.id || fallback;
+    createEffect(id, (next) => {
       set(next);
       return () => set(undefined);
     });
     return (
       <Polymorphic
         {...merge(rest, {
-          as: local.as,
+          as: props.as,
           defaultAs,
           get id() {
             return id();
@@ -463,33 +440,31 @@ const PopoverDescription = labelPart("p", (ctx) => ctx.setDescriptionId);
 
 function PopoverCloseButton<T extends ValidComponent = "button">(props: PartProps<T>): JSX.Element {
   const ctx = usePopover();
-  const [local, rest] = splitProps(props as PartProps<ValidComponent>, ["as"]);
+  const rest = omit(props as PartProps<ValidComponent>, "as", "onClick");
   return (
     <Polymorphic
       {...merge({ "aria-label": "Dismiss" }, rest, {
-        as: local.as,
+        as: props.as,
         defaultAs: "button" as ValidComponent,
-        "on:click": () => ctx.setOpen(false),
+        onClick: (event: MouseEvent & { currentTarget: HTMLElement; target: Element }) => {
+          callEventHandler(
+            event,
+            (props as ComponentProps<"button">).onClick as
+              | JSX.EventHandlerUnion<HTMLElement, MouseEvent>
+              | undefined,
+          );
+          ctx.setOpen(false);
+        },
       })}
     />
   );
 }
 
-/** @deprecated Drop the wrapper; the content portals itself; removed in 2.0.0. */
-const PopoverPortal: Component<{ children?: JSX.Element; mount?: Node }> = (props) => (
-  <>{props.children}</>
-);
-
-/** @deprecated Ignored; removed in 2.0.0. */
-const PopoverArrow: Component = () => null;
-
 const Popover = Object.assign(PopoverRoot, {
   Anchor: PopoverAnchor,
-  Arrow: PopoverArrow,
   CloseButton: PopoverCloseButton,
   Content: PopoverContent,
   Description: PopoverDescription,
-  Portal: PopoverPortal,
   Title: PopoverTitle,
   Trigger: PopoverTrigger,
 });

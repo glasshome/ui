@@ -10,6 +10,7 @@
   ],
   "ignoreDependencies": [
     "@arethetypeswrong/cli",
+    "oxc-parser",
     "@fontsource-variable/geist",
     "@fontsource-variable/geist-mono"
   ]

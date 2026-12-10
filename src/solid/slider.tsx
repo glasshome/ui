@@ -1,4 +1,4 @@
-import type { Component } from "solid-js";
+import { type Component } from "solid-js";
 import { createMemo, createSignal, For } from "solid-js";
 import { focusWithoutTracking } from "../lib/behavior/focus-scope.js";
 import {
@@ -63,8 +63,8 @@ const Slider: Component<SliderProps> = (props) => {
     onChange: (values) => props.onChange?.(values),
     onChangeEnd: (values) => props.onChangeEnd?.(values),
   });
-  const indices = createMemo(() => range.values().map((_, i) => i), [], {
-    equals: (a, b) => a.length === b.length,
+  const indices = createMemo(() => range.values().map((_, i) => i), {
+    equals: (a: number[], b: number[]) => a.length === b.length,
   });
   const percents = () => range.values().map((v) => range.fraction(v) * 100);
   const [thumbs, setThumbs] = createSignal<HTMLElement[]>([]);
@@ -123,10 +123,10 @@ const Slider: Component<SliderProps> = (props) => {
           props.trackClass,
         )}
         data-claim={disabled() ? undefined : DRAG_CLAIM}
-        on:pointerdown={drag.onPointerDown}
-        on:pointermove={drag.onPointerMove}
-        on:pointerup={drag.onPointerUp}
-        on:pointercancel={drag.onPointerCancel}
+        onPointerDown={drag.onPointerDown}
+        onPointerMove={drag.onPointerMove}
+        onPointerUp={drag.onPointerUp}
+        onPointerCancel={drag.onPointerCancel}
       >
         <div
           data-slot="slider-fill"
@@ -172,7 +172,7 @@ const Slider: Component<SliderProps> = (props) => {
               data-slot="slider-thumb"
               data-orientation="horizontal"
               data-disabled={disabledMark()}
-              tabIndex={disabled() ? undefined : 0}
+              tabindex={disabled() ? undefined : 0}
               aria-label={props["aria-label"]}
               aria-labelledby={props["aria-labelledby"]}
               aria-valuemin={min()}
@@ -180,7 +180,7 @@ const Slider: Component<SliderProps> = (props) => {
               aria-valuenow={range.values()[index]}
               aria-valuetext={format.number(range.values()[index] ?? 0)}
               aria-orientation="horizontal"
-              aria-disabled={disabled() || undefined}
+              aria-disabled={disabled() ? "true" : undefined}
               class={cn(
                 THUMB_CLASS,
                 FOCUS_RING,
@@ -195,7 +195,7 @@ const Slider: Component<SliderProps> = (props) => {
                 background: props.thumbColors?.[index] ?? "var(--material-control-knob)",
               }}
               data-claim={disabled() ? undefined : RANGE_CLAIM}
-              on:keydown={(e) => range.keyDown(e, index)}
+              onKeyDown={(e) => range.keyDown(e, index)}
               onBlur={range.blur}
             />
           )}

@@ -31,9 +31,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 771,
+        "reason": "polls 2026-12-08: measured 755 (highest of five runs, steps settled on the engine going quiet) +16; was 832"
       }
     }
   },
@@ -69,9 +69,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1048,
+        "reason": "polls 2026-12-08: measured 1032 (highest of five runs, steps settled on the engine going quiet) +16; was 1131"
       }
     }
   },
@@ -107,9 +107,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 790,
+        "reason": "polls 2026-12-08: measured 774 (highest of five runs, steps settled on the engine going quiet) +16; was 852"
       }
     }
   },
@@ -159,9 +159,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 771,
+        "reason": "polls 2026-12-08: measured 755 (highest of five runs, steps settled on the engine going quiet) +16; was 832"
       }
     }
   },
@@ -211,9 +211,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 775,
+        "reason": "polls 2026-12-08: measured 759 (highest of five runs, steps settled on the engine going quiet) +16; was 836"
       }
     }
   },
@@ -249,9 +249,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 9,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1480,
+        "reason": "polls 2026-12-08: measured 1464 (highest of five runs, steps settled on the engine going quiet) +16; was 1535"
       }
     }
   },

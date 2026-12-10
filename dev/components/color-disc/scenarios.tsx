@@ -1,9 +1,9 @@
 import { createSignal } from "solid-js";
-import { ColorDisc, parseColor } from "../../../src/solid";
+import { ColorDisc } from "../../../src/solid";
 import { defineScenarios } from "../../harness/types";
 
 const Disc = (props: { disabled?: boolean }) => {
-  const [colour, setColour] = createSignal(parseColor("hsb(0, 50%, 100%)"));
+  const [colour, setColour] = createSignal({ h: 0, s: 50 });
   return <ColorDisc value={colour()} onChange={setColour} disabled={props.disabled} />;
 };
 

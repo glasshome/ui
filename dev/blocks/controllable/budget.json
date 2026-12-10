@@ -31,9 +31,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "baseline 2026-11-17; phase 1 step 5 is open, Task 12 re-measures; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 635,
+        "reason": "polls 2026-12-08: measured 619 (highest of five runs, steps settled on the engine going quiet) +16; was 682"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -75,9 +75,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "baseline 2026-11-17; phase 1 step 5 is open, Task 12 re-measures; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 635,
+        "reason": "polls 2026-12-08: measured 619 (highest of five runs, steps settled on the engine going quiet) +16; was 682"
       },
       "domCalls": {
         "getComputedStyle": 0,

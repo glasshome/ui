@@ -1,24 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { commands, userEvent } from "vitest/browser";
-import { createHold, HOLD_MS, spendLongPress } from "../../src/lib/hold.js";
+import { commands } from "vitest/browser";
+import { createHold } from "../../src/lib/hold.js";
+import { HOLD_MS } from "../../src/lib/hold-timing.js";
 import { useFakeTime } from "../../src/testing/index.js";
-
-// Commands leave the fake clock still; a userEvent press moves it and runs the release under test.
-const NATIVE: Record<"contextmenu" | "selectstart", () => Promise<void>> = {
-  contextmenu: () => commands.mouse("press", 50, 50, "right"),
-  selectstart: () => commands.mouse("press", 50, 50),
-};
-
-async function fire(type: keyof typeof NATIVE): Promise<boolean | undefined> {
-  let prevented: boolean | undefined;
-  const look = (e: Event) => {
-    prevented ??= e.defaultPrevented;
-  };
-  window.addEventListener(type, look);
-  await NATIVE[type]();
-  window.removeEventListener(type, look);
-  return prevented;
-}
 
 function sheet(): HTMLElement {
   const el = document.body.appendChild(document.createElement("div"));
@@ -27,36 +11,27 @@ function sheet(): HTMLElement {
   return el;
 }
 
+function watchContextMenu(): () => boolean | undefined {
+  let prevented: boolean | undefined;
+  window.addEventListener("contextmenu", (e) => (prevented ??= e.defaultPrevented), {
+    once: true,
+  });
+  return () => prevented;
+}
+
 afterEach(() => {
   document.body.replaceChildren();
   window.getSelection()?.removeAllRanges();
 });
 
-describe("spendLongPress", () => {
-  it("keeps the browser's long press off what a hold opened until the finger lifts", async () => {
-    useFakeTime();
-    const el = sheet();
-    spendLongPress();
-
-    expect(await fire("contextmenu")).toBe(true);
-    expect(await fire("selectstart")).toBe(true);
-
-    await userEvent.click(el);
-    await vi.runAllTimersAsync();
-
-    expect(await fire("contextmenu")).toBe(false);
-    expect(await fire("selectstart")).toBe(false);
-  });
-
-  it("lets go on its own when the release never arrives", async () => {
-    useFakeTime();
-    sheet();
-    spendLongPress();
-    await vi.runAllTimersAsync();
-
-    expect(await fire("selectstart")).toBe(false);
-  });
-});
+/** A real left press and release at the node's centre; commands.mouse leaves the fake clock alone, which a userEvent click does not. */
+async function tap(el: HTMLElement): Promise<void> {
+  const box = el.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  await commands.mouse("down", x, y);
+  await commands.mouse("up", x, y);
+}
 
 declare module "vitest/browser" {
   interface BrowserCommands {
@@ -81,8 +56,8 @@ describe("createHold", () => {
     await vi.advanceTimersByTimeAsync(HOLD_MS);
     await commands.mouse("up", 50, 50);
     expect(clicks).toBe(0);
-    await userEvent.click(el);
-    await userEvent.click(el);
+    await tap(el);
+    await tap(el);
     expect(clicks).toBe(2);
   });
 
@@ -97,6 +72,38 @@ describe("createHold", () => {
     expect(hold.claim()).toBe("prevent:touchend prevent:click stop:click");
     await commands.mouse("up", 50, 50);
     expect(hold.claim()).toBeUndefined();
+  });
+
+  it("keeps the browser's long press off what a hold opened until the finger lifts", async () => {
+    useFakeTime();
+    const el = sheet();
+    const hold = createHold({ onHold: () => {} });
+    el.addEventListener("pointerdown", hold.down);
+    await commands.mouse("down", 20, 10);
+    await vi.advanceTimersByTimeAsync(HOLD_MS);
+    const held = watchContextMenu();
+    await commands.mouse("press", 20, 10, "right");
+    expect(held()).toBe(true);
+    await commands.mouse("up", 20, 10);
+    await vi.runAllTimersAsync();
+
+    const lifted = watchContextMenu();
+    await commands.mouse("press", 20, 10, "right");
+    expect(lifted()).toBe(false);
+  });
+
+  it("lets go on its own when the release never arrives", async () => {
+    useFakeTime();
+    const el = sheet();
+    const hold = createHold({ onHold: () => {} });
+    el.addEventListener("pointerdown", hold.down);
+    await commands.mouse("down", 20, 10);
+    await vi.advanceTimersByTimeAsync(HOLD_MS);
+    await vi.runAllTimersAsync();
+    const after = watchContextMenu();
+    await commands.mouse("press", 20, 10, "right");
+    expect(after()).toBe(false);
+    await commands.mouse("up", 20, 10);
   });
 
   it("a press that moves past the slop never fires", async () => {
@@ -145,7 +152,7 @@ describe("createHold", () => {
     await commands.mouse("move", 50, 150);
     await commands.mouse("up", 50, 150);
     await vi.advanceTimersByTimeAsync(HOLD_MS);
-    await userEvent.click(other);
+    await tap(other);
     expect({ held, clicks }).toEqual({ held: 0, clicks: 1 });
   });
 });

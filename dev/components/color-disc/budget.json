@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 919,
+        "reason": "polls 2026-12-08: measured 903 (highest of five runs, steps settled on the engine going quiet) +16; was 995"
       }
     }
   },
@@ -111,9 +111,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 957,
+        "reason": "polls 2026-12-08: measured 941 (highest of five runs, steps settled on the engine going quiet) +16; was 1037"
       }
     }
   },
@@ -149,9 +149,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 981,
+        "reason": "polls 2026-12-08: measured 965 (highest of five runs, steps settled on the engine going quiet) +16; was 1063"
       }
     }
   },
@@ -187,9 +187,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 950,
+        "reason": "polls 2026-12-08: measured 934 (highest of five runs, steps settled on the engine going quiet) +16; was 1028"
       }
     }
   },

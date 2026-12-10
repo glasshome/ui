@@ -17,12 +17,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 18,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 17,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 7,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 6,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 2,
@@ -31,12 +31,12 @@
       },
       "2": {
         "elementsRestyled": {
-          "max": 12,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 10,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 8,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 7,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 1,
@@ -87,9 +87,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 9,
-        "reason": "baseline 2026-11-17, 7 measured plus 25%; predates Phase 1 Next step 5, Task 12 re-measures"
+      "workPolls": {
+        "max": 990,
+        "reason": "polls 2026-12-08: measured 974 (highest of five runs, steps settled on the engine going quiet) +16; was 1073"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -117,12 +117,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 17,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 15,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 6,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 5,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 2,
@@ -131,12 +131,12 @@
       },
       "2": {
         "elementsRestyled": {
-          "max": 14,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 13,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 5,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 4,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 2,
@@ -173,9 +173,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 10,
-        "reason": "2026-11-26: Worker realm baseline, guest lane total plus 25% and at least one; the old max had no room for a frame tick under load"
+      "workPolls": {
+        "max": 1008,
+        "reason": "polls 2026-12-08: measured 992 (highest of five runs, steps settled on the engine going quiet) +16; was 1084"
       },
       "domCalls": {
         "getComputedStyle": 0,

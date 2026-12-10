@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1298,
+        "reason": "polls 2026-12-08: measured 1282 (highest of five runs, steps settled on the engine going quiet) +16; was 1407"
       }
     }
   },
@@ -45,8 +45,8 @@
           "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 44,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 47,
+          "reason": "rebaseline 2026-11-27 S2-09: the panel mounts in the flush that opens it, and the trigger's own state change now restyles in the panel's first recalc; max of 3 runs"
         },
         "layouts": {
           "max": 5,
@@ -56,9 +56,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 20,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1921,
+        "reason": "polls 2026-12-09: measured 1905 (highest of three runs) +16; was 1900; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -84,8 +84,8 @@
           "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 44,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 47,
+          "reason": "rebaseline 2026-11-27 S2-09: the panel mounts in the flush that opens it, and the trigger's own state change now restyles in the panel's first recalc; max of 3 runs"
         },
         "layouts": {
           "max": 5,
@@ -109,76 +109,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 27,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
-      }
-    }
-  },
-  "submenu": {
-    "steps": {
-      "0": {
-        "elementsRestyled": {
-          "max": 8,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
-        },
-        "largestRecalc": {
-          "max": 6,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        },
-        "layouts": {
-          "max": 1,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        }
-      },
-      "1": {
-        "elementsRestyled": {
-          "max": 109,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
-        },
-        "largestRecalc": {
-          "max": 44,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        },
-        "layouts": {
-          "max": 5,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        }
-      },
-      "2": {
-        "elementsRestyled": {
-          "max": 48,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
-        },
-        "largestRecalc": {
-          "max": 23,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        },
-        "layouts": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        }
-      },
-      "3": {
-        "elementsRestyled": {
-          "max": 119,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
-        },
-        "largestRecalc": {
-          "max": 58,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        },
-        "layouts": {
-          "max": 3,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
-        }
-      }
-    },
-    "mainThreadMotion": ["clipPath"],
-    "guest": {
-      "workUnits": {
-        "max": 33,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 2152,
+        "reason": "polls 2026-12-08: measured 2136 (highest of five runs, steps settled on the engine going quiet) +16; was 2315"
       }
     }
   },
@@ -204,8 +137,8 @@
           "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 44,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 49,
+          "reason": "rebaseline 2026-11-27 S2-09: the panel mounts in the flush that opens it, and the trigger's own state change now restyles in the panel's first recalc; max of 3 runs"
         },
         "layouts": {
           "max": 3,
@@ -215,9 +148,9 @@
     },
     "mainThreadMotion": ["clipPath"],
     "guest": {
-      "workUnits": {
-        "max": 24,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 2313,
+        "reason": "polls 2026-12-09: measured 2297 (highest of three runs) +16; was 2293; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
       }
     }
   },
@@ -243,8 +176,8 @@
           "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 44,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 47,
+          "reason": "rebaseline 2026-11-27 S2-09: the panel mounts in the flush that opens it, and the trigger's own state change now restyles in the panel's first recalc; max of 3 runs"
         },
         "layouts": {
           "max": 5,

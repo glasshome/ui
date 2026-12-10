@@ -1,11 +1,13 @@
 import "../real-time-animations";
+import { ModalTrigger } from "../../src/lib/behavior/modal-root.js";
 import { cleanup, render } from "@solidjs/testing-library";
-import { createEffect, createSignal, type JSX } from "solid-js";
+import { createEffect, createSignal, flush } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { CLOSED_ROOTS } from "../../dev/harness/closed-roots";
 import { findAll } from "../../dev/harness/steps";
-import { Within } from "../../dev/harness/Within";
+import { ClosedShadowRoot } from "../../dev/harness/within-shadow";
 import { layerStack } from "../../src/lib/behavior/layer-stack";
 import { ModalFrame, ModalRoot, useDialogContext } from "../../src/lib/behavior/modal-root";
 import { overAnchor } from "../../src/lib/anchor-placement";
@@ -15,25 +17,24 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
   Popover,
   PopoverContent,
   PopoverTrigger,
   ResponsiveDialog,
   ResponsiveDialogClose,
   ResponsiveDialogContent,
-  ResponsiveDialogTitle,
-  ResponsiveDialogTrigger,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Toaster,
   toast,
+  DialogHead,
+  ResponsiveDialogHead,
 } from "../../src/solid";
+import {
+  SelectContent,
+  SelectItem,
+  SelectRoot,
+  SelectTrigger,
+  SelectValue,
+} from "../../src/solid/select.js";
 import { useFakeTime } from "../../src/testing";
 import { input } from "../harness/input";
 import { settle } from "../harness/mount";
@@ -60,12 +61,11 @@ function page(children: () => JSX.Element) {
 }
 
 describe("modal root contract", () => {
-  it("MR1 a registered Title names the panel over ariaLabel, ariaLabel names an untitled one, and the Description describes it", async () => {
+  it("MR1 a registered Title names the panel over aria-label, aria-label names an untitled one, and the Description describes it", async () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="Fallback">
-          <DialogTitle>Rename board</DialogTitle>
-          <DialogDescription>Pick a new name.</DialogDescription>
+        <DialogContent aria-label="Fallback">
+          <DialogHead icon="mdi:cog" title="Rename board" line="Pick a new name." />
         </DialogContent>
       </Dialog>
     ));
@@ -79,7 +79,7 @@ describe("modal root contract", () => {
 
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="Quick actions">rows</DialogContent>
+        <DialogContent aria-label="Quick actions">rows</DialogContent>
       </Dialog>
     ));
     await settle();
@@ -90,9 +90,9 @@ describe("modal root contract", () => {
   it("MR2 the trigger says it opens a dialog, whether it is open, and which panel it controls while open", async () => {
     render(() => (
       <Dialog>
-        <DialogTrigger as={Button}>Open</DialogTrigger>
+        <ModalTrigger as={Button}>Open</ModalTrigger>
         <DialogContent>
-          <DialogTitle>Opened</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Opened" />
         </DialogContent>
       </Dialog>
     ));
@@ -114,9 +114,9 @@ describe("modal root contract", () => {
     const changes: boolean[] = [];
     render(() => (
       <Dialog defaultOpen onOpenChange={(open) => changes.push(open)}>
-        <DialogTrigger as={Button}>Open</DialogTrigger>
+        <ModalTrigger as={Button}>Open</ModalTrigger>
         <DialogContent>
-          <DialogTitle>Opened</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Opened" />
           <DialogClose>Done</DialogClose>
         </DialogContent>
       </Dialog>
@@ -140,7 +140,7 @@ describe("modal root contract", () => {
           onEscapeKeyDown={(e: Event) => e.preventDefault()}
           onInteractOutside={(e: Event) => e.preventDefault()}
         >
-          <DialogTitle>Notice</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Notice" />
           <Button>Inside</Button>
         </DialogContent>
       </Dialog>
@@ -164,7 +164,7 @@ describe("modal root contract", () => {
           data-testid="panel"
           onKeyDown={(e: KeyboardEvent) => keys.push(e.key)}
         >
-          <DialogTitle>Edit</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Edit" />
           <Button>Inside</Button>
         </DialogContent>
       </Dialog>
@@ -180,13 +180,13 @@ describe("modal root contract", () => {
 
   it("MR6 inside a closed shadow root the dialog hides nothing on the page, and on the page it hides what is beside it", async () => {
     const shadow = page(() => (
-      <Within mode="shadow-root">
+      <ClosedShadowRoot>
         <Dialog open>
           <DialogContent>
-            <DialogTitle>Sealed</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Sealed" />
           </DialogContent>
         </Dialog>
-      </Within>
+      </ClosedShadowRoot>
     ));
     await settle();
     expect(findAll(scope(), { role: "dialog", name: "Sealed" })).toHaveLength(1);
@@ -197,7 +197,7 @@ describe("modal root contract", () => {
     const onPage = page(() => (
       <Dialog open>
         <DialogContent>
-          <DialogTitle>Page</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Page" />
         </DialogContent>
       </Dialog>
     ));
@@ -211,8 +211,8 @@ describe("modal root contract", () => {
     render(() => (
       <Dialog open={dialog()} onOpenChange={setDialog}>
         <DialogContent>
-          <DialogTitle>Pick</DialogTitle>
-          <Select
+          <DialogHead icon="mdi:cog" title="Pick" />
+          <SelectRoot
             options={["Apple", "Banana"]}
             open={list()}
             onOpenChange={setList}
@@ -223,7 +223,7 @@ describe("modal root contract", () => {
               <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
             </SelectTrigger>
             <SelectContent />
-          </Select>
+          </SelectRoot>
         </DialogContent>
       </Dialog>
     ));
@@ -249,7 +249,7 @@ describe("modal root contract", () => {
         </Popover>
         <Dialog open={dialog()} onOpenChange={setDialog}>
           <DialogContent>
-            <DialogTitle>Remove photo</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Remove photo" />
             <Button onClick={() => pressed.push("Confirm")}>Confirm</Button>
             <DialogClose>Keep</DialogClose>
           </DialogContent>
@@ -273,7 +273,7 @@ describe("modal root contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogTitle>Modal</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Modal" />
         </DialogContent>
       </Dialog>
     ));
@@ -286,7 +286,7 @@ describe("modal root contract", () => {
     render(() => (
       <Dialog open modal={false}>
         <DialogContent>
-          <DialogTitle>Loose</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Loose" />
         </DialogContent>
       </Dialog>
     ));
@@ -297,13 +297,13 @@ describe("modal root contract", () => {
     cleanup();
 
     render(() => (
-      <Within mode="shadow-root">
+      <ClosedShadowRoot>
         <Dialog open>
           <DialogContent>
-            <DialogTitle>Sealed</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Sealed" />
           </DialogContent>
         </Dialog>
-      </Within>
+      </ClosedShadowRoot>
     ));
     await settle();
     expect(
@@ -317,7 +317,7 @@ describe("modal root contract", () => {
         <Toaster />
         <Dialog open>
           <DialogContent>
-            <DialogTitle>Busy</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Busy" />
           </DialogContent>
         </Dialog>
       </>
@@ -332,14 +332,14 @@ describe("modal root contract", () => {
     toast.dismiss();
   });
 
-  it("MR11 a data-kb-top-layer button outside an open modal stays in the AX tree", async () => {
+  it("MR11 a data-top-layer button outside an open modal stays in the AX tree", async () => {
     const wake = document.body.appendChild(document.createElement("button"));
-    wake.setAttribute("data-kb-top-layer", "");
+    wake.setAttribute("data-top-layer", "");
     wake.textContent = "Wake screen";
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogTitle>Asleep</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Asleep" />
         </DialogContent>
       </Dialog>
     ));
@@ -362,7 +362,7 @@ describe("modal root contract", () => {
             sibling.focus();
           }}
         >
-          <DialogTitle>Moved</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Moved" />
           <Button>Inside</Button>
         </DialogContent>
       </Dialog>
@@ -396,7 +396,7 @@ describe("modal root contract", () => {
           onPointerDownOutside={record("pointer")}
           onInteractOutside={record("interact")}
         >
-          <DialogTitle>Outside</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Outside" />
         </DialogContent>
       </Dialog>
     ));
@@ -425,7 +425,7 @@ describe("modal root contract", () => {
             e.preventDefault();
           }}
         >
-          <DialogTitle>Keys</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Keys" />
           <Button>Inside</Button>
         </DialogContent>
       </Dialog>
@@ -448,7 +448,7 @@ describe("modal root contract", () => {
     render(() => (
       <Dialog open={open()} onOpenChange={setOpen}>
         <DialogContent onPointerDownOutside={(e) => menus.push(e.detail.isContextMenu)}>
-          <DialogTitle>Menu</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Menu" />
         </DialogContent>
       </Dialog>
     ));
@@ -469,9 +469,9 @@ describe("modal root contract", () => {
     expect(open()).toBe(false);
   });
 
-  it("MR16 Escape with focus on a data-kb-top-layer button outside the modal closes it, and of two stacked modals only the top", async () => {
+  it("MR16 Escape with focus on a data-top-layer button outside the modal closes it, and of two stacked modals only the top", async () => {
     const wake = document.body.appendChild(document.createElement("button"));
-    wake.setAttribute("data-kb-top-layer", "");
+    wake.setAttribute("data-top-layer", "");
     wake.textContent = "Wake screen";
     const [lower, setLower] = createSignal(true);
     const [upper, setUpper] = createSignal(false);
@@ -479,12 +479,12 @@ describe("modal root contract", () => {
       <>
         <Dialog open={lower()} onOpenChange={setLower}>
           <DialogContent>
-            <DialogTitle>Lower</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Lower" />
           </DialogContent>
         </Dialog>
         <Dialog open={upper()} onOpenChange={setUpper}>
           <DialogContent>
-            <DialogTitle>Upper</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Upper" />
           </DialogContent>
         </Dialog>
       </>
@@ -519,12 +519,12 @@ describe("modal root contract", () => {
       <>
         <Dialog open={lower()} onOpenChange={setLower}>
           <DialogContent>
-            <DialogTitle>Lower</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Lower" />
           </DialogContent>
         </Dialog>
         <Dialog open={upper()} onOpenChange={setUpper}>
           <DialogContent onEscapeKeyDown={(e) => veto() && e.preventDefault()}>
-            <DialogTitle>Upper</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Upper" />
             <Button>Inside</Button>
           </DialogContent>
         </Dialog>
@@ -549,7 +549,7 @@ describe("modal root contract", () => {
     const [exitMs, setExitMs] = createSignal(100);
     render(() => (
       <ModalRoot open={open()} onOpenChange={setOpen}>
-        <ModalFrame slot="probe" panelClass="" scrimClass="" exitMs={exitMs()} ariaLabel="Probe">
+        <ModalFrame slot="probe" panelClass="" scrimClass="" exitMs={exitMs()} aria-label="Probe">
           rows
         </ModalFrame>
       </ModalRoot>
@@ -562,6 +562,39 @@ describe("modal root contract", () => {
     expect(document.querySelector('[data-slot="probe-content"]')).not.toBeNull();
     await vi.advanceTimersByTimeAsync(200);
     expect(document.querySelector('[data-slot="probe-content"]')).toBeNull();
+  });
+
+  it("MR19 a press outside a non-modal dialog sends no focus to the trigger, and a refused one does not keep a later close from returning focus", async () => {
+    const [refuse, setRefuse] = createSignal(false);
+    const [open, setOpen] = createSignal(false);
+    render(() => (
+      <Dialog open={open()} onOpenChange={(next) => refuse() || setOpen(next)} modal={false}>
+        <ModalTrigger as={Button}>Open</ModalTrigger>
+        <DialogContent>
+          <DialogHead icon="mdi:cog" title="Loose" />
+          <DialogClose>Done</DialogClose>
+        </DialogContent>
+      </Dialog>
+    ));
+    await input.press(button("Open"));
+    await settle();
+    expect(dialogs()[0]?.contains(document.activeElement)).toBe(true);
+    await input.pressAt(CORNER.x, CORNER.y);
+    await settle();
+    expect(open()).toBe(false);
+    expect(document.activeElement).not.toBe(button("Open"));
+
+    await input.press(button("Open"));
+    await settle();
+    setRefuse(true);
+    await input.pressAt(CORNER.x, CORNER.y);
+    await settle();
+    expect(open()).toBe(true);
+    setRefuse(false);
+    await input.press(button("Done"));
+    await settle();
+    expect(open()).toBe(false);
+    expect(document.activeElement).toBe(button("Open"));
   });
 });
 
@@ -604,7 +637,7 @@ describe("kept modal contract", () => {
     render(() => (
       <Dialog keep open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Climate</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Climate" />
           <Button>Warmer</Button>
         </DialogContent>
       </Dialog>
@@ -619,6 +652,7 @@ describe("kept modal contract", () => {
     };
     const shown = box(layer);
     setOpen(false);
+    flush();
     const writes: string[] = [];
     const who = (node: Node) => (node === layer ? "root" : node === panel ? "panel" : "inside");
     const observer = new MutationObserver((records) => {
@@ -645,7 +679,7 @@ describe("kept modal contract", () => {
     render(() => (
       <Dialog keep open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Kept climate</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Kept climate" />
           <Button>Kept warmer</Button>
         </DialogContent>
       </Dialog>
@@ -668,7 +702,7 @@ describe("kept modal contract", () => {
     render(() => (
       <Dialog keep open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Climate</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Climate" />
         </DialogContent>
       </Dialog>
     ));
@@ -705,16 +739,16 @@ describe("kept modal contract", () => {
             setKept(next);
           }}
         >
-          <DialogTrigger as={Button}>Climate</DialogTrigger>
+          <ModalTrigger as={Button}>Climate</ModalTrigger>
           <DialogContent>
-            <DialogTitle>Climate</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Climate" />
             <Button>Warmer</Button>
             <DialogClose>Done</DialogClose>
           </DialogContent>
         </Dialog>
         <Dialog open={top()} onOpenChange={setTop}>
           <DialogContent>
-            <DialogTitle>Rename</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Rename" />
             <Button>Save</Button>
           </DialogContent>
         </Dialog>
@@ -773,7 +807,7 @@ describe("kept modal contract", () => {
     const [open, setOpen] = createSignal(true);
     render(() => (
       <Dialog keep open={open()} onOpenChange={setOpen}>
-        <DialogContent anchor={anchor} ariaLabel="Climate">
+        <DialogContent anchor={anchor} aria-label="Climate">
           rows
         </DialogContent>
       </Dialog>
@@ -804,7 +838,7 @@ describe("kept modal contract", () => {
       const [open, setOpen] = createSignal(true);
       render(() => (
         <Dialog keep open={open()} onOpenChange={setOpen}>
-          <DialogContent anchor={anchored ? anchor : undefined} ariaLabel="Climate">
+          <DialogContent anchor={anchored ? anchor : undefined} aria-label="Climate">
             rows
           </DialogContent>
         </Dialog>
@@ -814,6 +848,7 @@ describe("kept modal contract", () => {
       const scrim = document.querySelector('[data-slot="dialog-overlay"]');
       if (!scrim) throw new Error("no scrim");
       setOpen(false);
+      flush();
       expect(panel.getAnimations().length + scrim.getAnimations().length).toBeGreaterThan(0);
       await settle();
       expect(
@@ -827,9 +862,9 @@ describe("kept modal contract", () => {
   it("DK7 a kept Dialog reopens on the same panel and scrim, adding no node inside them", async () => {
     render(() => (
       <Dialog keep>
-        <DialogTrigger as={Button}>Climate</DialogTrigger>
+        <ModalTrigger as={Button}>Climate</ModalTrigger>
         <DialogContent>
-          <DialogTitle>Climate</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Climate" />
           <Button>Warmer</Button>
           <DialogClose>Done</DialogClose>
         </DialogContent>
@@ -848,9 +883,9 @@ describe("kept modal contract", () => {
   it("DK7 a kept ResponsiveDialog reopens on the same panel and scrim", async () => {
     render(() => (
       <ResponsiveDialog keep>
-        <ResponsiveDialogTrigger as={Button}>Climate</ResponsiveDialogTrigger>
+        <ModalTrigger as={Button}>Climate</ModalTrigger>
         <ResponsiveDialogContent>
-          <ResponsiveDialogTitle>Climate</ResponsiveDialogTitle>
+          <ResponsiveDialogHead icon="mdi:cog" title="Climate" />
           <ResponsiveDialogClose>Done</ResponsiveDialogClose>
         </ResponsiveDialogContent>
       </ResponsiveDialog>
@@ -868,8 +903,8 @@ describe("kept modal contract", () => {
     render(() => (
       <Dialog keep open={dialog()} onOpenChange={setDialog}>
         <DialogContent>
-          <DialogTitle>Pick</DialogTitle>
-          <Select
+          <DialogHead icon="mdi:cog" title="Pick" />
+          <SelectRoot
             options={["Apple", "Banana"]}
             open={list()}
             onOpenChange={setList}
@@ -880,7 +915,7 @@ describe("kept modal contract", () => {
               <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
             </SelectTrigger>
             <SelectContent />
-          </Select>
+          </SelectRoot>
         </DialogContent>
       </Dialog>
     ));
@@ -899,13 +934,15 @@ describe("kept modal contract", () => {
     const seen: boolean[] = [];
     const Probe = () => {
       const ctx = useDialogContext();
-      createEffect(() => seen.push(ctx.dormant()));
+      createEffect(ctx.dormant, (dormant) => {
+        seen.push(dormant);
+      });
       return null;
     };
     const [open, setOpen] = createSignal(false);
     render(() => (
       <Dialog keep open={open()} onOpenChange={setOpen}>
-        <DialogContent ariaLabel="Climate">
+        <DialogContent aria-label="Climate">
           <Probe />
         </DialogContent>
       </Dialog>

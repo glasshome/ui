@@ -1,9 +1,10 @@
-import { children, type JSX, Show } from "solid-js";
+import { children, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { CARD_BLUR, CARD_SURFACE_BASE } from "../lib/card-classes.js";
 import { SECTION_OUTER_RADIUS } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { CountPill } from "./count-pill.js";
-import { type GlassSurface, NOOP_GLASS, SectionIcon } from "./section-card.js";
+import { SectionIcon } from "./section-card.js";
 
 /**
  * Page banner header, shared by dash and hub: the card surface with a display
@@ -11,9 +12,8 @@ import { type GlassSurface, NOOP_GLASS, SectionIcon } from "./section-card.js";
  * + title + count pill + subtitle on the left, actions on the right. The caller
  * owns the space around it.
  *
- * `glass` is dash's performant-blur injection (like SectionCard); omit (hub) for
- * a normal frosted banner. `logo` is the watermark image src; omit for no
- * watermark (the package ships no asset).
+ * `logo` is the watermark image src; omit for no watermark (the package ships
+ * no asset).
  */
 export function PageHeader(props: {
   /** Iconify icon name for the banner glyph. */
@@ -28,20 +28,14 @@ export function PageHeader(props: {
   actions?: JSX.Element;
   /** Watermark image src (e.g. the app logo). Omit for no watermark. */
   logo?: string;
-  /** Performant-blur injection (dash). Omit for a normal frosted banner. */
-  glass?: GlassSurface;
 }) {
-  const glass = () => props.glass ?? NOOP_GLASS;
   const iconNode = children(() => props.iconNode);
   const subtitle = children(() => props.subtitle);
   const actions = children(() => props.actions);
   return (
     <div
       data-slot="page-header"
-      ref={glass().ref}
-      class={cn(CARD_SURFACE_BASE, SECTION_OUTER_RADIUS, "relative overflow-hidden")}
-      classList={{ [CARD_BLUR]: !(glass().active?.() ?? false) }}
-      style={glass().style?.() ?? {}}
+      class={cn(CARD_SURFACE_BASE, CARD_BLUR, SECTION_OUTER_RADIUS, "relative overflow-hidden")}
     >
       <Show when={props.logo}>
         {(logo) => (

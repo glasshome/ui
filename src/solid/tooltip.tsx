@@ -1,31 +1,29 @@
 import {
   type Accessor,
   type Component,
-  type ComponentProps,
   createContext,
   createSignal,
   createUniqueId,
-  type JSX,
   onCleanup,
-  Show,
-  splitProps,
-  untrack,
-  useContext,
-  type ValidComponent,
+  omit,
+  createEffect,
+  merge,
 } from "solid-js";
-import { Portal } from "solid-js/web";
+import { useRequired } from "../lib/context.js";
+import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
+import { Layer } from "../lib/behavior/layer.js";
 import { createAnchored } from "../lib/behavior/anchored.js";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { createDismiss } from "../lib/behavior/dismiss.js";
 import { registerLayer } from "../lib/behavior/layer-stack.js";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
 import { createPresence } from "../lib/behavior/presence.js";
-import { effect, merge } from "../lib/behavior/solid.js";
 import type { Align, Side } from "../lib/anchor-placement.js";
 import { MOTION_EXIT_MS, OVERLAY_MOTION } from "../lib/motion-classes.js";
 import { FLOATING_PANEL } from "../lib/overlay-classes.js";
 import { cn } from "../lib/utils.js";
 import { usePortalMount } from "./portal-mount.js";
+import { forwardRef } from "../lib/behavior/solid.js";
 
 type Placement = Side | `${Side}-${Exclude<Align, "center">}`;
 
@@ -38,54 +36,9 @@ interface TooltipRootProps {
   openDelay?: number;
   closeDelay?: number;
   children?: JSX.Element;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  id?: string;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  disabled?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  skipDelayDuration?: number;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  triggerOnFocusOnly?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  ignoreSafeArea?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  forceMount?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  getAnchorRect?: (anchor?: HTMLElement) => unknown;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  shift?: number;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  flip?: boolean | string;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  slide?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  overlap?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  sameWidth?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  fitViewport?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  hideWhenDetached?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  detachedPadding?: number;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  arrowPadding?: number;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  overflowPadding?: number;
 }
 
-interface TooltipContentProps extends ComponentProps<"div"> {
-  /** @deprecated Ignored; removed in 2.0.0. */
-  forceMount?: boolean;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  onEscapeKeyDown?: (event: Event) => void;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  onPointerDownOutside?: (event: Event) => void;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  onFocusOutside?: (event: Event) => void;
-  /** @deprecated Ignored; removed in 2.0.0. */
-  onInteractOutside?: (event: Event) => void;
-}
+interface TooltipContentProps extends ComponentProps<"div"> {}
 
 interface TooltipContextValue {
   id: string;
@@ -94,7 +47,7 @@ interface TooltipContextValue {
   setTrigger: (el: HTMLElement | undefined) => void;
   side: Accessor<Side>;
   align: Accessor<Align>;
-  gutter: number;
+  gutter: Accessor<number>;
   show: (delayed: boolean) => void;
   hide: (delayed: boolean) => void;
   hold: () => void;
@@ -103,8 +56,7 @@ interface TooltipContextValue {
 const TooltipContext = createContext<TooltipContextValue>();
 
 const useTooltip = (): TooltipContextValue => {
-  const ctx = useContext(TooltipContext);
-  if (!ctx) throw new Error("Tooltip parts render inside a Tooltip");
+  const ctx = useRequired(TooltipContext, "Tooltip parts", "Tooltip");
   return ctx;
 };
 
@@ -138,12 +90,12 @@ const TooltipRoot: Component<TooltipRootProps> = (props) => {
     setTrigger,
     side: () => placement()[0],
     align: () => placement()[1] ?? "center",
-    gutter: untrack(() => props.gutter ?? 6),
+    gutter: () => props.gutter ?? 6,
     show: (delayed) => schedule(true, delayed ? (props.openDelay ?? OPEN_DELAY_MS) : 0),
     hide: (delayed) => schedule(false, delayed ? (props.closeDelay ?? CLOSE_DELAY_MS) : 0),
     hold,
   };
-  return <TooltipContext.Provider value={value}>{props.children}</TooltipContext.Provider>;
+  return <TooltipContext value={value}>{props.children}</TooltipContext>;
 };
 
 type TooltipTriggerProps<T extends ValidComponent> = { as?: T } & Omit<ComponentProps<T>, "as">;
@@ -152,11 +104,7 @@ function TooltipTrigger<T extends ValidComponent = "button">(
   props: TooltipTriggerProps<T>,
 ): JSX.Element {
   const ctx = useTooltip();
-  const [local, rest] = splitProps(props as TooltipTriggerProps<ValidComponent>, [
-    "as",
-    "ref",
-    "aria-describedby",
-  ]);
+  const rest = omit(props as TooltipTriggerProps<ValidComponent>, "as", "ref", "aria-describedby");
   let pressed = false;
 
   onCleanup(() => {
@@ -164,7 +112,7 @@ function TooltipTrigger<T extends ValidComponent = "button">(
     ctx.hide(false);
   });
 
-  effect(ctx.trigger, (el) => {
+  createEffect(ctx.trigger, (el) => {
     if (!el) return;
     const mouseLike = (e: PointerEvent) => e.pointerType !== "touch";
     const enter = (e: PointerEvent) => mouseLike(e) && ctx.show(true);
@@ -202,15 +150,15 @@ function TooltipTrigger<T extends ValidComponent = "button">(
   return (
     <Polymorphic
       {...merge({ "data-slot": "tooltip-trigger" }, rest, {
-        as: local.as,
+        as: props.as,
         defaultAs: "button" as ValidComponent,
         ref: (el: HTMLElement) => {
           ctx.setTrigger(el);
-          if (typeof local.ref === "function") local.ref(el);
+          forwardRef(() => props.ref, el);
         },
         get "aria-describedby"() {
           return (
-            [local["aria-describedby"], ctx.open() ? ctx.id : undefined]
+            [props["aria-describedby"], ctx.open() ? ctx.id : undefined]
               .filter(Boolean)
               .join(" ") || undefined
           );
@@ -222,15 +170,7 @@ function TooltipTrigger<T extends ValidComponent = "button">(
 
 const TooltipContent: Component<TooltipContentProps> = (props) => {
   const ctx = useTooltip();
-  const [local, others] = splitProps(props, [
-    "class",
-    "ref",
-    "forceMount",
-    "onEscapeKeyDown",
-    "onPointerDownOutside",
-    "onFocusOutside",
-    "onInteractOutside",
-  ]);
+  const others = omit(props, "class", "ref");
   const [panel, setPanel] = createSignal<HTMLElement>();
   const presence = createPresence({
     present: ctx.open,
@@ -255,6 +195,7 @@ const TooltipContent: Component<TooltipContentProps> = (props) => {
     offset: ctx.gutter,
   });
 
+  const portalMount = usePortalMount();
   const Panel: Component = () => {
     onCleanup(() => setPanel(undefined));
     return (
@@ -262,46 +203,36 @@ const TooltipContent: Component<TooltipContentProps> = (props) => {
         {...others}
         ref={(el) => {
           setPanel(el);
-          if (typeof local.ref === "function") local.ref(el);
+          forwardRef(() => props.ref, el);
         }}
         id={ctx.id}
         role="tooltip"
         data-slot="tooltip-content"
         data-expanded={ctx.open() ? "" : undefined}
         data-closed={ctx.open() ? undefined : ""}
-        on:pointerenter={ctx.hold}
-        on:pointerleave={() => ctx.hide(true)}
+        onPointerEnter={ctx.hold}
+        onPointerLeave={() => ctx.hide(true)}
         class={cn(
           FLOATING_PANEL,
           OVERLAY_MOTION,
           ORIGIN_BY_SIDE,
           "overflow-hidden px-3 py-1.5 text-xs",
-          local.class,
+          props.class,
         )}
       />
     );
   };
 
   return (
-    <Show when={presence.mounted()}>
-      <Portal mount={usePortalMount()}>
-        <Panel />
-      </Portal>
-    </Show>
+    <Layer mount={portalMount} when={presence.mounted()}>
+      <Panel />
+    </Layer>
   );
 };
-
-/** @deprecated Drop the wrapper; the content portals itself; removed in 2.0.0. */
-const TooltipPortal: Component<{ children?: JSX.Element }> = (props) => <>{props.children}</>;
-
-/** @deprecated Ignored; removed in 2.0.0. */
-const TooltipArrow: Component = () => null;
 
 const Tooltip = Object.assign(TooltipRoot, {
   Trigger: TooltipTrigger,
   Content: TooltipContent,
-  Portal: TooltipPortal,
-  Arrow: TooltipArrow,
 });
 
 export { Tooltip, TooltipContent, TooltipTrigger };

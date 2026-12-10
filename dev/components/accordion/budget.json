@@ -3,8 +3,8 @@
     "steps": {
       "0": {
         "elementsRestyled": {
-          "max": 27,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 20,
@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 10,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1450,
+        "reason": "polls 2026-12-08: measured 1434 (highest of five runs, steps settled on the engine going quiet) +16; was 1575"
       }
     }
   },
@@ -27,8 +27,8 @@
     "steps": {
       "0": {
         "elementsRestyled": {
-          "max": 27,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 20,
@@ -41,8 +41,8 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 49,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 53,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 16,
@@ -55,8 +55,8 @@
       },
       "2": {
         "elementsRestyled": {
-          "max": 24,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 25,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 8,
@@ -70,9 +70,9 @@
     },
     "mainThreadMotion": ["gridTemplateRows"],
     "guest": {
-      "workUnits": {
-        "max": 15,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1750,
+        "reason": "polls 2026-12-08: measured 1734 (highest of five runs, steps settled on the engine going quiet) +16; was 1855"
       }
     }
   },
@@ -94,8 +94,8 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 27,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 8,
@@ -173,9 +173,9 @@
       "gridTemplateRows"
     ],
     "guest": {
-      "workUnits": {
-        "max": 12,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1555,
+        "reason": "polls 2026-12-08: measured 1539 (highest of five runs, steps settled on the engine going quiet) +16; was 1696"
       }
     }
   },
@@ -183,8 +183,8 @@
     "steps": {
       "0": {
         "elementsRestyled": {
-          "max": 33,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 38,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 23,
@@ -197,8 +197,8 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 27,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 8,
@@ -212,9 +212,9 @@
     },
     "mainThreadMotion": ["gridTemplateRows"],
     "guest": {
-      "workUnits": {
-        "max": 14,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1655,
+        "reason": "polls 2026-12-08: measured 1639 (highest of five runs, steps settled on the engine going quiet) +16; was 1791"
       }
     }
   },
@@ -222,8 +222,8 @@
     "steps": {
       "0": {
         "elementsRestyled": {
-          "max": 27,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 20,
@@ -250,9 +250,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 10,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1480,
+        "reason": "polls 2026-12-08: measured 1464 (highest of five runs, steps settled on the engine going quiet) +16; was 1608"
       }
     }
   },
@@ -288,8 +288,8 @@
       },
       "2": {
         "elementsRestyled": {
-          "max": 27,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 8,
@@ -325,9 +325,9 @@
       "gridTemplateRows"
     ],
     "guest": {
-      "workUnits": {
-        "max": 12,
-        "reason": "owned baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1530,
+        "reason": "polls 2026-12-08: measured 1514 (highest of five runs, steps settled on the engine going quiet) +16; was 1663"
       }
     }
   },
@@ -335,8 +335,8 @@
     "steps": {
       "0": {
         "elementsRestyled": {
-          "max": 29,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 32,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 22,
@@ -349,8 +349,8 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 50,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+          "max": 54,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
           "max": 16,

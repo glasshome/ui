@@ -1,4 +1,5 @@
 import "../real-time-animations";
+import { ModalTrigger } from "../../src/lib/behavior/modal-root.js";
 import { cleanup, render, screen } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -8,10 +9,8 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+  AlertDialogHead,
 } from "../../src/solid/alert-dialog.js";
 import {
   BottomSheet,
@@ -25,13 +24,9 @@ import {
   DialogBody,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
+  DialogHead,
 } from "../../src/solid/dialog.js";
-import { Sheet, SheetBody, SheetClose, SheetContent, SheetTitle } from "../../src/solid/sheet.js";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../src/solid/tabs.js";
 import { afterTest } from "../harness/leaks";
 
@@ -45,7 +40,7 @@ const panel = () => {
 
 const scrollers = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>("*")).filter((el) =>
-    el.className.includes("overflow-y-auto"),
+    (el.getAttribute("class") ?? "").includes("overflow-y-auto"),
   );
 
 describe("Dialog scroll contract", () => {
@@ -53,9 +48,7 @@ describe("Dialog scroll contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
           <DialogBody>body</DialogBody>
           <DialogFooter>footer</DialogFooter>
         </DialogContent>
@@ -76,9 +69,7 @@ describe("Dialog scroll contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
           <DialogBody>body</DialogBody>
           <DialogFooter>footer</DialogFooter>
         </DialogContent>
@@ -117,9 +108,7 @@ describe("Dialog scroll contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
           <DialogBody>body</DialogBody>
           <DialogFooter>footer</DialogFooter>
         </DialogContent>
@@ -151,10 +140,12 @@ describe("Dialog header action", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader action={<Button>Reset</Button>}>
-            <DialogTitle>Title</DialogTitle>
-            <DialogDescription>Description</DialogDescription>
-          </DialogHeader>
+          <DialogHead
+            icon="mdi:cog"
+            action={<Button>Reset</Button>}
+            title="Title"
+            line="Description"
+          />
           <DialogBody>body</DialogBody>
         </DialogContent>
       </Dialog>
@@ -166,7 +157,7 @@ describe("Dialog header action", () => {
     // whether or not the header also carries media.
     expect(header.querySelector('[data-slot="dialog-header-text"]')?.className).toContain("grow");
     const parts = Array.from(header.children).map((el) => el.getAttribute("data-slot"));
-    expect(parts).toEqual(["dialog-header-text", "dialog-header-action"]);
+    expect(parts).toEqual(["dialog-header-media", "dialog-header-text", "dialog-header-action"]);
     expect(header.querySelector('[data-slot="dialog-header-action"]')?.textContent).toBe("Reset");
   });
 
@@ -174,9 +165,7 @@ describe("Dialog header action", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
         </DialogContent>
       </Dialog>
     ));
@@ -223,10 +212,7 @@ describe("Dialog labelling", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Rename dashboard</DialogTitle>
-            <DialogDescription>Pick a new name.</DialogDescription>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Rename dashboard" line={<>Pick a new name.</>} />
         </DialogContent>
       </Dialog>
     ));
@@ -243,10 +229,11 @@ describe("Dialog labelling", () => {
     render(() => (
       <AlertDialog open>
         <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Add clock</AlertDialogTitle>
-            <AlertDialogDescription>Appears on every screen size.</AlertDialogDescription>
-          </AlertDialogHeader>
+          <AlertDialogHead
+            icon="mdi:cog"
+            title="Add clock"
+            line={<>Appears on every screen size.</>}
+          />
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction>Add</AlertDialogAction>
@@ -258,10 +245,10 @@ describe("Dialog labelling", () => {
     expect(screen.getByRole("alertdialog", { name: "Add clock" })).toBeTruthy();
   });
 
-  it("falls back to ariaLabel when there is no Title", () => {
+  it("falls back to aria-label when there is no Title", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="Quick actions">a</DialogContent>
+        <DialogContent aria-label="Quick actions">a</DialogContent>
       </Dialog>
     ));
 
@@ -274,25 +261,15 @@ describe("modal role", () => {
   it("states the role per family, never inheriting the primitive's default", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="a">a</DialogContent>
+        <DialogContent aria-label="a">a</DialogContent>
       </Dialog>
     ));
     expect(panel().getAttribute("role")).toBe("dialog");
     cleanup();
 
     render(() => (
-      <Sheet open>
-        <SheetContent ariaLabel="b">b</SheetContent>
-      </Sheet>
-    ));
-    expect(document.querySelector('[data-slot="sheet-content"]')?.getAttribute("role")).toBe(
-      "dialog",
-    );
-    cleanup();
-
-    render(() => (
       <AlertDialog open>
-        <AlertDialogContent ariaLabel="c">c</AlertDialogContent>
+        <AlertDialogContent aria-label="c">c</AlertDialogContent>
       </AlertDialog>
     ));
     expect(document.querySelector('[data-slot="alert-dialog-content"]')?.getAttribute("role")).toBe(
@@ -305,9 +282,9 @@ describe("Dialog trigger", () => {
   it("renders one button for Trigger as={Button} and opens on click", async () => {
     render(() => (
       <Dialog>
-        <DialogTrigger as={Button}>Open</DialogTrigger>
+        <ModalTrigger as={Button}>Open</ModalTrigger>
         <DialogContent>
-          <DialogTitle>Opened</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Opened" />
         </DialogContent>
       </Dialog>
     ));
@@ -332,7 +309,7 @@ describe("page cover", () => {
         <>
           <Dock items={two} glow />
           <Dialog open={open()} onOpenChange={setOpen}>
-            <DialogContent ariaLabel="Add widget">library</DialogContent>
+            <DialogContent aria-label="Add widget">library</DialogContent>
           </Dialog>
         </>
       ),
@@ -350,64 +327,16 @@ describe("page cover", () => {
   });
 });
 
-describe("Sheet", () => {
-  it("gives the side sheet the same Body scroller", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent side="right">
-          <SheetTitle>Settings</SheetTitle>
-          <SheetBody>rows</SheetBody>
-        </SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    if (!content) throw new Error("no sheet content");
-    expect(content.className).toContain("overflow-hidden");
-    const found = scrollers(content);
-    expect(found).toHaveLength(1);
-    expect(found[0]?.getAttribute("data-slot")).toBe("sheet-body");
-  });
-
-  it("keeps the Body's own inset when an `above` node precedes it", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent side="right" above={<span>toolbar</span>}>
-          <SheetBody>rows</SheetBody>
-        </SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    const slots = Array.from(content?.children ?? [])
-      .map((el) => el.getAttribute("data-slot"))
-      .filter(Boolean);
-    expect(slots).toEqual(["sheet-content-above", "sheet-body"]);
-    const body = content?.querySelector<HTMLElement>('[data-slot="sheet-body"]');
-    expect(body?.className).toContain("pt-6");
-    expect(body?.className).toContain("pb-6");
-    expect(body?.className).not.toContain("first-of-type");
-  });
-
-  it("slides from an edge, never from the bottom", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent ariaLabel="s">rows</SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    expect(content?.className).toContain("slide-in-from-right");
-    expect(document.querySelector("[data-sheet-content]")).toBeNull();
-  });
-});
-
 describe("modal close buttons", () => {
   it("lets the visible text name an AlertDialog action and its cancel", () => {
     render(() => (
       <AlertDialog open>
         <AlertDialogContent>
-          <AlertDialogTitle>Delete this widget?</AlertDialogTitle>
+          <AlertDialogHead
+            icon="mdi:cog"
+            title="Delete this widget?"
+            line="This cannot be undone."
+          />
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction>Delete</AlertDialogAction>
         </AlertDialogContent>
@@ -418,31 +347,21 @@ describe("modal close buttons", () => {
     expect(screen.getByRole("button", { name: "Cancel" }).dataset.slot).toBe("alert-dialog-cancel");
   });
 
-  it("lets the visible text name DialogClose and SheetClose", () => {
+  it("lets the visible text name DialogClose", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose>Not now</DialogClose>
         </DialogContent>
       </Dialog>
     ));
     expect(screen.getByRole("button", { name: "Not now" }).dataset.slot).toBe("dialog-close");
-    cleanup();
-
-    render(() => (
-      <Sheet open>
-        <SheetContent ariaLabel="s">
-          <SheetClose>Dismiss panel</SheetClose>
-        </SheetContent>
-      </Sheet>
-    ));
-    expect(screen.getByRole("button", { name: "Dismiss panel" }).dataset.slot).toBe("sheet-close");
   });
 
   it("keeps an explicit aria-label for an icon-only close", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose aria-label="Close settings">
             <span aria-hidden="true">x</span>
           </DialogClose>
@@ -459,7 +378,7 @@ describe("modal close buttons", () => {
     const calls: Array<[string, string]> = [];
     render(() => (
       <Dialog defaultOpen>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose
             onClick={[
               (data: string, event: MouseEvent) => calls.push([data, event.type]),
@@ -480,7 +399,7 @@ describe("modal close buttons", () => {
   it("still closes the modal it belongs to", async () => {
     render(() => (
       <Dialog defaultOpen>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose>Not now</DialogClose>
         </DialogContent>
       </Dialog>
@@ -492,11 +411,11 @@ describe("modal close buttons", () => {
 });
 
 describe("modal labelling precedence", () => {
-  it("names a titled Dialog by its Title even when ariaLabel is passed", () => {
+  it("names a titled Dialog by its Title even when aria-label is passed", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="Quick actions">
-          <DialogTitle>Rename dashboard</DialogTitle>
+        <DialogContent aria-label="Quick actions">
+          <DialogHead icon="mdi:cog" title="Rename dashboard" />
         </DialogContent>
       </Dialog>
     ));
@@ -505,25 +424,15 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("dialog", { name: "Rename dashboard" })).toBe(panel());
   });
 
-  it("names a titled Sheet by its Title even when ariaLabel is passed", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent ariaLabel="Quick actions">
-          <SheetTitle>Widget settings</SheetTitle>
-        </SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    expect(content?.getAttribute("aria-label")).toBeNull();
-    expect(screen.getByRole("dialog", { name: "Widget settings" })).toBe(content);
-  });
-
-  it("names a titled AlertDialog by its Title even when ariaLabel is passed", () => {
+  it("names a titled AlertDialog by its Title even when aria-label is passed", () => {
     render(() => (
       <AlertDialog open>
-        <AlertDialogContent ariaLabel="Quick actions">
-          <AlertDialogTitle>Delete this widget?</AlertDialogTitle>
+        <AlertDialogContent aria-label="Quick actions">
+          <AlertDialogHead
+            icon="mdi:cog"
+            title="Delete this widget?"
+            line="This cannot be undone."
+          />
         </AlertDialogContent>
       </AlertDialog>
     ));
@@ -534,10 +443,10 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("alertdialog", { name: "Delete this widget?" })).toBe(content);
   });
 
-  it("falls back to ariaLabel on an untitled AlertDialog", () => {
+  it("falls back to aria-label on an untitled AlertDialog", () => {
     render(() => (
       <AlertDialog open>
-        <AlertDialogContent ariaLabel="Quick actions">body</AlertDialogContent>
+        <AlertDialogContent aria-label="Quick actions">body</AlertDialogContent>
       </AlertDialog>
     ));
 
@@ -546,10 +455,10 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("alertdialog", { name: "Quick actions" })).toBe(content);
   });
 
-  it("names a titled bottom sheet by its Title even when ariaLabel is passed", () => {
+  it("names a titled bottom sheet by its Title even when aria-label is passed", () => {
     render(() => (
       <BottomSheet open>
-        <BottomSheetContent ariaLabel="Quick actions">
+        <BottomSheetContent aria-label="Quick actions">
           <BottomSheetTitle>Filters</BottomSheetTitle>
         </BottomSheetContent>
       </BottomSheet>
@@ -560,10 +469,10 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("dialog", { name: "Filters" })).toBe(sheet);
   });
 
-  it("falls back to ariaLabel on an untitled bottom sheet", () => {
+  it("falls back to aria-label on an untitled bottom sheet", () => {
     render(() => (
       <BottomSheet open>
-        <BottomSheetContent ariaLabel="Quick actions">rows</BottomSheetContent>
+        <BottomSheetContent aria-label="Quick actions">rows</BottomSheetContent>
       </BottomSheet>
     ));
 
@@ -578,10 +487,12 @@ describe("modal header media", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader media={<span>avatar</span>} action={<Button>Reset</Button>}>
-            <DialogTitle>Ada Lovelace</DialogTitle>
-            <DialogDescription>Home Assistant account</DialogDescription>
-          </DialogHeader>
+          <DialogHead
+            avatar={<span>avatar</span>}
+            action={<Button>Reset</Button>}
+            title="Ada Lovelace"
+            line="Home Assistant account"
+          />
         </DialogContent>
       </Dialog>
     ));
@@ -595,20 +506,6 @@ describe("modal header media", () => {
     ]);
     expect(header.querySelector('[data-slot="dialog-header-media"]')?.textContent).toBe("avatar");
   });
-
-  it("omits the media node when no media is passed", () => {
-    render(() => (
-      <Dialog open>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>
-    ));
-
-    expect(document.querySelector('[data-slot="dialog-header-media"]')).toBeNull();
-  });
 });
 
 describe("modal parts as", () => {
@@ -616,7 +513,7 @@ describe("modal parts as", () => {
     let submitted = false;
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogBody
             as="form"
             id="edit-widget"
@@ -643,7 +540,7 @@ describe("modal parts as", () => {
   it("renders the Content as a form panel", () => {
     render(() => (
       <Dialog open>
-        <DialogContent as="form" ariaLabel="d">
+        <DialogContent as="form" aria-label="d">
           <DialogBody>fields</DialogBody>
         </DialogContent>
       </Dialog>
@@ -659,7 +556,8 @@ describe("a tab row hosted by the modal Header", () => {
       <Dialog open>
         <DialogContent>
           <Tabs value="a" layout="split">
-            <DialogHeader
+            <DialogHead
+              icon="mdi:cog"
               wrap
               action={
                 <TabsList>
@@ -667,9 +565,8 @@ describe("a tab row hosted by the modal Header", () => {
                   <TabsTrigger value="b">Edit</TabsTrigger>
                 </TabsList>
               }
-            >
-              <DialogTitle>Living room lamp</DialogTitle>
-            </DialogHeader>
+              title="Living room lamp"
+            />
             <DialogBody>
               <TabsContent value="a">controls</TabsContent>
               <TabsContent value="b">edit</TabsContent>
@@ -707,20 +604,18 @@ describe("an anchored dialog", () => {
     const el = document.createElement("div");
     el.style.cssText = `position:fixed;left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
     document.body.appendChild(el);
+    afterTest(() => el.remove());
     return el;
   };
 
   beforeEach(() => page.viewport(1440, 900));
-  afterEach(async () => {
-    document.body.innerHTML = "";
-    await page.viewport(1024, 768);
-  });
+  afterEach(() => page.viewport(1024, 768));
 
   it("grows out of the middle of the element that opened it", () => {
     const tile = anchorAt(500, 300, 200, 150);
     render(() => (
       <Dialog open>
-        <DialogContent size="sm" anchor={tile} ariaLabel="Lights" style={{ height: "400px" }}>
+        <DialogContent size="sm" anchor={tile} aria-label="Lights" style={{ height: "400px" }}>
           extras
         </DialogContent>
       </Dialog>
@@ -738,7 +633,7 @@ describe("an anchored dialog", () => {
     const tile = anchorAt(1100, 100, 300, 240);
     render(() => (
       <Dialog open>
-        <DialogContent size="sm" anchor={tile} ariaLabel="Living Room" style={{ height: "300px" }}>
+        <DialogContent size="sm" anchor={tile} aria-label="Living Room" style={{ height: "300px" }}>
           extras
         </DialogContent>
       </Dialog>
@@ -752,7 +647,7 @@ describe("an anchored dialog", () => {
     const tile = anchorAt(300, 760, 200, 120);
     render(() => (
       <Dialog open>
-        <DialogContent size="sm" anchor={tile} ariaLabel="Weather" style={{ height: "600px" }}>
+        <DialogContent size="sm" anchor={tile} aria-label="Weather" style={{ height: "600px" }}>
           extras
         </DialogContent>
       </Dialog>
@@ -792,7 +687,7 @@ describe("Dialog body gutter", () => {
       render(() => (
         <Dialog open>
           <DialogContent>
-            <DialogTitle>Title</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Title" />
             <DialogBody>Body</DialogBody>
           </DialogContent>
         </Dialog>
@@ -809,7 +704,7 @@ describe("Dialog scrim", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogTitle>Title</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Title" />
         </DialogContent>
       </Dialog>
     ));
@@ -853,7 +748,7 @@ describe("Page cover", () => {
     render(() => (
       <Dialog open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Title</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Title" />
         </DialogContent>
       </Dialog>
     ));
@@ -878,7 +773,7 @@ describe("Page cover", () => {
     render(() => (
       <Dialog open={open()} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogTitle>Title</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Title" />
         </DialogContent>
       </Dialog>
     ));
@@ -894,7 +789,7 @@ describe("Page cover", () => {
     const [open, setOpen] = createSignal(false);
     render(() => (
       <BottomSheet open={open()} onOpenChange={setOpen}>
-        <BottomSheetContent ariaLabel="Filters">rows</BottomSheetContent>
+        <BottomSheetContent aria-label="Filters">rows</BottomSheetContent>
       </BottomSheet>
     ));
     setOpen(true);
@@ -911,7 +806,7 @@ describe("Page cover", () => {
     const [open, setOpen] = createSignal(false);
     render(() => (
       <BottomSheet open={open()} onOpenChange={setOpen}>
-        <BottomSheetContent ariaLabel="Filters">rows</BottomSheetContent>
+        <BottomSheetContent aria-label="Filters">rows</BottomSheetContent>
       </BottomSheet>
     ));
     setOpen(true);
@@ -932,12 +827,12 @@ describe("Page cover", () => {
       <>
         <Dialog open={first()} onOpenChange={setFirst}>
           <DialogContent>
-            <DialogTitle>One</DialogTitle>
+            <DialogHead icon="mdi:cog" title="One" />
           </DialogContent>
         </Dialog>
         <AlertDialog open={second()} onOpenChange={setSecond}>
           <AlertDialogContent>
-            <AlertDialogTitle>Two</AlertDialogTitle>
+            <AlertDialogHead icon="mdi:cog" title="Two" line="This cannot be undone." />
           </AlertDialogContent>
         </AlertDialog>
       </>

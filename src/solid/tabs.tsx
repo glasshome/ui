@@ -1,22 +1,22 @@
 import {
   type Accessor,
   type Component,
-  type ComponentProps,
   createContext,
+  createMemo,
   createSignal,
   createUniqueId,
   onCleanup,
-  onMount,
   Show,
-  splitProps,
-  useContext,
-  type ValidComponent,
+  omit,
+  createEffect,
+  merge,
 } from "solid-js";
+import { useRequired } from "../lib/context.js";
+import { type ComponentProps, type ValidComponent } from "@solidjs/web";
 import { type Collection, createCollection } from "../lib/behavior/collection.js";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { CANDIDATES, focusWithoutTracking, trackFocus } from "../lib/behavior/focus-scope.js";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
-import { effect, merge } from "../lib/behavior/solid.js";
 import { TRACK_SURFACE } from "../lib/card-classes.js";
 import { PRESS_DIP, SETTLE_MOTION } from "../lib/motion-classes.js";
 import { SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
@@ -24,6 +24,8 @@ import { SEGMENT_ITEM, SEGMENT_RADIUS } from "../lib/segment-classes.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 import { SelectionHighlight, SelectionScope } from "./selection.js";
+import { createSlot } from "../lib/behavior/slot.js";
+import { forwardRef } from "../lib/behavior/solid.js";
 
 /** `split`: the root is `display: contents`, so a host (a modal panel) lays the
  *  list and the content out in its own regions while the tab state still spans
@@ -56,16 +58,16 @@ interface TabsContextValue {
   automatic: Accessor<boolean>;
   collection: Collection;
   setList: (el: HTMLElement | undefined) => void;
+  releaseList: (el: HTMLElement) => void;
   register: (part: "trigger" | "content", value: string, id: string | undefined) => () => void;
   triggerId: (value: string) => string;
   contentId: (value: string) => string;
 }
 
-const TabsContext = createContext<TabsContextValue | null>(null);
+const TabsContext = createContext<TabsContextValue>();
 
 const useTabs = (): TabsContextValue => {
-  const ctx = useContext(TabsContext);
-  if (!ctx) throw new Error("Tabs parts render inside a Tabs");
+  const ctx = useRequired(TabsContext, "Tabs parts", "Tabs");
   return ctx;
 };
 
@@ -74,7 +76,8 @@ const TAB = '[role="tab"][data-key]';
 type Ids = Record<string, string | undefined>;
 
 const Tabs: Component<TabsProps> = (props) => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "layout",
     "value",
@@ -85,18 +88,29 @@ const Tabs: Component<TabsProps> = (props) => {
     "disabled",
     "id",
     "as",
-  ]);
+  );
   const fallbackId = `tabs-${createUniqueId()}`;
-  const id = () => local.id ?? fallbackId;
-  const orientation = () => local.orientation ?? "horizontal";
+  const id = () => props.id || fallbackId;
+  const orientation = () => props.orientation ?? "horizontal";
   const [value, setValue] = createControllableSignal<string | undefined>({
-    value: () => local.value,
-    defaultValue: () => local.defaultValue,
-    onChange: (next) => next !== undefined && local.onChange?.(next),
+    value: () => props.value,
+    defaultValue: () => props.defaultValue,
+    onChange: (next) => next !== undefined && props.onChange?.(next),
   });
-  const [list, setList] = createSignal<HTMLElement>();
+  const [list, setList, releaseList] = createSlot<HTMLElement>();
   const [triggerIds, setTriggerIds] = createSignal<Ids>({});
   const [contentIds, setContentIds] = createSignal<Ids>({});
+  // With no tab matching the value, the first enabled tab shows; the value stays the caller's.
+  const shown = createMemo(() => {
+    const current = value();
+    const el = list();
+    triggerIds();
+    if (!el) return current;
+    const tabs = [...el.querySelectorAll<HTMLElement>(TAB)];
+    if (tabs.some((tab) => tab.dataset.key === current)) return current;
+    const first = tabs.find((tab) => !tab.hasAttribute("data-disabled")) ?? tabs[0];
+    return first?.dataset.key ?? current;
+  });
   const collection = createCollection({
     root: list,
     itemSelector: TAB,
@@ -105,26 +119,15 @@ const Tabs: Component<TabsProps> = (props) => {
     loop: () => true,
     dir: () => (list()?.closest("[dir]")?.getAttribute("dir") === "rtl" ? "rtl" : "ltr"),
     preferred: () => {
-      const current = value();
+      const current = shown();
       return current === undefined ? [] : [current];
     },
   });
 
   const select = (next: string) => {
-    if (next === value()) local.onChange?.(next);
+    if (next === shown()) props.onChange?.(next);
     else setValue(next);
   };
-
-  effect(
-    () => [list(), value(), triggerIds()] as const,
-    ([el, current]) => {
-      if (!el) return;
-      const tabs = [...el.querySelectorAll<HTMLElement>(TAB)];
-      if (tabs.some((tab) => tab.dataset.key === current)) return;
-      const first = tabs.find((tab) => !tab.hasAttribute("data-disabled")) ?? tabs[0];
-      if (first?.dataset.key !== undefined) setValue(first.dataset.key);
-    },
-  );
 
   const register: TabsContextValue["register"] = (part, key, custom) => {
     const set = part === "trigger" ? setTriggerIds : setContentIds;
@@ -137,23 +140,24 @@ const Tabs: Component<TabsProps> = (props) => {
   };
 
   const context: TabsContextValue = {
-    value,
+    value: shown,
     select,
     orientation,
-    disabled: () => local.disabled ?? false,
-    automatic: () => (local.activationMode ?? "automatic") === "automatic",
+    disabled: () => props.disabled ?? false,
+    automatic: () => (props.activationMode ?? "automatic") === "automatic",
     collection,
     setList,
+    releaseList,
     register,
     triggerId: (key) => triggerIds()[key] ?? `${id()}-trigger-${key}`,
     contentId: (key) => contentIds()[key] ?? `${id()}-content-${key}`,
   };
 
   return (
-    <TabsContext.Provider value={context}>
+    <TabsContext value={context}>
       <Polymorphic
         {...merge({ "data-slot": "tabs" }, others, {
-          as: local.as,
+          as: props.as,
           defaultAs: "div" as ValidComponent,
           get id() {
             return id();
@@ -162,14 +166,14 @@ const Tabs: Component<TabsProps> = (props) => {
             return orientation();
           },
           get "data-layout"() {
-            return local.layout ?? "stack";
+            return props.layout ?? "stack";
           },
           get class() {
-            return cn(TABS_LAYOUT[local.layout ?? "stack"], local.class);
+            return cn(TABS_LAYOUT[props.layout ?? "stack"], props.class);
           },
         })}
       />
-    </TabsContext.Provider>
+    </TabsContext>
   );
 };
 
@@ -177,20 +181,19 @@ type TabsListProps = ComponentProps<"div"> & { as?: ValidComponent };
 
 const TabsList: Component<TabsListProps> = (props) => {
   const ctx = useTabs();
-  const [local, others] = splitProps(props, ["class", "children", "ref", "as"]);
+  const others = omit(props, "class", "children", "ref", "as");
   const [el, setEl] = createSignal<HTMLElement>();
-  onMount(() => {
-    const listEl = el();
-    if (listEl) onCleanup(trackScroll(listEl, "[data-selected]", ctx.value));
+  trackScroll(el, "[data-selected]", ctx.value);
+  let own: HTMLElement | undefined;
+  onCleanup(() => {
+    if (own) ctx.releaseList(own);
   });
-  onCleanup(() => ctx.setList(undefined));
 
-  effect(el, (node) => {
+  createEffect(el, (node) => {
     if (!node) return;
     const keydown = (event: KeyboardEvent) => {
       const before = ctx.collection.highlighted();
-      ctx.collection.onKeyDown(event);
-      const after = ctx.collection.highlighted();
+      const after = ctx.collection.onKeyDown(event);
       if (after !== undefined && after !== before && ctx.automatic()) ctx.select(after);
     };
     node.addEventListener("keydown", keydown);
@@ -200,12 +203,13 @@ const TabsList: Component<TabsListProps> = (props) => {
   return (
     <Polymorphic
       {...merge({ "data-slot": "tabs-list" }, others, {
-        as: local.as,
+        as: props.as,
         defaultAs: "div" as ValidComponent,
         ref: (node: HTMLElement) => {
           setEl(node);
+          own = node;
           ctx.setList(node);
-          if (typeof local.ref === "function") local.ref(node as HTMLDivElement);
+          forwardRef(() => props.ref, node);
         },
         role: "tablist",
         get "aria-orientation"() {
@@ -217,7 +221,7 @@ const TabsList: Component<TabsListProps> = (props) => {
         get class() {
           return cn(
             `scrollbar-hide inline-flex h-9 w-full items-center overflow-x-auto rounded-lg has-[[data-slot=tabs-trigger-icon]]:h-auto ${TRACK_SURFACE} ${SCROLL_TRACK_FADE} text-muted-foreground p-1`,
-            local.class,
+            props.class,
           );
         },
       })}
@@ -229,7 +233,7 @@ const TabsList: Component<TabsListProps> = (props) => {
         radius={SEGMENT_RADIUS}
         class="flex h-full w-max min-w-full items-center gap-1"
       >
-        {local.children}
+        {props.children}
       </SelectionScope>
     </Polymorphic>
   );
@@ -247,7 +251,8 @@ type TabsTriggerProps = ComponentProps<"button"> & {
  *  `inline` sets the glyph beside the word instead, for a row that stands alone. */
 const TabsTrigger: Component<TabsTriggerProps> = (props) => {
   const ctx = useTabs();
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "icon",
     "inline",
@@ -257,26 +262,30 @@ const TabsTrigger: Component<TabsTriggerProps> = (props) => {
     "id",
     "ref",
     "as",
-  ]);
+  );
   const [el, setEl] = createSignal<HTMLElement>();
-  const disabled = () => local.disabled || ctx.disabled();
-  effect(disabled, () => ctx.collection.refresh());
+  const disabled = () => props.disabled || ctx.disabled();
+  createEffect(disabled, () => {
+    ctx.collection.refresh();
+  });
   onCleanup(() => ctx.collection.refresh());
-  const selected = () => ctx.value() === local.value;
+  const selected = () => ctx.value() === props.value;
 
-  effect(
-    () => [local.value, local.id] as const,
-    ([key, custom]) => ctx.register("trigger", key, custom),
+  createEffect(
+    () => [props.value, typeof props.id === "string" ? props.id : undefined] as const,
+    ([key, custom]) => {
+      return ctx.register("trigger", key, custom);
+    },
   );
 
-  effect(el, (node) => {
+  createEffect(el, (node) => {
     if (!node) return;
     let mousePressed = false;
     const focused = trackFocus(node);
     const choose = () => {
       if (disabled()) return;
-      ctx.select(local.value);
-      ctx.collection.highlight(local.value, "pointer");
+      ctx.select(props.value);
+      ctx.collection.highlight(props.value, "pointer");
     };
     // A mouse selects on press, so focus lands on a tab already selected and is announced so.
     const pointerdown = (event: PointerEvent) => {
@@ -289,7 +298,7 @@ const TabsTrigger: Component<TabsTriggerProps> = (props) => {
       if (event.detail === 0 || !mousePressed) choose();
       mousePressed = false;
     };
-    const focus = () => ctx.collection.highlight(local.value, "pointer");
+    const focus = () => ctx.collection.highlight(props.value, "pointer");
     node.addEventListener("pointerdown", pointerdown);
     node.addEventListener("click", click);
     node.addEventListener("focus", focus);
@@ -304,33 +313,33 @@ const TabsTrigger: Component<TabsTriggerProps> = (props) => {
   return (
     <Polymorphic
       {...merge({ "data-slot": "tabs-trigger" }, others, {
-        as: local.as,
+        as: props.as,
         defaultAs: "button" as ValidComponent,
         ref: (node: HTMLElement) => {
           setEl(node);
-          if (typeof local.ref === "function") local.ref(node as HTMLButtonElement);
+          forwardRef(() => props.ref, node);
         },
         get id() {
-          return ctx.triggerId(local.value);
+          return ctx.triggerId(props.value);
         },
         role: "tab",
         get tabIndex() {
-          return disabled() ? undefined : ctx.collection.tabIndex(local.value);
+          return disabled() ? undefined : ctx.collection.tabIndex(props.value);
         },
         get disabled() {
           return disabled();
         },
         get "aria-selected"() {
-          return selected();
+          return selected() ? "true" : "false";
         },
         get "aria-disabled"() {
-          return disabled() || undefined;
+          return disabled() ? "true" : undefined;
         },
         get "aria-controls"() {
-          return selected() ? ctx.contentId(local.value) : undefined;
+          return selected() ? ctx.contentId(props.value) : undefined;
         },
         get "data-key"() {
-          return local.value;
+          return props.value;
         },
         get "data-orientation"() {
           return ctx.orientation();
@@ -339,7 +348,7 @@ const TabsTrigger: Component<TabsTriggerProps> = (props) => {
           return selected() ? "" : undefined;
         },
         get "data-highlighted"() {
-          return ctx.collection.highlighted() === local.value ? "" : undefined;
+          return ctx.collection.highlighted() === props.value ? "" : undefined;
         },
         get "data-disabled"() {
           return disabled() ? "" : undefined;
@@ -349,23 +358,23 @@ const TabsTrigger: Component<TabsTriggerProps> = (props) => {
             SEGMENT_ITEM,
             PRESS_DIP,
             "not-data-[selected]:hover:text-foreground relative isolate data-[selected]:text-(--material-accent)",
-            local.icon && !local.inline && "h-auto flex-1 flex-col gap-1 py-2 text-xs",
-            local.class,
+            props.icon && !props.inline && "h-auto flex-1 flex-col gap-1 py-2 text-xs",
+            props.class,
           );
         },
       })}
     >
       <SelectionHighlight active={selected()} />
-      {local.icon && (
+      {props.icon && (
         <Icon
-          data-slot={local.inline ? "tabs-trigger-inline-icon" : "tabs-trigger-icon"}
-          icon={local.icon}
-          width={local.inline ? 16 : 18}
-          height={local.inline ? 16 : 18}
+          data-slot={props.inline ? "tabs-trigger-inline-icon" : "tabs-trigger-icon"}
+          icon={props.icon}
+          width={props.inline ? 16 : 18}
+          height={props.inline ? 16 : 18}
           aria-hidden="true"
         />
       )}
-      {local.children}
+      {props.children}
     </Polymorphic>
   );
 };
@@ -378,38 +387,40 @@ type TabsContentProps = ComponentProps<"div"> & {
 
 const TabsContent: Component<TabsContentProps> = (props) => {
   const ctx = useTabs();
-  const [local, others] = splitProps(props, ["class", "value", "forceMount", "id", "ref", "as"]);
+  const others = omit(props, "class", "value", "forceMount", "id", "ref", "as");
   const [el, setEl] = createSignal<HTMLElement>();
   const [holdsTabStop, setHoldsTabStop] = createSignal(false);
-  const selected = () => ctx.value() === local.value;
+  const selected = () => ctx.value() === props.value;
 
-  effect(
-    () => [local.value, local.id] as const,
-    ([key, custom]) => ctx.register("content", key, custom),
+  createEffect(
+    () => [props.value, typeof props.id === "string" ? props.id : undefined] as const,
+    ([key, custom]) => {
+      return ctx.register("content", key, custom);
+    },
   );
-  effect(el, (node) => {
+  createEffect(el, (node) => {
     if (node) setHoldsTabStop(node.querySelector(CANDIDATES) !== null);
   });
 
   return (
-    <Show when={local.forceMount || selected()}>
+    <Show when={props.forceMount || selected()}>
       <Polymorphic
         {...merge({ "data-slot": "tabs-content" }, others, {
-          as: local.as,
+          as: props.as,
           defaultAs: "div" as ValidComponent,
           ref: (node: HTMLElement) => {
             setEl(node);
-            if (typeof local.ref === "function") local.ref(node as HTMLDivElement);
+            forwardRef(() => props.ref, node);
           },
           get id() {
-            return ctx.contentId(local.value);
+            return ctx.contentId(props.value);
           },
           role: "tabpanel",
           get tabIndex() {
             return holdsTabStop() ? undefined : 0;
           },
           get "aria-labelledby"() {
-            return ctx.triggerId(local.value);
+            return ctx.triggerId(props.value);
           },
           get "data-orientation"() {
             return ctx.orientation();
@@ -421,7 +432,7 @@ const TabsContent: Component<TabsContentProps> = (props) => {
             return cn(
               SETTLE_MOTION,
               "focus-visible:border-ring focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
-              local.class,
+              props.class,
             );
           },
         })}

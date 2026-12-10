@@ -1,11 +1,11 @@
-import { type JSX, mergeProps, Show } from "solid-js";
+import { merge, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { englishFormat, type UiFormat } from "../lib/format.js";
 import { cn } from "../lib/utils.js";
 import { Badge } from "./badge.js";
 import { Icon } from "./icon.js";
 import { useUiFormat, useUiText } from "./locale.js";
-import { ScopeIndicator } from "./scope-indicator.js";
-import { SectionIcon, SectionSubtitle } from "./section-card.js";
+import { SectionIcon, SectionHeading } from "./section-card.js";
 import { WidgetTrustBadge } from "./widget-trust-badge.js";
 
 /**
@@ -35,11 +35,6 @@ export interface WidgetSummary {
   ownerType?: "personal" | "organization";
 }
 
-/** Canonical public detail URL for a widget (`/widgets/@scope/name`). */
-export function widgetHref(w: { scope: string; name: string }): string {
-  return `/widgets/@${w.scope}/${w.name}`;
-}
-
 const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 
 /** Compact download/count formatting, shared by every surface. */
@@ -61,13 +56,11 @@ type WidgetIdentityProps = {
   iconTone?: string;
   /** Append `v{latestVersion}` next to the name. Default true. */
   showVersionInline?: boolean;
-  /** Show the (personal/org) scope pill after the @scope/name line. */
-  showScopeIndicator?: boolean;
   class?: string;
 };
 
 export function WidgetIdentity(_props: WidgetIdentityProps) {
-  const props = mergeProps({ iconSize: "sm" as const, showVersionInline: true }, _props);
+  const props = merge({ iconSize: "sm" as const, showVersionInline: true }, _props);
   const text = useUiText();
   return (
     <div data-slot="widget-identity" class={cn("flex min-w-0 items-center gap-3", props.class)}>
@@ -78,9 +71,9 @@ export function WidgetIdentity(_props: WidgetIdentityProps) {
       </SectionIcon>
       <div data-slot="widget-identity-headings" class="flex min-w-0 flex-1 flex-col gap-0.5">
         <div data-slot="widget-identity-headline" class="flex items-center gap-2">
-          <SectionSubtitle class="truncate">
+          <SectionHeading class="truncate">
             {props.widget.displayName || props.widget.name}
-          </SectionSubtitle>
+          </SectionHeading>
           <Show when={props.showVersionInline && props.widget.latestVersion}>
             <span class="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
               {text("ui.widget-identity.version", { version: props.widget.latestVersion ?? "" })}
@@ -99,12 +92,6 @@ export function WidgetIdentity(_props: WidgetIdentityProps) {
           <span class="text-muted-foreground truncate font-mono text-xs">
             @{props.widget.scope}/{props.widget.name}
           </span>
-          <Show when={props.showScopeIndicator}>
-            <ScopeIndicator
-              scope={props.widget.scope}
-              type={props.widget.ownerType ?? "personal"}
-            />
-          </Show>
         </div>
       </div>
     </div>

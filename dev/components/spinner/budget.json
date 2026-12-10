@@ -31,9 +31,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 846,
+        "reason": "polls 2026-12-08: measured 830 (highest of five runs, steps settled on the engine going quiet) +16; was 915"
       }
     }
   },
@@ -55,9 +55,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 846,
+        "reason": "polls 2026-12-08: measured 830 (highest of five runs, steps settled on the engine going quiet) +16; was 913"
       }
     }
   }

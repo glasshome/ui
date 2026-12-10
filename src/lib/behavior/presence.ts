@@ -1,5 +1,4 @@
-import { type Accessor, createMemo, createSignal } from "solid-js";
-import { effect } from "./solid.js";
+import { type Accessor, createMemo, createSignal, createEffect } from "solid-js";
 
 export type PresencePhase = "opening" | "open" | "closing" | "closed";
 export type MotionEvent = AnimationEvent | TransitionEvent;
@@ -53,30 +52,20 @@ export function watchMotion(
 }
 
 export function createPresence(options: PresenceOptions): Presence {
-  const [phase, setPhase] = createSignal<PresencePhase>(options.present() ? "opening" : "closed");
+  const [phase, setPhase] = createSignal<PresencePhase>((prev?: PresencePhase) => {
+    const current = prev ?? "closed";
+    if (options.present())
+      return current === "closing" ? "open" : current === "closed" ? "opening" : current;
+    return current === "closed" || !options.element() ? "closed" : "closing";
+  });
 
-  effect(
-    () => options.present(),
-    (present) => {
-      setPhase((current) => {
-        if (present)
-          return current === "closing" ? "open" : current === "closed" ? "opening" : current;
-        return current === "closed" ? current : "closing";
-      });
-    },
-  );
-
-  effect(
-    () => [phase(), options.element()] as const,
-    ([current, el]) => {
-      if (current !== "opening" && current !== "closing") return;
-      if (!el) {
-        if (current === "closing") setPhase("closed");
-        return;
-      }
+  createEffect(
+    () => [phase(), options.element(), options.exitMs] as const,
+    ([current, el, exitMs]) => {
+      if ((current !== "opening" && current !== "closing") || !el) return;
       return watchMotion(
         el,
-        options.exitMs,
+        exitMs,
         () => setPhase(current === "opening" ? "open" : "closed"),
         options.accept,
       );

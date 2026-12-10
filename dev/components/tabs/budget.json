@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 9,
-        "reason": "kobalte baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1272,
+        "reason": "polls 2026-12-08: measured 1256 (highest of five runs, steps settled on the engine going quiet) +16; was 1379"
       }
     }
   },
@@ -41,9 +41,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 9,
-        "reason": "baseline 2026-11-16; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1307,
+        "reason": "polls 2026-12-08: measured 1291 (highest of five runs, steps settled on the engine going quiet) +16; was 1417"
       }
     }
   },
@@ -121,9 +121,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 15,
-        "reason": "kobalte baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step; plus two since 2026-11-18 for the selection flight, which runs as CSS keyframes in the guest and ends there by an animationend event"
+      "workPolls": {
+        "max": 1608,
+        "reason": "polls 2026-12-08: measured 1592 (highest of five runs, steps settled on the engine going quiet) +16; was 1679"
       }
     }
   },
@@ -159,9 +159,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 12,
-        "reason": "kobalte baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step; plus two since 2026-11-18 for the selection flight, which runs as CSS keyframes in the guest and ends there by an animationend event"
+      "workPolls": {
+        "max": 1397,
+        "reason": "polls 2026-12-08: measured 1381 (highest of five runs, steps settled on the engine going quiet) +16; was 1522"
       }
     }
   },
@@ -197,9 +197,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 18,
-        "reason": "kobalte baseline 2026-11-15; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 1853,
+        "reason": "polls 2026-12-08: measured 1837 (highest of five runs, steps settled on the engine going quiet) +16; was 1983"
       }
     }
   },

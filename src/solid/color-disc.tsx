@@ -1,5 +1,5 @@
-import { type Color, parseColor } from "../lib/color/index.js";
-import { type Component, createSignal, type JSX } from "solid-js";
+import { type Component, createSignal } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { claimKeys } from "../lib/behavior/claims.js";
 import { FOCUS_RING } from "../lib/input-classes.js";
 import { THUMB_COLOR_RING } from "../lib/thumb-classes.js";
@@ -7,7 +7,7 @@ import { cn } from "../lib/utils.js";
 import { useUiFormat, useUiText } from "./locale.js";
 
 const PIN = 34;
-const WHITE = parseColor("hsb(0, 0%, 100%)");
+const WHITE = { h: 0, s: 0 };
 const THUMB = 38;
 /* The bar keeps its thumb this far from each end, so a press maps to the same span. */
 const THUMB_INSET = 28;
@@ -19,11 +19,18 @@ const BAR_CLAIM = claimKeys(["ArrowLeft", "ArrowRight"]);
 const discBackground =
   "radial-gradient(closest-side, #fff, rgb(255 255 255 / 0) 100%), conic-gradient(from 90deg, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))";
 
+interface ColorDiscValue {
+  /** Hue in degrees, 0 to 360. */
+  h: number;
+  /** Saturation in percent, 0 to 100. */
+  s: number;
+}
+
 interface ColorDiscProps {
   /** The colour shown and moved: its hue is the direction from the centre, its saturation the distance. */
-  value?: Color;
-  onChange?: (value: Color) => void;
-  onChangeEnd?: (value: Color) => void;
+  value?: ColorDiscValue;
+  onChange?: (value: ColorDiscValue) => void;
+  onChangeEnd?: (value: ColorDiscValue) => void;
   /** Diameter in px. */
   size?: number;
   disabled?: boolean;
@@ -39,46 +46,43 @@ const ColorDisc: Component<ColorDiscProps> = (props) => {
   const size = () => props.size ?? 260;
   const radius = () => size() / 2;
   const value = () => props.value ?? WHITE;
-  const hsb = () => value().toFormat("hsb");
   const place = (hue: number, saturation: number) => {
     const a = (hue * Math.PI) / 180;
     const r = (clamp(saturation, 0, 100) / 100) * (radius() - PIN / 2);
     return { x: radius() + r * Math.cos(a), y: radius() + r * Math.sin(a) };
   };
-  const thumb = () => place(hsb().getChannelValue("hue"), hsb().getChannelValue("saturation"));
+  const thumb = () => place(value().h, value().s);
   const [dragging, setDragging] = createSignal(false);
-  let last: Color | undefined;
-  const colourAt = (e: PointerEvent, el: HTMLElement): Color => {
+  let last: ColorDiscValue | undefined;
+  const colourAt = (e: PointerEvent, el: HTMLElement): ColorDiscValue => {
     const box = el.getBoundingClientRect();
     const dx = e.clientX - (box.left + box.width / 2);
     const dy = e.clientY - (box.top + box.height / 2);
     const hue = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
     const saturation = clamp((Math.hypot(dx, dy) / (box.width / 2 - PIN / 2)) * 100, 0, 100);
-    last = hsb()
-      .withChannelValue("hue", Math.round(hue))
-      .withChannelValue("saturation", Math.round(saturation));
+    last = { h: Math.round(hue), s: Math.round(saturation) };
     return last;
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (props.disabled) return;
     const step = e.shiftKey ? 10 : 2;
-    const h = hsb().getChannelValue("hue");
-    const s = hsb().getChannelValue("saturation");
+    const { h, s } = value();
     const next =
       e.key === "ArrowLeft"
-        ? hsb().withChannelValue("hue", (h - step + 360) % 360)
+        ? { h: (h - step + 360) % 360, s }
         : e.key === "ArrowRight"
-          ? hsb().withChannelValue("hue", (h + step) % 360)
+          ? { h: (h + step) % 360, s }
           : e.key === "ArrowUp"
-            ? hsb().withChannelValue("saturation", clamp(s + step, 0, 100))
+            ? { h, s: clamp(s + step, 0, 100) }
             : e.key === "ArrowDown"
-              ? hsb().withChannelValue("saturation", clamp(s - step, 0, 100))
+              ? { h, s: clamp(s - step, 0, 100) }
               : undefined;
     if (!next) return;
     e.preventDefault();
-    props.onChange?.(next);
-    props.onChangeEnd?.(next);
+    const rounded = { h: Math.round(next.h), s: Math.round(next.s) };
+    props.onChange?.(rounded);
+    props.onChangeEnd?.(rounded);
   };
 
   return (
@@ -95,22 +99,22 @@ const ColorDisc: Component<ColorDiscProps> = (props) => {
         background: discBackground,
         "box-shadow": "inset 0 0 0 1px rgb(255 255 255 / 0.15)",
       }}
-      on:pointerdown={(e) => {
+      onPointerDown={(e) => {
         if (props.disabled || e.button !== 0) return;
         const el = e.currentTarget;
         el.setPointerCapture?.(e.pointerId);
         setDragging(true);
         props.onChange?.(colourAt(e, el));
       }}
-      on:pointermove={(e) => {
+      onPointerMove={(e) => {
         if (dragging()) props.onChange?.(colourAt(e, e.currentTarget));
       }}
-      on:pointerup={(e) => {
+      onPointerUp={(e) => {
         if (!dragging()) return;
         setDragging(false);
         props.onChangeEnd?.(colourAt(e, e.currentTarget));
       }}
-      on:pointercancel={() => {
+      onPointerCancel={() => {
         if (!dragging()) return;
         setDragging(false);
         if (last) props.onChangeEnd?.(last);
@@ -118,14 +122,14 @@ const ColorDisc: Component<ColorDiscProps> = (props) => {
     >
       <div
         role="slider"
-        tabIndex={props.disabled ? -1 : 0}
+        tabindex={props.disabled ? -1 : 0}
         aria-label={props["aria-label"] ?? text("ui.color-disc.label")}
         aria-valuemin={0}
         aria-valuemax={360}
-        aria-valuenow={Math.round(hsb().getChannelValue("hue"))}
+        aria-valuenow={Math.round(value().h)}
         aria-valuetext={text("ui.color-disc.value", {
-          hue: Math.round(hsb().getChannelValue("hue")),
-          saturation: Math.round(hsb().getChannelValue("saturation")),
+          hue: Math.round(value().h),
+          saturation: Math.round(value().s),
         })}
         data-slot="color-disc-thumb"
         class={cn(
@@ -139,11 +143,11 @@ const ColorDisc: Component<ColorDiscProps> = (props) => {
           width: `${THUMB}px`,
           height: `${THUMB}px`,
           translate: "-50% -50%",
-          background: value().toString("css"),
+          background: `hsl(${value().h} 100% ${100 - value().s / 2}%)`,
           "pointer-events": "none",
         }}
         data-claim={props.disabled ? undefined : DISC_CLAIM}
-        on:keydown={onKeyDown}
+        onKeyDown={onKeyDown}
       />
     </div>
   );
@@ -161,16 +165,18 @@ interface TemperatureBarProps {
   "aria-label"?: string;
 }
 
+type Rgb = readonly [number, number, number];
+const WARM: Rgb = [255, 159, 63];
+const MID: Rgb = [255, 244, 230];
+const COOL: Rgb = [214, 230, 255];
+
 /** Kelvin to a display colour, for the bar's paint only. */
-export function kelvinToCss(kelvin: number): string {
+function kelvinToCss(kelvin: number): string {
   const t = clamp((kelvin - 2000) / 4500, 0, 1);
-  const warm = parseColor("#ff9f3f").toFormat("rgb");
-  const mid = parseColor("#fff4e6").toFormat("rgb");
-  const cool = parseColor("#d6e6ff").toFormat("rgb");
-  const [a, b, u] = t < 0.5 ? [warm, mid, t * 2] : [mid, cool, (t - 0.5) * 2];
-  const mix = (ch: "red" | "green" | "blue") =>
-    Math.round(a.getChannelValue(ch) + (b.getChannelValue(ch) - a.getChannelValue(ch)) * u);
-  return `rgb(${mix("red")} ${mix("green")} ${mix("blue")})`;
+  const [a, b] = t < 0.5 ? [WARM, MID] : [MID, COOL];
+  const u = t < 0.5 ? t * 2 : (t - 0.5) * 2;
+  const mix = (i: 0 | 1 | 2) => Math.round(a[i] + (b[i] - a[i]) * u);
+  return `rgb(${mix(0)} ${mix(1)} ${mix(2)})`;
 }
 
 /** Warm to cool white on one bar, in Kelvin, over the span the lamps can reach. */
@@ -205,21 +211,21 @@ const TemperatureBar: Component<TemperatureBarProps> = (props) => {
         props.class,
       )}
       style={gradient()}
-      on:pointerdown={(e) => {
+      onPointerDown={(e) => {
         if (props.disabled || e.button !== 0) return;
         e.currentTarget.setPointerCapture?.(e.pointerId);
         setDragging(true);
         props.onChange?.(kelvinAt(e, e.currentTarget));
       }}
-      on:pointermove={(e) => {
+      onPointerMove={(e) => {
         if (dragging()) props.onChange?.(kelvinAt(e, e.currentTarget));
       }}
-      on:pointerup={(e) => {
+      onPointerUp={(e) => {
         if (!dragging()) return;
         setDragging(false);
         props.onChangeEnd?.(kelvinAt(e, e.currentTarget));
       }}
-      on:pointercancel={() => {
+      onPointerCancel={() => {
         if (!dragging()) return;
         setDragging(false);
         if (last !== undefined) props.onChangeEnd?.(last);
@@ -227,7 +233,7 @@ const TemperatureBar: Component<TemperatureBarProps> = (props) => {
     >
       <div
         role="slider"
-        tabIndex={props.disabled ? -1 : 0}
+        tabindex={props.disabled ? -1 : 0}
         aria-label={props["aria-label"] ?? text("ui.temperature-bar.label")}
         aria-valuemin={min()}
         aria-valuemax={max()}
@@ -249,7 +255,7 @@ const TemperatureBar: Component<TemperatureBarProps> = (props) => {
           translate: "-50% -50%",
           background: kelvinToCss(props.value),
         }}
-        on:keydown={(e) => {
+        onKeyDown={(e) => {
           const step = e.shiftKey ? 500 : 100;
           const d = e.key === "ArrowRight" ? step : e.key === "ArrowLeft" ? -step : 0;
           if (!d || props.disabled) return;

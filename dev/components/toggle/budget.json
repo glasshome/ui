@@ -17,9 +17,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 7,
-        "reason": "kobalte baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1002,
+        "reason": "polls 2026-12-08: measured 986 (highest of five runs, steps settled on the engine going quiet) +16; was 1082"
       }
     }
   },
@@ -70,9 +70,9 @@
     },
     "mainThreadMotion": ["--glass-light", "--glass-tone", "boxShadow"],
     "guest": {
-      "workUnits": {
-        "max": 7,
-        "reason": "kobalte baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1056,
+        "reason": "polls 2026-12-08: measured 1040 (highest of five runs, steps settled on the engine going quiet) +16; was 1137"
       }
     }
   },
@@ -108,9 +108,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 7,
-        "reason": "kobalte baseline 2026-11-18, guest lane total plus 25% and at least one"
+      "workPolls": {
+        "max": 1019,
+        "reason": "polls 2026-12-08: measured 1003 (highest of five runs, steps settled on the engine going quiet) +16; was 1105"
       }
     }
   },

@@ -1,5 +1,6 @@
-import { cva, type VariantProps } from "cva";
-import { type Accessor, children, type JSX, splitProps } from "solid-js";
+import { cva } from "cva";
+import { type Accessor, children, omit } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { ButtonRoot, type ButtonRootProps } from "../lib/behavior/button-root.js";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { callEventHandler } from "../lib/behavior/solid.js";
@@ -8,7 +9,14 @@ import { CONTROL_H } from "../lib/input-classes.js";
 import { SEGMENT_ITEM } from "../lib/segment-classes.js";
 import { cn } from "../lib/utils.js";
 
-const toggleVariants = cva({
+export type ToggleVariant = "default" | "outline";
+export type ToggleSize = "sm" | "md" | "lg";
+
+const toggleVariants: (props?: {
+  variant?: ToggleVariant;
+  size?: ToggleSize;
+  class?: string;
+}) => string = cva({
   base: `${SEGMENT_ITEM} aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 border border-transparent [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
   variants: {
     variant: {
@@ -16,14 +24,14 @@ const toggleVariants = cva({
       outline: OUTLINE_SURFACE,
     },
     size: {
-      default: `${CONTROL_H.default} min-w-9 px-2`,
+      md: `${CONTROL_H.md} min-w-9 px-2`,
       sm: `${CONTROL_H.sm} min-w-8 px-1.5`,
       lg: `${CONTROL_H.lg} min-w-10 px-2.5`,
     },
   },
   defaultVariants: {
     variant: "default",
-    size: "default",
+    size: "md",
   },
 });
 
@@ -38,16 +46,18 @@ const TOGGLE_HOVER: Record<"default" | "outline", string> = {
   outline: "",
 };
 
-type ToggleProps = Omit<ButtonRootProps<"button">, "children" | "onChange"> &
-  VariantProps<typeof toggleVariants> & {
-    pressed?: boolean;
-    defaultPressed?: boolean;
-    onChange?: (pressed: boolean) => void;
-    children?: JSX.Element | ((state: { pressed: Accessor<boolean> }) => JSX.Element);
-  };
+type ToggleProps = Omit<ButtonRootProps<"button">, "children" | "onChange"> & {
+  variant?: ToggleVariant;
+  size?: ToggleSize;
+  pressed?: boolean;
+  defaultPressed?: boolean;
+  onChange?: (pressed: boolean) => void;
+  children?: JSX.Element | ((state: { pressed: Accessor<boolean> }) => JSX.Element);
+};
 
 function Toggle(props: ToggleProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "class",
     "variant",
     "size",
@@ -56,30 +66,30 @@ function Toggle(props: ToggleProps) {
     "onChange",
     "onClick",
     "children",
-  ]);
+  );
   const [pressed, setPressed] = createControllableSignal({
-    value: () => local.pressed,
-    defaultValue: () => local.defaultPressed ?? false,
-    onChange: (next) => local.onChange?.(next),
+    value: () => props.pressed,
+    defaultValue: () => props.defaultPressed ?? false,
+    onChange: (next) => props.onChange?.(next),
   });
   const content = children(() => {
-    const body = local.children;
+    const body = props.children;
     return typeof body === "function" ? body({ pressed }) : body;
   });
   return (
     <ButtonRoot
       data-slot="toggle"
-      aria-pressed={pressed()}
+      aria-pressed={pressed() ? "true" : "false"}
       data-pressed={pressed() ? "" : undefined}
       class={cn(
-        toggleVariants({ variant: local.variant, size: local.size }),
-        TOGGLE_HOVER[local.variant ?? "default"],
+        toggleVariants({ variant: props.variant, size: props.size }),
+        TOGGLE_HOVER[props.variant ?? "default"],
         "data-[pressed]:glass data-[pressed]:[--glass-tone:var(--material-accent)]",
-        local.class,
+        props.class,
       )}
       {...rest}
       onClick={(event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element }) => {
-        callEventHandler(event, local.onClick);
+        callEventHandler(event, props.onClick);
         if (!rest.disabled) setPressed(!pressed());
       }}
     >

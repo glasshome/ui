@@ -1,12 +1,5 @@
 import { createSignal } from "solid-js";
-
-/** A press held this long, without moving, is a hold. Matches Android's long-press timeout, so the
- *  browser's own long press never wins the race. */
-export const HOLD_MS = 350;
-
-/** A tap ends inside this window, so it never shows the hold fill. The fill then grows on
- *  --duration-hold, which is HOLD_MS - HOLD_GRACE_MS. */
-export const HOLD_GRACE_MS = 100;
+import { HOLD_GRACE_MS, HOLD_MS } from "./hold-timing.js";
 
 const HOLD_SLOP_PX = 10;
 const NATIVE_LONG_PRESS = ["contextmenu", "selectstart"] as const;
@@ -27,13 +20,6 @@ function spendPress(): void {
   // A release that never reaches the window (its target left the DOM) must not leave selection off.
   const fallback = setTimeout(release, 5000);
   for (const type of RELEASE) window.addEventListener(type, onEnd, true);
-}
-
-/** A fired hold spends the press: the browser's own long press (text selection, context menu)
- *  must not land on what the hold opened under the finger. Lasts until the release.
- *  @deprecated `createHold`; removed in 2.0.0. */
-export function spendLongPress(): void {
-  spendPress();
 }
 
 /** The release of a fired hold belongs to the hold: a finger's compat mousedown and click, or a

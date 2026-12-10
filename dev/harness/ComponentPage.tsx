@@ -1,19 +1,18 @@
-import { createResource, createSignal, For, type JSX, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import {
-  Button,
-  FactRow,
-  SectionCard,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+} from "../../src/solid/table";
+import {
+  Button,
+  FactRow,
+  SectionCard,
+  Select,
   Tabs,
   TabsContent,
   TabsList,
@@ -53,16 +52,16 @@ function Cell(props: { href: string; label: string; width: StageWidth; fullHeigh
   let iframe: HTMLIFrameElement | undefined;
   let watching: ResizeObserver | undefined;
 
-  onMount(() => {
+  onSettled(() => {
     const observer = new ResizeObserver((entries) => {
       const first = entries[0];
       if (first) setHostWidth(first.contentRect.width);
     });
     if (host) observer.observe(host);
-    onCleanup(() => {
+    return () => {
       observer.disconnect();
       watching?.disconnect();
-    });
+    };
   });
 
   const measure = () => {
@@ -139,14 +138,22 @@ async function fetchReport(source: { slug: string; id: string }): Promise<RunRep
 
 /** The driver's newest run of this scenario, refetched when the window regains focus. */
 function ReportPanel(props: { slug: string; id: string }) {
-  const [report, { refetch }] = createResource(
-    () => ({ slug: props.slug, id: props.id }),
-    fetchReport,
+  const [report, setReport] = createSignal<RunReport | null>(null);
+  const [focusCount, setFocusCount] = createSignal(0);
+  createEffect(
+    () => ({ slug: props.slug, id: props.id, focus: focusCount() }),
+    (source) => {
+      let live = true;
+      void fetchReport(source).then((next) => live && setReport(next));
+      return () => {
+        live = false;
+      };
+    },
   );
-  onMount(() => {
-    const onFocus = () => void refetch();
+  onSettled(() => {
+    const onFocus = () => setFocusCount((count) => count + 1);
     window.addEventListener("focus", onFocus);
-    onCleanup(() => window.removeEventListener("focus", onFocus));
+    return () => window.removeEventListener("focus", onFocus);
   });
   return (
     <Show
@@ -237,17 +244,11 @@ export function ComponentPage(props: { component: string }) {
             <WidthPicker value={width()} onChange={setWidth} />
             <Select
               value={material()}
-              onChange={(v) => setMaterial(v ?? NO_MATERIAL)}
-              options={MATERIALS}
-              itemComponent={(item) => (
-                <SelectItem item={item.item}>{item.item.rawValue}</SelectItem>
-              )}
-            >
-              <SelectTrigger aria-label="Material" class="w-40">
-                <SelectValue<string>>{(state) => state.selectedOption()}</SelectValue>
-              </SelectTrigger>
-              <SelectContent />
-            </Select>
+              onChange={setMaterial}
+              options={MATERIALS.map((name) => ({ value: name, label: name }))}
+              aria-label="Material"
+              class="w-40"
+            />
           </div>
         }
       >

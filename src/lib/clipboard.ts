@@ -1,4 +1,4 @@
-import { focusedIn, focusWithoutTracking } from "./behavior/focus-scope.js";
+import { focusWithoutTracking } from "./behavior/focus-scope.js";
 /** The one door to the clipboard. Call it from the click: browsers refuse a
  *  copy more than a few seconds after it. Text still loading goes in as a
  *  promise so a ClipboardItem write keeps the gesture (Safari). */
@@ -66,10 +66,9 @@ function copyViaSelection(text: string): boolean {
   // copied nothing.
   (previous?.parentElement ?? document.body).append(area);
   try {
-    focusWithoutTracking(area);
+    if (!focusWithoutTracking(area)) return false;
     area.select();
     area.setSelectionRange(0, text.length);
-    if (focusedIn(area) !== area) return false;
     return document.execCommand("copy");
   } catch {
     return false;

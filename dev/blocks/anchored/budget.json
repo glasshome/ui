@@ -31,9 +31,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "baseline 2026-11-17; predates Phase 1 Next step 5, Task 12 re-measures; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 711,
+        "reason": "polls 2026-12-08: measured 695 (highest of five runs, steps settled on the engine going quiet) +16; was 766"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -75,9 +75,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "baseline 2026-11-17; predates Phase 1 Next step 5, Task 12 re-measures; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 705,
+        "reason": "polls 2026-12-08: measured 689 (highest of five runs, steps settled on the engine going quiet) +16; was 759"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -133,9 +133,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "baseline 2026-11-17; predates Phase 1 Next step 5, Task 12 re-measures; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 753,
+        "reason": "polls 2026-12-08: measured 737 (highest of five runs, steps settled on the engine going quiet) +16; was 786"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -177,9 +177,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "baseline 2026-11-17; predates Phase 1 Next step 5, Task 12 re-measures; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 704,
+        "reason": "polls 2026-12-08: measured 688 (highest of five runs, steps settled on the engine going quiet) +16; was 758"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -221,9 +221,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 4,
-        "reason": "baseline 2026-11-17; predates Phase 1 Next step 5, Task 12 re-measures"
+      "workPolls": {
+        "max": 319,
+        "reason": "polls 2026-12-08: the realm lane does not run this scenario, so the old 4-unit row's last poll (319); was: baseline 2026-11-17; predates Phase 1 Next step 5, Task 12 re-measures"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -265,9 +265,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 5,
-        "reason": "baseline 2026-11-17; predates Phase 1 Next step 5, Task 12 re-measures; plus 25% and at least one since 2026-11-18, since guest work driven by frames runs as many ticks as the host draws during a step"
+      "workPolls": {
+        "max": 734,
+        "reason": "polls 2026-12-08: measured 718 (highest of five runs, steps settled on the engine going quiet) +16; was 791"
       },
       "domCalls": {
         "getComputedStyle": 0,

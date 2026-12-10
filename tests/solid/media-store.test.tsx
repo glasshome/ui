@@ -4,7 +4,6 @@ import {
   imageUrl,
   type MediaStore,
   MediaStoreContext,
-  mediaUrl,
   provideMediaStore,
   useMediaStore,
 } from "../../src/solid/media-store.js";
@@ -26,26 +25,26 @@ function stubStore(prefix: string): MediaStore {
 describe("media store singleton", () => {
   it("returns undefined for an absent id", () => {
     provideMediaStore(stubStore("/api/images"));
-    expect(mediaUrl(undefined)).toBeUndefined();
-    expect(mediaUrl(null)).toBeUndefined();
-    expect(mediaUrl("")).toBeUndefined();
+    expect(imageUrl(undefined)).toBeUndefined();
+    expect(imageUrl(null)).toBeUndefined();
+    expect(imageUrl("")).toBeUndefined();
   });
 
   it("resolves through the registered store outside any component", () => {
     provideMediaStore(stubStore("/api/images"));
-    expect(mediaUrl("abc")).toBe("/api/images/abc");
+    expect(imageUrl("abc")).toBe("/api/images/abc");
   });
 
   it("a null context store means no store, even with a singleton registered", () => {
     provideMediaStore(stubStore("/singleton"));
     let seen: MediaStore | undefined = stubStore("/unset");
     render(() => (
-      <MediaStoreContext.Provider value={null}>
+      <MediaStoreContext value={null}>
         {(() => {
           seen = useMediaStore();
           return null;
         })()}
-      </MediaStoreContext.Provider>
+      </MediaStoreContext>
     ));
     expect(seen).toBeUndefined();
   });
@@ -54,23 +53,19 @@ describe("media store singleton", () => {
     provideMediaStore(stubStore("/singleton"));
     let seen: string | undefined;
     render(() => (
-      <MediaStoreContext.Provider value={stubStore("/context")}>
+      <MediaStoreContext value={stubStore("/context")}>
         {(() => {
-          seen = mediaUrl("abc");
+          seen = imageUrl("abc");
           return null;
         })()}
-      </MediaStoreContext.Provider>
+      </MediaStoreContext>
     ));
     expect(seen).toBe("/context/abc");
-  });
-
-  it("exposes imageUrl as an alias of mediaUrl", () => {
-    expect(imageUrl).toBe(mediaUrl);
   });
 
   it("returns undefined when no store is registered", () => {
     provideMediaStore(undefined as unknown as MediaStore);
     expect(useMediaStore()).toBeUndefined();
-    expect(mediaUrl("abc")).toBeUndefined();
+    expect(imageUrl("abc")).toBeUndefined();
   });
 });

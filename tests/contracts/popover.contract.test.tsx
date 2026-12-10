@@ -5,7 +5,8 @@ import { userEvent } from "vitest/browser";
 import { findAll, findTarget, runSteps, scenarioScope } from "../../dev/harness/steps";
 import type { Step } from "../../dev/harness/types";
 import { OUTSIDE } from "../../dev/components/popover/scenarios";
-import { Button, Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "../../src/solid";
+import { Button, Popover, PopoverContent, PopoverTrigger } from "../../src/solid";
+import { PopoverAnchor } from "../../src/solid/popover.js";
 import { useAnchorTrigger } from "../../src/solid/popover.js";
 import { input } from "../harness/input";
 import { focusedElement, mountScenario, settle } from "../harness/mount";
@@ -262,5 +263,24 @@ describe("Popover contract", () => {
     await run({ key: "Escape" });
     expect(reports).toEqual([false]);
     expect(panels()).toHaveLength(1);
+  });
+
+  it("P17 a press on the close button closes it and still reaches the button's own handler", async () => {
+    const pressed: string[] = [];
+    render(() => (
+      <Popover>
+        <PopoverTrigger as={Button}>Filters</PopoverTrigger>
+        <PopoverContent>
+          <Popover.CloseButton onClick={() => pressed.push("close")}>Done</Popover.CloseButton>
+        </PopoverContent>
+      </Popover>
+    ));
+    await settle();
+    const { panels, run, expectClosed } = helpers(scenarioScope);
+    await run(OPEN);
+    expect(panels()).toHaveLength(1);
+    await run({ press: { role: "button", name: "Dismiss" } });
+    await expectClosed();
+    expect(pressed).toEqual(["close"]);
   });
 });

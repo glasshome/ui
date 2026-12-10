@@ -8,7 +8,7 @@ Each component that has a folder under `dev/components/<slug>/` can be seen, dri
 |---|---|---|
 | `scenarios.tsx` | `defineScenarios({ component, scenarios })`. Each scenario has an `id` (kebab-case), a `title`, `render`, and optionally `within` (`page`, `dialog`, `sheet`, `shadow-root`), `steps` (pointer and key input) and `keyboard` (the same journey by keyboard only). | `tests/harness/scenarios.test.tsx` |
 | `contract.md` | One table row per behaviour, with an id such as `T1`. A row that fails today says "Gap:" and names its work item. | `tests/harness/contracts-covered.test.ts`: every id has an `it("T1 ...")` in `tests/contracts/<slug>.contract.test.tsx` |
-| `budget.json` | Per scenario: `steps` (per step index: `elementsRestyled`, `largestRecalc` and `layouts`, each `{ max, reason }`), `mainThreadMotion` (property names, absent when none) and `guest` (`workUnits` and the four guest DOM call counts). | Host steps: `bun gov ops ui drive --all --check` (gate `ui-harness`). Guest: `packages/private/widget-realm/tests/dom/ui-scenarios.test.ts` (gate `test-widget-realm`) |
+| `budget.json` | Per scenario: `steps` (per step index: `elementsRestyled`, `largestRecalc` and `layouts`, each `{ max, reason }`), `mainThreadMotion` (property names, absent when none) and `guest` (`workPolls` and the four guest DOM call counts). | Host steps: `bun gov ops ui drive --all --check` (gate `ui-harness`). Guest: `packages/private/widget-realm/tests/dom/ui-scenarios.test.ts` (gate `test-widget-realm`) |
 | `a11y-gaps.json` (optional) | `[{ scenario, rule, item, theme?, hover? }]`: axe rules a scenario breaks today at some step, in one theme or both, each naming its work item. `hover: true` limits the entry to browsers that report `(hover: hover)`, where a `hover:` style applies. The entry fails once no step breaks it. | `tests/harness/a11y.ts` |
 
 Every new scenario needs a budget: a missing scenario or step is an overrun.
@@ -46,7 +46,7 @@ To set new numbers:
 
 1. Run `bun gov ops ui drive --all --json` at least three times.
 2. For each step, take the highest of the runs. Add 25% to `elementsRestyled`, since a timer can still race the drawn points on a busy host. Keep `largestRecalc` and `layouts` exact.
-3. For `guest`, run `bunx vitest run tests/dom/ui-scenarios.test.ts` in `packages/private/widget-realm` and sum each scenario's rows in `tests/dom/.ui-scenarios/report.json`. Add 25% and at least one to `workUnits`: guest work driven by frames (Spotlight's 600 ms sampler) runs as many ticks as the host draws while a step's press is in flight. Keep the DOM call counts exact.
+3. For `guest`, run `bunx vitest run tests/dom/ui-scenarios.test.ts` in `packages/private/widget-realm` at least three times and sum each scenario's rows in `tests/dom/.ui-scenarios/report.json` (`workPolls`: meter polls). The lane runs the engine on a manual clock and ends the mount and each step when the engine has no entry in flight or posted for two rounds of frames and no motion timeout is armed, so no count of frames decides what a row holds. Runs of one source differ by 1 poll, and a real input or frame timestamp the guest reads now and then moves a step by 4 or 8. Take the highest of the runs and add 16, never going above the row it replaces. Keep the DOM call counts exact.
 4. Each `reason` names the date and why the number moved.
 
 ## Visual baselines

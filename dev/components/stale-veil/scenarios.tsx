@@ -1,5 +1,6 @@
 import { createSignal } from "solid-js";
-import { Button, Card, Icon, STALE_CONTENT, StaleVeil } from "../../../src/solid";
+import { STALE_CONTENT } from "../../../src";
+import { Button, Card, Icon, StaleVeil } from "../../../src/solid";
 import { defineScenarios } from "../../harness/types";
 
 export const LightTile = (props: { shown: boolean; lit?: boolean }) => (
@@ -25,7 +26,11 @@ const Reveal = () => {
   return (
     <div class="flex w-64 flex-col gap-3">
       <LightTile shown={stale()} lit />
-      <Button variant="outline" aria-pressed={stale()} onClick={() => setStale((on) => !on)}>
+      <Button
+        variant="outline"
+        aria-pressed={stale() ? "true" : "false"}
+        onClick={() => setStale((on) => !on)}
+      >
         Stale
       </Button>
     </div>

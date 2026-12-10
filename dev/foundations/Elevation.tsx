@@ -1,6 +1,6 @@
 import { For } from "solid-js";
 import themeCss from "../../src/styles/theme.css?raw";
-import { parseThemeBlock } from "../../src/tokens";
+import { parseThemeBlock } from "../../src/tokens/theme-css";
 
 const ROOT = parseThemeBlock(themeCss, ":root");
 const SHADOW = /^--shadow(-(2xs|xs|sm|md|lg|xl|2xl))?$/;

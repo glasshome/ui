@@ -1,13 +1,12 @@
 import { cleanup, render, screen } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogTitle,
+  AlertDialogHead,
 } from "../../src/solid/alert-dialog.js";
 
 afterEach(cleanup);
@@ -20,8 +19,7 @@ describe("AlertDialogAction busy", () => {
     render(() => (
       <AlertDialog open={open()} onOpenChange={setOpen}>
         <AlertDialogContent>
-          <AlertDialogTitle>Remove</AlertDialogTitle>
-          <AlertDialogDescription>Gone for good.</AlertDialogDescription>
+          <AlertDialogHead icon="mdi:cog" title="Remove" line="Gone for good." />
           <AlertDialogFooter>
             <AlertDialogAction busy={busy()} onClick={onClick}>
               Remove
@@ -44,8 +42,10 @@ describe("AlertDialogAction busy", () => {
     expect(open()).toBe(true);
 
     setBusy(false);
+    flush();
     action.click();
     expect(onClick).toHaveBeenCalledOnce();
+    flush();
     expect(open()).toBe(false);
   });
 });

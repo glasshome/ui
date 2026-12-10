@@ -1,4 +1,11 @@
-import { type Accessor, createContext, createSignal, useContext } from "solid-js";
+import {
+  type Accessor,
+  type Context,
+  createContext,
+  createSignal,
+  untrack,
+  useContext,
+} from "solid-js";
 import { englishFormat } from "../lib/format.js";
 
 export type StoredMedia = {
@@ -67,7 +74,7 @@ export interface MediaStore extends MediaUrls {
 export const MediaStoreContext = createContext<MediaStore | null>();
 
 /** A tree's own url source, over the one the host provided. */
-export const MediaUrlsContext = createContext<MediaUrls>();
+export const MediaUrlsContext = createContext<MediaUrls | null>(null);
 
 let defaultStore: Accessor<MediaStore | null> = () => null;
 let defaultUrls: MediaUrls | undefined;
@@ -82,14 +89,23 @@ export function provideMediaUrls(urls: MediaUrls): void {
   defaultUrls = urls;
 }
 
+// Outside any root (a widget's plain helper call) there is no tree to read, so the host's registration answers.
+function contextOutsideRoot<T>(context: Context<T>): T | undefined {
+  try {
+    return useContext(context);
+  } catch {
+    return undefined;
+  }
+}
+
 export function useMediaStore(): MediaStore | undefined {
-  const scoped = useContext(MediaStoreContext);
+  const scoped = contextOutsideRoot(MediaStoreContext);
   if (scoped === null) return undefined;
-  return scoped ?? defaultStore() ?? undefined;
+  return scoped ?? untrack(defaultStore) ?? undefined;
 }
 
 export function useMediaUrls(): MediaUrls | undefined {
-  return useMediaStore() ?? useContext(MediaUrlsContext) ?? defaultUrls;
+  return useMediaStore() ?? contextOutsideRoot(MediaUrlsContext) ?? defaultUrls;
 }
 
 /** One grid page. The picker and the library both slice by this, so neither can
@@ -143,13 +159,7 @@ export function imagePreset(value: string | null | undefined): string | undefine
   return value?.startsWith(PRESET_PREFIX) ? value.slice(PRESET_PREFIX.length) : undefined;
 }
 
-export function mediaUrl(id: string | null | undefined): string | undefined {
+export function imageUrl(id: string | null | undefined): string | undefined {
   if (!id || imagePreset(id) !== undefined) return undefined;
   return useMediaUrls()?.url(id);
 }
-
-/**
- * Reads better than mediaUrl in an image widget's source.
- * @alias
- */
-export const imageUrl = mediaUrl;

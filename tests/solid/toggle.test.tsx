@@ -12,6 +12,13 @@ function toggleEl(container: HTMLElement) {
 }
 
 describe("Toggle", () => {
+  it("the middle size step is md and is the default", () => {
+    const { container } = render(() => <Toggle size="md">Bold</Toggle>);
+    expect(toggleEl(container).className).toContain("h-9");
+    const plain = render(() => <Toggle>Bold</Toggle>);
+    expect(plain.container.querySelector("[data-slot=toggle]")?.className).toContain("h-9");
+  });
+
   it("wears the shared outline material for the outline variant", () => {
     const { container } = render(() => <Toggle variant="outline">Search</Toggle>);
     const el = toggleEl(container);

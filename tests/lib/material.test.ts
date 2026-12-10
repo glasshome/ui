@@ -17,6 +17,11 @@ const INERT = {
   "--material-glow": "0px",
   "--material-ink-level": "0",
   "--material-ink-lift": "0",
+  "--_material-edge-width": "1px",
+  "--_material-edge-ink": "0",
+  "--_material-edge-accent": "0",
+  "--_material-ink-level": "0",
+  "--_material-ink-lift": "0",
   "--_material-vibrancy": "1",
   "--_material-inset": "0",
   "--_material-light-cos": "1",
@@ -55,6 +60,7 @@ describe("material presets", () => {
       "--material-blur": "24px",
       "--material-clarity": "60%",
       "--material-depth": "1",
+      "--_material-depth": "1",
       "--material-tint": "1",
       "--_material-edge": "1",
       "--_material-sheen": "1",
@@ -185,10 +191,6 @@ describe("material presets", () => {
     expect(vars["--material-clarity"]).toBe("85%");
   });
 
-  it("performant mode keeps the blur value: the host rasterizes at it", () => {
-    expect(resolveMaterial(FROSTED, "performant")["--material-blur"]).toBe("24px");
-  });
-
   it("every preset differs from every other on at least one value", () => {
     const ids = Object.keys(MATERIAL_PRESETS) as (keyof typeof MATERIAL_PRESETS)[];
     for (const a of ids) {
@@ -208,11 +210,25 @@ describe("material presets", () => {
       "--material-blur": "48px",
       "--material-clarity": "0%",
       "--material-depth": "2",
+      "--_material-depth": "2",
       "--material-tint": "0",
       "--_material-edge": "2",
       "--_material-sheen": "2",
       "--_material-shadow": "2",
       ...INERT,
     });
+  });
+
+  it("resolveMaterial writes each retired name with its private twin's value", () => {
+    const vars = resolveMaterial(FROSTED, "dynamic", "dark");
+    for (const suffix of [
+      "depth",
+      "ink-level",
+      "ink-lift",
+      "edge-width",
+      "edge-ink",
+      "edge-accent",
+    ])
+      expect(vars[`--material-${suffix}`]).toBe(vars[`--_material-${suffix}`]);
   });
 });

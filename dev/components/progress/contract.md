@@ -8,7 +8,7 @@ Each line is one browser test in `tests/contracts/progress.contract.test.tsx`, n
 | PG2 | below the maximum | root, track and fill carry `data-progress="loading"` |
 | PG3 | at the maximum | root, track and fill carry `data-progress="complete"` |
 | PG4 | `indeterminate` | no `aria-valuenow`, no `aria-valuetext` and no `data-progress`; root, track and fill carry `data-indeterminate` |
-| PG5 | `minValue` and `maxValue` | they become `aria-valuemin` and `aria-valuemax`, the percent reads against them, and a value outside them is held to the nearer one |
+| PG5 | `min` and `max` | they become `aria-valuemin` and `aria-valuemax`, the percent reads against them, and a value outside them is held to the nearer one |
 | PG6 | `getValueLabel` | its text becomes `aria-valuetext` |
 | PG7 | a value | the fill (`data-slot="progress-indicator"`) is shifted left by the share still to go |
 | PG8 | the value changes | the ARIA values and markers follow |

@@ -1,20 +1,15 @@
 import { createSignal } from "solid-js";
 import {
   ContextMenu,
-  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "../../../src/solid";
 import { defineScenarios } from "../../harness/types";
 
 export const Canvas = () => {
   const [chosen, setChosen] = createSignal("nothing");
-  const [grid, setGrid] = createSignal(false);
   return (
     <div class="flex flex-col gap-2">
       <ContextMenu>
@@ -29,16 +24,7 @@ export const Canvas = () => {
           <ContextMenuItem onSelect={() => setChosen("Copy")}>Copy</ContextMenuItem>
           <ContextMenuItem disabled>Paste</ContextMenuItem>
           <ContextMenuSeparator />
-          <ContextMenuCheckboxItem checked={grid()} onChange={setGrid}>
-            Show grid
-          </ContextMenuCheckboxItem>
-          <ContextMenuSub>
-            <ContextMenuSubTrigger>More</ContextMenuSubTrigger>
-            <ContextMenuSubContent>
-              <ContextMenuItem onSelect={() => setChosen("Rename")}>Rename</ContextMenuItem>
-              <ContextMenuItem onSelect={() => setChosen("Delete")}>Delete</ContextMenuItem>
-            </ContextMenuSubContent>
-          </ContextMenuSub>
+          <ContextMenuItem onSelect={() => setChosen("Rename")}>Rename</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
       <span role="status" aria-label="Chosen" class="text-muted-foreground text-sm">
@@ -61,16 +47,6 @@ export default defineScenarios({
       title: "Choose an item by keys",
       render: Canvas,
       steps: [OPEN, { key: "ArrowDown" }, { key: "Enter" }],
-    },
-    {
-      id: "submenu",
-      title: "Open the submenu and choose in it",
-      render: Canvas,
-      steps: [
-        OPEN,
-        { press: { role: "menuitem", name: "More" } },
-        { press: { role: "menuitem", name: "Rename" } },
-      ],
     },
     {
       id: "long-press",

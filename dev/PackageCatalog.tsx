@@ -1,4 +1,5 @@
-import { type Component, ErrorBoundary, type JSX } from "solid-js";
+import { type Component, Errored } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { ActionsCatalog } from "./groups/ActionsCatalog";
 import { AppKitCatalog } from "./groups/AppKitCatalog";
 import { DataCatalog } from "./groups/DataCatalog";
@@ -9,7 +10,6 @@ import { LayoutCatalog } from "./groups/LayoutCatalog";
 import { NavCatalog } from "./groups/NavCatalog";
 import { OverlaysCatalog } from "./groups/OverlaysCatalog";
 import { PickersCatalog } from "./groups/PickersCatalog";
-import { WidgetCardCatalog } from "./groups/WidgetCardCatalog";
 
 /* The components area (`#/components/all`) and the shoot-everything route
  * (`#/all`). Each group is wrapped in an ErrorBoundary so one component that
@@ -17,16 +17,16 @@ import { WidgetCardCatalog } from "./groups/WidgetCardCatalog";
  * one visible error card instead of blanking the whole catalog. */
 function Guard(props: { name: string; children: JSX.Element }) {
   return (
-    <ErrorBoundary
+    <Errored
       fallback={(err) => (
         <div class="border-destructive/40 bg-destructive/10 text-destructive rounded-lg border p-4 text-sm">
           <p class="font-semibold">{props.name} failed to render</p>
-          <p class="mt-1 font-mono text-xs opacity-80">{String(err?.message ?? err)}</p>
+          <p class="mt-1 font-mono text-xs opacity-80">{String(err())}</p>
         </div>
       )}
     >
       {props.children}
-    </ErrorBoundary>
+    </Errored>
   );
 }
 
@@ -35,7 +35,6 @@ const GROUPS: Array<[string, Component]> = [
   ["Actions", ActionsCatalog],
   ["Forms", FormsCatalog],
   ["Data", DataCatalog],
-  ["Widget card", WidgetCardCatalog],
   ["Feedback", FeedbackCatalog],
   ["Navigation", NavCatalog],
   ["Overlays", OverlaysCatalog],

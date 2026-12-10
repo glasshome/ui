@@ -1,14 +1,12 @@
-import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
-import { describe, expect, it } from "vitest";
+import { render, screen } from "@solidjs/testing-library";
+import { createSignal, flush, For } from "solid-js";
+import { describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 
 import { carouselItem, carouselTrack } from "../../src/lib/carousel-classes.js";
-import {
-  Carousel,
-  type CarouselApi,
-  CarouselContent,
-  CarouselItem,
-} from "../../src/solid/carousel.js";
+import { press } from "../press.js";
+import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "../../src/solid/carousel.js";
+import { useFakeTime } from "../../src/testing/index.js";
 
 describe("carousel class recipes", () => {
   it("fade rides embla's flex track, not the grid stack", () => {
@@ -34,8 +32,8 @@ describe("carousel class recipes", () => {
   });
 });
 
-describe("fade renders the flex track", () => {
-  it("puts the track and slide classes on the rendered parts", () => {
+describe("fade renders the stacked track", () => {
+  it("marks the track with its transition and the first slide as shown", () => {
     const { container } = render(() => (
       <Carousel transition="fade">
         <CarouselContent>
@@ -44,43 +42,152 @@ describe("fade renders the flex track", () => {
         </CarouselContent>
       </Carousel>
     ));
-    const track = container.querySelector('[data-transition="fade"]');
-    expect(track?.classList.contains("flex")).toBe(true);
-    expect(track?.classList.contains("carousel-stack")).toBe(false);
-    const slide = container.querySelector('[data-slot="carousel-item"]');
-    expect(slide?.classList.contains("basis-full")).toBe(true);
+    const track = container.querySelector('[data-slot="carousel-track"]');
+    expect(track?.getAttribute("data-transition")).toBe("fade");
+    const slides = container.querySelectorAll('[data-slot="carousel-item"]');
+    expect([...slides].map((slide) => slide.hasAttribute("data-selected"))).toEqual([true, false]);
   });
 });
 
-describe("autoplay is reactive", () => {
-  const renderWith = (autoplay: () => number | undefined, onApi: (api: CarouselApi) => void) =>
+describe("the engine follows its props", () => {
+  it("re-inits when its slide count changes and reports the selected slide", async () => {
+    const [slides, setSlides] = createSignal(["a"]);
+    const seen: number[] = [];
     render(() => (
-      <Carousel transition="fade" autoplay={autoplay()} setApi={onApi}>
+      <Carousel loop onChange={(i) => seen.push(i)}>
         <CarouselContent>
-          <CarouselItem>one</CarouselItem>
-          <CarouselItem>two</CarouselItem>
+          <For each={slides()}>{(s) => <CarouselItem>{s}</CarouselItem>}</For>
         </CarouselContent>
+        <CarouselDots />
       </Carousel>
     ));
-
-  it("rebuilds the engine when the interval changes", () => {
-    const [delay, setDelay] = createSignal<number | undefined>(3000);
-    const seen: CarouselApi[] = [];
-    renderWith(delay, (api) => seen.push(api));
-    expect(seen).toHaveLength(1);
-    setDelay(10_000);
-    expect(seen).toHaveLength(2);
-    expect(seen[0]).not.toBe(seen[1]);
+    setSlides(["a", "b", "c"]);
+    flush();
+    await expect.poll(() => screen.getAllByRole("tab", { name: /slide/i })).toHaveLength(3);
+    await press(screen.getAllByRole("tab", { name: /slide/i })[2] as HTMLElement);
+    await expect.poll(() => seen).toEqual([2]);
   });
 
-  it("starts autoplaying when an interval arrives after the first mount", () => {
+  it("scrolls to value and keeps the selected dot in step", async () => {
+    const [value, setValue] = createSignal(0);
+    render(() => (
+      <Carousel value={value()}>
+        <CarouselContent>
+          <CarouselItem>a</CarouselItem>
+          <CarouselItem>b</CarouselItem>
+        </CarouselContent>
+        <CarouselDots />
+      </Carousel>
+    ));
+    setValue(1);
+    flush();
+    await expect
+      .poll(() => screen.getAllByRole("tab", { name: /slide/i })[1]?.getAttribute("aria-selected"))
+      .toBe("true");
+  });
+});
+
+const dots = () => screen.getAllByRole("tab", { name: /slide/i });
+const current = () => dots().findIndex((dot) => dot.getAttribute("aria-selected") === "true");
+
+const threeSlides = (props: () => { autoplay?: number; loop?: boolean }) => (
+  <Carousel autoplay={props().autoplay} loop={props().loop}>
+    <CarouselContent>
+      <CarouselItem>a</CarouselItem>
+      <CarouselItem>b</CarouselItem>
+      <CarouselItem>c</CarouselItem>
+    </CarouselContent>
+    <CarouselDots />
+  </Carousel>
+);
+
+describe("autoplay is reactive", () => {
+  const STEP_MS = 1000;
+
+  it("advances the selected dot every interval", async () => {
+    useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
+    render(() => threeSlides(() => ({ autoplay: STEP_MS })));
+    expect(current()).toBe(0);
+    await vi.advanceTimersByTimeAsync(STEP_MS);
+    expect(current()).toBe(1);
+    await vi.advanceTimersByTimeAsync(STEP_MS);
+    expect(current()).toBe(2);
+  });
+
+  it("starts when an interval arrives after the first mount", async () => {
+    useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
     const [delay, setDelay] = createSignal<number | undefined>(undefined);
-    const seen: CarouselApi[] = [];
-    renderWith(delay, (api) => seen.push(api));
-    expect(seen).toHaveLength(1);
-    setDelay(5000);
-    expect(seen).toHaveLength(2);
-    expect(seen[1]?.plugins().autoplay).toBeTruthy();
-    expect(seen[0]?.plugins().autoplay).toBeUndefined();
+    render(() => threeSlides(() => ({ autoplay: delay() })));
+    await vi.advanceTimersByTimeAsync(STEP_MS * 5);
+    expect(current()).toBe(0);
+    setDelay(STEP_MS);
+    flush();
+    await vi.advanceTimersByTimeAsync(STEP_MS);
+    expect(current()).toBe(1);
+  });
+
+  it("restarts at the new pace when the interval changes", async () => {
+    useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
+    const [delay, setDelay] = createSignal(STEP_MS * 3);
+    render(() => threeSlides(() => ({ autoplay: delay() })));
+    await vi.advanceTimersByTimeAsync(STEP_MS * 2);
+    setDelay(STEP_MS * 5);
+    flush();
+    await vi.advanceTimersByTimeAsync(STEP_MS * 2);
+    expect(current()).toBe(0);
+    await vi.advanceTimersByTimeAsync(STEP_MS * 3);
+    expect(current()).toBe(1);
+  });
+
+  it("keeps its place when the parent recomputes the same interval", async () => {
+    useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
+    const [view, setView] = createSignal({ autoplay: STEP_MS * 3 });
+    render(() => threeSlides(() => ({ autoplay: view().autoplay })));
+    await vi.advanceTimersByTimeAsync(STEP_MS * 2);
+    setView({ autoplay: STEP_MS * 3 });
+    flush();
+    await vi.advanceTimersByTimeAsync(STEP_MS);
+    expect(current()).toBe(1);
+  });
+});
+
+describe("loop and keyboard", () => {
+  it("wraps ArrowRight from the last slide to the first when it loops", async () => {
+    render(() => threeSlides(() => ({ loop: true })));
+    await press(dots()[2] as HTMLElement);
+    await expect.poll(current).toBe(2);
+    dots()[2]?.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(current).toBe(0);
+  });
+
+  it("stops at the last slide when it does not loop", async () => {
+    render(() => threeSlides(() => ({})));
+    await press(dots()[2] as HTMLElement);
+    await expect.poll(current).toBe(2);
+    dots()[2]?.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(current()).toBe(2);
+  });
+
+  it("moves with ArrowRight and ArrowLeft", async () => {
+    render(() => threeSlides(() => ({})));
+    dots()[0]?.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(current).toBe(1);
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect.poll(current).toBe(0);
+  });
+});
+
+describe("the dots are tabs", () => {
+  it("keeps the shown slide's tab in reach and moves focus with the arrows", async () => {
+    render(() => threeSlides(() => ({})));
+    expect(screen.getByRole("tablist")).toBeTruthy();
+    expect(dots().map((dot) => dot.tabIndex)).toEqual([0, -1, -1]);
+    dots()[0]?.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(() => document.activeElement).toBe(dots()[1]);
+    expect(dots().map((dot) => dot.tabIndex)).toEqual([-1, 0, -1]);
   });
 });

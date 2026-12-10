@@ -35,8 +35,8 @@
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 0,
@@ -73,9 +73,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 7,
-        "reason": "2026-11-18: first measure of the owned collection in the realm"
+      "workPolls": {
+        "max": 837,
+        "reason": "polls 2026-12-08: measured 821 (highest of five runs, steps settled on the engine going quiet) +16; was 906"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -145,9 +145,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 7,
-        "reason": "2026-11-18: first measure of the owned collection in the realm"
+      "workPolls": {
+        "max": 820,
+        "reason": "polls 2026-12-08: measured 804 (highest of five runs, steps settled on the engine going quiet) +16; was 878"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -193,8 +193,8 @@
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 0,
@@ -217,9 +217,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 7,
-        "reason": "2026-11-26: Worker realm baseline, guest lane total plus 25% and at least one; the old max had no room for a frame tick under load"
+      "workPolls": {
+        "max": 807,
+        "reason": "polls 2026-12-08: measured 791 (highest of five runs, steps settled on the engine going quiet) +16; was 874"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -279,8 +279,8 @@
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 0,
@@ -289,9 +289,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 7,
-        "reason": "2026-11-26: Worker realm baseline, guest lane total plus 25% and at least one; the old max had no room for a frame tick under load"
+      "workPolls": {
+        "max": 805,
+        "reason": "polls 2026-12-08: measured 789 (highest of five runs, steps settled on the engine going quiet) +16; was 869"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -365,8 +365,8 @@
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 0,
@@ -375,9 +375,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 7,
-        "reason": "2026-11-18: first measure of the owned collection in the realm"
+      "workPolls": {
+        "max": 824,
+        "reason": "polls 2026-12-08: measured 808 (highest of five runs, steps settled on the engine going quiet) +16; was 890"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -433,9 +433,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 7,
-        "reason": "2026-11-26: Worker realm baseline, guest lane total plus 25% and at least one; the old max had no room for a frame tick under load"
+      "workPolls": {
+        "max": 802,
+        "reason": "polls 2026-12-08: measured 786 (highest of five runs, steps settled on the engine going quiet) +16; was 857"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -481,8 +481,8 @@
           "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 2,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs"
         },
         "layouts": {
           "max": 0,
@@ -491,9 +491,9 @@
       }
     },
     "guest": {
-      "workUnits": {
-        "max": 9,
-        "reason": "2026-11-18: first measure of the owned collection in the realm"
+      "workPolls": {
+        "max": 1106,
+        "reason": "polls 2026-12-08: measured 1090 (highest of five runs, steps settled on the engine going quiet) +16; was 1193"
       },
       "domCalls": {
         "getComputedStyle": 0,

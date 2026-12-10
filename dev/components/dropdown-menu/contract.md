@@ -9,8 +9,7 @@ Each line is one browser test in `tests/contracts/dropdown-menu.contract.test.ts
 | DM3 | open | the menu's top edge is within 1px of the trigger's top, so the panel covers its trigger, and it stays inside the viewport |
 | DM4 | Enter on the focused trigger, then Enter | the menu opens on Copy, Copy's `onSelect` runs, the menu closes and focus returns to the trigger |
 | DM5 | an item is pressed | its `onSelect` runs once and the menu closes |
-| DM6 | the checkbox item and a radio item are chosen | the checkbox's `onChange` gets `true` and its `aria-checked` follows; the radio group's `onChange` gets the radio's value; the menu stays open |
-| DM7 | More is pressed, then Rename | a second `menu` named "More" opens and More has `aria-expanded="true"`; choosing Rename closes both menus |
+| DM6 | a radio item is chosen | the radio group's `onChange` gets the radio's value; the menu stays open |
 | DM8 | `DropdownMenuTrigger as={Button}` | the trigger is the Button component's element with the Button's look, keeps `data-slot="dropdown-menu-trigger"` and the menu-button ARIA, and a press opens the menu |
 | DM9 | open inside a dialog; Escape; a press on the dialog's body | Escape closes the menu alone and the dialog stays open; a press on the dialog's body closes the menu and keeps the dialog open |
 | DM10 | trigger inside a closed shadow root | the menu opens in the same root and an item chooses |

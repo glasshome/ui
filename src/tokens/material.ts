@@ -82,7 +82,7 @@ export interface Material {
   dials?: Partial<MaterialTerms>;
 }
 
-export type BlurMode = "dynamic" | "performant" | "none";
+export type BlurMode = "dynamic" | "none";
 
 const PLAIN: MaterialPresetTerms = { edgeWidth: 1, edgeInk: 0, edgeAccent: 0, inkLift: 0 };
 
@@ -263,13 +263,19 @@ export function resolveMaterial(
     "--material-blur": `${blur}px`,
     "--material-clarity": `${clarity}%`,
     "--material-depth": `${t.depth}`,
+    "--_material-depth": `${t.depth}`,
     "--material-tint": `${t.tint}`,
     "--material-edge-width": `${p.edgeWidth}px`,
+    "--_material-edge-width": `${p.edgeWidth}px`,
     "--material-edge-ink": `${p.edgeInk}`,
+    "--_material-edge-ink": `${p.edgeInk}`,
     "--material-edge-accent": `${p.edgeAccent}`,
+    "--_material-edge-accent": `${p.edgeAccent}`,
     "--material-glow": `${t.glow}px`,
     "--material-ink-level": `${t.ink}`,
+    "--_material-ink-level": `${t.ink}`,
     "--material-ink-lift": `${p.inkLift}`,
+    "--_material-ink-lift": `${p.inkLift}`,
     "--_material-vibrancy": `${t.vibrancy}`,
     "--_material-edge": `${round(t.edge * dim)}`,
     "--_material-sheen": `${round(t.sheen * dim)}`,

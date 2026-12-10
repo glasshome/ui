@@ -5,7 +5,7 @@ import type { IconifyIcon, IconifyJSON } from "@iconify/types";
 import { getIconData } from "@iconify/utils";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 import { driveReports } from "./dev/harness/report-middleware";
 
 /* Dev-only gallery server (`bun run dev:gallery`). The publishable library
@@ -15,7 +15,6 @@ const require = createRequire(import.meta.url);
 const ICON_SETS: Record<string, string> = {
   lucide: require.resolve("@iconify-json/lucide/icons.json"),
   mdi: require.resolve("@iconify-json/mdi/icons.json"),
-  "simple-icons": require.resolve("@iconify-json/simple-icons/icons.json"),
 };
 const ICON_PREFIXES = Object.keys(ICON_SETS);
 const ICONS_ID = "virtual:gallery-icons";

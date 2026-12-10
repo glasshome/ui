@@ -1,12 +1,10 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { findAll, findTarget } from "../../dev/harness/steps";
 import type { Target } from "../../dev/harness/types";
 import {
   Button,
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuRadioGroup,
@@ -98,54 +96,25 @@ describe("DropdownMenu contract", () => {
     expect(menus(scope)).toHaveLength(0);
   });
 
-  it("DM6 the checkbox and the radio report through onChange and the menu stays open", async () => {
-    const onCheck = vi.fn();
+  it("DM6 the radio reports through onChange and the menu stays open", async () => {
     const onPick = vi.fn();
-    render(() => {
-      const [checked, setChecked] = createSignal(false);
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger>Open</DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuCheckboxItem
-              checked={checked()}
-              onChange={(next: boolean) => {
-                onCheck(next);
-                setChecked(next);
-              }}
-            >
-              Grid
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuRadioGroup value="small" onChange={onPick}>
-              <DropdownMenuRadioItem value="small">Small</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="large">Large</DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      );
-    });
+    render(() => (
+      <DropdownMenu>
+        <DropdownMenuTrigger>Open</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuRadioGroup value="small" onChange={onPick}>
+            <DropdownMenuRadioItem value="small">Small</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="large">Large</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ));
     const scope = () => [document];
     await step(input.press(findTarget(scope(), { role: "button", name: "Open" })));
-    const grid = item(scope, "Grid", "menuitemcheckbox");
-    await step(input.press(grid));
-    expect(onCheck).toHaveBeenCalledWith(true);
-    expect(grid.getAttribute("aria-checked")).toBe("true");
     expect(item(scope, "Small", "menuitemradio").getAttribute("aria-checked")).toBe("true");
     await step(input.press(item(scope, "Large", "menuitemradio")));
     expect(onPick).toHaveBeenCalledWith("large");
     expect(menus(scope)).toHaveLength(1);
-  });
-
-  it("DM7 More opens a second menu named More; Rename closes both", async () => {
-    const { scope } = await opened();
-    const more = item(scope, "More");
-    await step(input.press(more));
-    expect(menus(scope)).toHaveLength(2);
-    expect(findAll(scope(), { role: "menu", name: "More" })).toHaveLength(1);
-    expect(more.getAttribute("aria-expanded")).toBe("true");
-    await step(input.press(item(scope, "Rename")));
-    expect(chosen(scope)).toBe("Rename");
-    expect(menus(scope)).toHaveLength(0);
   });
 
   it("DM8 as={Button}, the trigger is the Button's element with the menu-button slot and ARIA", async () => {
