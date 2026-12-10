@@ -159,6 +159,7 @@ describe("Carousel contract", () => {
     render(() => <Rooms />);
     await drag(-60, viewportBox().height);
     await expect.poll(current).toBe(1);
+    await expect.poll(settled).toBe(0);
     const track = document.querySelector('[data-slot="carousel-track"]');
     expect(track?.hasAttribute("data-dragging")).toBe(false);
     clicks.length = 0;
