@@ -198,7 +198,7 @@ export const CollapsibleContentRoot: Component<CollapsibleContentProps> = (props
     return ctx.registerContent(value);
   });
 
-  const [el, setEl] = createSignal<HTMLElement>();
+  const [el, setEl] = createSignal<HTMLElement | undefined>(undefined, { ownedWrite: true });
   const presence = createPresence({
     present: ctx.open,
     element: el,

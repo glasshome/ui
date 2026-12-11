@@ -12,7 +12,7 @@ export function createControllableSignal<T>(
 ): [Accessor<T>, (next: T) => void] {
   // Boxed: a signal given a function would take it as a derivation.
   let written = untrack(options.defaultValue);
-  const [stored, setStored] = createSignal({ value: written });
+  const [stored, setStored] = createSignal({ value: written }, { ownedWrite: true });
   const get = (): T => options.value() ?? stored().value;
   const set = (next: T) => {
     const same = options.equals ?? Object.is;

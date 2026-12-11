@@ -67,8 +67,10 @@ const SelectContent: Component<SelectContentProps> = (props) => {
     "onInteractOutside",
     "onCloseAutoFocus",
   );
-  const [panel, setPanel] = createSignal<HTMLElement>();
-  const [listbox, setListbox] = createSignal<HTMLElement>();
+  const [panel, setPanel] = createSignal<HTMLElement | undefined>(undefined, { ownedWrite: true });
+  const [listbox, setListbox] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  });
 
   createEffect(
     () => props.onCloseAutoFocus,

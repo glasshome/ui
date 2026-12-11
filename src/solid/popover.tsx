@@ -263,7 +263,7 @@ const PopoverContent: Component<PopoverContentProps> = (props) => {
   const mount = usePortalMount();
   // In a shadow root, hiding the page outside the panel would hide the realm's host, panel included.
   const modal = () => ctx.modal() && !inShadowRoot(mount);
-  const [panel, setPanel] = createSignal<HTMLElement>();
+  const [panel, setPanel] = createSignal<HTMLElement | undefined>(undefined, { ownedWrite: true });
   const presence = createPresence({
     present: ctx.isOpen,
     element: panel,

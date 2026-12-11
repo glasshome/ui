@@ -87,7 +87,9 @@ const BottomSheet: ParentComponent<BottomSheetRootProps> = (props) => {
     written = next;
     return next;
   });
-  const [contentRef, setContentRef] = createSignal<HTMLDivElement | undefined>(undefined);
+  const [contentRef, setContentRef] = createSignal<HTMLDivElement | undefined>(undefined, {
+    ownedWrite: true,
+  });
 
   const setState = (next: SheetState) => {
     assertTransition(written, next);

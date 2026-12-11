@@ -72,7 +72,9 @@ const TooltipRoot: Component<TooltipRootProps> = (props) => {
     defaultValue: () => props.defaultOpen ?? false,
     onChange: (next) => props.onOpenChange?.(next),
   });
-  const [trigger, setTrigger] = createSignal<HTMLElement>();
+  const [trigger, setTrigger] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  });
   const placement = () => (props.placement ?? "bottom").split("-") as [Side, Align?];
   let timer: ReturnType<typeof setTimeout> | undefined;
   const hold = () => clearTimeout(timer);
@@ -171,7 +173,7 @@ function TooltipTrigger<T extends ValidComponent = "button">(
 const TooltipContent: Component<TooltipContentProps> = (props) => {
   const ctx = useTooltip();
   const others = omit(props, "class", "ref");
-  const [panel, setPanel] = createSignal<HTMLElement>();
+  const [panel, setPanel] = createSignal<HTMLElement | undefined>(undefined, { ownedWrite: true });
   const presence = createPresence({
     present: ctx.open,
     element: panel,
