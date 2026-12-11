@@ -176,25 +176,31 @@ const Dock: Component<DockProps> = (props) => {
     else containerRef.scrollLeft = to;
   };
 
-  // The observer answers after the frame's layout, so a turn during a page build forces none.
+  const turnNow = (strip: HTMLElement, item: Element) => {
+    // The strip only: scrollIntoView would also scroll the page and any frame embedding it.
+    const offset =
+      edgeStart(item.getBoundingClientRect()) -
+      edgeStart(strip.getBoundingClientRect()) +
+      scrollPos(strip);
+    goToPage(Math.floor(offset / viewportSpan()));
+  };
+  // The size observer answers right after the frame's layout, so a turn asked mid-build forces none.
+  let turning: Element | undefined;
+  const stopTurning = () => {
+    if (turning && !watched.has(turning)) observer?.unobserve(turning);
+    turning = undefined;
+  };
   const turnToItem = (index: number): (() => void) | undefined => {
     const strip = containerRef;
     if (!strip || !needsScroll() || viewportSpan() <= 0) return;
     const item = strip.querySelectorAll('[data-slot="dock-item"]')[index];
     if (!item) return;
-    const where = new IntersectionObserver(
-      ([entry]) => {
-        where.disconnect();
-        if (!entry?.rootBounds) return;
-        // The strip only: scrollIntoView would also scroll the page and any frame embedding it.
-        const offset =
-          edgeStart(entry.boundingClientRect) - edgeStart(entry.rootBounds) + scrollPos(strip);
-        goToPage(Math.floor(offset / viewportSpan()));
-      },
-      { root: strip },
-    );
-    where.observe(item);
-    return () => where.disconnect();
+    stopTurning();
+    turning = item;
+    observer?.observe(item, watched.get(item));
+    return () => {
+      if (turning === item) stopTurning();
+    };
   };
 
   // A drag cannot click a page dot, so resting on the dot row turns to the page under it.
@@ -319,6 +325,11 @@ const Dock: Component<DockProps> = (props) => {
     let lead: ResizeObserverSize | undefined;
     let companion: ResizeObserverSize | undefined;
     observer = new ResizeObserver((entries) => {
+      const item = turning;
+      if (item && containerRef && entries.some((entry) => entry.target === item)) {
+        stopTurning();
+        turnNow(containerRef, item);
+      }
       let dots = false;
       let room = false;
       for (const entry of entries) {
@@ -348,6 +359,7 @@ const Dock: Component<DockProps> = (props) => {
       });
     });
     for (const [el, options] of watched) observer.observe(el, options);
+    if (turning) observer.observe(turning, watched.get(turning));
     return () => {
       cancelAnimationFrame(frame);
       observer?.disconnect();
