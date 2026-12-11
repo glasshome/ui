@@ -176,16 +176,25 @@ const Dock: Component<DockProps> = (props) => {
     else containerRef.scrollLeft = to;
   };
 
-  const turnToItem = (index: number) => {
-    if (!containerRef || !needsScroll() || viewportSpan() <= 0) return;
-    const item = containerRef.querySelectorAll('[data-slot="dock-item"]')[index];
+  // The observer answers after the frame's layout, so a turn during a page build forces none.
+  const turnToItem = (index: number): (() => void) | undefined => {
+    const strip = containerRef;
+    if (!strip || !needsScroll() || viewportSpan() <= 0) return;
+    const item = strip.querySelectorAll('[data-slot="dock-item"]')[index];
     if (!item) return;
-    // The strip only: scrollIntoView would also scroll the page and any frame embedding it.
-    const offset =
-      edgeStart(item.getBoundingClientRect()) -
-      edgeStart(containerRef.getBoundingClientRect()) +
-      scrollPos(containerRef);
-    goToPage(Math.floor(offset / viewportSpan()));
+    const where = new IntersectionObserver(
+      ([entry]) => {
+        where.disconnect();
+        if (!entry?.rootBounds) return;
+        // The strip only: scrollIntoView would also scroll the page and any frame embedding it.
+        const offset =
+          edgeStart(entry.boundingClientRect) - edgeStart(entry.rootBounds) + scrollPos(strip);
+        goToPage(Math.floor(offset / viewportSpan()));
+      },
+      { root: strip },
+    );
+    where.observe(item);
+    return () => where.disconnect();
   };
 
   // A drag cannot click a page dot, so resting on the dot row turns to the page under it.
@@ -225,7 +234,7 @@ const Dock: Component<DockProps> = (props) => {
   createEffect(
     () => ({ i: activeIndex(), paged: needsScroll(), span: viewportSpan(), axis: vertical() }),
     ({ i }) => {
-      if (i !== null) untrack(() => turnToItem(i));
+      if (i !== null) return untrack(() => turnToItem(i));
     },
   );
 
