@@ -250,12 +250,7 @@ const Dock: Component<DockProps> = (props) => {
   const [leadSize, setLeadSize] = createSignal<ResizeObserverSize | undefined>(undefined, {
     ownedWrite: true,
   });
-  const [companionSize, setCompanionSize] = createSignal<ResizeObserverSize | undefined>(
-    undefined,
-    {
-      ownedWrite: true,
-    },
-  );
+  const [companionSize, setCompanionSize] = createSignal<ResizeObserverSize>();
   const countPages = () => setPages(Math.max(1, [...dotDrawn.values()].filter(Boolean).length));
   const watch = (el: Element, options?: ResizeObserverOptions) => {
     watched.set(el, options);
