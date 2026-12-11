@@ -26,7 +26,9 @@ function setup(options: {
   useFakeTime();
   const [present, setPresent] = createSignal(options.present ?? false);
   const [keep, setKeep] = createSignal(options.keep ?? false);
-  const [element, setElement] = createSignal<HTMLElement>();
+  const [element, setElement] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  });
   const held: { presence?: Presence } = {};
   const Panel = () => {
     onCleanup(() => setElement(undefined));
