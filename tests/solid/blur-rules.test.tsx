@@ -1,5 +1,5 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { CARD_SURFACE } from "../../src/lib/card-classes.js";
 import { Alert, AlertTitle } from "../../src/solid/alert.js";
