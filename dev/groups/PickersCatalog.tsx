@@ -63,9 +63,9 @@ export function PickersCatalog() {
           <TemperatureBar value={kelvin()} onChange={setKelvin} />
         </Specimen>
 
-        <Specimen name="IconPicker" try={icon()} span={2}>
+        <Specimen name="IconPicker" try="Lightbulb" state={icon()} span={2}>
           <div class="w-full max-w-sm">
-            <IconPicker value={icon()} onChange={setIcon} placeholder="mdi:lightbulb" />
+            <IconPicker value={icon()} onChange={setIcon} />
           </div>
         </Specimen>
 
