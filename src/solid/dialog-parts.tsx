@@ -344,6 +344,7 @@ export function createModalHead<P extends ModalHeadProps = ModalHeadProps>(
     const status = children(() => props.status);
     return (
       <Header
+        class={line() ? undefined : "items-center"}
         wrap={props.wrap}
         action={props.action}
         media={props.avatar ?? <SectionIcon icon={props.icon} tone={props.tone} size="md" />}
