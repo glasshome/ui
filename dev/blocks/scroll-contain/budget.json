@@ -46,8 +46,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 783,
-        "reason": "polls 2026-12-08: measured 767 (highest of five runs, steps settled on the engine going quiet) +16; was 844"
+        "max": 789,
+        "reason": "polls 2026-12-12: measured 773 (highest of three runs) +16; was 783; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -104,8 +104,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 782,
-        "reason": "polls 2026-12-08: measured 766 (highest of five runs, steps settled on the engine going quiet) +16; was 844"
+        "max": 789,
+        "reason": "polls 2026-12-12: measured 773 (highest of three runs) +16; was 782; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       },
       "domCalls": {
         "getComputedStyle": 0,
