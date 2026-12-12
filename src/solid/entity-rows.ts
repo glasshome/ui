@@ -1,5 +1,5 @@
 import type { UiText } from "../lib/text.js";
-import type { EntityViewLike } from "./entity-data.js";
+import type { EntityDataAdapter, EntityViewLike } from "./entity-data.js";
 import { PICKER_ROW_HEIGHT } from "./picker-row.js";
 
 // Many real-world power/energy sensors carry a unit but no device_class.
@@ -56,6 +56,28 @@ export function matchesDeviceClass(view: EntityViewLike, wanted: string): boolea
   if (view.deviceClass === wanted) return true;
   const units = DEVICE_CLASS_UNIT_FALLBACK[wanted];
   return units != null && view.unitOfMeasurement != null && units.includes(view.unitOfMeasurement);
+}
+
+export function isUsable(view: EntityViewLike): boolean {
+  return !view.isHidden && !view.isDisabled;
+}
+
+/** The entity the picker offers for a domain and class, when it offers exactly one. */
+export function soleEntity(
+  data: EntityDataAdapter,
+  domain: string,
+  deviceClass?: string,
+): string | undefined {
+  const offered = (data.entityIdsByDomain()[domain] ?? [])
+    .map((id) => data.getEntityView(id))
+    .filter(
+      (view): view is EntityViewLike =>
+        view !== undefined &&
+        isUsable(view) &&
+        view.entityCategory == null &&
+        (deviceClass === undefined || matchesDeviceClass(view, deviceClass)),
+    );
+  return offered.length === 1 ? offered[0]?.id : undefined;
 }
 
 /** `query` is already trimmed and lower-cased. */

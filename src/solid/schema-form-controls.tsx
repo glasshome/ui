@@ -1,10 +1,19 @@
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For, Match, Show, Switch as SwitchFlow } from "solid-js";
 import { Badge } from "./badge.js";
 import { Checkbox } from "./checkbox.js";
 import { Icon } from "./icon.js";
 import { Input } from "./input.js";
 import { useUiText } from "./locale.js";
-import { type ExtendedJSONSchema, itemsOf, optionLabel } from "./schema-form-schema.js";
+import { OptionCard, OptionCardGroup } from "./option-card.js";
+import {
+  type ExtendedJSONSchema,
+  itemsOf,
+  optionLabel,
+  segmentable,
+  textOf,
+} from "./schema-form-schema.js";
+import { Select } from "./select.js";
+import { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
 
 export function ChoicesControl(props: {
   prop: ExtendedJSONSchema;
@@ -86,5 +95,61 @@ export function StringListField(props: {
         }}
       />
     </fieldset>
+  );
+}
+
+/** A single choice: pictured cards, a row of buttons, or a select past a phone's width. */
+export function EnumControl(props: {
+  prop: ExtendedJSONSchema;
+  value: unknown;
+  onChange: (value: unknown) => void;
+  labelledBy?: string;
+}) {
+  const text = () => textOf(props.value ?? props.prop.default);
+  const enumLabel = (value: string) => optionLabel(props.prop, value);
+  const values = () => (props.prop.enum ?? []).map(String);
+  return (
+    <SwitchFlow
+      fallback={
+        <Select
+          value={text()}
+          onChange={props.onChange}
+          options={values().map((item) => ({ value: item, label: enumLabel(item) }))}
+          class="w-full"
+          aria-labelledby={props.labelledBy}
+        />
+      }
+    >
+      <Match when={props.prop.icons}>
+        {(icons) => (
+          <OptionCardGroup
+            aria-labelledby={props.labelledBy}
+            value={text()}
+            onChange={(val) => props.onChange(val)}
+            class="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]"
+          >
+            <For each={values()}>
+              {(value) => (
+                <OptionCard value={value} title={enumLabel(value)} icon={icons()[value]} />
+              )}
+            </For>
+          </OptionCardGroup>
+        )}
+      </Match>
+      <Match when={segmentable(props.prop)}>
+        <ToggleGroup
+          aria-labelledby={props.labelledBy}
+          class="w-full"
+          value={text()}
+          onChange={(val: string | null) => {
+            if (val != null) props.onChange(val);
+          }}
+        >
+          <For each={values()}>
+            {(value) => <ToggleGroupItem value={value}>{enumLabel(value)}</ToggleGroupItem>}
+          </For>
+        </ToggleGroup>
+      </Match>
+    </SwitchFlow>
   );
 }

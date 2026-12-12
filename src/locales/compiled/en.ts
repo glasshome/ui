@@ -364,7 +364,7 @@ const catalog = {
   "ui.schema-form.add-item": ["Add item"],
   "ui.schema-form.disabled": ["Off"],
   "ui.schema-form.enabled": ["On"],
-  "ui.schema-form.errors": ["Validation errors"],
+  "ui.schema-form.errors": ["Check these settings"],
   "ui.schema-form.item": [
     "Item ",
     {
@@ -392,6 +392,7 @@ const catalog = {
     },
     ".",
   ],
+  "ui.schema-form.more": ["More settings"],
   "ui.schema-form.remove": [
     "Remove ",
     {

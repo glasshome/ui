@@ -38,10 +38,11 @@ import { useUiText } from "./locale.js";
 import { createListReorder } from "./list-reorder.js";
 import { imagePreset, useMediaUrls } from "./media-store.js";
 import { NumberField } from "./number-field.js";
-import { OptionCard, OptionCardGroup } from "./option-card.js";
 import { Select } from "./select.js";
 import { Switch } from "./switch.js";
-import { ChoicesControl, StringListField } from "./schema-form-controls.js";
+import { ChoicesControl, EnumControl, StringListField } from "./schema-form-controls.js";
+import { controlKind, LABEL_TARGET } from "./schema-form-kinds.js";
+import { MoreSettings } from "./schema-form-more.js";
 import { type ShowCondition, showRules } from "../lib/show-condition.js";
 import {
   type ExtendedJSONSchema,
@@ -49,11 +50,9 @@ import {
   switchVariantValue,
   itemsOf,
   propertiesOf,
-  isEntityArray,
-  isStringArray,
-  isChoiceArray,
-  isObjectGroup,
   recordOf,
+  type FieldEntry,
+  holdsValue,
   optionLabel,
   textOf,
   variantBranches,
@@ -64,28 +63,6 @@ export {
   extractItemDefaults,
   switchVariantValue,
 } from "./schema-form-schema.js";
-
-/**
- * formType values with a dedicated renderer branch. Any other formType renders
- * a read-only "needs a newer dashboard" notice instead of a broken control
- * (widgets auto-update independently of the host, so an old host WILL meet
- * schemas with formTypes it predates). Kept in lockstep with the SDK's field
- * helpers by dash's formType parity test.
- */
-const SCHEMA_FORM_FORM_TYPES = [
-  "icon-picker",
-  "image-picker",
-  "area-picker",
-  "list",
-  "variants",
-] as const;
-
-function isKnownFormType(prop: ExtendedJSONSchema): boolean {
-  return (
-    prop.formType === undefined ||
-    (SCHEMA_FORM_FORM_TYPES as readonly string[]).includes(prop.formType)
-  );
-}
 
 interface SchemaFormProps {
   schema: ExtendedJSONSchema;
@@ -112,11 +89,21 @@ export function SchemaForm(props: SchemaFormProps) {
     setSettled(true);
   });
   const rules = createMemo(() => showRules(props.schema, props.data));
-  const properties = () => {
+  const properties = createMemo((): FieldEntry[] => {
     const schema = props.schema;
     if (schema.type !== "object" || !schema.properties) return [];
     return propertiesOf(schema);
+  });
+  const shown = () => {
+    const rest = properties().filter(([, prop]) => prop.advanced !== true);
+    return rest.length > 0 ? rest : properties();
   };
+  const folded = () =>
+    shown().length < properties().length
+      ? properties().filter(([, prop]) => prop.advanced === true)
+      : [];
+  const foldedShowing = () =>
+    folded().filter(([, prop]) => prop.when === undefined || rules().holds(prop.when));
 
   // Controlled: props.data is the single source of truth, so parent-driven
   // revert/reset/widget-switch reaches the visible form (audit finding #33).
@@ -124,22 +111,31 @@ export function SchemaForm(props: SchemaFormProps) {
     props.onChange({ ...props.data, [key]: value });
   };
   const formId = createUniqueId();
+  const field = ([key, prop]: FieldEntry) => (
+    <LabeledField
+      id={`${formId}-${key}`}
+      name={key}
+      prop={prop}
+      value={props.data[key]}
+      error={props.fieldErrors?.[key]}
+      onChange={(value) => updateField(key, value)}
+    />
+  );
 
   return (
     <FormRoot value={{ holds: (when) => rules().holds(when), settled }}>
       <div class={cn("flex w-full min-w-0 flex-col gap-6", props.class)} data-slot="schema-form">
-        <For each={properties()}>
-          {([key, prop]) => (
-            <LabeledField
-              id={`${formId}-${key}`}
-              name={key}
-              prop={prop}
-              value={props.data[key]}
-              error={props.fieldErrors?.[key]}
-              onChange={(value) => updateField(key, value)}
-            />
-          )}
-        </For>
+        <For each={shown()}>{(entry) => field(entry)}</For>
+        <Show when={foldedShowing().length > 0}>
+          <MoreSettings
+            fields={folded()}
+            names={foldedShowing().map(([key, prop]) => prop.title || key)}
+            set={folded().some(([key, prop]) => holdsValue(prop, props.data[key]))}
+            flagged={folded().some(([key]) => props.fieldErrors?.[key] !== undefined)}
+          >
+            {field}
+          </MoreSettings>
+        </Show>
 
         <Show when={props.errors && props.errors.length > 0}>
           <Alert tone="destructive" title={text("ui.schema-form.errors")}>
@@ -174,66 +170,6 @@ interface FieldProps {
    */
   bare?: boolean;
 }
-
-/* The dispatch, as data: first match wins, and the same answer decides how the
- * label reaches the control. Order is the contract (a legacy areaId key is a
- * string like any other, so it has to be asked about before `enum`/`type`). */
-type ControlKind =
-  | "unknown"
-  | "list"
-  | "variants"
-  | "entities"
-  | "icon"
-  | "image"
-  | "area"
-  | "enum"
-  | "boolean"
-  | "number"
-  | "choices"
-  | "strings"
-  | "group"
-  | "text";
-
-const CONTROL_KINDS: ReadonlyArray<readonly [ControlKind, (prop: ExtendedJSONSchema) => boolean]> =
-  [
-    ["unknown", (prop) => !isKnownFormType(prop)],
-    ["list", (prop) => prop.formType === "list"],
-    ["variants", (prop) => prop.formType === "variants"],
-    ["entities", (prop) => isEntityArray(prop)],
-    ["icon", (prop) => prop.formType === "icon-picker"],
-    ["image", (prop) => prop.formType === "image-picker"],
-    ["area", (prop) => prop.formType === "area-picker"],
-    ["enum", (prop) => prop.enum !== undefined],
-    ["boolean", (prop) => prop.type === "boolean"],
-    ["number", (prop) => prop.type === "number" || prop.type === "integer"],
-    ["choices", (prop) => isChoiceArray(prop)],
-    ["strings", (prop) => isStringArray(prop)],
-    ["group", (prop) => isObjectGroup(prop)],
-  ];
-
-function controlKind(prop: ExtendedJSONSchema): ControlKind {
-  return CONTROL_KINDS.find(([, matches]) => matches(prop))?.[0] ?? "text";
-}
-
-/* `for` only where the control really renders an element carrying the field id;
- * a picker trigger or a composite group is named by aria-labelledby instead, so
- * no label points at nothing. `none`: nothing focusable to name. */
-const LABEL_TARGET: Record<ControlKind, "for" | "labelledby" | "none"> = {
-  text: "for",
-  image: "for",
-  number: "for",
-  entities: "labelledby",
-  icon: "labelledby",
-  area: "labelledby",
-  enum: "labelledby",
-  boolean: "for",
-  list: "labelledby",
-  variants: "labelledby",
-  choices: "labelledby",
-  strings: "labelledby",
-  unknown: "none",
-  group: "none",
-};
 
 function LabeledField(props: FieldProps) {
   const form = useContext(FormRoot);
@@ -298,12 +234,15 @@ function ShownField(props: FieldProps) {
   );
 }
 
+/* An empty number box stands for its default, so the default is its hint. */
+const numberHint = (fallback: unknown) =>
+  typeof fallback === "number" ? String(fallback) : undefined;
+
 /** The one recursive dispatch: every nesting level renders through here. */
 function FieldControl(props: FieldProps) {
   const uiText = useUiText();
   const current = () => props.value ?? props.prop.default;
   const text = () => textOf(current());
-  const enumLabel = (value: string) => optionLabel(props.prop, value);
   const kind = () => controlKind(props.prop);
   return (
     <SwitchFlow
@@ -312,6 +251,7 @@ function FieldControl(props: FieldProps) {
           id={props.id}
           type="text"
           value={text()}
+          placeholder={props.prop.placeholder}
           onInput={(e) => props.onChange(e.currentTarget.value)}
         />
       }
@@ -359,32 +299,8 @@ function FieldControl(props: FieldProps) {
           onChange={(val) => props.onChange(val)}
         />
       </Match>
-      <Match when={kind() === "enum" && props.prop.icons}>
-        {(icons) => (
-          <OptionCardGroup
-            aria-labelledby={props.labelledBy}
-            value={text()}
-            onChange={(val) => props.onChange(val)}
-            class="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]"
-          >
-            <For each={(props.prop.enum ?? []).map(String)}>
-              {(value) => (
-                <OptionCard value={value} title={enumLabel(value)} icon={icons()[value]} />
-              )}
-            </For>
-          </OptionCardGroup>
-        )}
-      </Match>
       <Match when={kind() === "enum"}>
-        <Select
-          value={text()}
-          onChange={props.onChange}
-          options={(props.prop.enum ?? [])
-            .map(String)
-            .map((item) => ({ value: item, label: enumLabel(item) }))}
-          class="w-full"
-          aria-labelledby={props.labelledBy}
-        />
+        <EnumControl {...props} />
       </Match>
       <Match when={kind() === "boolean"}>
         <div class="flex shrink-0 items-center gap-3">
@@ -402,11 +318,15 @@ function FieldControl(props: FieldProps) {
       <Match when={kind() === "number"}>
         <NumberField
           id={props.id}
-          value={Number(current() ?? 0)}
+          value={typeof props.value === "number" ? props.value : ""}
           min={props.prop.minimum}
           max={props.prop.maximum}
           step={props.prop.type === "integer" ? 1 : "any"}
-          onInput={(e) => props.onChange(Number(e.currentTarget.value))}
+          placeholder={props.prop.placeholder ?? numberHint(props.prop.default)}
+          onInput={(e) => {
+            const typed = e.currentTarget.valueAsNumber;
+            props.onChange(Number.isFinite(typed) ? typed : undefined);
+          }}
         />
       </Match>
       <Match when={kind() === "choices"}>
@@ -421,7 +341,10 @@ function FieldControl(props: FieldProps) {
       </Match>
       <Match when={kind() === "group"}>
         <FieldSet
-          class={cn(props.bare !== true && "border-border rounded-lg border p-3")}
+          class={cn(
+            props.bare !== true &&
+              "border-border in-data-[slot=schema-form-more]:border-border/50 rounded-lg border p-3 in-data-[slot=schema-form-more]:rounded-none in-data-[slot=schema-form-more]:border-x-0 in-data-[slot=schema-form-more]:border-b-0 in-data-[slot=schema-form-more]:px-0 in-data-[slot=schema-form-more]:pb-0",
+          )}
           data-slot="schema-form-object"
         >
           <Show when={props.bare !== true}>

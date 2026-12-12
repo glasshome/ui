@@ -369,7 +369,7 @@ const catalog: CompiledCatalog = {
   "ui.schema-form.add-item": ["Eintrag hinzufügen"],
   "ui.schema-form.disabled": ["Aus"],
   "ui.schema-form.enabled": ["An"],
-  "ui.schema-form.errors": ["Validierungsfehler"],
+  "ui.schema-form.errors": ["Prüfe diese Einstellungen"],
   "ui.schema-form.item": [
     "Eintrag ",
     {
@@ -397,6 +397,7 @@ const catalog: CompiledCatalog = {
     },
     " hinzu.",
   ],
+  "ui.schema-form.more": ["Weitere Einstellungen"],
   "ui.schema-form.remove": [
     {
       arg: "name",
