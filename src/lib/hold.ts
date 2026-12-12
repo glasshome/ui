@@ -98,7 +98,7 @@ export function createHold(opts: HoldOptions): Hold {
   let armed = false;
   let didFire = false;
   let unspend: (() => void) | undefined;
-  const [spent, setSpent] = createSignal(false, { ownedWrite: true });
+  const [spent, setSpent] = createSignal(false);
 
   const other = (press: { pointerId?: number }) =>
     pointer !== undefined && press.pointerId !== undefined && press.pointerId !== pointer;

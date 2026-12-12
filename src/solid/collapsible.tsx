@@ -13,6 +13,7 @@ import {
   merge,
   untrack,
 } from "solid-js";
+import { createSlot } from "../lib/behavior/slot.js";
 import { useRequired } from "../lib/context.js";
 import { type ComponentProps, type ValidComponent } from "@solidjs/web";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
@@ -198,7 +199,7 @@ export const CollapsibleContentRoot: Component<CollapsibleContentProps> = (props
     return ctx.registerContent(value);
   });
 
-  const [el, setEl] = createSignal<HTMLElement | undefined>(undefined, { ownedWrite: true });
+  const [el, setEl, releaseEl] = createSlot<HTMLElement>();
   const presence = createPresence({
     present: ctx.open,
     element: el,
@@ -225,7 +226,8 @@ export const CollapsibleContentRoot: Component<CollapsibleContentProps> = (props
   );
 
   const Panel: Component = () => {
-    onCleanup(() => setEl(undefined));
+    let own: HTMLElement | undefined;
+    onCleanup(() => own && releaseEl(own));
     return (
       <Polymorphic
         {...merge(ctx.markers, others, {
@@ -235,6 +237,7 @@ export const CollapsibleContentRoot: Component<CollapsibleContentProps> = (props
             return id();
           },
           ref: (node: HTMLElement) => {
+            own = node;
             setEl(node);
             forwardRef(() => props.ref, node);
           },

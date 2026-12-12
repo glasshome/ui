@@ -2,13 +2,14 @@ import {
   type Accessor,
   type Component,
   createContext,
-  createSignal,
   createUniqueId,
   onCleanup,
+  onSettled,
   omit,
   createEffect,
   merge,
 } from "solid-js";
+import { createSlot } from "../lib/behavior/slot.js";
 import { useRequired } from "../lib/context.js";
 import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
 import { Layer } from "../lib/behavior/layer.js";
@@ -45,6 +46,7 @@ interface TooltipContextValue {
   open: Accessor<boolean>;
   trigger: Accessor<HTMLElement | undefined>;
   setTrigger: (el: HTMLElement | undefined) => void;
+  releaseTrigger: (el: HTMLElement) => void;
   side: Accessor<Side>;
   align: Accessor<Align>;
   gutter: Accessor<number>;
@@ -72,9 +74,7 @@ const TooltipRoot: Component<TooltipRootProps> = (props) => {
     defaultValue: () => props.defaultOpen ?? false,
     onChange: (next) => props.onOpenChange?.(next),
   });
-  const [trigger, setTrigger] = createSignal<HTMLElement | undefined>(undefined, {
-    ownedWrite: true,
-  });
+  const [trigger, setTrigger, releaseTrigger] = createSlot<HTMLElement>();
   const placement = () => (props.placement ?? "bottom").split("-") as [Side, Align?];
   let timer: ReturnType<typeof setTimeout> | undefined;
   const hold = () => clearTimeout(timer);
@@ -90,6 +90,7 @@ const TooltipRoot: Component<TooltipRootProps> = (props) => {
     open,
     trigger,
     setTrigger,
+    releaseTrigger,
     side: () => placement()[0],
     align: () => placement()[1] ?? "center",
     gutter: () => props.gutter ?? 6,
@@ -109,10 +110,9 @@ function TooltipTrigger<T extends ValidComponent = "button">(
   const rest = omit(props as TooltipTriggerProps<ValidComponent>, "as", "ref", "aria-describedby");
   let pressed = false;
 
-  onCleanup(() => {
-    ctx.setTrigger(undefined);
-    ctx.hide(false);
-  });
+  let own: HTMLElement | undefined;
+  onCleanup(() => own && ctx.releaseTrigger(own));
+  onSettled(() => () => ctx.hide(false));
 
   createEffect(ctx.trigger, (el) => {
     if (!el) return;
@@ -155,6 +155,7 @@ function TooltipTrigger<T extends ValidComponent = "button">(
         as: props.as,
         defaultAs: "button" as ValidComponent,
         ref: (el: HTMLElement) => {
+          own = el;
           ctx.setTrigger(el);
           forwardRef(() => props.ref, el);
         },
@@ -173,7 +174,7 @@ function TooltipTrigger<T extends ValidComponent = "button">(
 const TooltipContent: Component<TooltipContentProps> = (props) => {
   const ctx = useTooltip();
   const others = omit(props, "class", "ref");
-  const [panel, setPanel] = createSignal<HTMLElement | undefined>(undefined, { ownedWrite: true });
+  const [panel, setPanel, releasePanel] = createSlot<HTMLElement>();
   const presence = createPresence({
     present: ctx.open,
     element: panel,
@@ -199,11 +200,13 @@ const TooltipContent: Component<TooltipContentProps> = (props) => {
 
   const portalMount = usePortalMount();
   const Panel: Component = () => {
-    onCleanup(() => setPanel(undefined));
+    let own: HTMLElement | undefined;
+    onCleanup(() => own && releasePanel(own));
     return (
       <div
         {...others}
         ref={(el) => {
+          own = el;
           setPanel(el);
           forwardRef(() => props.ref, el);
         }}
