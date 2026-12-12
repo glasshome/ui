@@ -4,6 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import { createSlot } from "../../src/lib/behavior/slot.js";
 import { Dialog, DialogContent, DialogHead } from "../../src/solid/dialog.js";
 import { Tabs, TabsList, TabsTrigger } from "../../src/solid/tabs.js";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../../src/solid/tooltip.js";
 
 afterEach(cleanup);
 
@@ -73,6 +74,24 @@ it("a dialog holding tabs closes without an error", async () => {
   await expect.poll(() => document.querySelector('[role="dialog"]')).not.toBeNull();
   setOpen(false);
   await expect.poll(() => document.querySelector('[role="dialog"]')).toBeNull();
+  errors.stop();
+  expect(errors.seen).toEqual([]);
+});
+
+it("a controlled tooltip whose trigger leaves reports its close to the consumer without an error", async () => {
+  const errors = reportedErrors();
+  const [shown, setShown] = createSignal(true);
+  const [open, setOpen] = createSignal(true);
+  render(() => (
+    <Tooltip open={open()} onOpenChange={setOpen}>
+      <Show when={shown()}>
+        <TooltipTrigger>Hint</TooltipTrigger>
+      </Show>
+      <TooltipContent>Words</TooltipContent>
+    </Tooltip>
+  ));
+  setShown(false);
+  await expect.poll(() => open()).toBe(false);
   errors.stop();
   expect(errors.seen).toEqual([]);
 });
