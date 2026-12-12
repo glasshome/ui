@@ -1242,3 +1242,16 @@ html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
     transform: skewX(7deg) translate3d(0, 432px, 0);
   }
 }
+
+/* Unlayered, so these beat the layered blur utilities. */
+:where(.surface, .glasshome-widget)
+  :where(.surface:not([data-material-preview]), .glasshome-widget) {
+  backdrop-filter: none;
+}
+/* A control on no surface sits on the wallpaper: it takes the card floor. */
+:where([data-slot="button"].glass-control):not(:where(.surface, .glasshome-widget) *) {
+  --glass-base: var(--card);
+}
+:where(.glass-control):not(:where(.glass)):not(:where(.surface, .glasshome-widget) *) {
+  background-color: var(--card);
+}

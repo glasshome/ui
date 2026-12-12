@@ -73,7 +73,7 @@ export function MediaTile(props: MediaTileProps) {
           data-slot="media-tile-unused"
           data-testid="media-tile-unused"
           tone="var(--warning)"
-          class="pointer-events-none absolute bottom-1 left-1 backdrop-blur-md"
+          class="pointer-events-none absolute bottom-1 left-1"
         >
           {text("ui.media-tile.unused")}
         </Badge>

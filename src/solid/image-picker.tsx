@@ -130,7 +130,7 @@ function PresetTile(props: { preset: ImagePreset; selected: boolean; onSelect: (
       </button>
       <Badge
         tone="var(--muted-foreground)"
-        class="pointer-events-none absolute bottom-1 left-1 backdrop-blur-md"
+        class="pointer-events-none absolute bottom-1 left-1"
       >
         {text("ui.image-picker.built-in")}
       </Badge>
