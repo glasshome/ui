@@ -21,7 +21,15 @@ import { Button } from "./button.js";
 import { Card } from "./card.js";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.js";
 import { EntitySelector } from "./entity-selector.js";
-import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "./field.js";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "./field.js";
 import { Icon } from "./icon.js";
 import { IconPicker } from "./icon-picker.js";
 import { ImagePicker } from "./image-picker.js";
@@ -46,6 +54,7 @@ import {
   isChoiceArray,
   isObjectGroup,
   recordOf,
+  optionLabel,
   textOf,
   variantBranches,
   branchKind,
@@ -217,7 +226,7 @@ const LABEL_TARGET: Record<ControlKind, "for" | "labelledby" | "none"> = {
   icon: "labelledby",
   area: "labelledby",
   enum: "labelledby",
-  boolean: "labelledby",
+  boolean: "for",
   list: "labelledby",
   variants: "labelledby",
   choices: "labelledby",
@@ -247,27 +256,45 @@ function ShownField(props: FieldProps) {
   const kind = () => controlKind(props.prop);
   const labelId = () => `${props.id}-label`;
   const target = () => LABEL_TARGET[kind()];
+  const caption = () => (
+    <>
+      <FieldLabel id={labelId()} for={target() === "for" ? props.id : undefined}>
+        {props.prop.title || props.name}
+      </FieldLabel>
+      <Show when={props.prop.description}>
+        {(description) => <FieldDescription>{description()}</FieldDescription>}
+      </Show>
+    </>
+  );
+  const error = () => (
+    <Show when={props.error}>{(error) => <FieldError>{error()}</FieldError>}</Show>
+  );
   return (
-    <Show
-      when={kind() !== "group"}
+    <SwitchFlow
       fallback={
-        <>
-          <FieldControl {...props} />
-          <Show when={props.error}>{(error) => <FieldError>{error()}</FieldError>}</Show>
-        </>
+        <Field>
+          {caption()}
+          <FieldControl {...props} labelledBy={target() === "labelledby" ? labelId() : undefined} />
+          {error()}
+        </Field>
       }
     >
-      <Field>
-        <FieldLabel id={labelId()} for={target() === "for" ? props.id : undefined}>
-          {props.prop.title || props.name}
-        </FieldLabel>
-        <Show when={props.prop.description}>
-          {(description) => <FieldDescription>{description()}</FieldDescription>}
-        </Show>
-        <FieldControl {...props} labelledBy={target() === "labelledby" ? labelId() : undefined} />
-        <Show when={props.error}>{(error) => <FieldError>{error()}</FieldError>}</Show>
-      </Field>
-    </Show>
+      <Match when={kind() === "group"}>
+        <FieldControl {...props} />
+        {error()}
+      </Match>
+      <Match when={kind() === "boolean"}>
+        <Field orientation="horizontal">
+          <Show when={props.prop.description || props.error} fallback={caption()}>
+            <FieldContent>
+              {caption()}
+              {error()}
+            </FieldContent>
+          </Show>
+          <FieldControl {...props} labelledBy={labelId()} />
+        </Field>
+      </Match>
+    </SwitchFlow>
   );
 }
 
@@ -276,7 +303,7 @@ function FieldControl(props: FieldProps) {
   const uiText = useUiText();
   const current = () => props.value ?? props.prop.default;
   const text = () => textOf(current());
-  const enumLabel = (value: string) => props.prop.labels?.[value] ?? value;
+  const enumLabel = (value: string) => optionLabel(props.prop, value);
   const kind = () => controlKind(props.prop);
   return (
     <SwitchFlow
@@ -360,15 +387,16 @@ function FieldControl(props: FieldProps) {
         />
       </Match>
       <Match when={kind() === "boolean"}>
-        <div class="flex items-center gap-3">
+        <div class="flex shrink-0 items-center gap-3">
+          <span class="text-muted-foreground text-sm">
+            {uiText(current() ? "ui.schema-form.enabled" : "ui.schema-form.disabled")}
+          </span>
           <Switch
+            id={props.id}
             aria-labelledby={props.labelledBy ?? `${props.id}-label`}
             checked={Boolean(current() ?? false)}
             onChange={(checked) => props.onChange(checked)}
           />
-          <span class="text-sm">
-            {uiText(current() ? "ui.schema-form.enabled" : "ui.schema-form.disabled")}
-          </span>
         </div>
       </Match>
       <Match when={kind() === "number"}>
@@ -465,7 +493,7 @@ function ListControl(props: FieldProps) {
     if (schema.formType !== "variants" || schema.discriminator === undefined) return undefined;
     const kind = recordOf(item)[schema.discriminator];
     if (typeof kind !== "string") return undefined;
-    return schema.labels?.[kind] ?? kind;
+    return optionLabel(schema, kind);
   };
 
   const labelFieldValue = (item: unknown): string | undefined => {
@@ -696,7 +724,7 @@ function VariantsControl(props: FieldProps) {
   const currentBranch = createMemo(() =>
     branches().find((b) => branchKind(b, discriminator()) === currentKind()),
   );
-  const labelFor = (kind: string) => props.prop.labels?.[kind] ?? kind;
+  const labelFor = (kind: string) => optionLabel(props.prop, kind);
 
   const switchKind = (kind: string) => {
     if (kind === currentKind()) return;

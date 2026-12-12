@@ -4,7 +4,7 @@ import { Checkbox } from "./checkbox.js";
 import { Icon } from "./icon.js";
 import { Input } from "./input.js";
 import { useUiText } from "./locale.js";
-import { type ExtendedJSONSchema, itemsOf } from "./schema-form-schema.js";
+import { type ExtendedJSONSchema, itemsOf, optionLabel } from "./schema-form-schema.js";
 
 export function ChoicesControl(props: {
   prop: ExtendedJSONSchema;
@@ -25,7 +25,7 @@ export function ChoicesControl(props: {
       <For each={enumValues()}>
         {(v) => (
           <Checkbox checked={picked().includes(v)} onChange={(on) => toggle(v, on)}>
-            {props.prop.labels?.[v] ?? v}
+            {optionLabel(props.prop, v)}
           </Checkbox>
         )}
       </For>

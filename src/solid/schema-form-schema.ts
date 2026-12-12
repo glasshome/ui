@@ -57,6 +57,13 @@ export function isObjectGroup(prop: ExtendedJSONSchema): boolean {
   return prop.type === "object" && prop.properties !== undefined && prop.formType === undefined;
 }
 
+/** An option with no label of its own reads as words: "fill_frame" shows "Fill frame". */
+export function optionLabel(prop: ExtendedJSONSchema, value: string): string {
+  return (
+    prop.labels?.[value] ?? value.charAt(0).toUpperCase() + value.slice(1).replace(/[-_]+/g, " ")
+  );
+}
+
 export function recordOf(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
 }
