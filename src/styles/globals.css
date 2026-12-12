@@ -29,6 +29,36 @@
   }
 }
 
+/* Only the panel that grows from its opener reads these, so moving it never restyles what it holds. */
+@property --anchored-above {
+  syntax: "*";
+  inherits: false;
+}
+@property --anchored-below {
+  syntax: "*";
+  inherits: false;
+}
+@property --anchored-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --morph-scale {
+  syntax: "*";
+  inherits: false;
+}
+@property --morph-w {
+  syntax: "*";
+  inherits: false;
+}
+@property --morph-h {
+  syntax: "*";
+  inherits: false;
+}
+@property --morph-radius {
+  syntax: "*";
+  inherits: false;
+}
+
 /* Typed + inherits:false: a knob never leaks into a nested glass element, each
  * element's calc() resolves against its own value, and typed knobs animate. */
 @property --glass-tone {

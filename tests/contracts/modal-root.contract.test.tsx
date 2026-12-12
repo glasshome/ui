@@ -822,7 +822,7 @@ describe("kept modal contract", () => {
     setOpen(true);
     await settle();
     expect(panel.style.left).not.toBe(first);
-    expect(panel.style.left).toBe(overAnchor(anchor, 512, panel.offsetHeight).left);
+    expect(panel.style.left).toBe(overAnchor(anchor, 512).left);
   });
 
   it("DK6 an exit ends at rest, invisible, for a centred and an anchored panel and their scrims", async () => {

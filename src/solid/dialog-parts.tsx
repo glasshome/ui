@@ -144,9 +144,12 @@ export const MODAL_ANCHOR: Record<ModalSize, string> = {
  * panel edge instead of under the header. */
 export const MODAL_PANEL = `${OVERLAY_SURFACE} ${MODAL_MOTION} fixed left-1/2 flex ${MODAL_MAX_H} w-[calc(100%-2rem)] -translate-x-1/2 flex-col overflow-hidden ${SCROLL_CONTAIN} rounded-lg outline-none ${Z_CLASS.overlay}`;
 
-/* A panel anchored on the element that opened it: placed and sized inline (lib/anchor-placement),
- * so it drops the centring, and it unrolls out of that element instead of rising in. */
-export const ANCHORED_PANEL = `${OVERLAY_SURFACE} ${ANCHORED_MOTION} fixed flex ${MODAL_MAX_H} flex-col overflow-hidden ${SCROLL_CONTAIN} rounded-lg outline-none ${Z_CLASS.overlay}`;
+/* A panel anchored on the element that opened it: lib/anchor-placement writes where its
+ * element is, these centre the panel on it within the screen from the panel's own height,
+ * and it grows out of that element instead of rising in. */
+const ANCHORED_PLACE =
+  "[translate:0_clamp(var(--anchored-above),-50%,calc(var(--anchored-below)_-_100%))] [transform-origin:var(--anchored-x)_calc(-1*clamp(var(--anchored-above),-50%,calc(var(--anchored-below)_-_100%)))]";
+export const ANCHORED_PANEL = `${OVERLAY_SURFACE} ${ANCHORED_MOTION} ${ANCHORED_PLACE} fixed flex ${MODAL_MAX_H} flex-col overflow-hidden ${SCROLL_CONTAIN} rounded-lg outline-none ${Z_CLASS.overlay}`;
 
 export const MODAL_SCRIM = `${SCRIM_MOTION} fixed inset-0 ${Z_CLASS.overlay} ${SCRIM_CLASS} ${SCRIM_CONTAIN}`;
 

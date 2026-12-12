@@ -611,7 +611,24 @@ describe("an anchored dialog", () => {
   beforeEach(() => page.viewport(1440, 900));
   afterEach(() => page.viewport(1024, 768));
 
-  it("grows out of the middle of the element that opened it", () => {
+  const landed = async () => {
+    await Promise.all(
+      panel()
+        .getAnimations()
+        .map((a) => a.finished),
+    );
+    const box = panel().getBoundingClientRect();
+    const [x, y] = getComputedStyle(panel()).transformOrigin.split(" ").map(parseFloat);
+    return {
+      left: box.left,
+      top: box.top,
+      width: box.width,
+      height: box.height,
+      growsFrom: { x, y },
+    };
+  };
+
+  it("grows out of the middle of the element that opened it", async () => {
     const tile = anchorAt(500, 300, 200, 150);
     render(() => (
       <Dialog open>
@@ -621,15 +638,19 @@ describe("an anchored dialog", () => {
       </Dialog>
     ));
 
-    expect(panel().style.left).toBe(`${500 + (200 - 384) / 2}px`);
-    expect(panel().style.top).toBe(`${300 + (150 - 400) / 2}px`);
-    expect(panel().style.width).toBe("384px");
-    expect(panel().style.getPropertyValue("--morph-w")).toBe("200px");
-    expect(panel().style.getPropertyValue("--morph-h")).toBe("150px");
+    const left = 500 + (200 - 384) / 2;
+    const top = 300 + (150 - 400) / 2;
+    expect(await landed()).toEqual({
+      left,
+      top,
+      width: 384,
+      height: 400,
+      growsFrom: { x: 600 - left, y: 375 - top },
+    });
     expect(panel().className).not.toContain("top-1/2");
   });
 
-  it("shifts only as far as the screen needs, and starts from where the element is", () => {
+  it("shifts only as far as the screen needs, and starts from where the element is", async () => {
     const tile = anchorAt(1100, 100, 300, 240);
     render(() => (
       <Dialog open>
@@ -639,11 +660,12 @@ describe("an anchored dialog", () => {
       </Dialog>
     ));
 
-    expect(panel().style.left).toBe(`${1440 - 16 - 384}px`);
-    expect(panel().style.getPropertyValue("--morph-x")).toBe(`${1100 - (1440 - 16 - 384)}px`);
+    const box = await landed();
+    expect(box.left).toBe(1440 - 16 - 384);
+    expect(box.growsFrom).toEqual({ x: 1250 - box.left, y: 220 - box.top });
   });
 
-  it("opens upward from an element near the bottom, keeping its full height", () => {
+  it("opens upward from an element near the bottom, keeping its full height", async () => {
     const tile = anchorAt(300, 760, 200, 120);
     render(() => (
       <Dialog open>
@@ -653,9 +675,11 @@ describe("an anchored dialog", () => {
       </Dialog>
     ));
 
-    expect(panel().style.top).toBe(`${900 - 16 - 600}px`);
+    const box = await landed();
+    expect(box.top).toBe(900 - 16 - 600);
+    expect(box.height).toBe(600);
     expect(panel().style.maxHeight).toBe(`${900 - 32}px`);
-    expect(panel().style.getPropertyValue("--morph-y")).toBe(`${760 - (900 - 16 - 600)}px`);
+    expect(box.growsFrom.y).toBe(820 - box.top);
   });
 });
 
