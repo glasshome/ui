@@ -1,7 +1,6 @@
 import {
   type Component,
   createComponent,
-  createSignal,
   For,
   onCleanup,
   Show,
@@ -10,6 +9,7 @@ import {
   createEffect,
   merge,
 } from "solid-js";
+import { createSlot } from "../lib/behavior/slot.js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { Layer } from "../lib/behavior/layer.js";
 import { createAnchored } from "../lib/behavior/anchored.js";
@@ -67,8 +67,8 @@ const SelectContent: Component<SelectContentProps> = (props) => {
     "onInteractOutside",
     "onCloseAutoFocus",
   );
-  const [panel, setPanel] = createSignal<HTMLElement>();
-  const [listbox, setListbox] = createSignal<HTMLElement>();
+  const [panel, setPanel, releasePanel] = createSlot<HTMLElement>();
+  const [listbox, setListbox, releaseListbox] = createSlot<HTMLElement>();
 
   createEffect(
     () => props.onCloseAutoFocus,
@@ -221,15 +221,18 @@ const SelectContent: Component<SelectContentProps> = (props) => {
 
   const portalMount = usePortalMount();
   const Panel: Component = () => {
+    let ownPanel: HTMLElement | undefined;
+    let ownListbox: HTMLElement | undefined;
     onCleanup(() => {
-      setPanel(undefined);
-      setListbox(undefined);
+      if (ownPanel) releasePanel(ownPanel);
+      if (ownListbox) releaseListbox(ownListbox);
       ctx.settle();
     });
     return (
       <div
         {...merge(others, nestedLayerAttrs(false), {
           ref: (el: HTMLDivElement) => {
+            ownPanel = el;
             setPanel(el);
             forwardRef(() => props.ref, el);
           },
@@ -258,7 +261,10 @@ const SelectContent: Component<SelectContentProps> = (props) => {
           class={cn("w-full", PICKER_LIST)}
         >
           <ul
-            ref={setListbox}
+            ref={(el) => {
+              ownListbox = el;
+              setListbox(el);
+            }}
             role="listbox"
             id={ctx.ids.listbox}
             tabindex="-1"

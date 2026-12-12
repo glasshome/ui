@@ -8,7 +8,7 @@ export function createSlot<T>(): [
 ] {
   // The signal lags until flush; ownership answers from the last write.
   let written: T | undefined;
-  const [value, setValue] = createSignal<T | undefined>();
+  const [value, setValue] = createSignal<T | undefined>(undefined, { ownedWrite: true });
   const set = (next: T | undefined) => {
     written = next;
     setValue(() => next);

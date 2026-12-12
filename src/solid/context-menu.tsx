@@ -3,7 +3,7 @@ import {
   createContext,
   createSignal,
   createUniqueId,
-  onCleanup,
+  onSettled,
   omit,
   createEffect,
   merge,
@@ -131,7 +131,7 @@ function ContextMenuTrigger<T extends ValidComponent = "div">(
   };
   let pressedAt: Point = { x: 0, y: 0 };
   const hold = createHold({ onHold: () => openAt(pressedAt) });
-  onCleanup(hold.cancel);
+  onSettled(() => hold.cancel);
   const [el, setEl] = createSignal<HTMLElement>();
 
   // Bound on the element, since Solid's delegated handlers never reach inside a closed shadow root.

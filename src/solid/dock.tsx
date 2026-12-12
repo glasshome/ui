@@ -120,7 +120,7 @@ const Dock: Component<DockProps> = (props) => {
   });
   const dockMode = () => props.dockMode ?? "floating";
   let containerRef!: HTMLDivElement;
-  const [pages, setPages] = createSignal(1);
+  const [pages, setPages] = createSignal(1, { ownedWrite: true });
   const needsScroll = () => pages() > 1;
   const [page, setPage] = createSignal(0);
   // The strip's length along the dock's axis: width at the bottom, height on a side edge.
@@ -247,7 +247,9 @@ const Dock: Component<DockProps> = (props) => {
   const watched = new Map<Element, ResizeObserverOptions | undefined>();
   const dotDrawn = new Map<Element, boolean>();
   let leadEl: Element | undefined;
-  const [leadSize, setLeadSize] = createSignal<ResizeObserverSize>();
+  const [leadSize, setLeadSize] = createSignal<ResizeObserverSize | undefined>(undefined, {
+    ownedWrite: true,
+  });
   const [companionSize, setCompanionSize] = createSignal<ResizeObserverSize>();
   const countPages = () => setPages(Math.max(1, [...dotDrawn.values()].filter(Boolean).length));
   const watch = (el: Element, options?: ResizeObserverOptions) => {
