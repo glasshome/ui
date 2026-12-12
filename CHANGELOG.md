@@ -18,6 +18,14 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.0.2](https://github.com/glasshome/ui/compare/v2.0.1...v2.0.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **ui:** refs go through createSlot and teardown that writes returns from onSettled; solid 2.0.5 ([a768e7c](https://github.com/glasshome/ui/commit/a768e7ceb2190cfe2b93170f1448b4c59c40c5ef))
+* **ui:** signals a part clears on disposal take owned writes ([5411dd9](https://github.com/glasshome/ui/commit/5411dd96375455995e6f8d00ee9ffc5b33cdd208))
+
 ## [2.0.1](https://github.com/glasshome/ui/compare/v2.0.1-rc.1...v2.0.1) (2026-12-10)
 
 
