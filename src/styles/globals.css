@@ -9,7 +9,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* tw-animate's enter and exit, with the filter's open end written out: WebKit 26 on Linux kills a page animating a filter into an implicit none. */
+/* tw-animate's enter and exit without its filter: an open never animates a blur. */
 @theme inline {
   @keyframes enter {
     from {
@@ -17,22 +17,14 @@
       transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0)
         scale3d(var(--tw-enter-scale, 1), var(--tw-enter-scale, 1), var(--tw-enter-scale, 1))
         rotate(var(--tw-enter-rotate, 0));
-      filter: blur(var(--tw-enter-blur, 0));
-    }
-    to {
-      filter: blur(0);
     }
   }
   @keyframes exit {
-    from {
-      filter: blur(0);
-    }
     to {
       opacity: var(--tw-exit-opacity, 1);
       transform: translate3d(var(--tw-exit-translate-x, 0), var(--tw-exit-translate-y, 0), 0)
         scale3d(var(--tw-exit-scale, 1), var(--tw-exit-scale, 1), var(--tw-exit-scale, 1))
         rotate(var(--tw-exit-rotate, 0));
-      filter: blur(var(--tw-exit-blur, 0));
     }
   }
 }
@@ -436,6 +428,40 @@
   --glass-wash-2: calc(var(--glass-wash) / var(--_material-wash-split));
   --glass-wash-angle: var(--_material-wash-angle);
   --surface-wash: calc(var(--glass-wash) * var(--material-tint));
+  /* One property per term, so a term the theme zeroes is swapped for nothing below. */
+  --_glass-sheen-img: radial-gradient(
+    var(--glass-sheen, 120% 120%) at var(--_material-sheen-at),
+    oklch(1 0 0 / calc(var(--glass-light) * var(--_material-sheen))),
+    transparent 58%
+  );
+  --_glass-shade-img: radial-gradient(
+    120% 120% at var(--_material-shade-at),
+    oklch(0 0 0 / calc(var(--glass-shade) * var(--_material-sheen))),
+    transparent 58%
+  );
+  --_glass-relief-img: radial-gradient(
+    circle at var(--_material-relief-at),
+    oklch(1 0 0 / calc(0.07 * var(--_material-face-raised) * var(--_material-relief))),
+    transparent 70%
+  );
+  --_glass-bloom-shadow: 0 0 calc(var(--_glass-bloom) * (1 - var(--glass-halo)))
+    oklch(from var(--_material-hue) l c h / 0.65);
+  --_glass-glow-in-shadow: inset 0 0 calc(var(--material-glow) * 0.9 * var(--_material-glow-in))
+    color-mix(in oklab, var(--_material-hue) calc(65% * var(--_material-glow-in)), transparent);
+  --_glass-inner-glow-shadow: inset 0 28px 36px -16px
+    color-mix(
+      in oklab,
+      color-mix(in srgb, var(--_material-hue) calc(var(--_material-inner-glow-hue) * 100%), white)
+        calc(var(--_material-inner-glow) * 60%),
+      transparent
+    );
+  --_glass-inset-shadow:
+    inset 0 0 calc(var(--_material-inset) * 28px) oklch(0 0 0 / calc(var(--_material-inset) * 0.55)),
+    inset
+      calc(var(--_material-inset) * 3px * (var(--_material-light-cos) - var(--_material-light-sin)))
+      calc(var(--_material-inset) * 3px * (var(--_material-light-sin) + var(--_material-light-cos)))
+      calc(var(--_material-inset) * 10px) calc(var(--_material-inset) * -4px)
+      oklch(1 0 0 / calc(var(--_material-inset) * 0.35));
   border: var(--_material-edge-width) solid
     color-mix(
       in srgb,
@@ -451,22 +477,8 @@
 	 * would put the frost above the fill. Layer order top→bottom: grain, light,
 	 * shade, tone wash, base fill, frost. */
   background:
-    var(--glass-grain, none),
-    radial-gradient(
-      var(--glass-sheen, 120% 120%) at var(--_material-sheen-at),
-      oklch(1 0 0 / calc(var(--glass-light) * var(--_material-sheen))),
-      transparent 58%
-    ),
-    radial-gradient(
-      120% 120% at var(--_material-shade-at),
-      oklch(0 0 0 / calc(var(--glass-shade) * var(--_material-sheen))),
-      transparent 58%
-    ),
-    radial-gradient(
-      circle at var(--_material-relief-at),
-      oklch(1 0 0 / calc(0.07 * var(--_material-face-raised) * var(--_material-relief))),
-      transparent 70%
-    ),
+    var(--glass-grain, none), var(--_glass-sheen-img), var(--_glass-shade-img),
+    var(--_glass-relief-img),
     linear-gradient(
       var(--glass-wash-angle),
       color-mix(
@@ -487,23 +499,47 @@
     0 1px 3px color-mix(in srgb, var(--glass-tone) var(--glass-drop), transparent),
     calc(-10px * var(--_material-light-sin)) calc(10px * var(--_material-light-cos)) 30px -16px
       oklch(0 0 0 / calc(var(--glass-lift) * var(--_material-shadow) * (1 - var(--glass-halo)))),
-    0 0 calc(var(--_glass-bloom) * (1 - var(--glass-halo)))
-      oklch(from var(--_material-hue) l c h / 0.65),
-    inset 0 0 calc(var(--material-glow) * 0.9 * var(--_material-glow-in))
-      color-mix(in oklab, var(--_material-hue) calc(65% * var(--_material-glow-in)), transparent),
-    inset 0 28px 36px -16px
-      color-mix(
-        in oklab,
-        color-mix(in srgb, var(--_material-hue) calc(var(--_material-inner-glow-hue) * 100%), white)
-          calc(var(--_material-inner-glow) * 60%),
-        transparent
-      ),
-    inset 0 0 calc(var(--_material-inset) * 28px) oklch(0 0 0 / calc(var(--_material-inset) * 0.55)),
-    inset
-      calc(var(--_material-inset) * 3px * (var(--_material-light-cos) - var(--_material-light-sin)))
-      calc(var(--_material-inset) * 3px * (var(--_material-light-sin) + var(--_material-light-cos)))
-      calc(var(--_material-inset) * 10px) calc(var(--_material-inset) * -4px)
-      oklch(1 0 0 / calc(var(--_material-inset) * 0.35));
+    var(--_glass-bloom-shadow),
+    var(--_glass-glow-in-shadow),
+    var(--_glass-inner-glow-shadow),
+    var(--_glass-inset-shadow);
+}
+@container style(--_material-sheen: 0) {
+  :where(.glass) {
+    --_glass-sheen-img: none;
+    --_glass-shade-img: none;
+  }
+}
+@container style(--_material-face-raised: 0) {
+  :where(.glass) {
+    --_glass-relief-img: none;
+  }
+}
+@container style(--_material-relief: 0) {
+  :where(.glass) {
+    --_glass-relief-img: none;
+  }
+}
+@container style(--material-glow: 0px) {
+  :where(.glass) {
+    --_glass-bloom-shadow: 0 0 #0000;
+    --_glass-glow-in-shadow: 0 0 #0000;
+  }
+}
+@container style(--_material-glow-in: 0) {
+  :where(.glass) {
+    --_glass-glow-in-shadow: 0 0 #0000;
+  }
+}
+@container style(--_material-inner-glow: 0) {
+  :where(.glass) {
+    --_glass-inner-glow-shadow: 0 0 #0000;
+  }
+}
+@container style(--_material-inset: 0) {
+  :where(.glass) {
+    --_glass-inset-shadow: 0 0 #0000;
+  }
 }
 /* A raised face makes the controls neumorphic: wells pressed into the surface,
  * knobs and keys standing out of it, what is on lit in the accent and glowing. */
