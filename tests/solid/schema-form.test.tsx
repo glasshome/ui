@@ -826,7 +826,7 @@ describe("boolean fields", () => {
 });
 
 describe("multi-choice arrays", () => {
-  it("renders an array of enum as a multiple toggle group and lifts toggles", async () => {
+  it("renders an array of enum as checkboxes and lifts toggles", async () => {
     const onChange = vi.fn();
     const view = render(() => (
       <SchemaForm
@@ -845,9 +845,9 @@ describe("multi-choice arrays", () => {
         onChange={onChange}
       />
     ));
-    const locks = view.getByRole("button", { name: "Locks" });
-    expect(view.getByRole("button", { name: "Lights" }).getAttribute("aria-pressed")).toBe("true");
-    await press(locks);
+    const lights = view.getByRole("checkbox", { name: "Lights" }) as HTMLInputElement;
+    expect(lights.checked).toBe(true);
+    await press(view.getByText("Locks"));
     expect(onChange).toHaveBeenCalledWith({ chips: ["lights", "locks"] });
   });
 });

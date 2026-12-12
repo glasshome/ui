@@ -1,10 +1,10 @@
 import { createSignal, For, Show } from "solid-js";
 import { Badge } from "./badge.js";
+import { Checkbox } from "./checkbox.js";
 import { Icon } from "./icon.js";
 import { Input } from "./input.js";
 import { useUiText } from "./locale.js";
 import { type ExtendedJSONSchema, itemsOf } from "./schema-form-schema.js";
-import { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
 
 export function ChoicesControl(props: {
   prop: ExtendedJSONSchema;
@@ -12,25 +12,24 @@ export function ChoicesControl(props: {
   onChange: (value: unknown) => void;
   labelledBy?: string;
 }) {
-  const current = () => props.value ?? props.prop.default;
+  const picked = () => ((props.value ?? props.prop.default) as string[] | undefined) ?? [];
   const enumValues = () => (itemsOf(props.prop).enum ?? []).map(String);
-  const labelFor = (v: string) => props.prop.labels?.[v] ?? v;
-
+  const toggle = (value: string, on: boolean) =>
+    props.onChange(enumValues().filter((v) => (v === value ? on : picked().includes(v))));
   return (
-    <ToggleGroup
-      multiple
+    <div
+      role="group"
       aria-labelledby={props.labelledBy}
-      value={(current() as string[] | undefined) ?? []}
-      onChange={(vals) => {
-        const order = enumValues();
-        props.onChange((vals ?? []).slice().sort((a, b) => order.indexOf(a) - order.indexOf(b)));
-      }}
-      class="flex flex-wrap gap-1"
+      class="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-x-4 gap-y-3"
     >
       <For each={enumValues()}>
-        {(v) => <ToggleGroupItem value={v}>{labelFor(v)}</ToggleGroupItem>}
+        {(v) => (
+          <Checkbox checked={picked().includes(v)} onChange={(on) => toggle(v, on)}>
+            {props.prop.labels?.[v] ?? v}
+          </Checkbox>
+        )}
       </For>
-    </ToggleGroup>
+    </div>
   );
 }
 

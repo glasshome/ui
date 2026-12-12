@@ -338,7 +338,7 @@ function FieldControl(props: FieldProps) {
             aria-labelledby={props.labelledBy}
             value={text()}
             onChange={(val) => props.onChange(val)}
-            class="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]"
+            class="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]"
           >
             <For each={(props.prop.enum ?? []).map(String)}>
               {(value) => (
