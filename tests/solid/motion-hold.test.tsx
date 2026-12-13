@@ -80,27 +80,26 @@ describe("holdWhileScrolling", () => {
 });
 
 describe("holdWhileAnimating", () => {
-  it("holds as a layer lands and while its finite animation runs, never for an endless one", async () => {
+  it("holds while a finite animation runs and until it settles, never for an endless one", async () => {
     const host = document.createElement("div");
     document.body.append(host);
     const root = host.attachShadow({ mode: "open" });
     const stop = holdWhileAnimating(root);
     try {
-      const loop = document.createElement("i");
-      loop.style.animation = "spin 1s linear infinite";
       const style = document.createElement("style");
       style.textContent =
         "@keyframes spin { to { rotate: 1turn; } } @keyframes rise { from { opacity: 0; } }";
+      const loop = document.createElement("i");
+      loop.style.animation = "spin 1s linear infinite";
       root.append(style, loop);
       await expect.poll(() => loop.getAnimations().length).toBe(1);
-      await expect.poll(moving).toBe(false);
+      expect(moving()).toBe(false);
       const panel = document.createElement("div");
+      panel.style.animation = "rise 200ms";
       root.append(panel);
       await expect.poll(moving).toBe(true);
-      panel.style.animation = "rise 200ms";
-      await expect.poll(() => panel.getAnimations().length).toBe(1);
-      expect(moving()).toBe(true);
       await panel.getAnimations()[0]?.finished;
+      expect(moving()).toBe(true);
       await expect.poll(moving).toBe(false);
     } finally {
       stop();

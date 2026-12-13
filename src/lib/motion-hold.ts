@@ -66,35 +66,47 @@ export function holdWhileScrolling(target: EventTarget, settleMs = SCROLL_SETTLE
   };
 }
 
-/** Holds motion while any finite CSS animation runs under `root`, each for at most `capMs`, and from the moment a layer lands in it. */
-export function holdWhileAnimating(root: Node, capMs = PRESENCE_TIMEOUT_MS): () => void {
-  const running = new Map<Animation, () => void>();
-  const onStart = (e: Event) => {
-    if (!(e.target instanceof Element)) return;
-    for (const animation of e.target.getAnimations()) {
-      if (running.has(animation)) continue;
-      if (animation.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY) continue;
-      const release = holdMotion();
-      const done = () => {
-        clearTimeout(cap);
-        if (running.delete(animation)) release();
-      };
-      const cap = setTimeout(done, capMs);
-      running.set(animation, done);
-      animation.finished.then(done, done);
-    }
+export const ANIMATION_SETTLE_MS = 100;
+
+const STARTS = ["animationstart", "transitionrun"] as const;
+const ENDS = ["animationend", "animationcancel", "transitionend", "transitioncancel"] as const;
+
+/** Holds motion while a finite CSS animation or transition runs in `root`, until `settleMs` after the last one ends, for at most `capMs`. */
+export function holdWhileAnimating(
+  root: Node & DocumentOrShadowRoot,
+  settleMs = ANIMATION_SETTLE_MS,
+  capMs = PRESENCE_TIMEOUT_MS,
+): () => void {
+  let release: (() => void) | undefined;
+  let settle: ReturnType<typeof setTimeout> | undefined;
+  let cap: ReturnType<typeof setTimeout> | undefined;
+  const moving = () =>
+    root
+      .getAnimations()
+      .some(
+        (a) =>
+          a.playState === "running" &&
+          a.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY,
+      );
+  const end = () => {
+    clearTimeout(settle);
+    clearTimeout(cap);
+    release?.();
+    release = undefined;
   };
-  // A landing layer's first frames render before its animationstart reaches here, so they hold until two frames on.
-  const landed = new MutationObserver((records) => {
-    if (!records.some((r) => r.addedNodes.length > 0)) return;
-    const release = holdMotion();
-    requestAnimationFrame(() => requestAnimationFrame(release));
-  });
-  landed.observe(root, { childList: true });
-  root.addEventListener("animationstart", onStart, { capture: true });
+  const check = () => {
+    clearTimeout(settle);
+    if (moving()) {
+      if (!release) {
+        release = holdMotion();
+        cap = setTimeout(end, capMs);
+      }
+    } else if (release) settle = setTimeout(() => (moving() ? check() : end()), settleMs);
+  };
+  const options = { capture: true, passive: true } as const;
+  for (const type of [...STARTS, ...ENDS]) root.addEventListener(type, check, options);
   return () => {
-    landed.disconnect();
-    root.removeEventListener("animationstart", onStart, { capture: true });
-    for (const done of [...running.values()]) done();
+    for (const type of [...STARTS, ...ENDS]) root.removeEventListener(type, check, options);
+    end();
   };
 }
