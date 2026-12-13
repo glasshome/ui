@@ -1,5 +1,5 @@
-import { createSignal, createEffect, merge, omit } from "solid-js";
-import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
+import { createSignal, createEffect, isHydrating, isStatic, merge, omit, untrack } from "solid-js";
+import { type ComponentProps, isServer, type JSX, type ValidComponent } from "@solidjs/web";
 import { selfKeys } from "./claims.js";
 import { Polymorphic } from "./polymorphic.js";
 import { callEventHandler, forwardRef } from "./solid.js";
@@ -10,6 +10,10 @@ export type ButtonRootProps<T extends ValidComponent = "button"> = Omit<
 > & {
   as?: T;
   disabled?: boolean;
+  /** Presses do nothing; unlike `disabled` it keeps focus, so the popover or dialog around it stays. */
+  busy?: boolean;
+  /** The choice already in effect: presses do nothing and focus stays, like `busy`, but no work runs. */
+  current?: boolean;
 };
 
 type Passed = {
@@ -17,15 +21,88 @@ type Passed = {
   ref?: unknown;
   href?: unknown;
   "data-claim"?: string;
+  "aria-busy"?: Aria["aria-busy"];
+  "aria-current"?: Aria["aria-current"];
+  "aria-disabled"?: Aria["aria-disabled"];
 };
+
+type Aria = JSX.HTMLAttributes<HTMLElement>;
+type Own = ButtonRootProps<ValidComponent> & Passed;
+type Press = MouseEvent & { currentTarget: HTMLElement; target: Element };
 
 const NATIVE = new Set(["button", "input"]);
 const MADE_CLAIM = selfKeys(["Enter", " "]);
 const DISABLED_CLAIM = "prevent:click stop:click";
+const HELD_CLAIM = "prevent:click";
+const FORWARDED_PAST = ["as", "disabled", "busy", "current", "onClick", "ref"] as const;
 
 /** A press target: a native button, a link, or any other element made one (role, Tab stop, Enter and Space). */
 export function ButtonRoot<T extends ValidComponent = "button">(props: ButtonRootProps<T>) {
-  const own = props as ButtonRootProps<ValidComponent> & Passed;
+  const own = props as Own;
+  // Same mount test as Polymorphic, so the server and a hydrating client take the general path alike.
+  const fixed =
+    !isServer &&
+    !isHydrating() &&
+    untrack(
+      () =>
+        isStatic(own, "as") && (own.as === undefined || own.as === "button" || own.as === "input"),
+    );
+  return fixed ? nativeRoot(own, untrack(() => own.as) === "input") : anyRoot(own);
+}
+
+const held = (own: Own) => own.busy || own.current;
+
+function heldProps(
+  own: Own,
+  claim: () => string | undefined,
+  disabled: () => Aria["aria-disabled"],
+) {
+  return {
+    get "aria-busy"(): Aria["aria-busy"] {
+      return own.busy ? "true" : own["aria-busy"];
+    },
+    get "aria-current"(): Aria["aria-current"] {
+      return own.current ? "true" : own["aria-current"];
+    },
+    get "aria-disabled"(): Aria["aria-disabled"] {
+      return held(own) ? "true" : (own["aria-disabled"] ?? disabled());
+    },
+    get "data-claim"() {
+      const passed = held(own) ? HELD_CLAIM : own["data-claim"];
+      return [claim(), passed].filter(Boolean).join(" ") || undefined;
+    },
+  };
+}
+
+function nativeRoot(own: Own, input: boolean) {
+  const click = (event: MouseEvent) => {
+    if (held(own)) event.preventDefault();
+    else callEventHandler(event as Press, own.onClick);
+  };
+  const none = () => undefined;
+  const passed = merge(
+    {
+      type: "button",
+      get disabled() {
+        return own.disabled;
+      },
+      get "data-disabled"() {
+        return own.disabled ? "" : undefined;
+      },
+    },
+    omit(own, ...FORWARDED_PAST),
+    heldProps(own, none, none),
+    {
+      ref: (node: HTMLElement) => {
+        node.addEventListener("click", click);
+        forwardRef(() => own.ref, node);
+      },
+    },
+  );
+  return input ? <input {...passed} /> : <button {...passed} />;
+}
+
+function anyRoot(own: Own) {
   const [el, setEl] = createSignal<HTMLElement>();
   const tag = () =>
     typeof own.as === "string" ? own.as : own.as === undefined ? "button" : el()?.localName;
@@ -46,10 +123,8 @@ export function ButtonRoot<T extends ValidComponent = "button">(props: ButtonRoo
         event.stopImmediatePropagation();
         return;
       }
-      callEventHandler(
-        event as MouseEvent & { currentTarget: HTMLElement; target: Element },
-        own.onClick,
-      );
+      if (held(own)) event.preventDefault();
+      else callEventHandler(event as Press, own.onClick);
     };
     const keydown = (event: KeyboardEvent) => {
       if (!made() || own.disabled || event.target !== node) return;
@@ -89,22 +164,17 @@ export function ButtonRoot<T extends ValidComponent = "button">(props: ButtonRoo
           get disabled() {
             return native() ? own.disabled : undefined;
           },
-          get "aria-disabled"() {
-            return !native() && own.disabled ? "true" : undefined;
-          },
           get "data-disabled"() {
             return own.disabled ? "" : undefined;
           },
         },
-        omit(own, "as", "disabled", "onClick", "ref"),
+        omit(own, ...FORWARDED_PAST),
+        heldProps(own, claim, () => (!native() && own.disabled ? "true" : undefined)),
         {
           get as() {
             return own.as;
           },
           defaultAs: "button" as ValidComponent,
-          get "data-claim"() {
-            return [claim(), own["data-claim"]].filter(Boolean).join(" ") || undefined;
-          },
           ref: (node: HTMLElement) => {
             setEl(node);
             forwardRef(() => own.ref, node);

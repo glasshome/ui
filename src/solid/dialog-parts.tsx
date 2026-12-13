@@ -27,7 +27,6 @@ import {
 } from "../lib/behavior/modal-root.js";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
 import { callEventHandler, forwardRef } from "../lib/behavior/solid.js";
-import { busyProps } from "../lib/busy.js";
 import { Z_CLASS } from "../lib/layers.js";
 import { ANCHORED_MOTION, MODAL_MOTION, SCRIM_MOTION } from "../lib/motion-classes.js";
 import {
@@ -346,7 +345,7 @@ export function createModalDismiss(
   useCloser: () => { close(): void },
 ): ParentComponent<ModalDismissProps> {
   return (props) => {
-    const rest = omit(props, "onClick", "busy");
+    const rest = omit(props, "onClick");
     const context = useCloser();
     return (
       <ButtonRoot
@@ -356,7 +355,6 @@ export function createModalDismiss(
           context.close();
         }}
         {...rest}
-        {...(props.busy ? busyProps : undefined)}
       />
     );
   };
