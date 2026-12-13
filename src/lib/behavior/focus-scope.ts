@@ -100,10 +100,17 @@ function besideItsStop(el: Element): boolean {
   return stop !== undefined && stop !== el;
 }
 
-function firstThatTakesFocus(candidates: Iterable<HTMLElement>): boolean {
-  for (const candidate of candidates)
-    if (!besideItsStop(candidate) && focusWithoutTracking(candidate)) return true;
-  return false;
+// A sealed widget's host reads this mark: moves that carry one walk's number are one walk, and focus stays on the first the page takes.
+let walks = 0;
+
+function focusFirstThatTakes(candidates: Iterable<HTMLElement>, container: HTMLElement): void {
+  const walk = { preventScroll: true, walk: ++walks } as FocusOptions;
+  for (const candidate of candidates) {
+    if (besideItsStop(candidate)) continue;
+    untrack(() => candidate.focus(walk));
+    if (focusedIn(candidate) === candidate) return;
+  }
+  untrack(() => container.focus(walk));
 }
 
 function initialTarget(container: HTMLElement, initial: InitialFocus): HTMLElement | null {
@@ -153,9 +160,7 @@ export function createFocusScope(options: FocusScopeOptions): FocusScope {
     const initial = options.initialFocus ?? "container";
     const chosen = initialTarget(container, initial);
     if (chosen) focusWithoutTracking(chosen);
-    else if (!firstThatTakesFocus(container.querySelectorAll<HTMLElement>(CANDIDATES))) {
-      focusWithoutTracking(container);
-    }
+    else focusFirstThatTakes(container.querySelectorAll<HTMLElement>(CANDIDATES), container);
 
     let tab: { shift: boolean } | null = null;
     let trapping = true;
@@ -174,7 +179,7 @@ export function createFocusScope(options: FocusScopeOptions): FocusScope {
     const toCandidate = (backward: boolean) => {
       const candidates = Array.from(container.querySelectorAll<HTMLElement>(CANDIDATES));
       if (backward) candidates.reverse();
-      if (!firstThatTakesFocus(candidates)) focusWithoutTracking(container);
+      focusFirstThatTakes(candidates, container);
     };
     const before = edge(container, () => toCandidate(true));
     const after = edge(container, () => toCandidate(false));
