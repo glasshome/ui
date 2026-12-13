@@ -66,7 +66,7 @@ export function holdWhileScrolling(target: EventTarget, settleMs = SCROLL_SETTLE
   };
 }
 
-export const ANIMATION_SETTLE_MS = 100;
+const ANIMATION_SETTLE_MS = 100;
 
 const STARTS = ["animationstart", "transitionrun"] as const;
 const ENDS = ["animationend", "animationcancel", "transitionend", "transitioncancel"] as const;
@@ -108,5 +108,39 @@ export function holdWhileAnimating(
   return () => {
     for (const type of [...STARTS, ...ENDS]) root.removeEventListener(type, check, options);
     end();
+  };
+}
+
+const MARK_HANDOFF_MS = 400;
+
+/** Holds motion from the moment an element under `root` gains `attribute` until the next animation starts in `next`, or `capMs` passes. */
+export function holdFromMark(
+  root: Node,
+  attribute: string,
+  next: EventTarget,
+  capMs = MARK_HANDOFF_MS,
+): () => void {
+  let pending: (() => void) | undefined;
+  const marked = new MutationObserver((records) => {
+    if (pending) return;
+    if (!records.some((r) => r.target instanceof Element && r.target.hasAttribute(attribute)))
+      return;
+    const release = holdMotion();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const done = () => {
+      clearTimeout(timer);
+      next.removeEventListener("animationstart", done, true);
+      pending = undefined;
+      release();
+    };
+    timer = setTimeout(done, capMs);
+    // Registered after the next root's own holdWhileAnimating, which takes its hold first.
+    next.addEventListener("animationstart", done, true);
+    pending = done;
+  });
+  marked.observe(root, { subtree: true, attributeFilter: [attribute] });
+  return () => {
+    marked.disconnect();
+    pending?.();
   };
 }

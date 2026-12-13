@@ -2,6 +2,7 @@ import "../real-time-animations";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commands } from "vitest/browser";
 import {
+  holdFromMark,
   holdMotion,
   holdWhileAnimating,
   holdWhileScrolling,
@@ -104,6 +105,49 @@ describe("holdWhileAnimating", () => {
     } finally {
       stop();
       host.remove();
+    }
+  });
+});
+
+describe("holdFromMark", () => {
+  it("holds from the mark until the next root's animation takes over, then lets go with it", async () => {
+    const tile = document.createElement("div");
+    const flood = document.createElement("span");
+    tile.append(flood);
+    const overlay = document.createElement("div");
+    document.body.append(tile, overlay);
+    const sheet = overlay.attachShadow({ mode: "open" });
+    const stops = [holdWhileAnimating(sheet), holdFromMark(tile, "data-fired", sheet)];
+    try {
+      flood.setAttribute("data-fired", "");
+      await expect.poll(moving).toBe(true);
+      const style = document.createElement("style");
+      style.textContent = "@keyframes rise { from { opacity: 0; } }";
+      const panel = document.createElement("div");
+      panel.style.animation = "rise 600ms";
+      sheet.append(style, panel);
+      await expect.poll(() => panel.getAnimations().length).toBe(1);
+      await panel.getAnimations()[0]?.finished;
+      expect(moving()).toBe(true);
+      await expect.poll(moving).toBe(false);
+    } finally {
+      for (const stop of stops) stop();
+      tile.remove();
+      overlay.remove();
+    }
+  });
+
+  it("lets go when no animation follows the mark", async () => {
+    const tile = document.createElement("div");
+    document.body.append(tile);
+    const stop = holdFromMark(tile, "data-fired", document.createElement("div"));
+    try {
+      tile.setAttribute("data-fired", "");
+      await expect.poll(moving).toBe(true);
+      await expect.poll(moving).toBe(false);
+    } finally {
+      stop();
+      tile.remove();
     }
   });
 });

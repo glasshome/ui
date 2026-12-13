@@ -55,6 +55,7 @@ export { HOLD_GRACE_MS, HOLD_MS } from "./lib/hold-timing.js";
 export { MOTION_WINDOW_MS, openAmbientWindow, startMotionWindow } from "./lib/motion-window.js";
 export {
   SCROLL_SETTLE_MS,
+  holdFromMark,
   holdMotion,
   holdWhileAnimating,
   holdWhileScrolling,
