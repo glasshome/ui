@@ -403,11 +403,9 @@
   :where(.glass-sink) {
     --glass-rim-shine: var(--glass-rim-sink);
   }
-  /* Frosted: large translucent panels (dialogs, sheets, menus). A fine grey
-	 * grain on top breaks the 8-bit banding a wide low-alpha gradient shows,
-	 * and reads as frost instead of a flat plate. */
+  /* Overlays: a faint flat lift that a dark sheet's title contrast depends on. */
   :where(.glass-frost) {
-    --glass-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.7  0 0 0 0 0.7  0 0 0 0 0.7  0 0 0 0.05 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+    --glass-grain: linear-gradient(rgb(218 218 218 / 0.025), rgb(218 218 218 / 0.025));
   }
 }
 

@@ -4,7 +4,7 @@ import { Z_CLASS } from "./layers.js";
  * 13-step grey ramp that bands and washes half the surface, so the glass read
  * comes from the rim line and the blur instead. */
 const OVERLAY_KNOBS =
-  "glass surface [--glass-rim:0.5] [--glass-lift:0.6] [--glass-light:0] [--glass-edge:color-mix(in_srgb,var(--border)_90%,transparent)]";
+  "glass surface glass-frost [--glass-rim:0.5] [--glass-lift:0.6] [--glass-light:0] [--glass-edge:color-mix(in_srgb,var(--border)_90%,transparent)]";
 
 /* Split from the surface the way CARD_BLUR is, so a host can gate it off and
  * paint a precomputed frost instead. */
