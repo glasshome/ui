@@ -183,11 +183,8 @@ const Dock: Component<DockProps> = (props) => {
     if (!item) return;
     return onceLaidOut(item, () => {
       // The strip only: scrollIntoView would also scroll the page and any frame embedding it.
-      const offset =
-        edgeStart(item.getBoundingClientRect()) -
-        edgeStart(strip.getBoundingClientRect()) +
-        scrollPos(strip);
-      goToPage(Math.floor(offset / viewportSpan()));
+      const at = (el: Element) => edgeStart(el.getBoundingClientRect());
+      goToPage(Math.floor((at(item) - at(strip) + scrollPos(strip)) / viewportSpan()));
     });
   };
 

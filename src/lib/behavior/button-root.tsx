@@ -74,12 +74,15 @@ function heldProps(
   disabled: () => Aria["aria-disabled"],
 ) {
   return {
+    // oxlint-disable-next-line solid/aria-boolean-strings -- forwards the caller's own value, checked where the caller writes it
     get "aria-busy"(): Aria["aria-busy"] {
       return state() & BUSY ? "true" : own["aria-busy"];
     },
+    // oxlint-disable-next-line solid/aria-boolean-strings -- forwards the caller's own value, checked where the caller writes it
     get "aria-current"(): Aria["aria-current"] {
       return state() & CURRENT ? "true" : own["aria-current"];
     },
+    // oxlint-disable-next-line solid/aria-boolean-strings -- forwards the caller's own value, checked where the caller writes it
     get "aria-disabled"(): Aria["aria-disabled"] {
       return state() ? "true" : (own["aria-disabled"] ?? disabled());
     },

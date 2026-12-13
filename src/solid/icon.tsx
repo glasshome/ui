@@ -124,6 +124,7 @@ export function Icon(props: IconProps) {
       get "data-icon"() {
         return props["data-icon"] ?? props.icon;
       },
+      // oxlint-disable-next-line solid/aria-boolean-strings -- forwards the caller's own value, checked where the caller writes it
       get "aria-hidden"() {
         return hidden();
       },
@@ -154,6 +155,7 @@ export function Icon(props: IconProps) {
       xmlns="http://www.w3.org/2000/svg"
       data-slot={props["data-slot"] ?? "icon"}
       data-icon={props["data-icon"] ?? props.icon}
+      // oxlint-disable-next-line solid/aria-boolean-strings -- forwards the caller's own value, checked where the caller writes it
       aria-hidden={hidden()}
       fill={props.fill ?? "currentColor"}
       viewBox={built().attributes.viewBox}
