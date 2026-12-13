@@ -85,6 +85,13 @@ describe("Carousel contract", () => {
     unmount();
     render(() => <Rooms loop />);
     await press(dots()[2] as HTMLElement);
+    await expect
+      .poll(
+        () =>
+          document.querySelector('[data-slot="carousel-track"]')?.getAnimations({ subtree: true })
+            .length,
+      )
+      .toBe(0);
     dots()[2]?.focus();
     const arrived = arrivalDirection(0);
     await userEvent.keyboard("{ArrowRight}");
