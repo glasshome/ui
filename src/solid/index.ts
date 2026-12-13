@@ -116,6 +116,7 @@ export {
   provideEntityData,
   useEntityData,
 } from "./entity-data.js";
+export { soleEntity } from "./entity-rows.js";
 export { EntitySelector } from "./entity-selector.js";
 export {
   Field,

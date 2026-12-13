@@ -92,6 +92,50 @@ describe("the modal head", () => {
     expect(title.className).toContain("font-mono");
     expect(title.querySelector('[data-testid="badge"]')).not.toBeNull();
   });
+
+  it("runs the line under the action, so only the title shares a row with it", () => {
+    render(() => (
+      <Dialog open>
+        <DialogContent>
+          <DialogHead
+            icon="lucide:sliders-horizontal"
+            title="Configure Clock"
+            line="Choose how it looks before it goes on the dashboard."
+            action={<button type="button">Close</button>}
+          />
+        </DialogContent>
+      </Dialog>
+    ));
+    const header = document.querySelector('[data-slot="dialog-header"]');
+    const title = screen.getByText("Configure Clock");
+    const line = screen.getByText("Choose how it looks before it goes on the dashboard.");
+    const action = screen.getByRole("button", { name: "Close" });
+    const row = (el: Element) => el.getBoundingClientRect();
+    expect(
+      Math.abs(row(action).top + row(action).height / 2 - (row(title).top + row(title).height / 2)),
+    ).toBeLessThan(4);
+    expect(row(line).top).toBeGreaterThanOrEqual(row(title).bottom);
+    expect(row(line).right).toBeGreaterThan(row(action).left);
+    expect(header?.lastElementChild?.getAttribute("data-slot")).toBe("dialog-header-action");
+    expect(screen.getByRole("dialog").getAttribute("aria-describedby")).toBe(line.id);
+  });
+
+  it("keeps the line in the title column when a wide action wraps", () => {
+    render(() => (
+      <Dialog open>
+        <DialogContent>
+          <DialogHead
+            icon="lucide:sliders-horizontal"
+            title="Lamp"
+            line="Kitchen"
+            wrap
+            action={<button type="button">Tabs</button>}
+          />
+        </DialogContent>
+      </Dialog>
+    ));
+    expect(screen.getByText("Kitchen").closest('[data-slot="dialog-header-text"]')).not.toBeNull();
+  });
 });
 
 describe("ConfirmDialog", () => {

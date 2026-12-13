@@ -284,6 +284,12 @@ export interface IconPickerProps {
   "aria-labelledby"?: string;
 }
 
+/** "mdi:lightbulb-outline" reads as "Lightbulb outline". */
+function iconName(id: string): string {
+  const words = (id.trim().split(":").pop() ?? "").replace(/[-_]+/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export function IconPicker(props: IconPickerProps) {
   const text = useUiText();
   const slot = () => props.variant === "slot";
@@ -375,13 +381,12 @@ export function IconPicker(props: IconPickerProps) {
               when={props.value.trim()}
               fallback={
                 <span class="text-muted-foreground flex-1 text-left">
-                  {/* ui-text-ok: example icon id */}
-                  {props.placeholder ?? "mdi:home"}
+                  {props.placeholder ?? text("ui.icon-picker.search-placeholder")}
                 </span>
               }
             >
               <Icon icon={props.value.trim()} width={18} height={18} class="shrink-0" />
-              <span class="flex-1 truncate text-left">{props.value}</span>
+              <span class="flex-1 truncate text-left">{iconName(props.value)}</span>
             </Show>
           </PickerTrigger>
         </PopoverAnchor>

@@ -43,8 +43,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1011,
-        "reason": "rebaseline 2026-12-09 within F-366 before any push: the drag's pointer handling (review round 2) and the slides' names grew the run, measured 995 (highest of three runs) +16; was 992"
+        "max": 1020,
+        "reason": "polls 2026-12-12: measured 1004 (highest of three runs) +16; was 1011; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   },
@@ -92,8 +92,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1109,
-        "reason": "baseline 2026-12-09: measured 1093 (highest of three runs, steps settled on the engine going quiet) +16"
+        "max": 1118,
+        "reason": "polls 2026-12-12: measured 1102 (highest of three runs) +16; was 1109; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   }

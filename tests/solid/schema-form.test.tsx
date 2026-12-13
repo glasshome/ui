@@ -671,7 +671,7 @@ const WIRING: Record<string, string> = {
   Count: "for",
   Picture: "for",
   Label: "for",
-  Enabled: "labelledby",
+  Enabled: "for",
   Mode: "labelledby",
   Room: "labelledby",
   Glyph: "labelledby",
@@ -826,7 +826,7 @@ describe("boolean fields", () => {
 });
 
 describe("multi-choice arrays", () => {
-  it("renders an array of enum as a multiple toggle group and lifts toggles", async () => {
+  it("renders an array of enum as checkboxes and lifts toggles", async () => {
     const onChange = vi.fn();
     const view = render(() => (
       <SchemaForm
@@ -845,10 +845,78 @@ describe("multi-choice arrays", () => {
         onChange={onChange}
       />
     ));
-    const locks = view.getByRole("button", { name: "Locks" });
-    expect(view.getByRole("button", { name: "Lights" }).getAttribute("aria-pressed")).toBe("true");
-    await press(locks);
+    const lights = view.getByRole("checkbox", { name: "Lights" }) as HTMLInputElement;
+    expect(lights.checked).toBe(true);
+    await press(view.getByText("Locks"));
     expect(onChange).toHaveBeenCalledWith({ chips: ["lights", "locks"] });
+  });
+});
+
+describe("options without labels", () => {
+  it("reads a bare option value as words", () => {
+    const view = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: { fit: { type: "string", title: "Fit", enum: ["auto", "fill_frame"] } },
+        }}
+        data={{ fit: "auto" }}
+        onChange={() => {}}
+      />
+    ));
+    expect(view.getByText("Auto")).toBeTruthy();
+    expect(view.queryByText("auto")).toBeNull();
+  });
+});
+
+describe("yes or no fields", () => {
+  const forecast: ExtendedJSONSchema = {
+    type: "object",
+    properties: {
+      forecast: { type: "boolean", title: "Show forecast", description: "The next days" },
+    },
+  };
+
+  it("sit on one row: the title names the switch", () => {
+    const view = render(() => (
+      <SchemaForm schema={forecast} data={{ forecast: true }} onChange={() => {}} />
+    ));
+    const toggle = view.getByRole("switch", { name: "Show forecast" });
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    expect(toggle.closest('[data-slot="field"]')?.getAttribute("data-orientation")).toBe(
+      "horizontal",
+    );
+  });
+
+  it("pressing the title flips the switch", async () => {
+    const onChange = vi.fn();
+    const view = render(() => (
+      <SchemaForm schema={forecast} data={{ forecast: true }} onChange={onChange} />
+    ));
+    await press(view.getByText("Show forecast"));
+    expect(onChange).toHaveBeenLastCalledWith({ forecast: false });
+  });
+
+  it("wrap the title in FieldContent only beside a description, so a bare row centres", () => {
+    const bare = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: { seconds: { type: "boolean", title: "Show seconds" } },
+        }}
+        data={{}}
+        onChange={() => {}}
+      />
+    ));
+    expect(
+      bare.container.querySelector('[data-slot="field"] > [data-slot="field-content"]'),
+    ).toBeNull();
+    const described = render(() => (
+      <SchemaForm schema={forecast} data={{ forecast: true }} onChange={() => {}} />
+    ));
+    expect(
+      described.container.querySelector('[data-slot="field"] > [data-slot="field-content"]'),
+    ).not.toBeNull();
   });
 });
 

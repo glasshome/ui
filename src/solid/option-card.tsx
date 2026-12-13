@@ -153,7 +153,10 @@ export function OptionCard(props: {
         <div data-slot="option-card-row" class="flex w-full items-center gap-3.5 p-3.5">
           <OptionIconWell icon={props.icon} image={props.iconImage} />
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span data-slot="option-card-title" class="text-[15px] leading-snug font-semibold">
+            <span
+              data-slot="option-card-title"
+              class="text-[15px] leading-snug font-semibold wrap-break-word"
+            >
               {props.title}
             </span>
             <Show when={props.description}>

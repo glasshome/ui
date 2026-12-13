@@ -47,8 +47,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 766,
-        "reason": "polls 2026-12-08: measured 750 (highest of five runs, steps settled on the engine going quiet) +16; was 827"
+        "max": 773,
+        "reason": "polls 2026-12-12: measured 757 (highest of three runs) +16; was 766; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -120,8 +120,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 803,
-        "reason": "polls 2026-12-08: measured 787 (highest of five runs, steps settled on the engine going quiet) +16; was 867"
+        "max": 809,
+        "reason": "polls 2026-12-12: measured 793 (highest of three runs) +16; was 803; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       },
       "domCalls": {
         "getComputedStyle": 0,

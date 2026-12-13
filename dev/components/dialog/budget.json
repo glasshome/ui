@@ -32,8 +32,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1970,
-        "reason": "polls 2026-12-09: measured 1954 (highest of three runs) +16; was 1936; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
+        "max": 1989,
+        "reason": "polls 2026-12-12: measured 1973 (highest of three runs) +16; was 1970; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   },
@@ -85,8 +85,8 @@
     "mainThreadMotion": ["--glass-light", "--glass-wash"],
     "guest": {
       "workPolls": {
-        "max": 2104,
-        "reason": "polls 2026-12-09: measured 2088 (highest of three runs) +16; was 2065; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
+        "max": 2123,
+        "reason": "polls 2026-12-12: measured 2107 (highest of three runs) +16; was 2104; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   },
@@ -144,8 +144,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 2083,
-        "reason": "polls 2026-12-09: measured 2067 (highest of three runs) +16; was 2044; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
+        "max": 2102,
+        "reason": "polls 2026-12-12: measured 2086 (highest of three runs) +16; was 2083; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   },
@@ -211,8 +211,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 2620,
-        "reason": "polls 2026-12-09: measured 2604 (highest of three runs) +16; was 2589; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
+        "max": 2640,
+        "reason": "polls 2026-12-12: measured 2624 (highest of three runs) +16; was 2620; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   },
@@ -263,8 +263,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 2097,
-        "reason": "polls 2026-12-09: measured 2081 (highest of three runs) +16; was 2058; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
+        "max": 2110,
+        "reason": "polls 2026-12-12: measured 2094 (highest of three runs) +16; was 2097; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   }

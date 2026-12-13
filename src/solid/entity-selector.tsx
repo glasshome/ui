@@ -32,6 +32,7 @@ import {
   headerLabel,
   isUnavailable,
   type ListRow,
+  isUsable,
   matchesDeviceClass,
   matchesQuery,
   ROW_HEIGHT,
@@ -87,7 +88,7 @@ export function EntitySelector(props: EntitySelectorProps) {
   const areaNameById = createMemo(() => new Map(areas().map((a) => [a.id, a.name])));
   const selectedSet = createMemo(() => new Set(props.value));
 
-  const usableViews = createMemo(() => allViews().filter((v) => !v.isHidden && !v.isDisabled));
+  const usableViews = createMemo(() => allViews().filter(isUsable));
 
   const classFiltered = createMemo(() => {
     const wanted = props.deviceClass;

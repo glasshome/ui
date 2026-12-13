@@ -432,8 +432,8 @@
     "value": "fe934b8ea03cf54e"
   },
   "ui.schema-form.errors": {
-    "source": "314c57ece0779b9f",
-    "value": "e7c6743019763c69"
+    "source": "f5da31fb67a6face",
+    "value": "82c218ade9565d8b"
   },
   "ui.schema-form.item": {
     "source": "7bab346bd425e926",
@@ -442,6 +442,10 @@
   "ui.schema-form.min-items": {
     "source": "2144a6859332c163",
     "value": "64e37c65f37e55d5"
+  },
+  "ui.schema-form.more": {
+    "source": "5ea844a5695645d7",
+    "value": "d6202511c7ef186e"
   },
   "ui.schema-form.remove": {
     "source": "a21fdea3316a8c48",
