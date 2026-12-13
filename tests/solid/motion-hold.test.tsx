@@ -107,6 +107,27 @@ describe("holdWhileAnimating", () => {
       host.remove();
     }
   });
+
+  it("never holds for a control's transition inside the root", async () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = host.attachShadow({ mode: "open" });
+    const stop = holdWhileAnimating(root);
+    try {
+      const row = document.createElement("button");
+      row.style.transition = "scale 300ms";
+      root.append(row);
+      await expect.poll(() => getComputedStyle(row).transitionDuration).toBe("0.3s");
+      row.style.scale = "0.96";
+      await expect.poll(() => row.getAnimations().length).toBe(1);
+      expect(moving()).toBe(false);
+      await row.getAnimations()[0]?.finished;
+      expect(moving()).toBe(false);
+    } finally {
+      stop();
+      host.remove();
+    }
+  });
 });
 
 describe("holdFromMark", () => {

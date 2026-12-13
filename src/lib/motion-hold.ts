@@ -1,6 +1,8 @@
 import { PRESENCE_TIMEOUT_MS } from "./behavior/presence.js";
 
 export const SCROLL_SETTLE_MS = 500;
+// A touch whose target leaves the DOM never sends its touchend to window.
+export const FINGER_STILL_MS = 2000;
 
 let holds = 0;
 let moving: CSSStyleSheet | undefined;
@@ -37,7 +39,7 @@ export function holdWhileScrolling(target: EventTarget, settleMs = SCROLL_SETTLE
   };
   const wait = () => {
     clearTimeout(timer);
-    if (release && fingers === 0) timer = setTimeout(end, settleMs);
+    if (release) timer = setTimeout(end, fingers === 0 ? settleMs : FINGER_STILL_MS);
   };
   const onScroll = () => {
     release ??= holdMotion();
@@ -45,7 +47,7 @@ export function holdWhileScrolling(target: EventTarget, settleMs = SCROLL_SETTLE
   };
   const onTouchStart = (e: Event) => {
     fingers = (e as TouchEvent).touches.length;
-    clearTimeout(timer);
+    wait();
   };
   const onTouchEnd = (e: Event) => {
     fingers = (e as TouchEvent).touches.length;
@@ -68,10 +70,10 @@ export function holdWhileScrolling(target: EventTarget, settleMs = SCROLL_SETTLE
 
 const ANIMATION_SETTLE_MS = 100;
 
-const STARTS = ["animationstart", "transitionrun"] as const;
-const ENDS = ["animationend", "animationcancel", "transitionend", "transitioncancel"] as const;
+const STARTS = ["animationstart"] as const;
+const ENDS = ["animationend", "animationcancel"] as const;
 
-/** Holds motion while a finite CSS animation or transition runs in `root`, until `settleMs` after the last one ends, for at most `capMs`. */
+/** Holds motion while a finite CSS keyframe animation (a layer's open or close, never a control's transition) runs in `root`, until `settleMs` after the last one ends, for at most `capMs`. */
 export function holdWhileAnimating(
   root: Node & DocumentOrShadowRoot,
   settleMs = ANIMATION_SETTLE_MS,
@@ -85,6 +87,7 @@ export function holdWhileAnimating(
       .getAnimations()
       .some(
         (a) =>
+          a instanceof CSSAnimation &&
           a.playState === "running" &&
           a.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY,
       );
