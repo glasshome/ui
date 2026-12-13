@@ -68,11 +68,12 @@ export function FaceToggle(props: {
     disabled: () => false,
     locked: isLocked,
   });
+  const itemProps = item.props;
   return (
     <button
       ref={item.ref}
       type="button"
-      {...item.props}
+      {...itemProps}
       data-slot="face-toggle"
       aria-disabled={isLocked() ? "true" : undefined}
       class={cn(

@@ -58,11 +58,12 @@ export function GlyphTile(props: {
 }) {
   const set = useRequired(GlyphContext, "GlyphTile", "GlyphTileGroup");
   const item = createToggleItem(set, { value: () => props.value, disabled: () => false });
+  const itemProps = item.props;
   return (
     <button
       ref={item.ref}
       type="button"
-      {...item.props}
+      {...itemProps}
       data-slot="glyph-tile"
       class={cn(
         FIELD_CHROME,

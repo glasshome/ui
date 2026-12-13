@@ -508,10 +508,11 @@ const SelectTrigger: Component<SelectTriggerProps> = (props) => {
       );
     },
   });
+  const indicatorAttrs = ctx.attrs;
   return (
     <ButtonRoot {...passed}>
       {props.children}
-      <span aria-hidden="true" {...ctx.attrs}>
+      <span aria-hidden="true" {...indicatorAttrs}>
         <Icon
           icon="lucide:chevron-down"
           width={16}
