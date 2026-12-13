@@ -18,6 +18,29 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.1.0](https://github.com/glasshome/ui/compare/v2.0.2...v2.1.0) (2026-12-13)
+
+
+### Features
+
+* **schema-form:** fold advanced fields under More settings, show short choices as buttons, keep an unset number empty ([d898096](https://github.com/glasshome/ui/commit/d898096eccbd7941e6095b59a12df36ecf3bb736))
+* **schema-form:** settings read at a glance, with a More settings fold and short choices as buttons ([abac312](https://github.com/glasshome/ui/commit/abac312fc8fc75a106b28d8e3557135c117d8892))
+* **theme:** headings wrap balanced and body copy wraps pretty, so no line ends on one word ([72f1dab](https://github.com/glasshome/ui/commit/72f1dab2711c8453000e831f26a91dddffe3989d))
+
+
+### Bug Fixes
+
+* **dialog:** a head with no line centres its title on the media ([8c6a119](https://github.com/glasshome/ui/commit/8c6a119068cf26ec7cfcd591544072e9f74ca9e0))
+* **dialog:** a head's line runs under the action, so a short line stays on one row ([ea12e85](https://github.com/glasshome/ui/commit/ea12e85681db620a451578adba9a9ceb50121e9a))
+* **icon-picker:** name the chosen icon in words and prompt a search when empty ([72a3aa0](https://github.com/glasshome/ui/commit/72a3aa00aeeade99c4ed9dbe6f662300b2eb6310))
+* **schema-form:** pick-several choices are a grid of checkboxes ([a9719c5](https://github.com/glasshome/ui/commit/a9719c5001f2fa4913ebe05ea6a2f36f56ecd7ca))
+* **schema-form:** yes/no fields sit on one row with their switch, and unlabelled choices read as words ([c04f472](https://github.com/glasshome/ui/commit/c04f4726abacff4627872f758a9b7cefff8d30e5))
+
+
+### Performance Improvements
+
+* **harness:** guest poll rows re-set after the settings fold, choices and dialog head ([73b5298](https://github.com/glasshome/ui/commit/73b529828a343e604e3e8b3dcfdd906ad15a731a))
+
 ## [2.0.2](https://github.com/glasshome/ui/compare/v2.0.1...v2.0.2) (2026-12-12)
 
 
