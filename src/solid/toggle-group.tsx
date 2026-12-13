@@ -13,7 +13,7 @@ import { useRequired } from "../lib/context.js";
 import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
-import { BALANCED_ROWS, balanceRows } from "../lib/balance-rows.js";
+import { BALANCE_CONTENT, BALANCED_ROWS, balanceRows } from "../lib/balance-rows.js";
 import { TRACK_SURFACE } from "../lib/card-classes.js";
 import { SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
 import { SEGMENT_RADIUS } from "../lib/segment-classes.js";
@@ -22,6 +22,8 @@ import { cn } from "../lib/utils.js";
 import { SelectionHighlight, SelectionScope } from "./selection.js";
 import { type ToggleSize, type ToggleVariant, toggleVariants } from "./toggle.js";
 import { forwardRef } from "../lib/behavior/solid.js";
+
+const BALANCE_MARK = { [BALANCE_CONTENT]: "" };
 
 type Orientation = "horizontal" | "vertical";
 
@@ -279,7 +281,7 @@ const ToggleGroupItem: Component<ToggleGroupItemProps> = (props) => {
   return (
     <Polymorphic {...passed}>
       <SelectionHighlight active={item.pressed()} />
-      <span data-balance-content="">{content()}</span>
+      <span {...BALANCE_MARK}>{content()}</span>
     </Polymorphic>
   );
 };
