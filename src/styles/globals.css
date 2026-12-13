@@ -436,6 +436,22 @@
     0 0 var(--_glass-bloom) oklch(from var(--_material-hue) l c h / 0.65);
 }
 
+/* A surface's blur as its own layer beneath it, so motion drops it by opacity alone:
+ * removing a live backdrop-filter re-rasters all it covered. holdMotion drops it; the caller rounds it. */
+:where(.glass-backdrop) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  backdrop-filter: blur(var(--glass-blur, var(--material-blur, 24px)))
+    saturate(calc(var(--glass-backdrop-saturate, 1.8) * var(--_material-vibrancy, 1)))
+    brightness(calc(1 + (var(--_material-vibrancy, 1) - 1) * 0.2));
+  will-change: opacity;
+  transition: opacity var(--duration-morph) var(--ease-expand);
+}
+.reduce-blur :where(.glass-backdrop) {
+  display: none;
+}
+
 /* The ONE glass formula. Neutral by default (--glass-tone transparent makes
  * every tone term inert); add .glass-tint for the tinted badge/alert look and
  * .glass-sink for a recessed field. Tone mixes are srgb: oklch drags a tone

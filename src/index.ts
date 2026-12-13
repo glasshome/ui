@@ -54,6 +54,12 @@ export {
 export { HOLD_GRACE_MS, HOLD_MS } from "./lib/hold-timing.js";
 export { MOTION_WINDOW_MS, openAmbientWindow, startMotionWindow } from "./lib/motion-window.js";
 export {
+  SCROLL_SETTLE_MS,
+  holdMotion,
+  holdWhileAnimating,
+  holdWhileScrolling,
+} from "./lib/motion-hold.js";
+export {
   OVERLAY_BLUR,
   OVERLAY_SURFACE,
   OVERLAY_SURFACE_BASE,
