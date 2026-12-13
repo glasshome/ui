@@ -1,6 +1,6 @@
 import type { IconifyIcon } from "@iconify/types";
 import { iconToSVG } from "@iconify/utils";
-import { createMemo, createSignal, merge, type Signal, omit } from "solid-js";
+import { createMemo, createSignal, isHydrating, merge, type Signal, omit } from "solid-js";
 import { isServer, type JSX, spread } from "@solidjs/web";
 import { iconNodes, trusted } from "./icon-nodes.js";
 
@@ -115,7 +115,7 @@ export function Icon(props: IconProps) {
     (props["aria-label"] != null || props["aria-labelledby"] != null || props.role != null
       ? undefined
       : ("true" as const));
-  if (isServer) {
+  if (isServer || isHydrating()) {
     const shell = merge(omit(props, "icon", "width", "height", "aria-hidden"), {
       xmlns: "http://www.w3.org/2000/svg",
       get "data-slot"() {
@@ -141,6 +141,11 @@ export function Icon(props: IconProps) {
         return built().attributes.height;
       },
     });
+    if (!isServer) {
+      const nodes = createMemo(() => iconNodes(built().body));
+      // oxlint-disable-next-line solid/components-return-once -- the hydrating shape matches the server's ids
+      return <svg {...shell}>{nodes()}</svg>;
+    }
     // A TrustedHTML is a fresh object per call, which the spread would write as a new innerHTML.
     const html = createMemo(() => trusted(built().body));
     // oxlint-disable-next-line solid/no-innerhtml -- html() is trusted(body), held in a memo
