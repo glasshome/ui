@@ -10,6 +10,7 @@ export { AMBIENT_SCENE_IDS, type AmbientPlane, type AmbientSceneId } from "./lib
 export { buttonVariants, ICON_BUTTON_CLASS, OUTLINE_SURFACE } from "./lib/button-variants.js";
 export {
   CARD_BLUR,
+  CARD_BLUR_LAYER,
   CARD_SURFACE,
   CARD_SURFACE_BASE,
   CARD_SURFACE_OPAQUE,

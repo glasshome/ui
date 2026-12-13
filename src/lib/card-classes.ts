@@ -5,8 +5,13 @@ const CARD_KNOBS =
 
 export const CARD_SURFACE_BASE = `${CARD_KNOBS} [--glass-base:color-mix(in_srgb,var(--card)_var(--material-clarity),transparent)]`;
 
-export const CARD_BLUR =
-  "surface backdrop-blur-[var(--glass-blur,var(--material-blur,24px))] backdrop-saturate-[calc(var(--_material-vibrancy,1)*1.8)] backdrop-brightness-[calc(1+(var(--_material-vibrancy,1)-1)*0.2)]";
+const CARD_FILTERS =
+  "backdrop-blur-[var(--glass-blur,var(--material-blur,24px))] backdrop-saturate-[calc(var(--_material-vibrancy,1)*1.8)] backdrop-brightness-[calc(1+(var(--_material-vibrancy,1)-1)*0.2)]";
+
+export const CARD_BLUR = `surface ${CARD_FILTERS}`;
+
+/* A card's blur as its own layer beneath it, so motion drops it by opacity alone (holdMotion): removing a live backdrop-filter re-rasters all it covered. */
+export const CARD_BLUR_LAYER = `glass-backdrop pointer-events-none absolute inset-0 ${CARD_FILTERS}`;
 
 export const CARD_SURFACE = `${CARD_SURFACE_BASE} ${CARD_BLUR}`;
 
