@@ -1,4 +1,13 @@
-import { createSignal, createEffect, isHydrating, isStatic, merge, omit, untrack } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  createEffect,
+  isHydrating,
+  isStatic,
+  merge,
+  omit,
+  untrack,
+} from "solid-js";
 import { type ComponentProps, isServer, type JSX, type ValidComponent } from "@solidjs/web";
 import { selfKeys } from "./claims.js";
 import { Polymorphic } from "./polymorphic.js";
@@ -50,33 +59,40 @@ export function ButtonRoot<T extends ValidComponent = "button">(props: ButtonRoo
   return fixed ? nativeRoot(own, untrack(() => own.as) === "input") : anyRoot(own);
 }
 
-const held = (own: Own) => own.busy || own.current;
+const BUSY = 1;
+const CURRENT = 2;
+
+// A memo, so a busy read from pending work holds this one value, never the element's whole spread.
+const heldState = (own: Own) =>
+  createMemo(() => (own.busy ? BUSY : 0) | (own.current ? CURRENT : 0));
 
 function heldProps(
   own: Own,
+  state: () => number,
   claim: () => string | undefined,
   disabled: () => Aria["aria-disabled"],
 ) {
   return {
     get "aria-busy"(): Aria["aria-busy"] {
-      return own.busy ? "true" : own["aria-busy"];
+      return state() & BUSY ? "true" : own["aria-busy"];
     },
     get "aria-current"(): Aria["aria-current"] {
-      return own.current ? "true" : own["aria-current"];
+      return state() & CURRENT ? "true" : own["aria-current"];
     },
     get "aria-disabled"(): Aria["aria-disabled"] {
-      return held(own) ? "true" : (own["aria-disabled"] ?? disabled());
+      return state() ? "true" : (own["aria-disabled"] ?? disabled());
     },
     get "data-claim"() {
-      const passed = held(own) ? HELD_CLAIM : own["data-claim"];
+      const passed = state() ? HELD_CLAIM : own["data-claim"];
       return [claim(), passed].filter(Boolean).join(" ") || undefined;
     },
   };
 }
 
 function nativeRoot(own: Own, input: boolean) {
+  const state = heldState(own);
   const click = (event: MouseEvent) => {
-    if (held(own)) event.preventDefault();
+    if (state()) event.preventDefault();
     else callEventHandler(event as Press, own.onClick);
   };
   const none = () => undefined;
@@ -91,7 +107,7 @@ function nativeRoot(own: Own, input: boolean) {
       },
     },
     omit(own, ...FORWARDED_PAST),
-    heldProps(own, none, none),
+    heldProps(own, state, none, none),
     {
       ref: (node: HTMLElement) => {
         node.addEventListener("click", click);
@@ -103,6 +119,7 @@ function nativeRoot(own: Own, input: boolean) {
 }
 
 function anyRoot(own: Own) {
+  const state = heldState(own);
   const [el, setEl] = createSignal<HTMLElement>();
   const tag = () =>
     typeof own.as === "string" ? own.as : own.as === undefined ? "button" : el()?.localName;
@@ -123,7 +140,7 @@ function anyRoot(own: Own) {
         event.stopImmediatePropagation();
         return;
       }
-      if (held(own)) event.preventDefault();
+      if (state()) event.preventDefault();
       else callEventHandler(event as Press, own.onClick);
     };
     const keydown = (event: KeyboardEvent) => {
@@ -169,7 +186,7 @@ function anyRoot(own: Own) {
           },
         },
         omit(own, ...FORWARDED_PAST),
-        heldProps(own, claim, () => (!native() && own.disabled ? "true" : undefined)),
+        heldProps(own, state, claim, () => (!native() && own.disabled ? "true" : undefined)),
         {
           get as() {
             return own.as;
