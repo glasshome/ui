@@ -180,7 +180,6 @@ function MenuRow(props: MenuRowPartProps): JSX.Element {
     "slotName",
     "inset",
     "tone",
-    "as",
     "id",
     "ref",
     "class",
@@ -216,66 +215,62 @@ function MenuRow(props: MenuRowPartProps): JSX.Element {
       {props.children}
     </RowContext>
   );
-  return (
-    <Polymorphic
-      {...merge(rest, {
-        as: props.as,
-        defaultAs: "div" as ValidComponent,
-        ref: (el: HTMLElement) => {
-          setRow(el);
-          forwardRef(() => props.ref, el);
-        },
-        id: key,
-        "data-key": key,
-        role: ROLE[kind],
-        get tabIndex() {
-          return menu.tabIndex(key);
-        },
-        get "aria-checked"() {
-          if (!checkable) return undefined;
-          return checked() ? "true" : "false";
-        },
-        get "aria-disabled"() {
-          return disabled() || busy() ? "true" : undefined;
-        },
-        get "aria-busy"() {
-          return busy() ? "true" : undefined;
-        },
-        get "data-highlighted"() {
-          return menu.highlighted() === key ? "" : undefined;
-        },
-        get "data-disabled"() {
-          return disabled() ? "" : undefined;
-        },
-        get "data-claim"() {
-          return disabled() ? undefined : rowClaim(menu, row(), false);
-        },
-        get "data-checked"() {
-          return checkable && checked() ? "" : undefined;
-        },
-        get "data-slot"() {
-          return props.slotName;
-        },
-        get "data-inset"() {
-          return props.inset;
-        },
-        get "data-tone"() {
-          return tone() ? "" : undefined;
-        },
-        get class() {
-          return cn(
-            checkable ? cn(MENU_ITEM_BASE, "py-1.5 pr-2 pl-8") : MENU_ITEM,
-            props.inset && "pl-8",
-            props.class,
-          );
-        },
-        get style() {
-          return { ...toneStyle(tone()), ...props.style };
-        },
-        children: inner,
-      })}
-    />
-  );
+  const passed = merge(rest, {
+    defaultAs: "div" as ValidComponent,
+    ref: (el: HTMLElement) => {
+      setRow(el);
+      forwardRef(() => props.ref, el);
+    },
+    id: key,
+    "data-key": key,
+    role: ROLE[kind],
+    get tabIndex() {
+      return menu.tabIndex(key);
+    },
+    get "aria-checked"() {
+      if (!checkable) return undefined;
+      return checked() ? "true" : "false";
+    },
+    get "aria-disabled"() {
+      return disabled() || busy() ? "true" : undefined;
+    },
+    get "aria-busy"() {
+      return busy() ? "true" : undefined;
+    },
+    get "data-highlighted"() {
+      return menu.highlighted() === key ? "" : undefined;
+    },
+    get "data-disabled"() {
+      return disabled() ? "" : undefined;
+    },
+    get "data-claim"() {
+      return disabled() ? undefined : rowClaim(menu, row(), false);
+    },
+    get "data-checked"() {
+      return checkable && checked() ? "" : undefined;
+    },
+    get "data-slot"() {
+      return props.slotName;
+    },
+    get "data-inset"() {
+      return props.inset;
+    },
+    get "data-tone"() {
+      return tone() ? "" : undefined;
+    },
+    get class() {
+      return cn(
+        checkable ? cn(MENU_ITEM_BASE, "py-1.5 pr-2 pl-8") : MENU_ITEM,
+        props.inset && "pl-8",
+        props.class,
+      );
+    },
+    get style() {
+      return { ...toneStyle(tone()), ...props.style };
+    },
+    children: inner,
+  });
+  return <Polymorphic {...passed} />;
 }
 
 export interface ItemIndicatorProps {
@@ -312,60 +307,54 @@ const GroupContext = createContext<((id: string | undefined) => void) | null>(nu
 
 export const MenuLabelPart: Component<MenuLabelProps & { slotName: string }> = (props) => {
   const register = useContext(GroupContext);
-  const rest = omit(props, "class", "inset", "slotName", "id", "as", "ref");
+  const rest = omit(props, "class", "inset", "slotName", "id", "ref");
   const fallback = createUniqueId();
   const id = (): string => props.id || fallback;
   createEffect(id, (value) => {
     register?.(value);
     return () => register?.(undefined);
   });
-  return (
-    <Polymorphic
-      {...merge(rest, {
-        as: props.as,
-        defaultAs: "span" as ValidComponent,
-        ref: (el: HTMLElement) => {
-          forwardRef(() => props.ref, el);
-        },
-        get id() {
-          return id();
-        },
-        "aria-hidden": "true",
-        get "data-slot"() {
-          return props.slotName;
-        },
-        get "data-inset"() {
-          return props.inset;
-        },
-        get class() {
-          return cn(MENU_LABEL, props.inset && "pl-8", props.class);
-        },
-      })}
-    />
-  );
+  const passed = merge(rest, {
+    defaultAs: "span" as ValidComponent,
+    ref: (el: HTMLElement) => {
+      forwardRef(() => props.ref, el);
+    },
+    get id() {
+      return id();
+    },
+    "aria-hidden": "true",
+    get "data-slot"() {
+      return props.slotName;
+    },
+    get "data-inset"() {
+      return props.inset;
+    },
+    get class() {
+      return cn(MENU_LABEL, props.inset && "pl-8", props.class);
+    },
+  });
+  return <Polymorphic {...passed} />;
 };
 
 export type MenuGroupProps = { as?: ValidComponent } & Omit<ComponentProps<"div">, "as">;
 
 export const MenuGroup: Component<MenuGroupProps> = (props) => {
-  const rest = omit(props, "as", "id");
+  const rest = omit(props, "id");
   const [labelId, setLabelId] = createSignal<string>();
   const fallback = createUniqueId();
+  const passed = merge(rest, {
+    defaultAs: "div" as ValidComponent,
+    get id() {
+      return props.id || fallback;
+    },
+    role: "group",
+    get "aria-labelledby"() {
+      return labelId();
+    },
+  });
   return (
     <GroupContext value={setLabelId}>
-      <Polymorphic
-        {...merge(rest, {
-          as: props.as,
-          defaultAs: "div" as ValidComponent,
-          get id() {
-            return props.id || fallback;
-          },
-          role: "group",
-          get "aria-labelledby"() {
-            return labelId();
-          },
-        })}
-      />
+      <Polymorphic {...passed} />
     </GroupContext>
   );
 };

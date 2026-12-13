@@ -151,7 +151,7 @@ const expandedAttrs = (open: Accessor<boolean>) => ({
 
 function PopoverTrigger<T extends ValidComponent = "button">(props: PartProps<T>): JSX.Element {
   const ctx = usePopover();
-  const rest = omit(props as PartProps<ValidComponent>, "as", "ref");
+  const rest = omit(props as PartProps<ValidComponent>, "ref");
   const [own, setOwn] = createSignal<HTMLElement>();
   onCleanup(() => {
     const el = untrack(own);
@@ -169,31 +169,27 @@ function PopoverTrigger<T extends ValidComponent = "button">(props: PartProps<T>
       el.removeEventListener("click", click);
     };
   });
-  return (
-    <Polymorphic
-      {...merge(
-        { "data-slot": "popover-trigger", "data-claim": "prevent:pointerdown" },
-        rest,
-        expandedAttrs(ctx.isOpen),
-        {
-          as: props.as,
-          defaultAs: "button" as ValidComponent,
-          ref: (el: HTMLElement) => {
-            setOwn(el);
-            ctx.setTrigger(el);
-            forwardRef(() => props.ref, el);
-          },
-          "aria-haspopup": "dialog",
-          get "aria-expanded"() {
-            return ctx.isOpen() ? "true" : "false";
-          },
-          get "aria-controls"() {
-            return ctx.isOpen() ? ctx.contentId() : undefined;
-          },
-        },
-      )}
-    />
+  const passed = merge(
+    { "data-slot": "popover-trigger", "data-claim": "prevent:pointerdown" },
+    rest,
+    expandedAttrs(ctx.isOpen),
+    {
+      defaultAs: "button" as ValidComponent,
+      ref: (el: HTMLElement) => {
+        setOwn(el);
+        ctx.setTrigger(el);
+        forwardRef(() => props.ref, el);
+      },
+      "aria-haspopup": "dialog",
+      get "aria-expanded"() {
+        return ctx.isOpen() ? "true" : "false";
+      },
+      get "aria-controls"() {
+        return ctx.isOpen() ? ctx.contentId() : undefined;
+      },
+    },
   );
+  return <Polymorphic {...passed} />;
 }
 
 /** Inside a PopoverAnchor: names the control that opens the popover, so focus goes back to it on close. */
@@ -201,24 +197,22 @@ const AnchorTriggerContext = createContext<((el: HTMLElement) => void) | null>(n
 
 function PopoverAnchor<T extends ValidComponent = "div">(props: PartProps<T>): JSX.Element {
   const ctx = usePopover();
-  const rest = omit(props as PartProps<ValidComponent>, "as", "ref");
+  const rest = omit(props as PartProps<ValidComponent>, "ref");
   let own: HTMLElement | undefined;
   onCleanup(() => {
     if (own) ctx.releaseAnchor(own);
   });
+  const passed = merge({ "data-slot": "popover-anchor" }, rest, expandedAttrs(ctx.isOpen), {
+    defaultAs: "div" as ValidComponent,
+    ref: (el: HTMLElement) => {
+      own = el;
+      ctx.setAnchor(el);
+      forwardRef(() => props.ref, el);
+    },
+  });
   return (
     <AnchorTriggerContext value={ctx.setTrigger}>
-      <Polymorphic
-        {...merge({ "data-slot": "popover-anchor" }, rest, expandedAttrs(ctx.isOpen), {
-          as: props.as,
-          defaultAs: "div" as ValidComponent,
-          ref: (el: HTMLElement) => {
-            own = el;
-            ctx.setAnchor(el);
-            forwardRef(() => props.ref, el);
-          },
-        })}
-      />
+      <Polymorphic {...passed} />
     </AnchorTriggerContext>
   );
 }
@@ -376,11 +370,17 @@ const PopoverContent: Component<PopoverContentProps> = (props) => {
     el.style.setProperty("--morph-radius", controlRadius(height));
   };
 
+  const layerAttrs = {
+    get "data-top-layer"() {
+      return nestedLayerAttrs(modal() || covered())["data-top-layer"];
+    },
+  };
+
   const Panel: Component = () => {
     onCleanup(() => setPanel(undefined));
     return (
       <div
-        {...nestedLayerAttrs(modal() || covered())}
+        {...layerAttrs}
         {...rest}
         ref={(el) => {
           setPanel(el);
@@ -414,24 +414,20 @@ function labelPart(
 ) {
   return <T extends ValidComponent>(props: PartProps<T>): JSX.Element => {
     const set = register(usePopover());
-    const rest = omit(props as PartProps<ValidComponent>, "as", "id");
+    const rest = omit(props as PartProps<ValidComponent>, "id");
     const fallback = createUniqueId();
     const id = (): string => props.id || fallback;
     createEffect(id, (next) => {
       set(next);
       return () => set(undefined);
     });
-    return (
-      <Polymorphic
-        {...merge(rest, {
-          as: props.as,
-          defaultAs,
-          get id() {
-            return id();
-          },
-        })}
-      />
-    );
+    const passed = merge(rest, {
+      defaultAs,
+      get id() {
+        return id();
+      },
+    });
+    return <Polymorphic {...passed} />;
   };
 }
 
@@ -440,24 +436,20 @@ const PopoverDescription = labelPart("p", (ctx) => ctx.setDescriptionId);
 
 function PopoverCloseButton<T extends ValidComponent = "button">(props: PartProps<T>): JSX.Element {
   const ctx = usePopover();
-  const rest = omit(props as PartProps<ValidComponent>, "as", "onClick");
-  return (
-    <Polymorphic
-      {...merge({ "aria-label": "Dismiss" }, rest, {
-        as: props.as,
-        defaultAs: "button" as ValidComponent,
-        onClick: (event: MouseEvent & { currentTarget: HTMLElement; target: Element }) => {
-          callEventHandler(
-            event,
-            (props as ComponentProps<"button">).onClick as
-              | JSX.EventHandlerUnion<HTMLElement, MouseEvent>
-              | undefined,
-          );
-          ctx.setOpen(false);
-        },
-      })}
-    />
-  );
+  const rest = omit(props as PartProps<ValidComponent>, "onClick");
+  const passed = merge({ "aria-label": "Dismiss" }, rest, {
+    defaultAs: "button" as ValidComponent,
+    onClick: (event: MouseEvent & { currentTarget: HTMLElement; target: Element }) => {
+      callEventHandler(
+        event,
+        (props as ComponentProps<"button">).onClick as
+          | JSX.EventHandlerUnion<HTMLElement, MouseEvent>
+          | undefined,
+      );
+      ctx.setOpen(false);
+    },
+  });
+  return <Polymorphic {...passed} />;
 }
 
 const Popover = Object.assign(PopoverRoot, {

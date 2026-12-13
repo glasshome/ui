@@ -104,7 +104,7 @@ function TooltipTrigger<T extends ValidComponent = "button">(
   props: TooltipTriggerProps<T>,
 ): JSX.Element {
   const ctx = useTooltip();
-  const rest = omit(props as TooltipTriggerProps<ValidComponent>, "as", "ref", "aria-describedby");
+  const rest = omit(props as TooltipTriggerProps<ValidComponent>, "ref", "aria-describedby");
   let pressed = false;
 
   onCleanup(() => {
@@ -147,25 +147,20 @@ function TooltipTrigger<T extends ValidComponent = "button">(
     };
   });
 
-  return (
-    <Polymorphic
-      {...merge({ "data-slot": "tooltip-trigger" }, rest, {
-        as: props.as,
-        defaultAs: "button" as ValidComponent,
-        ref: (el: HTMLElement) => {
-          ctx.setTrigger(el);
-          forwardRef(() => props.ref, el);
-        },
-        get "aria-describedby"() {
-          return (
-            [props["aria-describedby"], ctx.open() ? ctx.id : undefined]
-              .filter(Boolean)
-              .join(" ") || undefined
-          );
-        },
-      })}
-    />
-  );
+  const passed = merge({ "data-slot": "tooltip-trigger" }, rest, {
+    defaultAs: "button" as ValidComponent,
+    ref: (el: HTMLElement) => {
+      ctx.setTrigger(el);
+      forwardRef(() => props.ref, el);
+    },
+    get "aria-describedby"() {
+      return (
+        [props["aria-describedby"], ctx.open() ? ctx.id : undefined].filter(Boolean).join(" ") ||
+        undefined
+      );
+    },
+  });
+  return <Polymorphic {...passed} />;
 }
 
 const TooltipContent: Component<TooltipContentProps> = (props) => {

@@ -126,63 +126,55 @@ export function ModalTrigger<T extends ValidComponent = "button">(
   props: ModalPartProps<T>,
 ): JSX.Element {
   const ctx = useDialogContext();
-  const rest = omit(props as ModalPartProps<ValidComponent>, "as", "ref", "onClick");
+  const rest = omit(props as ModalPartProps<ValidComponent>, "ref", "onClick");
   let own: HTMLElement | undefined;
   onCleanup(() => {
     if (own) ctx.releaseTriggerRef(own);
   });
-  return (
-    <Polymorphic
-      {...merge(rest, {
-        as: props.as,
-        defaultAs: "button" as ValidComponent,
-        ref: (el: HTMLElement) => {
-          own = el;
-          ctx.setTriggerRef(el);
-          forwardRef(() => props.ref, el);
-        },
-        "aria-haspopup": "dialog",
-        get "aria-expanded"() {
-          return ctx.isOpen() ? "true" : "false";
-        },
-        get "aria-controls"() {
-          return ctx.isOpen() ? ctx.contentId() : undefined;
-        },
-        get "data-expanded"() {
-          return ctx.isOpen() ? "" : undefined;
-        },
-        get "data-closed"() {
-          return ctx.isOpen() ? undefined : "";
-        },
-        onClick: (event: MouseEvent & { currentTarget: HTMLElement; target: Element }) => {
-          callEventHandler(
-            event,
-            props.onClick as JSX.EventHandlerUnion<HTMLElement, MouseEvent> | undefined,
-          );
-          ctx.toggle();
-        },
-      })}
-    />
-  );
+  const passed = merge(rest, {
+    defaultAs: "button" as ValidComponent,
+    ref: (el: HTMLElement) => {
+      own = el;
+      ctx.setTriggerRef(el);
+      forwardRef(() => props.ref, el);
+    },
+    "aria-haspopup": "dialog",
+    get "aria-expanded"() {
+      return ctx.isOpen() ? "true" : "false";
+    },
+    get "aria-controls"() {
+      return ctx.isOpen() ? ctx.contentId() : undefined;
+    },
+    get "data-expanded"() {
+      return ctx.isOpen() ? "" : undefined;
+    },
+    get "data-closed"() {
+      return ctx.isOpen() ? undefined : "";
+    },
+    onClick: (event: MouseEvent & { currentTarget: HTMLElement; target: Element }) => {
+      callEventHandler(
+        event,
+        props.onClick as JSX.EventHandlerUnion<HTMLElement, MouseEvent> | undefined,
+      );
+      ctx.toggle();
+    },
+  });
+  return <Polymorphic {...passed} />;
 }
 
 function createLabelPart(defaultAs: ValidComponent, register: (id: string) => () => void) {
   return (props: ModalPartProps<ValidComponent>): JSX.Element => {
-    const rest = omit(props, "as", "id");
+    const rest = omit(props, "id");
     const fallback = createUniqueId();
     const id = (): string => props.id || fallback;
     createEffect(id, register);
-    return (
-      <Polymorphic
-        {...merge(rest, {
-          as: props.as,
-          defaultAs,
-          get id() {
-            return id();
-          },
-        })}
-      />
-    );
+    const passed = merge(rest, {
+      defaultAs,
+      get id() {
+        return id();
+      },
+    });
+    return <Polymorphic {...passed} />;
   };
 }
 

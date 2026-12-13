@@ -13,7 +13,7 @@ import { useRequired } from "../lib/context.js";
 import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
-import { BALANCE_CONTENT, BALANCED_ROWS, balanceRows } from "../lib/balance-rows.js";
+import { BALANCED_ROWS, balanceRows } from "../lib/balance-rows.js";
 import { TRACK_SURFACE } from "../lib/card-classes.js";
 import { SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
 import { SEGMENT_RADIUS } from "../lib/segment-classes.js";
@@ -97,7 +97,6 @@ const ToggleGroup: ParentComponent<ToggleGroupProps> = (props) => {
     "disabled",
     "id",
     "ref",
-    "as",
   );
   const sliding = () => !props.multiple;
   const orientation = () => props.orientation ?? "horizontal";
@@ -141,50 +140,54 @@ const ToggleGroup: ParentComponent<ToggleGroupProps> = (props) => {
     set,
   };
 
+  const passed = merge({ "data-slot": "toggle-group" }, rest, {
+    defaultAs: "div" as ValidComponent,
+    ref: (el: HTMLElement) => {
+      setRoot(el);
+      forwardRef(() => props.ref, el);
+    },
+    role: "group",
+    get id() {
+      return set.id();
+    },
+    get "data-orientation"() {
+      return orientation();
+    },
+    get "data-variant"() {
+      return props.variant;
+    },
+    get "data-size"() {
+      return props.size;
+    },
+    get "data-scroll"() {
+      return props.scroll ? "" : undefined;
+    },
+    get [BALANCED_ROWS]() {
+      return props.scroll || vertical() || sliding() ? undefined : "";
+    },
+    onKeyDown: (event: KeyboardEvent) => set.collection.onKeyDown(event),
+    get class() {
+      return cn(
+        `group/toggle-group w-fit max-w-full items-center gap-y-1 rounded-lg data-[wrapped]:w-full ${TRACK_SURFACE} p-1 data-[variant=outline]:shadow-xs`,
+        props.scroll
+          ? `flex [scrollbar-width:none] flex-nowrap overflow-x-auto ${SCROLL_TRACK_FADE}`
+          : vertical()
+            ? `flex flex-col items-stretch ${STACKED_ITEMS}`
+            : sliding()
+              ? "flex"
+              : undefined,
+        props.class,
+      );
+    },
+  });
+  const scopeMarks = {
+    get [BALANCED_ROWS]() {
+      return props.scroll || vertical() ? undefined : "";
+    },
+  };
+
   return (
-    <Polymorphic
-      {...merge({ "data-slot": "toggle-group" }, rest, {
-        as: props.as,
-        defaultAs: "div" as ValidComponent,
-        ref: (el: HTMLElement) => {
-          setRoot(el);
-          forwardRef(() => props.ref, el);
-        },
-        role: "group",
-        get id() {
-          return set.id();
-        },
-        get "data-orientation"() {
-          return orientation();
-        },
-        get "data-variant"() {
-          return props.variant;
-        },
-        get "data-size"() {
-          return props.size;
-        },
-        get "data-scroll"() {
-          return props.scroll ? "" : undefined;
-        },
-        get [BALANCED_ROWS]() {
-          return props.scroll || vertical() || sliding() ? undefined : "";
-        },
-        onKeyDown: (event: KeyboardEvent) => set.collection.onKeyDown(event),
-        get class() {
-          return cn(
-            `group/toggle-group w-fit max-w-full items-center gap-y-1 rounded-lg data-[wrapped]:w-full ${TRACK_SURFACE} p-1 data-[variant=outline]:shadow-xs`,
-            props.scroll
-              ? `flex [scrollbar-width:none] flex-nowrap overflow-x-auto ${SCROLL_TRACK_FADE}`
-              : vertical()
-                ? `flex flex-col items-stretch ${STACKED_ITEMS}`
-                : sliding()
-                  ? "flex"
-                  : undefined,
-            props.class,
-          );
-        },
-      })}
-    >
+    <Polymorphic {...passed}>
       <ToggleGroupContext value={context}>
         <Show when={sliding()} fallback={props.children}>
           {/* w-full, not w-fit: a shrink-to-fit root still sizes to content, and a
@@ -194,7 +197,7 @@ const ToggleGroup: ParentComponent<ToggleGroupProps> = (props) => {
             marker="pressed"
             radius={SEGMENT_RADIUS}
             tone={props.tone}
-            {...{ [BALANCED_ROWS]: props.scroll || vertical() ? undefined : "" }}
+            {...scopeMarks}
             class={
               props.scroll
                 ? "flex w-max flex-nowrap items-center"
@@ -234,7 +237,6 @@ const ToggleGroupItem: Component<ToggleGroupItemProps> = (props) => {
     "disabled",
     "id",
     "ref",
-    "as",
   );
   const disabled = () => props.disabled || context.disabled();
   const item = createToggleItem(context.set, { value: () => props.value, disabled });
@@ -243,42 +245,41 @@ const ToggleGroupItem: Component<ToggleGroupItemProps> = (props) => {
     return typeof body === "function" ? body({ pressed: item.pressed }) : body;
   });
 
+  const passed = merge({ "data-slot": "toggle-group-item" }, rest, item.props, {
+    defaultAs: "button" as ValidComponent,
+    ref: (node: HTMLElement) => {
+      item.ref(node);
+      forwardRef(() => props.ref, node);
+    },
+    get id() {
+      return props.id || item.props.id;
+    },
+    get "data-variant"() {
+      return context.variant || props.variant;
+    },
+    get "data-size"() {
+      return context.size || props.size;
+    },
+    get class() {
+      return cn(
+        toggleVariants({
+          variant: context.variant || props.variant,
+          size: context.size || props.size,
+        }),
+        "relative isolate min-w-max flex-1 shrink-0 rounded-md px-4 shadow-none focus:z-10 focus-visible:z-10 data-[variant=outline]:border-l-0 data-[variant=outline]:first-of-type:border-l",
+        // A hover fill would read as a second, squarer selection, so hover only tints the text.
+        context.sliding
+          ? "hover:text-(--material-accent)"
+          : "data-[pressed]:bg-muted data-[pressed]:text-foreground not-data-[pressed]:hover:text-(--material-accent)",
+        props.class,
+      );
+    },
+  });
+
   return (
-    <Polymorphic
-      {...merge({ "data-slot": "toggle-group-item" }, rest, item.props, {
-        as: props.as,
-        defaultAs: "button" as ValidComponent,
-        ref: (node: HTMLElement) => {
-          item.ref(node);
-          forwardRef(() => props.ref, node);
-        },
-        get id() {
-          return props.id || item.props.id;
-        },
-        get "data-variant"() {
-          return context.variant || props.variant;
-        },
-        get "data-size"() {
-          return context.size || props.size;
-        },
-        get class() {
-          return cn(
-            toggleVariants({
-              variant: context.variant || props.variant,
-              size: context.size || props.size,
-            }),
-            "relative isolate min-w-max flex-1 shrink-0 rounded-md px-4 shadow-none focus:z-10 focus-visible:z-10 data-[variant=outline]:border-l-0 data-[variant=outline]:first-of-type:border-l",
-            // A hover fill would read as a second, squarer selection, so hover only tints the text.
-            context.sliding
-              ? "hover:text-(--material-accent)"
-              : "data-[pressed]:bg-muted data-[pressed]:text-foreground not-data-[pressed]:hover:text-(--material-accent)",
-            props.class,
-          );
-        },
-      })}
-    >
+    <Polymorphic {...passed}>
       <SelectionHighlight active={item.pressed()} />
-      <span {...{ [BALANCE_CONTENT]: "" }}>{content()}</span>
+      <span data-balance-content="">{content()}</span>
     </Polymorphic>
   );
 };

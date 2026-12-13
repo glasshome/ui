@@ -43,7 +43,8 @@ const NATIVE = new Set(["button", "input"]);
 const MADE_CLAIM = selfKeys(["Enter", " "]);
 const DISABLED_CLAIM = "prevent:click stop:click";
 const HELD_CLAIM = "prevent:click";
-const FORWARDED_PAST = ["as", "disabled", "busy", "current", "onClick", "ref"] as const;
+const ANY_PAST = ["disabled", "busy", "current", "onClick", "ref"] as const;
+const FORWARDED_PAST = ["as", ...ANY_PAST] as const;
 
 /** A press target: a native button, a link, or any other element made one (role, Tab stop, Enter and Space). */
 export function ButtonRoot<T extends ValidComponent = "button">(props: ButtonRootProps<T>) {
@@ -165,39 +166,33 @@ function anyRoot(own: Own) {
     };
   });
 
-  return (
-    <Polymorphic
-      {...merge(
-        {
-          get type() {
-            return native() ? "button" : undefined;
-          },
-          get role() {
-            return made() ? "button" : undefined;
-          },
-          get tabIndex() {
-            return made() && !own.disabled ? 0 : undefined;
-          },
-          get disabled() {
-            return native() ? own.disabled : undefined;
-          },
-          get "data-disabled"() {
-            return own.disabled ? "" : undefined;
-          },
-        },
-        omit(own, ...FORWARDED_PAST),
-        heldProps(own, state, claim, () => (!native() && own.disabled ? "true" : undefined)),
-        {
-          get as() {
-            return own.as;
-          },
-          defaultAs: "button" as ValidComponent,
-          ref: (node: HTMLElement) => {
-            setEl(node);
-            forwardRef(() => own.ref, node);
-          },
-        },
-      )}
-    />
+  const passed = merge(
+    {
+      get type() {
+        return native() ? "button" : undefined;
+      },
+      get role() {
+        return made() ? "button" : undefined;
+      },
+      get tabIndex() {
+        return made() && !own.disabled ? 0 : undefined;
+      },
+      get disabled() {
+        return native() ? own.disabled : undefined;
+      },
+      get "data-disabled"() {
+        return own.disabled ? "" : undefined;
+      },
+    },
+    omit(own, ...ANY_PAST),
+    heldProps(own, state, claim, () => (!native() && own.disabled ? "true" : undefined)),
+    {
+      defaultAs: "button" as ValidComponent,
+      ref: (node: HTMLElement) => {
+        setEl(node);
+        forwardRef(() => own.ref, node);
+      },
+    },
   );
+  return <Polymorphic {...passed} />;
 }

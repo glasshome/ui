@@ -107,7 +107,6 @@ function ContextMenuTrigger<T extends ValidComponent = "div">(
   const setPoint = usePoint();
   const rest = omit(
     props as ContextMenuTriggerProps<ValidComponent>,
-    "as",
     "id",
     "ref",
     "disabled",
@@ -178,41 +177,37 @@ function ContextMenuTrigger<T extends ValidComponent = "div">(
     };
   });
 
-  return (
-    <Polymorphic
-      {...merge({ "data-slot": "context-menu-trigger" }, rest, {
-        as: props.as,
-        defaultAs: "div" as ValidComponent,
-        get id() {
-          return id();
-        },
-        ref: (node: HTMLElement) => {
-          setEl(node);
-          menu.setTrigger(node);
-          forwardRef(() => props.ref, node);
-        },
-        get style() {
-          const own = props.style;
-          return typeof own === "string"
-            ? `${NO_CALLOUT}; ${own}`
-            : { "-webkit-touch-callout": "none", ...own };
-        },
-        get "data-claim"() {
-          if (disabled()) return undefined;
-          return [MENU_CLAIM, hold.claim()].filter(Boolean).join(" ");
-        },
-        get "data-disabled"() {
-          return disabled() ? "" : undefined;
-        },
-        get "data-expanded"() {
-          return menu.open() ? "" : undefined;
-        },
-        get "data-closed"() {
-          return menu.open() ? undefined : "";
-        },
-      })}
-    />
-  );
+  const passed = merge({ "data-slot": "context-menu-trigger" }, rest, {
+    defaultAs: "div" as ValidComponent,
+    get id() {
+      return id();
+    },
+    ref: (node: HTMLElement) => {
+      setEl(node);
+      menu.setTrigger(node);
+      forwardRef(() => props.ref, node);
+    },
+    get style() {
+      const own = props.style;
+      return typeof own === "string"
+        ? `${NO_CALLOUT}; ${own}`
+        : { "-webkit-touch-callout": "none", ...own };
+    },
+    get "data-claim"() {
+      if (disabled()) return undefined;
+      return [MENU_CLAIM, hold.claim()].filter(Boolean).join(" ");
+    },
+    get "data-disabled"() {
+      return disabled() ? "" : undefined;
+    },
+    get "data-expanded"() {
+      return menu.open() ? "" : undefined;
+    },
+    get "data-closed"() {
+      return menu.open() ? undefined : "";
+    },
+  });
+  return <Polymorphic {...passed} />;
 }
 
 // The panel opens at the pointer with its start corner there, so it unfolds from that corner.

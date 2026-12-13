@@ -109,13 +109,23 @@ const Checkbox = (props: CheckboxProps) => {
     },
   );
 
-  const state = () => ({
-    "data-required": props.required ? "" : undefined,
-    "data-disabled": props.disabled ? "" : undefined,
-    "data-readonly": props.readOnly ? "" : undefined,
-    "data-checked": checked() ? "" : undefined,
-    "data-indeterminate": props.indeterminate ? "" : undefined,
-  });
+  const state = {
+    get "data-required"() {
+      return props.required ? "" : undefined;
+    },
+    get "data-disabled"() {
+      return props.disabled ? "" : undefined;
+    },
+    get "data-readonly"() {
+      return props.readOnly ? "" : undefined;
+    },
+    get "data-checked"() {
+      return checked() ? "" : undefined;
+    },
+    get "data-indeterminate"() {
+      return props.indeterminate ? "" : undefined;
+    },
+  };
   const labelledBy = () =>
     [
       `${id()}-label`,
@@ -145,14 +155,14 @@ const Checkbox = (props: CheckboxProps) => {
         if (focused()) event.preventDefault();
       }}
       data-claim={focused() ? "prevent:pointerdown" : undefined}
-      {...state()}
+      {...state}
       data-slot="checkbox"
       {...others}
     >
       <label
         for={`${id()}-input`}
         id={`${id()}-label`}
-        {...state()}
+        {...state}
         data-slot="checkbox-label"
         class="group inline-flex cursor-pointer items-center gap-2.5 select-none data-[disabled]:cursor-not-allowed"
       >
@@ -172,7 +182,7 @@ const Checkbox = (props: CheckboxProps) => {
           aria-required={props.required ? "true" : undefined}
           aria-disabled={props.disabled ? "true" : undefined}
           aria-readonly={props.readOnly ? "true" : undefined}
-          {...state()}
+          {...state}
           class="peer"
           onChange={change}
           onFocus={() => setFocused(true)}

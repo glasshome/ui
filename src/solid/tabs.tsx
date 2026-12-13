@@ -87,7 +87,6 @@ const Tabs: Component<TabsProps> = (props) => {
     "activationMode",
     "disabled",
     "id",
-    "as",
   );
   const fallbackId = `tabs-${createUniqueId()}`;
   const id = () => props.id || fallbackId;
@@ -153,26 +152,24 @@ const Tabs: Component<TabsProps> = (props) => {
     contentId: (key) => contentIds()[key] ?? `${id()}-content-${key}`,
   };
 
+  const passed = merge({ "data-slot": "tabs" }, others, {
+    defaultAs: "div" as ValidComponent,
+    get id() {
+      return id();
+    },
+    get "data-orientation"() {
+      return orientation();
+    },
+    get "data-layout"() {
+      return props.layout ?? "stack";
+    },
+    get class() {
+      return cn(TABS_LAYOUT[props.layout ?? "stack"], props.class);
+    },
+  });
   return (
     <TabsContext value={context}>
-      <Polymorphic
-        {...merge({ "data-slot": "tabs" }, others, {
-          as: props.as,
-          defaultAs: "div" as ValidComponent,
-          get id() {
-            return id();
-          },
-          get "data-orientation"() {
-            return orientation();
-          },
-          get "data-layout"() {
-            return props.layout ?? "stack";
-          },
-          get class() {
-            return cn(TABS_LAYOUT[props.layout ?? "stack"], props.class);
-          },
-        })}
-      />
+      <Polymorphic {...passed} />
     </TabsContext>
   );
 };
@@ -181,7 +178,7 @@ type TabsListProps = ComponentProps<"div"> & { as?: ValidComponent };
 
 const TabsList: Component<TabsListProps> = (props) => {
   const ctx = useTabs();
-  const others = omit(props, "class", "children", "ref", "as");
+  const others = omit(props, "class", "children", "ref");
   const [el, setEl] = createSignal<HTMLElement>();
   trackScroll(el, "[data-selected]", ctx.value);
   let own: HTMLElement | undefined;
@@ -200,32 +197,30 @@ const TabsList: Component<TabsListProps> = (props) => {
     return () => node.removeEventListener("keydown", keydown);
   });
 
+  const passed = merge({ "data-slot": "tabs-list" }, others, {
+    defaultAs: "div" as ValidComponent,
+    ref: (node: HTMLElement) => {
+      setEl(node);
+      own = node;
+      ctx.setList(node);
+      forwardRef(() => props.ref, node);
+    },
+    role: "tablist",
+    get "aria-orientation"() {
+      return ctx.orientation();
+    },
+    get "data-orientation"() {
+      return ctx.orientation();
+    },
+    get class() {
+      return cn(
+        `scrollbar-hide inline-flex h-9 w-full items-center overflow-x-auto rounded-lg has-[[data-slot=tabs-trigger-icon]]:h-auto ${TRACK_SURFACE} ${SCROLL_TRACK_FADE} text-muted-foreground p-1`,
+        props.class,
+      );
+    },
+  });
   return (
-    <Polymorphic
-      {...merge({ "data-slot": "tabs-list" }, others, {
-        as: props.as,
-        defaultAs: "div" as ValidComponent,
-        ref: (node: HTMLElement) => {
-          setEl(node);
-          own = node;
-          ctx.setList(node);
-          forwardRef(() => props.ref, node);
-        },
-        role: "tablist",
-        get "aria-orientation"() {
-          return ctx.orientation();
-        },
-        get "data-orientation"() {
-          return ctx.orientation();
-        },
-        get class() {
-          return cn(
-            `scrollbar-hide inline-flex h-9 w-full items-center overflow-x-auto rounded-lg has-[[data-slot=tabs-trigger-icon]]:h-auto ${TRACK_SURFACE} ${SCROLL_TRACK_FADE} text-muted-foreground p-1`,
-            props.class,
-          );
-        },
-      })}
-    >
+    <Polymorphic {...passed}>
       {/* w-max so triggers keep their natural width and the track scrolls;
 			    w-full alone squeezed them past the rounded edge, unreachable. */}
       <SelectionScope
@@ -261,7 +256,6 @@ const TabsTrigger: Component<TabsTriggerProps> = (props) => {
     "disabled",
     "id",
     "ref",
-    "as",
   );
   const [el, setEl] = createSignal<HTMLElement>();
   const disabled = () => props.disabled || ctx.disabled();
@@ -310,60 +304,58 @@ const TabsTrigger: Component<TabsTriggerProps> = (props) => {
     };
   });
 
+  const passed = merge({ "data-slot": "tabs-trigger" }, others, {
+    defaultAs: "button" as ValidComponent,
+    ref: (node: HTMLElement) => {
+      setEl(node);
+      forwardRef(() => props.ref, node);
+    },
+    get id() {
+      return ctx.triggerId(props.value);
+    },
+    role: "tab",
+    get tabIndex() {
+      return disabled() ? undefined : ctx.collection.tabIndex(props.value);
+    },
+    get disabled() {
+      return disabled();
+    },
+    get "aria-selected"() {
+      return selected() ? "true" : "false";
+    },
+    get "aria-disabled"() {
+      return disabled() ? "true" : undefined;
+    },
+    get "aria-controls"() {
+      return selected() ? ctx.contentId(props.value) : undefined;
+    },
+    get "data-key"() {
+      return props.value;
+    },
+    get "data-orientation"() {
+      return ctx.orientation();
+    },
+    get "data-selected"() {
+      return selected() ? "" : undefined;
+    },
+    get "data-highlighted"() {
+      return ctx.collection.highlighted() === props.value ? "" : undefined;
+    },
+    get "data-disabled"() {
+      return disabled() ? "" : undefined;
+    },
+    get class() {
+      return cn(
+        SEGMENT_ITEM,
+        PRESS_DIP,
+        "not-data-[selected]:hover:text-foreground relative isolate data-[selected]:text-(--material-accent)",
+        props.icon && !props.inline && "h-auto flex-1 flex-col gap-1 py-2 text-xs",
+        props.class,
+      );
+    },
+  });
   return (
-    <Polymorphic
-      {...merge({ "data-slot": "tabs-trigger" }, others, {
-        as: props.as,
-        defaultAs: "button" as ValidComponent,
-        ref: (node: HTMLElement) => {
-          setEl(node);
-          forwardRef(() => props.ref, node);
-        },
-        get id() {
-          return ctx.triggerId(props.value);
-        },
-        role: "tab",
-        get tabIndex() {
-          return disabled() ? undefined : ctx.collection.tabIndex(props.value);
-        },
-        get disabled() {
-          return disabled();
-        },
-        get "aria-selected"() {
-          return selected() ? "true" : "false";
-        },
-        get "aria-disabled"() {
-          return disabled() ? "true" : undefined;
-        },
-        get "aria-controls"() {
-          return selected() ? ctx.contentId(props.value) : undefined;
-        },
-        get "data-key"() {
-          return props.value;
-        },
-        get "data-orientation"() {
-          return ctx.orientation();
-        },
-        get "data-selected"() {
-          return selected() ? "" : undefined;
-        },
-        get "data-highlighted"() {
-          return ctx.collection.highlighted() === props.value ? "" : undefined;
-        },
-        get "data-disabled"() {
-          return disabled() ? "" : undefined;
-        },
-        get class() {
-          return cn(
-            SEGMENT_ITEM,
-            PRESS_DIP,
-            "not-data-[selected]:hover:text-foreground relative isolate data-[selected]:text-(--material-accent)",
-            props.icon && !props.inline && "h-auto flex-1 flex-col gap-1 py-2 text-xs",
-            props.class,
-          );
-        },
-      })}
-    >
+    <Polymorphic {...passed}>
       <SelectionHighlight active={selected()} />
       {props.icon && (
         <Icon
@@ -387,7 +379,7 @@ type TabsContentProps = ComponentProps<"div"> & {
 
 const TabsContent: Component<TabsContentProps> = (props) => {
   const ctx = useTabs();
-  const others = omit(props, "class", "value", "forceMount", "id", "ref", "as");
+  const others = omit(props, "class", "value", "forceMount", "id", "ref");
   const [el, setEl] = createSignal<HTMLElement>();
   const [holdsTabStop, setHoldsTabStop] = createSignal(false);
   const selected = () => ctx.value() === props.value;
@@ -402,41 +394,39 @@ const TabsContent: Component<TabsContentProps> = (props) => {
     if (node) setHoldsTabStop(node.querySelector(CANDIDATES) !== null);
   });
 
+  const passed = merge({ "data-slot": "tabs-content" }, others, {
+    defaultAs: "div" as ValidComponent,
+    ref: (node: HTMLElement) => {
+      setEl(node);
+      forwardRef(() => props.ref, node);
+    },
+    get id() {
+      return ctx.contentId(props.value);
+    },
+    role: "tabpanel",
+    get tabIndex() {
+      return holdsTabStop() ? undefined : 0;
+    },
+    get "aria-labelledby"() {
+      return ctx.triggerId(props.value);
+    },
+    get "data-orientation"() {
+      return ctx.orientation();
+    },
+    get "data-selected"() {
+      return selected() ? "" : undefined;
+    },
+    get class() {
+      return cn(
+        SETTLE_MOTION,
+        "focus-visible:border-ring focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
+        props.class,
+      );
+    },
+  });
   return (
     <Show when={props.forceMount || selected()}>
-      <Polymorphic
-        {...merge({ "data-slot": "tabs-content" }, others, {
-          as: props.as,
-          defaultAs: "div" as ValidComponent,
-          ref: (node: HTMLElement) => {
-            setEl(node);
-            forwardRef(() => props.ref, node);
-          },
-          get id() {
-            return ctx.contentId(props.value);
-          },
-          role: "tabpanel",
-          get tabIndex() {
-            return holdsTabStop() ? undefined : 0;
-          },
-          get "aria-labelledby"() {
-            return ctx.triggerId(props.value);
-          },
-          get "data-orientation"() {
-            return ctx.orientation();
-          },
-          get "data-selected"() {
-            return selected() ? "" : undefined;
-          },
-          get class() {
-            return cn(
-              SETTLE_MOTION,
-              "focus-visible:border-ring focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
-              props.class,
-            );
-          },
-        })}
-      />
+      <Polymorphic {...passed} />
     </Show>
   );
 };

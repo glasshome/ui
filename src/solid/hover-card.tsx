@@ -113,7 +113,7 @@ function HoverCardTrigger<T extends ValidComponent = "a">(
   props: HoverCardTriggerProps<T>,
 ): JSX.Element {
   const ctx = useHoverCard();
-  const rest = omit(props as HoverCardTriggerProps<ValidComponent>, "as", "ref");
+  const rest = omit(props as HoverCardTriggerProps<ValidComponent>, "ref");
   const [own, setOwn] = createSignal<HTMLElement>();
   const nativeLink = () => props.as === undefined || props.as === "a";
 
@@ -154,37 +154,33 @@ function HoverCardTrigger<T extends ValidComponent = "a">(
     };
   });
 
-  return (
-    <Polymorphic
-      {...merge(
-        {
-          "data-slot": "hover-card-trigger",
-          get role() {
-            return nativeLink() ? undefined : "link";
-          },
-          get tabIndex() {
-            return nativeLink() ? undefined : 0;
-          },
-        },
-        rest,
-        {
-          as: props.as,
-          defaultAs: "a" as ValidComponent,
-          ref: (el: HTMLElement) => {
-            setOwn(el);
-            ctx.setTrigger(el);
-            forwardRef(() => props.ref, el);
-          },
-          get "data-expanded"() {
-            return ctx.open() ? "" : undefined;
-          },
-          get "data-closed"() {
-            return ctx.open() ? undefined : "";
-          },
-        },
-      )}
-    />
+  const passed = merge(
+    {
+      "data-slot": "hover-card-trigger",
+      get role() {
+        return nativeLink() ? undefined : "link";
+      },
+      get tabIndex() {
+        return nativeLink() ? undefined : 0;
+      },
+    },
+    rest,
+    {
+      defaultAs: "a" as ValidComponent,
+      ref: (el: HTMLElement) => {
+        setOwn(el);
+        ctx.setTrigger(el);
+        forwardRef(() => props.ref, el);
+      },
+      get "data-expanded"() {
+        return ctx.open() ? "" : undefined;
+      },
+      get "data-closed"() {
+        return ctx.open() ? undefined : "";
+      },
+    },
   );
+  return <Polymorphic {...passed} />;
 }
 
 interface HoverCardContentProps extends ComponentProps<"div"> {}
