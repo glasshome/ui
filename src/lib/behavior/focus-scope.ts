@@ -100,17 +100,22 @@ function besideItsStop(el: Element): boolean {
   return stop !== undefined && stop !== el;
 }
 
-// A sealed widget's host reads this mark: moves that carry one walk's number are one walk, and focus stays on the first the page takes.
-let walks = 0;
+// A sealed widget learns where focus went only after its turn, so its host walks the candidates on the page.
+const FOCUS_FIRST = Symbol.for("glasshome.focusFirst");
+type FocusFirst = (candidates: HTMLElement[]) => void;
 
 function focusFirstThatTakes(candidates: Iterable<HTMLElement>, container: HTMLElement): void {
-  const walk = { preventScroll: true, walk: ++walks } as FocusOptions;
+  const onPage = (container as unknown as Record<symbol, FocusFirst | undefined>)[FOCUS_FIRST];
+  if (onPage) {
+    const stops = Array.from(candidates).filter((candidate) => !besideItsStop(candidate));
+    untrack(() => onPage.call(container, stops));
+    return;
+  }
   for (const candidate of candidates) {
     if (besideItsStop(candidate)) continue;
-    untrack(() => candidate.focus(walk));
-    if (focusedIn(candidate) === candidate) return;
+    if (focusWithoutTracking(candidate)) return;
   }
-  untrack(() => container.focus(walk));
+  focusWithoutTracking(container);
 }
 
 function initialTarget(container: HTMLElement, initial: InitialFocus): HTMLElement | null {
