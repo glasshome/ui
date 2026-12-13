@@ -391,7 +391,7 @@ const catalog: CompiledCatalog = {
   "ui.schema-form.add-item": ["[Ádd ítém ~~~~]"],
   "ui.schema-form.disabled": ["[Óff ~~]"],
   "ui.schema-form.enabled": ["[Óñ ~]"],
-  "ui.schema-form.errors": ["[Válídátíóñ érrórs ~~~~~~~]"],
+  "ui.schema-form.errors": ["[Çhéçk thésé séttíñgs ~~~~~~~~]"],
   "ui.schema-form.item": [
     "[Ítém ",
     {
@@ -420,6 +420,7 @@ const catalog: CompiledCatalog = {
     },
     ". ~~~~~~~~~~]",
   ],
+  "ui.schema-form.more": ["[Móré séttíñgs ~~~~~~]"],
   "ui.schema-form.remove": [
     "[Rémóvé ",
     {

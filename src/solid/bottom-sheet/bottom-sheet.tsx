@@ -8,6 +8,7 @@ import {
   type ParentComponent,
   omit,
 } from "solid-js";
+import { createSlot } from "../../lib/behavior/slot.js";
 import { useRequired } from "../../lib/context.js";
 import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
 import { Layer } from "../../lib/behavior/layer.js";
@@ -50,6 +51,7 @@ interface BottomSheetContextValue {
   dismissible: () => boolean;
   contentRef: () => HTMLDivElement | undefined;
   setContentRef: (el: HTMLDivElement | undefined) => void;
+  releaseContentRef: (el: HTMLDivElement) => void;
 }
 
 const isSheetMotion = (e: MotionEvent) =>
@@ -87,7 +89,7 @@ const BottomSheet: ParentComponent<BottomSheetRootProps> = (props) => {
     written = next;
     return next;
   });
-  const [contentRef, setContentRef] = createSignal<HTMLDivElement | undefined>(undefined);
+  const [contentRef, setContentRef, releaseContentRef] = createSlot<HTMLDivElement>();
 
   const setState = (next: SheetState) => {
     assertTransition(written, next);
@@ -107,6 +109,7 @@ const BottomSheet: ParentComponent<BottomSheetRootProps> = (props) => {
         dismissible,
         contentRef,
         setContentRef,
+        releaseContentRef,
       }}
     >
       {props.children}
@@ -276,7 +279,7 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
   };
 
   onCleanup(() => {
-    ctx.setContentRef(undefined);
+    if (el) ctx.releaseContentRef(el);
   });
 
   const prefersReducedMotion = () =>

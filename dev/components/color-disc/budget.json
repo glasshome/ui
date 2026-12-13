@@ -18,8 +18,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 919,
-        "reason": "polls 2026-12-08: measured 903 (highest of five runs, steps settled on the engine going quiet) +16; was 995"
+        "max": 926,
+        "reason": "polls 2026-12-12: measured 910 (highest of three runs) +16; was 919; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   },
@@ -112,8 +112,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 957,
-        "reason": "polls 2026-12-08: measured 941 (highest of five runs, steps settled on the engine going quiet) +16; was 1037"
+        "max": 965,
+        "reason": "polls 2026-12-12: measured 949 (highest of three runs) +16; was 957; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   },
@@ -150,8 +150,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 981,
-        "reason": "polls 2026-12-08: measured 965 (highest of five runs, steps settled on the engine going quiet) +16; was 1063"
+        "max": 988,
+        "reason": "polls 2026-12-12: measured 972 (highest of three runs) +16; was 981; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   },
@@ -188,8 +188,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 950,
-        "reason": "polls 2026-12-08: measured 934 (highest of five runs, steps settled on the engine going quiet) +16; was 1028"
+        "max": 957,
+        "reason": "polls 2026-12-12: measured 941 (highest of three runs) +16; was 950; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   },

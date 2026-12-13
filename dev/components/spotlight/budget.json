@@ -40,8 +40,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1394,
-        "reason": "polls 2026-12-09: measured 1378 (highest of three runs) +16; was 1369; ui main merge (04cbdcf): Button took current and its class variants; with ui from before the merge the row passes"
+        "max": 1403,
+        "reason": "polls 2026-12-12: measured 1387 (highest of three runs) +16; was 1394; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
       }
     }
   }

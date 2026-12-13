@@ -48,7 +48,10 @@ const arrivalDirection = (index: number) => {
   const track = document.querySelector('[data-slot="carousel-track"]') as HTMLElement;
   return new Promise<string | null>((done) =>
     track.addEventListener("animationstart", (e) => {
-      if (e.target === track.children[index]) done(track.getAttribute("data-dir"));
+      const slide = track.children[index];
+      // The last step's slide-out can start on this slide after the listener attaches.
+      if (e.target === slide && slide.hasAttribute("data-selected"))
+        done(track.getAttribute("data-dir"));
     }),
   );
 };

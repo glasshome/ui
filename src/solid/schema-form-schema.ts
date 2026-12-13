@@ -25,7 +25,13 @@ export interface ExtendedJSONSchema extends JSONSchema7 {
   labelField?: string;
   /** The setting shows only while this holds; hidden, it keeps its value. */
   when?: ShowCondition;
+  /** Text and number fields: shown in the empty box. */
+  placeholder?: string;
+  /** Folded under "More settings" beside fields that are not. */
+  advanced?: boolean;
 }
+
+export type FieldEntry = [key: string, prop: ExtendedJSONSchema];
 
 function schemaOf(definition: unknown): ExtendedJSONSchema {
   return typeof definition === "object" && definition !== null
@@ -37,7 +43,7 @@ export function itemsOf(prop: ExtendedJSONSchema): ExtendedJSONSchema {
   return Array.isArray(prop.items) ? {} : schemaOf(prop.items);
 }
 
-export function propertiesOf(prop: ExtendedJSONSchema): Array<[string, ExtendedJSONSchema]> {
+export function propertiesOf(prop: ExtendedJSONSchema): FieldEntry[] {
   return Object.entries(prop.properties ?? {}).map(([key, sub]) => [key, schemaOf(sub)]);
 }
 
@@ -55,6 +61,13 @@ export function isChoiceArray(prop: ExtendedJSONSchema): boolean {
 
 export function isObjectGroup(prop: ExtendedJSONSchema): boolean {
   return prop.type === "object" && prop.properties !== undefined && prop.formType === undefined;
+}
+
+/** An option with no label of its own reads as words: "fill_frame" shows "Fill frame". */
+export function optionLabel(prop: ExtendedJSONSchema, value: string): string {
+  return (
+    prop.labels?.[value] ?? value.charAt(0).toUpperCase() + value.slice(1).replace(/[-_]+/g, " ")
+  );
 }
 
 export function recordOf(value: unknown): Record<string, unknown> {
@@ -119,4 +132,21 @@ export function switchVariantValue(
   }
   next[discriminator] = kind;
   return next;
+}
+
+/** A field holds a value of its own when it differs from what empty or its default shows. */
+export function holdsValue(prop: ExtendedJSONSchema, value: unknown): boolean {
+  if (value === undefined || value === "" || (Array.isArray(value) && value.length === 0))
+    return false;
+  return JSON.stringify(value) !== JSON.stringify(prop.default);
+}
+
+/* Longest label per option count that still lays out evenly on a phone, inside More settings too. */
+const SEGMENT_LONGEST: Record<number, number> = { 2: 18, 3: 8, 4: 8 };
+
+/** A short single choice shows every option at once; past a phone's width it stays a select. */
+export function segmentable(prop: ExtendedJSONSchema): boolean {
+  const labels = (prop.enum ?? []).map(String).map((value) => optionLabel(prop, value));
+  const room = SEGMENT_LONGEST[labels.length];
+  return room !== undefined && labels.every((label) => label.length <= room);
 }
