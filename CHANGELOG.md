@@ -22,6 +22,36 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.2.0](https://github.com/glasshome/ui/compare/v2.1.0...v2.2.0) (2026-12-14)
+
+
+### Features
+
+* **glass:** .glass-backdrop layer and motion holds that drop it while the page moves ([a5cc02d](https://github.com/glasshome/ui/commit/a5cc02d0bafd4b6de11a119ce5ed49a98aace797))
+* **glass:** CARD_BLUR_LAYER owns the blur layer's filters beside CARD_BLUR ([bb347ff](https://github.com/glasshome/ui/commit/bb347ff72d6ae3d17cbcabba2921b43de4639436))
+* **motion-hold:** holdFromMark holds from a mark until its animations end ([7ea28e6](https://github.com/glasshome/ui/commit/7ea28e622eeaf2960449bd3ffdb34d66f3ca9efd))
+
+
+### Bug Fixes
+
+* **button:** hold busy and current in one memo ([e1441be](https://github.com/glasshome/ui/commit/e1441bee3ea4002ca469875ef5c5566ded643fbb))
+* **glass:** hold while any finite overlay animation or transition runs, without the landing blink ([7bdafdc](https://github.com/glasshome/ui/commit/7bdafdce08f267f6467149fab8186c07e6af05c0))
+* **glass:** overlays keep the frost's flat lift, so a dark sheet's title holds 4.5:1 ([67b1302](https://github.com/glasshome/ui/commit/67b1302c6bb32ed5b79ac56f0cefb8e7080d85a7))
+* **icon:** a hydrating icon renders the server's shape, so the ids after it line up ([2ceae30](https://github.com/glasshome/ui/commit/2ceae3070dbd0ba51e767a13bd1f2d4df34f15ac))
+* **motion-hold:** a still finger lets the frost back; a layer holds for keyframes only ([97c85b3](https://github.com/glasshome/ui/commit/97c85b303c6feffae01a4cf249189f3cb13e0443))
+* **toggle-group:** the item's balance mark reads its attribute name from balance-rows again ([121c61b](https://github.com/glasshome/ui/commit/121c61b877c89405e78a579b829c2fe15aefa886))
+
+
+### Performance Improvements
+
+* **button:** a fixed native button renders its element directly, and ButtonRoot owns busy and current ([be79d77](https://github.com/glasshome/ui/commit/be79d77ae357338948152f19ff72e627cf2f323d))
+* **focus-scope:** a sealed widget's focus walk is one call its host runs on the page ([763abae](https://github.com/glasshome/ui/commit/763abaef3f80c55b97456193bceec00e7a02f106))
+* **focus-scope:** number a focus walk's moves, so a sealed host stops it at the first the page takes ([533665f](https://github.com/glasshome/ui/commit/533665f5df864a860af566a2484053af1165aa2a))
+* **glass:** a control keeps its stacking context without the blur, so a press lays out nothing ([3460c43](https://github.com/glasshome/ui/commit/3460c43bbeac6d57081c1e203441c8174f7b6b76))
+* **glass:** cheaper glass, motion holds, leaner Button, Icon and spreads ([35d2208](https://github.com/glasshome/ui/commit/35d220821f95c272b971d123f69c81c550bdcd16))
+* **ui:** hoist JSX merge spreads into constants; Icon draws a static svg ([f6c2142](https://github.com/glasshome/ui/commit/f6c21429a70a985ce3105ef24ae755873333efbc))
+* **ui:** spread named values in face toggle, glyph tile and select ([c9c1222](https://github.com/glasshome/ui/commit/c9c122237858d41df3ad136c5d13275a51b0f77f))
+
 ## [2.1.0](https://github.com/glasshome/ui/compare/v2.0.2...v2.1.0) (2026-12-13)
 
 
