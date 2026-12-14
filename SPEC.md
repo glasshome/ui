@@ -62,6 +62,11 @@ mid-animation), and a surface that skips the blur takes an opaque fill
 (`CARD_SURFACE_OPAQUE`, `OVERLAY_SURFACE_OPAQUE`) — a translucent fill with
 nothing blurred behind it is just see-through.
 
+Only surfaces blur. Controls (buttons, toggles, tracks, alerts, badges) never
+blur, and a surface (`.surface`, `.glasshome-widget`) never blurs inside
+another surface, except a material preview marked `data-material-preview`. A
+control on no surface takes the opaque `--card` fill.
+
 Mixing rules: tone washes mix in **srgb** (oklch drags a tone mixed toward
 transparent down to mud); tinted text mixes in **oklab** (no hue channel, so a
 tone desaturates without swinging yellow — `glassToneText()`).

@@ -22,10 +22,10 @@ export const FIELD_MOTION = "data-[closed]:animate-select-out data-[expanded]:an
 export const MORPH_MOTION =
   "[--morph-w:var(--popover-anchor-width)] min-w-[var(--popover-anchor-width)] data-[expanded]:animate-morph-in data-[closed]:animate-morph-out";
 
-/* A dialog anchored on the element that opened it (a tile): it unrolls out of
- * that element's box and rolls back into it, on MORPH_MOTION's keyframes. */
+/* A dialog anchored on the element that opened it (a tile): it grows out of that
+ * element's centre and shrinks back into it, on transform and opacity alone. */
 export const ANCHORED_MOTION =
-  "data-[expanded]:animate-anchored-in data-[closed]:animate-morph-out";
+  "data-[expanded]:animate-anchored-in data-[closed]:animate-anchored-out";
 
 /* Content that opens in place under its trigger (collapsible, accordion): its one
  * child wrapper rides a grid row from 0fr to 1fr and back. */

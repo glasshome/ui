@@ -318,9 +318,10 @@ function SelectRoot<Option, OptGroup = never>(
     },
   };
 
+  const passed = merge(rest, ctx.attrs, { role: "group" as const, id });
   return (
     <SelectContext value={ctx}>
-      <div {...merge(rest, ctx.attrs, { role: "group" as const, id })}>{props.children}</div>
+      <div {...passed}>{props.children}</div>
     </SelectContext>
   );
 }
@@ -350,15 +351,14 @@ function SelectValue<Option>(props: SelectValueProps<Option>): JSX.Element {
     const value = child();
     return typeof value === "function" ? value(state) : value;
   };
+  const passed = merge(others, ctx.attrs, {
+    id: ctx.ids.value,
+    get "data-placeholder-shown"() {
+      return flag(ctx.empty());
+    },
+  });
   return (
-    <span
-      {...merge(others, ctx.attrs, {
-        id: ctx.ids.value,
-        get "data-placeholder-shown"() {
-          return flag(ctx.empty());
-        },
-      })}
-    >
+    <span {...passed}>
       <Show when={!ctx.empty()} fallback={ctx.placeholder()}>
         {shown()}
       </Show>
@@ -457,62 +457,62 @@ const SelectTrigger: Component<SelectTriggerProps> = (props) => {
     };
   });
 
+  const passed = merge(rest, ctx.attrs, {
+    ref: (el: HTMLButtonElement) => {
+      ctx.setTrigger(el);
+      forwardRef(() => props.ref, el);
+    },
+    get id() {
+      return triggerId();
+    },
+    get disabled() {
+      return ctx.disabled();
+    },
+    get "aria-busy"() {
+      return ctx.busy() ? "true" : undefined;
+    },
+    get "aria-disabled"() {
+      return ctx.busy() ? "true" : undefined;
+    },
+    "aria-haspopup": "listbox" as const,
+    get "data-claim"() {
+      if (ctx.blocked()) return undefined;
+      if (ctx.open()) return PRESS_CLAIM;
+      return ctx.multiple() ? TRIGGER_CLAIM : `${TRIGGER_CLAIM} ${STEP_CLAIM}`;
+    },
+    get "aria-expanded"() {
+      return ctx.open() ? ("true" as const) : ("false" as const);
+    },
+    get "aria-controls"() {
+      return ctx.open() ? ctx.ids.listbox : undefined;
+    },
+    get "aria-label"() {
+      return props["aria-label"];
+    },
+    get "aria-labelledby"() {
+      return [labelledBy(), ctx.ids.value].filter(Boolean).join(" ");
+    },
+    "data-slot": "select-trigger",
+    get "data-size"() {
+      return size();
+    },
+    get class() {
+      return cn(
+        PICKER_TRIGGER,
+        // The one deviation from the shared recipe: a Select sizes to its
+        // value, every other picker fills its field.
+        "data-[placeholder]:text-muted-foreground [&_svg:not([class*='text-'])]:text-muted-foreground w-fit whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        size() === "sm" && CONTROL_H.sm,
+        "aria-busy:cursor-progress aria-busy:opacity-50",
+        props.class,
+      );
+    },
+  });
+  const indicatorAttrs = ctx.attrs;
   return (
-    <ButtonRoot
-      {...merge(rest, ctx.attrs, {
-        ref: (el: HTMLButtonElement) => {
-          ctx.setTrigger(el);
-          forwardRef(() => props.ref, el);
-        },
-        get id() {
-          return triggerId();
-        },
-        get disabled() {
-          return ctx.disabled();
-        },
-        get "aria-busy"() {
-          return ctx.busy() ? "true" : undefined;
-        },
-        get "aria-disabled"() {
-          return ctx.busy() ? "true" : undefined;
-        },
-        "aria-haspopup": "listbox" as const,
-        get "data-claim"() {
-          if (ctx.blocked()) return undefined;
-          if (ctx.open()) return PRESS_CLAIM;
-          return ctx.multiple() ? TRIGGER_CLAIM : `${TRIGGER_CLAIM} ${STEP_CLAIM}`;
-        },
-        get "aria-expanded"() {
-          return ctx.open() ? ("true" as const) : ("false" as const);
-        },
-        get "aria-controls"() {
-          return ctx.open() ? ctx.ids.listbox : undefined;
-        },
-        get "aria-label"() {
-          return props["aria-label"];
-        },
-        get "aria-labelledby"() {
-          return [labelledBy(), ctx.ids.value].filter(Boolean).join(" ");
-        },
-        "data-slot": "select-trigger",
-        get "data-size"() {
-          return size();
-        },
-        get class() {
-          return cn(
-            PICKER_TRIGGER,
-            // The one deviation from the shared recipe: a Select sizes to its
-            // value, every other picker fills its field.
-            "data-[placeholder]:text-muted-foreground [&_svg:not([class*='text-'])]:text-muted-foreground w-fit whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-            size() === "sm" && CONTROL_H.sm,
-            "aria-busy:cursor-progress aria-busy:opacity-50",
-            props.class,
-          );
-        },
-      })}
-    >
+    <ButtonRoot {...passed}>
       {props.children}
-      <span aria-hidden="true" {...ctx.attrs}>
+      <span aria-hidden="true" {...indicatorAttrs}>
         <Icon
           icon="lucide:chevron-down"
           width={16}

@@ -228,33 +228,32 @@ const SelectContent: Component<SelectContentProps> = (props) => {
       if (ownListbox) releaseListbox(ownListbox);
       ctx.settle();
     });
+    const passed = merge(others, nestedLayerAttrs(false), {
+      ref: (el: HTMLDivElement) => {
+        ownPanel = el;
+        setPanel(el);
+        forwardRef(() => props.ref, el);
+      },
+      "data-slot": "select-content",
+      get "data-expanded"() {
+        return flag(ctx.open());
+      },
+      get "data-closed"() {
+        return flag(!ctx.open());
+      },
+      get class() {
+        return cn(
+          // Same concave surface as the trigger: opening reads as the input
+          // expanding, not a separate floating panel.
+          INPUT_SURFACE,
+          FIELD_MOTION,
+          `relative ${Z_CLASS.overlay} text-popover-foreground overflow-hidden rounded-md p-1`,
+          props.class,
+        );
+      },
+    });
     return (
-      <div
-        {...merge(others, nestedLayerAttrs(false), {
-          ref: (el: HTMLDivElement) => {
-            ownPanel = el;
-            setPanel(el);
-            forwardRef(() => props.ref, el);
-          },
-          "data-slot": "select-content",
-          get "data-expanded"() {
-            return flag(ctx.open());
-          },
-          get "data-closed"() {
-            return flag(!ctx.open());
-          },
-          get class() {
-            return cn(
-              // Same concave surface as the trigger: opening reads as the input
-              // expanding, not a separate floating panel.
-              INPUT_SURFACE,
-              FIELD_MOTION,
-              `relative ${Z_CLASS.overlay} text-popover-foreground overflow-hidden rounded-md p-1`,
-              props.class,
-            );
-          },
-        })}
-      >
+      <div {...passed}>
         <SelectionScope
           marker="highlighted"
           radius={MENU_ITEM_RADIUS}
@@ -325,35 +324,34 @@ const SelectItem: Component<SelectItemProps> = (props) => {
       return flag(props.item.disabled);
     },
   };
+  const passed = merge(rest, marks, {
+    role: "option" as const,
+    get id() {
+      return optionId();
+    },
+    get "data-key"() {
+      return key();
+    },
+    get "aria-selected"() {
+      return isSelected() ? ("true" as const) : ("false" as const);
+    },
+    get "aria-disabled"() {
+      return props.item.disabled ? ("true" as const) : ("false" as const);
+    },
+    get "aria-labelledby"() {
+      return labelId();
+    },
+    "data-slot": "select-item",
+    get class() {
+      return cn(
+        MENU_ITEM,
+        "focus:text-foreground data-[highlighted]:text-foreground w-full pr-8 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        props.class,
+      );
+    },
+  });
   return (
-    <li
-      {...merge(rest, marks, {
-        role: "option" as const,
-        get id() {
-          return optionId();
-        },
-        get "data-key"() {
-          return key();
-        },
-        get "aria-selected"() {
-          return isSelected() ? ("true" as const) : ("false" as const);
-        },
-        get "aria-disabled"() {
-          return props.item.disabled ? ("true" as const) : ("false" as const);
-        },
-        get "aria-labelledby"() {
-          return labelId();
-        },
-        "data-slot": "select-item",
-        get class() {
-          return cn(
-            MENU_ITEM,
-            "focus:text-foreground data-[highlighted]:text-foreground w-full pr-8 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
-            props.class,
-          );
-        },
-      })}
-    >
+    <li {...passed}>
       <SelectionHighlight active={list.highlighted() === key()} />
       <Show when={isSelected()}>
         <span class="absolute right-2 flex size-3.5 items-center justify-center">

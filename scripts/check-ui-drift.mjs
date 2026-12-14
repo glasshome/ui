@@ -11,7 +11,7 @@ const RULES = [
   [
     "hand-rolled blur",
     /(?:backdrop-blur(?:-\w+|-\[[^\]]+\])?|backdrop-filter)/,
-    "blur belongs to the material: use <Card>/CARD_BLUR, OVERLAY_SURFACE, SCRIM_CLASS, or TRACK_SURFACE",
+    "blur belongs to the material: use <Card>/CARD_BLUR, OVERLAY_SURFACE or SCRIM_CLASS",
   ],
   [
     "hand-rolled surface fill",

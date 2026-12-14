@@ -44,8 +44,7 @@ export const ALERT_ICON_PATHS: Record<AlertTone, string> = {
 export const alertBorder = (c: string) => `color-mix(in srgb, ${c} 28%, transparent)`;
 export const alertFill = (c: string) => `color-mix(in srgb, ${c} 9%, transparent)`;
 
-export const ALERT_CLASS =
-  "relative overflow-hidden flex items-start gap-3 rounded-lg p-3 backdrop-blur-sm";
+export const ALERT_CLASS = "relative overflow-hidden flex items-start gap-3 rounded-lg p-3";
 export const ALERT_ICON_BG_CLASS =
   "gh-alert-icon-bg pointer-events-none absolute -right-3 -bottom-4";
 export function iconBgMaskStyle(color: string): Record<string, string> {

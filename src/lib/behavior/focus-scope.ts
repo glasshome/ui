@@ -100,10 +100,22 @@ function besideItsStop(el: Element): boolean {
   return stop !== undefined && stop !== el;
 }
 
-function firstThatTakesFocus(candidates: Iterable<HTMLElement>): boolean {
-  for (const candidate of candidates)
-    if (!besideItsStop(candidate) && focusWithoutTracking(candidate)) return true;
-  return false;
+// A sealed widget learns where focus went only after its turn, so its host walks the candidates on the page.
+const FOCUS_FIRST = Symbol.for("glasshome.focusFirst");
+type FocusFirst = (candidates: HTMLElement[]) => void;
+
+function focusFirstThatTakes(candidates: Iterable<HTMLElement>, container: HTMLElement): void {
+  const onPage = (container as unknown as Record<symbol, FocusFirst | undefined>)[FOCUS_FIRST];
+  if (onPage) {
+    const stops = Array.from(candidates).filter((candidate) => !besideItsStop(candidate));
+    untrack(() => onPage.call(container, stops));
+    return;
+  }
+  for (const candidate of candidates) {
+    if (besideItsStop(candidate)) continue;
+    if (focusWithoutTracking(candidate)) return;
+  }
+  focusWithoutTracking(container);
 }
 
 function initialTarget(container: HTMLElement, initial: InitialFocus): HTMLElement | null {
@@ -153,9 +165,7 @@ export function createFocusScope(options: FocusScopeOptions): FocusScope {
     const initial = options.initialFocus ?? "container";
     const chosen = initialTarget(container, initial);
     if (chosen) focusWithoutTracking(chosen);
-    else if (!firstThatTakesFocus(container.querySelectorAll<HTMLElement>(CANDIDATES))) {
-      focusWithoutTracking(container);
-    }
+    else focusFirstThatTakes(container.querySelectorAll<HTMLElement>(CANDIDATES), container);
 
     let tab: { shift: boolean } | null = null;
     let trapping = true;
@@ -174,7 +184,7 @@ export function createFocusScope(options: FocusScopeOptions): FocusScope {
     const toCandidate = (backward: boolean) => {
       const candidates = Array.from(container.querySelectorAll<HTMLElement>(CANDIDATES));
       if (backward) candidates.reverse();
-      if (!firstThatTakesFocus(candidates)) focusWithoutTracking(container);
+      focusFirstThatTakes(candidates, container);
     };
     const before = edge(container, () => toCandidate(true));
     const after = edge(container, () => toCandidate(false));

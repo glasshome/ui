@@ -83,7 +83,6 @@ const AccordionRoot: Component<AccordionProps> = (props) => {
   const fallbackId = `accordion-${createUniqueId()}`;
   const others = omit(
     props,
-    "as",
     "ref",
     "value",
     "defaultValue",
@@ -137,21 +136,19 @@ const AccordionRoot: Component<AccordionProps> = (props) => {
     collection,
   };
 
+  const passed = merge({ id: fallbackId }, others, {
+    defaultAs: "div" as ValidComponent,
+    ref: (node: HTMLElement) => {
+      setEl(node);
+      forwardRef(() => props.ref, node);
+    },
+    get "data-claim"() {
+      return mayEmpty() && value().length > 0 ? ESCAPE_CLAIM : undefined;
+    },
+  });
   return (
     <AccordionContext value={ctx}>
-      <Polymorphic
-        {...merge({ id: fallbackId }, others, {
-          as: props.as,
-          defaultAs: "div" as ValidComponent,
-          ref: (node: HTMLElement) => {
-            setEl(node);
-            forwardRef(() => props.ref, node);
-          },
-          get "data-claim"() {
-            return mayEmpty() && value().length > 0 ? ESCAPE_CLAIM : undefined;
-          },
-        })}
-      />
+      <Polymorphic {...passed} />
     </AccordionContext>
   );
 };
@@ -163,31 +160,26 @@ const AccordionItemRoot: Component<AccordionItemProps> = (props) => {
   const [triggerId, setTriggerId] = createSignal<string>();
   const itemId = () => others.id || fallbackId;
 
+  const passed = merge({ id: fallbackId }, others, {
+    get open() {
+      return accordion.isOpen(props.value);
+    },
+    onOpenChange: () => accordion.toggle(props.value),
+    get disabled() {
+      return props.disabled;
+    },
+  });
   return (
     <AccordionItemContext value={{ value: () => props.value, itemId, triggerId, setTriggerId }}>
-      <CollapsibleRoot
-        {...merge({ id: fallbackId }, others, {
-          get open() {
-            return accordion.isOpen(props.value);
-          },
-          onOpenChange: () => accordion.toggle(props.value),
-          get disabled() {
-            return props.disabled;
-          },
-        })}
-      />
+      <CollapsibleRoot {...passed} />
     </AccordionItemContext>
   );
 };
 
 const AccordionHeader: Component<AccordionHeaderProps> = (props) => {
   const collapsible = useCollapsible();
-  const others = omit(props, "as");
-  return (
-    <Polymorphic
-      {...merge(collapsible.markers, others, { as: props.as, defaultAs: "h3" as ValidComponent })}
-    />
-  );
+  const passed = merge(collapsible.markers, props, { defaultAs: "h3" as ValidComponent });
+  return <Polymorphic {...passed} />;
 };
 
 const AccordionTriggerRoot: Component<AccordionTriggerProps> = (props) => {
@@ -222,29 +214,26 @@ const AccordionTriggerRoot: Component<AccordionTriggerProps> = (props) => {
     if (node && !collapsible.disabled() && !focused?.has()) focusWithoutTracking(node);
   };
 
-  return (
-    <CollapsibleTriggerRoot
-      {...merge(
-        {
-          get "data-key"() {
-            return item.value();
-          },
-          "data-claim": NAVIGATION_CLAIM,
-        },
-        others,
-        {
-          get id() {
-            return id();
-          },
-          onClick: click,
-          ref: (node: HTMLButtonElement) => {
-            setEl(node);
-            forwardRef(() => props.ref, node);
-          },
-        },
-      )}
-    />
+  const passed = merge(
+    {
+      get "data-key"() {
+        return item.value();
+      },
+      "data-claim": NAVIGATION_CLAIM,
+    },
+    others,
+    {
+      get id() {
+        return id();
+      },
+      onClick: click,
+      ref: (node: HTMLButtonElement) => {
+        setEl(node);
+        forwardRef(() => props.ref, node);
+      },
+    },
   );
+  return <CollapsibleTriggerRoot {...passed} />;
 };
 
 const CONTENT_VARS = {
@@ -259,24 +248,21 @@ const CONTENT_VARS_CSS = Object.entries(CONTENT_VARS)
 const AccordionContentRoot: Component<AccordionContentProps> = (props) => {
   const item = useAccordionItem();
   const others = omit(props, "style");
-  return (
-    <CollapsibleContentRoot
-      {...merge(
-        {
-          role: "region" as const,
-          get "aria-labelledby"() {
-            return item.triggerId();
-          },
-          get style() {
-            return typeof props.style === "string"
-              ? `${CONTENT_VARS_CSS}${props.style}`
-              : { ...CONTENT_VARS, ...props.style };
-          },
-        },
-        others,
-      )}
-    />
+  const passed = merge(
+    {
+      role: "region" as const,
+      get "aria-labelledby"() {
+        return item.triggerId();
+      },
+      get style() {
+        return typeof props.style === "string"
+          ? `${CONTENT_VARS_CSS}${props.style}`
+          : { ...CONTENT_VARS, ...props.style };
+      },
+    },
+    others,
   );
+  return <CollapsibleContentRoot {...passed} />;
 };
 
 const Accordion = Object.assign(AccordionRoot, {

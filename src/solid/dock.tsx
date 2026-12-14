@@ -20,7 +20,7 @@ import { cn } from "../lib/utils.js";
 import { createCompanionHidden } from "./dock-companion.js";
 import { createDockReorder, DockMoveGrip } from "./dock-edit.js";
 import { DockIconButton } from "./dock-item.js";
-import { pageOf, pageOffset } from "./dock-paging.js";
+import { onceLaidOut, pageOf, pageOffset } from "./dock-paging.js";
 import { Icon } from "./icon.js";
 import { useUiText } from "./locale.js";
 import { SelectionScope } from "./selection.js";
@@ -176,16 +176,16 @@ const Dock: Component<DockProps> = (props) => {
     else containerRef.scrollLeft = to;
   };
 
-  const turnToItem = (index: number) => {
-    if (!containerRef || !needsScroll() || viewportSpan() <= 0) return;
-    const item = containerRef.querySelectorAll('[data-slot="dock-item"]')[index];
+  const turnToItem = (index: number): (() => void) | undefined => {
+    const strip = containerRef;
+    if (!strip || !needsScroll() || viewportSpan() <= 0) return;
+    const item = strip.querySelectorAll('[data-slot="dock-item"]')[index];
     if (!item) return;
-    // The strip only: scrollIntoView would also scroll the page and any frame embedding it.
-    const offset =
-      edgeStart(item.getBoundingClientRect()) -
-      edgeStart(containerRef.getBoundingClientRect()) +
-      scrollPos(containerRef);
-    goToPage(Math.floor(offset / viewportSpan()));
+    return onceLaidOut(item, () => {
+      // The strip only: scrollIntoView would also scroll the page and any frame embedding it.
+      const at = (el: Element) => edgeStart(el.getBoundingClientRect());
+      goToPage(Math.floor((at(item) - at(strip) + scrollPos(strip)) / viewportSpan()));
+    });
   };
 
   // A drag cannot click a page dot, so resting on the dot row turns to the page under it.
@@ -225,7 +225,7 @@ const Dock: Component<DockProps> = (props) => {
   createEffect(
     () => ({ i: activeIndex(), paged: needsScroll(), span: viewportSpan(), axis: vertical() }),
     ({ i }) => {
-      if (i !== null) untrack(() => turnToItem(i));
+      if (i !== null) return untrack(() => turnToItem(i));
     },
   );
 

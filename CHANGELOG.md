@@ -7,6 +7,10 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 ### Bug Fixes
 
+* **glass:** a material term the theme sets to 0 (sheen, relief, glow, inner glow, inset) costs nothing: each term is its own property and a style query swaps it for nothing. Overlays drop the frost grain, and `enter`/`exit` stop animating `filter`.
+
+* **glass:** only surfaces blur. Buttons, toggles, tab and segment tracks, alerts and badges stop blurring, and a surface inside another surface (a card in a dialog, a widget shell in a card) stops blurring too; a material preview keeps its blur with `data-material-preview`. A control on no surface takes the opaque `--card` fill reduce-blur already gave it. `CARD_KNOBS` and `OVERLAY_KNOBS` add the class `surface`, and the literal types of `TRACK_SURFACE` and `ALERT_CLASS` change with their classes.
+
 * **theme:** relight the light-theme semantic roles to pass WCAG AA. `--success`, `--warning`, `--destructive` and `--ring` were high-lightness values tuned for the dark ground, measuring 2.81:1, 2.09:1, 3.59:1 and 3.50:1 against the light `--background` — under the 4.5:1 text floor (3:1 for a focus indicator). Hue held, lightness dropped: now 5.24:1, 5.17:1, 5.21:1 and 4.68:1 (5.56 / 5.49 / 5.53 / 4.97 against `--card`), and white on the destructive fill goes 3.85:1 to 5.59:1. Dark theme unchanged.
 
 * **switch:** stop an off switch reading as on. The thumb was painted `var(--primary)` in both states, so an unchecked switch showed a filled accent knob; off now takes `--muted-foreground`.

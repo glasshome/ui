@@ -1,7 +1,7 @@
 import type { IconifyIcon } from "@iconify/types";
 import { iconToSVG } from "@iconify/utils";
-import { createMemo, createSignal, merge, type Signal, omit } from "solid-js";
-import { isServer, type JSX } from "@solidjs/web";
+import { createMemo, createSignal, isHydrating, merge, type Signal, omit } from "solid-js";
+import { isServer, type JSX, spread } from "@solidjs/web";
 import { iconNodes, trusted } from "./icon-nodes.js";
 
 export type IconData = IconifyIcon;
@@ -101,7 +101,6 @@ const EMPTY = { attributes: { viewBox: "0 0 16 16", width: "1em", height: "1em" 
 
 /** One inline `<svg>` per icon: no shadow root, no observer, rendered once and kept. */
 export function Icon(props: IconProps) {
-  const rest = omit(props, "icon", "width", "height");
   const built = createMemo(() => {
     const data = lookup(props.icon);
     const size = {
@@ -111,23 +110,27 @@ export function Icon(props: IconProps) {
     if (!data) return { ...EMPTY, attributes: { ...EMPTY.attributes, ...sizeOrDefault(size) } };
     return iconToSVG(data, size);
   });
-  const body = createMemo(() => built().body);
-  const named = () =>
-    rest["aria-label"] != null || rest["aria-labelledby"] != null || rest.role != null;
-  const shell = merge(
-    {
+  const hidden = () =>
+    props["aria-hidden"] ??
+    (props["aria-label"] != null || props["aria-labelledby"] != null || props.role != null
+      ? undefined
+      : ("true" as const));
+  if (isServer || isHydrating()) {
+    const shell = merge(omit(props, "icon", "width", "height", "aria-hidden"), {
       xmlns: "http://www.w3.org/2000/svg",
-      "data-slot": "icon",
+      get "data-slot"() {
+        return props["data-slot"] ?? "icon";
+      },
       get "data-icon"() {
-        return props.icon;
+        return props["data-icon"] ?? props.icon;
       },
+      // oxlint-disable-next-line solid/aria-boolean-strings -- forwards the caller's own value, checked where the caller writes it
       get "aria-hidden"() {
-        return named() ? undefined : ("true" as const);
+        return hidden();
       },
-      fill: "currentColor",
-    },
-    rest,
-    {
+      get fill() {
+        return props.fill ?? "currentColor";
+      },
       get viewBox() {
         return built().attributes.viewBox;
       },
@@ -137,21 +140,51 @@ export function Icon(props: IconProps) {
       get height() {
         return built().attributes.height;
       },
-    },
-  );
-  if (isServer) {
+    });
+    if (!isServer) {
+      const nodes = createMemo(() => iconNodes(built().body));
+      // oxlint-disable-next-line solid/components-return-once -- the hydrating shape matches the server's ids
+      return <svg {...shell}>{nodes()}</svg>;
+    }
     // A TrustedHTML is a fresh object per call, which the spread would write as a new innerHTML.
-    const html = createMemo(() => trusted(body()));
-    // oxlint-disable-next-line solid/no-innerhtml -- html() is trusted(body()), held in a memo
+    const html = createMemo(() => trusted(built().body));
+    // oxlint-disable-next-line solid/no-innerhtml -- html() is trusted(body), held in a memo
     const svg = <svg {...shell} innerHTML={html()} />;
     // The client's child insert takes one hydration id after the svg; take it here too.
     createMemo(() => undefined);
     // oxlint-disable-next-line solid/components-return-once -- isServer is a build constant
     return svg;
   }
-  const nodes = createMemo(() => iconNodes(body()));
-  return <svg {...shell}>{nodes()}</svg>;
+  const svg = (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      data-slot={props["data-slot"] ?? "icon"}
+      data-icon={props["data-icon"] ?? props.icon}
+      // oxlint-disable-next-line solid/aria-boolean-strings -- forwards the caller's own value, checked where the caller writes it
+      aria-hidden={hidden()}
+      fill={props.fill ?? "currentColor"}
+      viewBox={built().attributes.viewBox}
+      width={built().attributes.width}
+      height={built().attributes.height}
+    >
+      {iconNodes(built().body)}
+    </svg>
+  ) as SVGSVGElement;
+  spread(svg, omit(props, ...OWN), true);
+  return svg;
 }
+
+const OWN = [
+  "icon",
+  "width",
+  "height",
+  "viewBox",
+  "xmlns",
+  "data-slot",
+  "data-icon",
+  "aria-hidden",
+  "fill",
+] as const;
 
 function sizeOrDefault(size: { width: string | null; height: string | null }) {
   if (size.width == null && size.height == null) return { width: "1em", height: "1em" };

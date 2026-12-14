@@ -45,39 +45,34 @@ const Progress: Component<ProgressProps> = (props) => {
     },
   };
 
+  const passed = merge(
+    {
+      id: fallbackId,
+      role: "progressbar" as const,
+      get "aria-valuenow"() {
+        return props.indeterminate ? undefined : value();
+      },
+      get "aria-valuemin"() {
+        return min();
+      },
+      get "aria-valuemax"() {
+        return max();
+      },
+      get "aria-valuetext"() {
+        return valueText();
+      },
+    },
+    markers,
+    { "data-slot": "progress" },
+    rest,
+    {
+      get class() {
+        return cn(FIELD_CHROME, "relative h-2 w-full overflow-hidden rounded-full", props.class);
+      },
+    },
+  );
   return (
-    <div
-      {...merge(
-        {
-          id: fallbackId,
-          role: "progressbar" as const,
-          get "aria-valuenow"() {
-            return props.indeterminate ? undefined : value();
-          },
-          get "aria-valuemin"() {
-            return min();
-          },
-          get "aria-valuemax"() {
-            return max();
-          },
-          get "aria-valuetext"() {
-            return valueText();
-          },
-        },
-        markers,
-        { "data-slot": "progress" },
-        rest,
-        {
-          get class() {
-            return cn(
-              FIELD_CHROME,
-              "relative h-2 w-full overflow-hidden rounded-full",
-              props.class,
-            );
-          },
-        },
-      )}
-    >
+    <div {...passed}>
       <div {...markers} class="h-full w-full">
         <div
           {...markers}

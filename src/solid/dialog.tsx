@@ -80,7 +80,6 @@ const DialogContent: ParentComponent<DialogContentProps> = (props) => {
   const others = omit(props, "class", "children", "size", "anchor", "style", "ref", "slot");
   const ctx = useDialogContext();
   const [viewport, setViewport] = createSignal(0);
-  const [height, setHeight] = createSignal<number>();
   createEffect(
     () => !!props.anchor && ctx.isOpen(),
     (active) => {
@@ -90,21 +89,11 @@ const DialogContent: ParentComponent<DialogContentProps> = (props) => {
       return () => window.removeEventListener("resize", measure);
     },
   );
-  createEffect(
-    () => (props.anchor ? ctx.panel() : undefined),
-    (el) => {
-      if (!el) return;
-      setHeight(el.offsetHeight);
-      const observer = new ResizeObserver(() => setHeight(el.offsetHeight));
-      observer.observe(el);
-      return () => observer.disconnect();
-    },
-  );
   const placement = createMemo<JSX.CSSProperties | undefined>((last) => {
     if (!ctx.isOpen()) return last;
     viewport();
     const a = props.anchor;
-    return a ? overAnchor(a, ANCHORED_WIDTH[props.size ?? "lg"], height()) : undefined;
+    return a ? overAnchor(a, ANCHORED_WIDTH[props.size ?? "lg"]) : undefined;
   });
   return (
     <>

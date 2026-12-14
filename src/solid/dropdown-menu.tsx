@@ -141,43 +141,40 @@ function DropdownMenuTrigger<T extends ValidComponent = "button">(
     };
   });
 
-  return (
-    <ButtonRoot
-      {...merge({ "data-slot": "dropdown-menu-trigger" }, rest, {
-        get disabled() {
-          return props.disabled;
-        },
-        get id() {
-          return id();
-        },
-        ref: (node: HTMLElement) => {
-          setEl(node);
-          menu.setTrigger(node);
-          forwardRef(() => props.ref, node);
-        },
-        "aria-haspopup": "true",
-        get "data-claim"() {
-          return button.claim();
-        },
-        get "aria-expanded"() {
-          return menu.open() ? "true" : "false";
-        },
-        get "aria-controls"() {
-          return menu.open() ? level.contentId() : undefined;
-        },
-        get "data-expanded"() {
-          return menu.open() ? "" : undefined;
-        },
-        get "data-closed"() {
-          return menu.open() ? undefined : "";
-        },
-        onClick: (event: Bound<MouseEvent>) => {
-          callEventHandler(event, props.onClick);
-          button.onClick();
-        },
-      })}
-    />
-  );
+  const passed = merge({ "data-slot": "dropdown-menu-trigger" }, rest, {
+    get disabled() {
+      return props.disabled;
+    },
+    get id() {
+      return id();
+    },
+    ref: (node: HTMLElement) => {
+      setEl(node);
+      menu.setTrigger(node);
+      forwardRef(() => props.ref, node);
+    },
+    "aria-haspopup": "true",
+    get "data-claim"() {
+      return button.claim();
+    },
+    get "aria-expanded"() {
+      return menu.open() ? "true" : "false";
+    },
+    get "aria-controls"() {
+      return menu.open() ? level.contentId() : undefined;
+    },
+    get "data-expanded"() {
+      return menu.open() ? "" : undefined;
+    },
+    get "data-closed"() {
+      return menu.open() ? undefined : "";
+    },
+    onClick: (event: Bound<MouseEvent>) => {
+      callEventHandler(event, props.onClick);
+      button.onClick();
+    },
+  });
+  return <ButtonRoot {...passed} />;
 }
 
 /* The panel opens as its trigger's box. */

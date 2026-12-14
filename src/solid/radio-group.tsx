@@ -6,6 +6,7 @@ import {
   type ParentComponent,
   Show,
   omit,
+  merge,
   createEffect,
 } from "solid-js";
 import { useRequired } from "../lib/context.js";
@@ -35,9 +36,15 @@ function useRadioGroup(): RadioGroupContextValue {
 }
 
 const formState = (group: RadioGroupContextValue) => ({
-  "data-required": group.required() ? "" : undefined,
-  "data-disabled": group.disabled() ? "" : undefined,
-  "data-readonly": group.readOnly() ? "" : undefined,
+  get "data-required"() {
+    return group.required() ? "" : undefined;
+  },
+  get "data-disabled"() {
+    return group.disabled() ? "" : undefined;
+  },
+  get "data-readonly"() {
+    return group.readOnly() ? "" : undefined;
+  },
 });
 
 type RadioGroupProps = Omit<ComponentProps<"div">, "onChange"> & {
@@ -123,6 +130,7 @@ const RadioGroup = (props: RadioGroupProps) => {
       return () => form.removeEventListener("reset", reset);
     },
   );
+  const rootState = formState(context);
   const labelledBy = () =>
     [props["aria-labelledby"], props["aria-labelledby"] && rest["aria-label"] ? id() : undefined]
       .filter(Boolean)
@@ -142,7 +150,7 @@ const RadioGroup = (props: RadioGroupProps) => {
         aria-required={props.required ? "true" : undefined}
         aria-disabled={props.disabled ? "true" : undefined}
         aria-readonly={props.readOnly ? "true" : undefined}
-        {...formState(context)}
+        {...rootState}
         data-slot="radio-group"
         class={cn("flex flex-col gap-3", props.class)}
         {...rest}
@@ -193,10 +201,13 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
   const checked = () => group.isSelectedValue(props.value);
   const [item, setItem] = createSignal<HTMLDivElement>();
   const [input, setInput] = createSignal<HTMLInputElement>();
-  const state = () => ({
-    ...formState(group),
-    "data-disabled": disabled() ? "" : undefined,
-    "data-checked": checked() ? "" : undefined,
+  const state = merge(formState(group), {
+    get "data-disabled"() {
+      return disabled() ? "" : undefined;
+    },
+    get "data-checked"() {
+      return checked() ? "" : undefined;
+    },
   });
 
   // value stays out of the input's attribute group, which writes it on every checked change.
@@ -243,7 +254,7 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
       role="group"
       id={id()}
       data-claim={focused() ? "prevent:pointerdown" : undefined}
-      {...state()}
+      {...state}
       data-slot="radio-group-item"
       class={cn("flex", props.class)}
       {...rest}
@@ -259,7 +270,7 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
         readonly={group.readOnly()}
         style={VISUALLY_HIDDEN}
         aria-labelledby={`${id()}-label`}
-        {...state()}
+        {...state}
         class="peer"
         aria-busy={props.busy ? "true" : undefined}
         aria-disabled={props.busy ? "true" : undefined}
@@ -274,14 +285,14 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
       <label
         for={`${id()}-input`}
         id={`${id()}-label`}
-        {...state()}
+        {...state}
         data-slot="radio-group-item-label"
         class="flex flex-1 cursor-pointer items-center gap-2.5 select-none data-[disabled]:cursor-not-allowed"
       >
         <Show when={props.showControl ?? true}>
           <div
             id={`${id()}-control`}
-            {...state()}
+            {...state}
             data-slot="radio-group-item-control"
             class={cn(
               "transition-glass relative flex aspect-square size-7 shrink-0 items-center justify-center overflow-hidden rounded-full duration-(--duration-expand) ease-out active:scale-90",
@@ -295,7 +306,7 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
             <Show when={checked()}>
               <div
                 id={`${id()}-indicator`}
-                {...state()}
+                {...state}
                 data-slot="radio-group-item-indicator"
                 class="glass glass-tint zoom-in-50 fade-in animate-in absolute inset-0 grid place-items-center rounded-full duration-(--duration-expand) [--glass-tone:var(--primary)] [--glass-wash:90%]"
               >

@@ -78,7 +78,7 @@ function writeSize(node: HTMLElement) {
 
 export const CollapsibleRoot: Component<CollapsibleProps> = (props) => {
   const fallbackId = `collapsible-${createUniqueId()}`;
-  const others = omit(props, "as", "open", "defaultOpen", "onOpenChange", "disabled", "forceMount");
+  const others = omit(props, "open", "defaultOpen", "onOpenChange", "disabled", "forceMount");
   const [state, setOpen] = createControllableSignal<boolean>({
     value: () => props.open,
     defaultValue: () => props.defaultOpen ?? false,
@@ -113,21 +113,19 @@ export const CollapsibleRoot: Component<CollapsibleProps> = (props) => {
     },
   };
 
+  const passed = merge({ id: fallbackId }, ctx.markers, others, {
+    defaultAs: "div" as ValidComponent,
+  });
   return (
     <CollapsibleContext value={ctx}>
-      <Polymorphic
-        {...merge({ id: fallbackId }, ctx.markers, others, {
-          as: props.as,
-          defaultAs: "div" as ValidComponent,
-        })}
-      />
+      <Polymorphic {...passed} />
     </CollapsibleContext>
   );
 };
 
 export const CollapsibleTriggerRoot: Component<CollapsibleTriggerProps> = (props) => {
   const ctx = useCollapsible();
-  const others = omit(props, "as", "ref", "onClick");
+  const others = omit(props, "ref", "onClick");
   const [el, setEl] = createSignal<HTMLElement>();
   const native = () => (props.as ?? "button") === "button";
 
@@ -145,55 +143,51 @@ export const CollapsibleTriggerRoot: Component<CollapsibleTriggerProps> = (props
     return () => node.removeEventListener("click", click);
   });
 
-  return (
-    <Polymorphic
-      {...merge(
-        {
-          get "aria-expanded"() {
-            return ctx.open() ? "true" : "false";
-          },
-          get "aria-controls"() {
-            return ctx.controls();
-          },
-          get role() {
-            return native() ? undefined : "button";
-          },
-          get tabIndex() {
-            return native() || ctx.disabled() ? undefined : 0;
-          },
-          get disabled() {
-            return native() ? ctx.disabled() : undefined;
-          },
-          get "aria-disabled"() {
-            return !native() && ctx.disabled() ? "true" : undefined;
-          },
-          get "data-disabled"() {
-            return ctx.disabled() ? "" : undefined;
-          },
-          get "data-expanded"() {
-            return ctx.open() ? "" : undefined;
-          },
-          get "data-closed"() {
-            return ctx.open() ? undefined : "";
-          },
-        },
-        others,
-        {
-          as: props.as,
-          defaultAs: "button" as ValidComponent,
-          ref: (node: HTMLElement) => {
-            setEl(node);
-            forwardRef(() => props.ref, node);
-          },
-        },
-      )}
-    />
+  const passed = merge(
+    {
+      get "aria-expanded"() {
+        return ctx.open() ? "true" : "false";
+      },
+      get "aria-controls"() {
+        return ctx.controls();
+      },
+      get role() {
+        return native() ? undefined : "button";
+      },
+      get tabIndex() {
+        return native() || ctx.disabled() ? undefined : 0;
+      },
+      get disabled() {
+        return native() ? ctx.disabled() : undefined;
+      },
+      get "aria-disabled"() {
+        return !native() && ctx.disabled() ? "true" : undefined;
+      },
+      get "data-disabled"() {
+        return ctx.disabled() ? "" : undefined;
+      },
+      get "data-expanded"() {
+        return ctx.open() ? "" : undefined;
+      },
+      get "data-closed"() {
+        return ctx.open() ? undefined : "";
+      },
+    },
+    others,
+    {
+      defaultAs: "button" as ValidComponent,
+      ref: (node: HTMLElement) => {
+        setEl(node);
+        forwardRef(() => props.ref, node);
+      },
+    },
   );
+  return <Polymorphic {...passed} />;
 };
 
 export const CollapsibleContentRoot: Component<CollapsibleContentProps> = (props) => {
   const ctx = useCollapsible();
-  const others = omit(props, "as", "ref", "id");
+  const others = omit(props, "ref", "id");
   const id = () => props.id || ctx.defaultContentId();
   createEffect(id, (value) => {
     return ctx.registerContent(value);
@@ -228,22 +222,18 @@ export const CollapsibleContentRoot: Component<CollapsibleContentProps> = (props
   const Panel: Component = () => {
     let own: HTMLElement | undefined;
     onCleanup(() => own && releaseEl(own));
-    return (
-      <Polymorphic
-        {...merge(ctx.markers, others, {
-          as: props.as,
-          defaultAs: "div" as ValidComponent,
-          get id() {
-            return id();
-          },
-          ref: (node: HTMLElement) => {
-            own = node;
-            setEl(node);
-            forwardRef(() => props.ref, node);
-          },
-        })}
-      />
-    );
+    const passed = merge(ctx.markers, others, {
+      defaultAs: "div" as ValidComponent,
+      get id() {
+        return id();
+      },
+      ref: (node: HTMLElement) => {
+        own = node;
+        setEl(node);
+        forwardRef(() => props.ref, node);
+      },
+    });
+    return <Polymorphic {...passed} />;
   };
 
   return (

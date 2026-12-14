@@ -10,6 +10,16 @@ export function pageOffset(page: number, viewport: number, scrollWidth: number):
   return Math.min(max, Math.max(0, page * viewport));
 }
 
+/** Runs once a frame has laid the element out, so a call mid-build forces no layout. */
+export function onceLaidOut(el: Element, run: () => void): () => void {
+  const laidOut = new ResizeObserver(() => {
+    laidOut.disconnect();
+    run();
+  });
+  laidOut.observe(el);
+  return () => laidOut.disconnect();
+}
+
 /** Where a dragged item lands: the slot whose midpoint is nearest the pointer. */
 export function slotAt(mids: readonly number[], pointer: number): number {
   let best = 0;

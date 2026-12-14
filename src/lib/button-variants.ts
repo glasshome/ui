@@ -1,9 +1,8 @@
 import { cva } from "cva";
 
-/* Clear control glass: a see-through card fill over a blur, both scaled from the
- * theme's material tier. `glass-control` lets reduce-blur restore the opaque fill. */
+/* A see-through card fill scaled from the material tier; `glass-control` gives it the card floor outside a surface. */
 const CONTROL_GLASS =
-  "glass-control [--glass-base:color-mix(in_srgb,var(--card)_calc(var(--material-clarity)*0.6),transparent)] [--glass-light:0.1] backdrop-blur-[calc(var(--material-blur,24px)*0.6)] backdrop-saturate-[1.6] backdrop-brightness-[1.1]";
+  "glass-control [--glass-base:color-mix(in_srgb,var(--card)_calc(var(--material-clarity)*0.6),transparent)] [--glass-light:0.1] isolate";
 
 /* One outline material, worn by the pill and by Toggle: `glass` owns the
  * element's background and border, so a real border-input box is a no-op. */
