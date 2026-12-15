@@ -61,11 +61,13 @@ function request(name: string): void {
     const names = [...pending];
     pending = new Set();
     flush = null;
-    let result: Record<string, IconData | null> = {};
+    let result: Record<string, IconData | null>;
     try {
       result = await load(names);
     } catch {
-      result = {};
+      // A failed batch caches nothing, so the next Icon that names one asks again.
+      for (const n of names) requested.delete(n);
+      return;
     }
     if (source?.load !== load) return;
     for (const n of names) {
