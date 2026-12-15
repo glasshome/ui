@@ -275,6 +275,20 @@ describe("ImagePicker", () => {
     expect(screen.getByRole("alert").textContent).not.toMatch(/too large to upload/i);
   });
 
+  it("shows nothing of its own for a refusal the host already announced", async () => {
+    const refusal = Promise.withResolvers<never>();
+    const store = storeWith({ upload: () => refusal.promise });
+    withStore(store, () => <ImagePicker value="" onChange={() => {}} />);
+    await openGallery();
+    await waitFor(() => screen.getByTestId("image-upload-input"));
+    await uploadFile();
+    const upload = () => document.querySelector('[data-slot="image-picker-upload"]');
+    await waitFor(() => expect(upload()?.getAttribute("aria-busy")).toBe("true"));
+    refusal.reject(new MediaStoreError("announced"));
+    await waitFor(() => expect(upload()?.hasAttribute("aria-busy")).toBe(false));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("renders the server-provided quota limits and refetches them after an upload", async () => {
     const index = vi.fn(async () => indexOf([image("a")]));
     const store = storeWith({

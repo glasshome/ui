@@ -223,7 +223,10 @@ function ImageGallery(
     setPage(Math.min(Math.max(current() + delta, 0), pageCount() - 1));
 
   // A store rejection is picker state, never an unhandled rejection escaping the tree.
-  const fail = (cause: unknown) => setError(toMediaStoreError(cause));
+  const fail = (cause: unknown) => {
+    const error = toMediaStoreError(cause);
+    setError(error.kind === "announced" ? undefined : error);
+  };
 
   // A control that disables or leaves drops focus to the page, which a sealed dialog's trap moves outside, closing the gallery.
   const holdFocus = () => focusWithoutTracking(panel);
