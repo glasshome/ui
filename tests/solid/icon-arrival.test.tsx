@@ -37,3 +37,23 @@ it("draws a loaded icon without redrawing the ones already drawn", async () => {
   expect(cctv?.innerHTML).toContain("cctv");
   expect(redrawn).toBe(0);
 });
+
+it("asks again for an icon whose batch failed, the next time an Icon names it", async () => {
+  useFakeTime();
+  let calls = 0;
+  provideIcons({
+    bundled: {},
+    load: () => {
+      calls += 1;
+      return calls === 1
+        ? Promise.reject(new Error("offline"))
+        : Promise.resolve({ "mdi:cctv": CCTV });
+    },
+  });
+  render(() => <Icon icon="mdi:cctv" />);
+  await vi.advanceTimersByTimeAsync(0);
+  const { container } = render(() => <Icon icon="mdi:cctv" />);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(calls).toBe(2);
+  expect(container.querySelector("svg")?.innerHTML).toContain("cctv");
+});
