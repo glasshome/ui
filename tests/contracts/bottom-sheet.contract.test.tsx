@@ -182,17 +182,23 @@ describe("BottomSheet contract", () => {
     const sheet = () => document.querySelector<HTMLElement>('[role="dialog"]');
     await vi.advanceTimersByTimeAsync(MOTION_EXIT_MS.sheet);
     const node = sheet();
-    expect(node?.getAttribute("data-state")).toBe("open");
+    if (!node) throw new Error("no sheet");
+    expect(node.getAttribute("data-state")).toBe("open");
+    // A loaded machine can end the entrance on its real animationend, so the states are read as they change.
+    const states: (string | null)[] = [];
+    const watch = new MutationObserver(() => states.push(node.getAttribute("data-state")));
+    watch.observe(node, { attributeFilter: ["data-state"] });
+    afterTest(() => watch.disconnect());
     setOpen(false);
     flush();
     setOpen(true);
     flush();
-    expect(sheet()?.getAttribute("data-state")).toBe("closing");
+    expect(node.getAttribute("data-state")).toBe("closing");
     await vi.advanceTimersByTimeAsync(MOTION_EXIT_MS.sheet);
     expect(sheet()).toBe(node);
-    expect(sheet()?.getAttribute("data-state")).toBe("opening");
     await vi.advanceTimersByTimeAsync(MOTION_EXIT_MS.sheet);
-    expect(sheet()?.getAttribute("data-state")).toBe("open");
+    expect(node.getAttribute("data-state")).toBe("open");
+    expect(states).toEqual(["closing", "opening", "open"]);
   });
 
   it("B8 once open, nothing on the sheet sends focus to the trigger behind it, and a click into a field keeps it there", async () => {
