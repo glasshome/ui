@@ -26,6 +26,7 @@ const STORE_ERROR_COPY: Record<MediaStoreErrorKind, Copy> = {
   server_storage_full: (text) => text("ui.media.server-full"),
   no_active_household: (text) => text("ui.media.no-household"),
   upload_failed: (text) => text("ui.media.upload-failed"),
+  announced: () => "",
 };
 
 export function toMediaStoreError(cause: unknown): MediaStoreError {

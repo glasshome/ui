@@ -34,7 +34,9 @@ export type MediaStoreErrorKind =
   | "upload_rate_exceeded"
   | "server_storage_full"
   | "no_active_household"
-  | "upload_failed";
+  | "upload_failed"
+  /** The host already told the person why; a surface shows nothing of its own. */
+  | "announced";
 
 export class MediaStoreError extends Error {
   readonly kind: MediaStoreErrorKind;
