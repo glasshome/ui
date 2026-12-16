@@ -287,7 +287,7 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
         id={`${id()}-label`}
         {...state}
         data-slot="radio-group-item-label"
-        class="flex flex-1 cursor-pointer items-center gap-2.5 select-none data-[disabled]:cursor-not-allowed"
+        class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 select-none data-[disabled]:cursor-not-allowed"
       >
         <Show when={props.showControl ?? true}>
           <div
