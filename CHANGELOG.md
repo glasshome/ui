@@ -22,6 +22,14 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.3.1](https://github.com/glasshome/ui/compare/v2.3.0...v2.3.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **styles:** the ambient layer's loop and pause survive minifying ([ae6cc6b](https://github.com/glasshome/ui/commit/ae6cc6b5eaa935f047f9fe91b9a331b15f1c4808))
+* **styles:** the ambient layer's loop and pause survive minifying ([af878e7](https://github.com/glasshome/ui/commit/af878e7880b390ec202b3a0f0decf3b6e891e69f))
+
 ## [2.3.0](https://github.com/glasshome/ui/compare/v2.2.1...v2.3.0) (2026-12-15)
 
 
