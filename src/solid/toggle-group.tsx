@@ -224,6 +224,7 @@ type ToggleGroupItemProps = Omit<ComponentProps<"button">, "children"> & {
   as?: ValidComponent;
   value: string;
   disabled?: boolean;
+  /** Sizes itself: the item wraps it in a content-sized node, so `size-full` collapses to nothing. */
   children?: JSX.Element | ((state: ToggleGroupItemState) => JSX.Element);
 };
 
