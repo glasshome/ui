@@ -1242,7 +1242,8 @@ html[data-ambient="live"] [data-slot="ambient-scene"][data-plane="front"] {
   position: absolute;
   bottom: 0;
   background-image: var(--ambient-flakes);
-  animation: linear infinite;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
   animation-play-state: paused;
   &[data-depth="far"] {
     top: -304px;
