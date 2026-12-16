@@ -163,7 +163,7 @@ export function OptionCard(props: {
               {(description) => (
                 <span
                   data-slot="option-card-description"
-                  class="text-muted-foreground text-sm leading-normal"
+                  class="text-muted-foreground text-sm leading-normal wrap-break-word"
                 >
                   {description()}
                 </span>

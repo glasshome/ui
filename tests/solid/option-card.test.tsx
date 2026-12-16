@@ -173,6 +173,31 @@ describe("OptionCard", () => {
     );
   });
 
+  it("breaks a word longer than a narrow card inside the card", () => {
+    const { container } = render(() => (
+      <div style={{ width: "220px" }}>
+        <OptionCardGroup value={null} onChange={() => {}}>
+          <OptionCard
+            value="cap"
+            title="Donaudampfschifffahrtsgesellschaftskapitänsmütze"
+            description="Haushaltsgerätezustandsüberwachung läuft"
+          />
+        </OptionCardGroup>
+      </div>
+    ));
+    const card =
+      container.querySelector('[data-slot="option-card"]')?.getBoundingClientRect() ??
+      new DOMRect();
+    const past = (slot: string) => {
+      const text = document.createRange();
+      text.selectNodeContents(container.querySelector(`[data-slot="${slot}"]`) ?? container);
+      const box = text.getBoundingClientRect();
+      return Math.max(card.left - box.left, box.right - card.right);
+    };
+    expect(past("option-card-title")).toBeLessThanOrEqual(0);
+    expect(past("option-card-description")).toBeLessThanOrEqual(0);
+  });
+
   it("wears the card surface and tints it when picked, never a flat fill", () => {
     const { container } = render(() => (
       <OptionCardGroup value="invite" onChange={() => {}}>

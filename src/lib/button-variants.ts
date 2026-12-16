@@ -38,7 +38,8 @@ export const buttonVariants: (props?: {
       sm: "h-8 gap-1.5 px-3 has-[>svg]:px-2.5",
       lg: "h-10 px-6 has-[>svg]:px-4",
       icon: "size-9 p-2",
-      xl: "h-[72px] gap-3.5 rounded-full pr-7 pl-3 text-left text-[17px] font-semibold [--glass-lift:0.25] hover:-translate-y-0.5 hover:[--glass-lift:0.7] hover:[--glass-light:0.24] active:translate-y-0 [&_svg:not([class*='size-'])]:size-5",
+      // The one size that wraps: a long label breaks into balanced lines and the pill grows.
+      xl: "min-h-[72px] max-w-full gap-3.5 rounded-full py-2 pr-7 pl-3 text-left text-[17px] font-semibold text-balance whitespace-normal [--glass-lift:0.25] hover:-translate-y-0.5 hover:[--glass-lift:0.7] hover:[--glass-light:0.24] active:translate-y-0 [&_svg:not([class*='size-'])]:size-5",
       none: "",
     },
   },
