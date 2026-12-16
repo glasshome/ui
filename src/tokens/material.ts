@@ -47,7 +47,7 @@ export interface MaterialTerms extends MaterialDials {
   innerGlow: number;
   /** 0 is white light, 1 the surface's own hue. */
   innerGlowHue: number;
-  /** Fine still frost over a card's fill, 0..1. */
+  /** A milky frost over each surface's fill, 0..1; dark mode lays a third of it. */
   grain: number;
   washStyle: WashStyle;
   /** Angle of the tone wash, degrees. */
@@ -89,8 +89,21 @@ const PLAIN: MaterialPresetTerms = { edgeWidth: 1, edgeInk: 0, edgeAccent: 0, in
 export const MATERIAL_PRESETS: Record<MaterialPresetId, MaterialSpec> = {
   /** Glass: clear, blurred, lit rim. The id predates the name and stays for stored themes. */
   frosted: { blur: 24, clarity: 60, depth: 1, tint: 1, glow: 0, ink: 0, ...PLAIN },
-  /** Frosted: the same glass with a fine frost over each card. */
-  frost: { blur: 24, clarity: 60, depth: 1, tint: 1, glow: 0, ink: 0, ...PLAIN, grain: 0.4 },
+  /** Frosted: the same glass under a milky frost, its colour calmed. */
+  frost: {
+    blur: 24,
+    clarity: 75,
+    depth: 1,
+    tint: 0.5,
+    glow: 0,
+    ink: 0,
+    ...PLAIN,
+    grain: 0.6,
+    inset: 1,
+    edge: 1.4,
+    innerGlow: 0.5,
+    innerGlowHue: 0,
+  },
   /** Opaque matte stock, a faint inked cut edge, a short contact shadow; the Ink dial draws on it. */
   paper: {
     blur: 0,
@@ -209,15 +222,12 @@ const LIGHT_HOME = 315;
 
 const round = (n: number) => Math.round(n * 10000) / 10000;
 
-const svgTile = (size: number, filter: string) =>
-  `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}'><filter id='n' x='0' y='0' width='100%' height='100%'>${filter}</filter><rect width='${size}' height='${size}' filter='url(%23n)'/></svg>")`;
+/* Frost: a milky veil lit from above, its strength baked into the alpha. */
+const frostVeil = (strength: number) =>
+  `linear-gradient(180deg, rgb(240 246 255 / ${round(strength * 0.55)}), rgb(240 246 255 / ${round(strength * 0.25)}) 45%, rgb(240 246 255 / ${round(strength * 0.325)}))`;
 
-/* Frost: a fine even tooth in neutral grey, its strength baked into the alpha. */
-const frostTile = (strength: number) =>
-  svgTile(
-    160,
-    `<feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='0' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.7  0 0 0 0 0.7  0 0 0 0 0.7  0 0 0 ${round(strength * 0.3)} 0'/>`,
-  );
+// A white veil over a dark fill takes the grey labels below their contrast floor.
+const DARK_FROST = 1 / 3;
 
 const WASH_SPLIT: Record<WashStyle, number> = { flat: 1, fade: 3, "two-tone": 1 };
 /** A point of the glass face, as percentages, offset by (along, across) the light and turned with it. */
@@ -292,7 +302,8 @@ export function resolveMaterial(
     "--_material-glow-in": t.glowAt === "inside" ? "1" : "0",
     "--_material-inner-glow": `${round(t.innerGlow * dim)}`,
     "--_material-inner-glow-hue": `${t.innerGlowHue}`,
-    "--_material-grain": t.grain > 0 ? frostTile(t.grain) : "none",
+    "--_material-grain":
+      t.grain > 0 ? frostVeil(mode === "dark" ? t.grain * DARK_FROST : t.grain) : "none",
     "--_material-wash-split": `${WASH_SPLIT[t.washStyle]}`,
     "--_material-wash-angle": `${t.washAngle}deg`,
     "--_material-two-tone": t.washStyle === "two-tone" ? "1" : "0",
