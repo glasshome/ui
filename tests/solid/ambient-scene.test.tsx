@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@solidjs/testing-library";
 import { createSignal, flush, For } from "solid-js";
 import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
 import { AMBIENT_SCENE_IDS } from "../../src/index.js";
+import { growDrift } from "../../src/lib/snow-drift.js";
 import { AmbientScene } from "../../src/solid/index.js";
 import { input } from "../harness/input";
 
@@ -138,32 +139,44 @@ describe("AmbientScene", () => {
     expect(flakesIn(swatch)).toBeGreaterThan(12);
   });
 
-  it("a pane plane frosts the four corners, falls no snow, and frosts more the heavier the snow", () => {
-    const [intensity, setIntensity] = createSignal(1);
+  it("a pane plane lays snow along the pane's top edge, as wide as the pane, and falls none", async () => {
+    const [width, setWidth] = createSignal(300);
     render(() => (
-      <div style={{ position: "relative", width: "300px", height: "160px" }}>
-        <AmbientScene scene="snow" intensity={intensity()} plane="pane" />
+      <div
+        data-testid="pane"
+        style={{ position: "relative", width: `${width()}px`, height: "160px" }}
+      >
+        <AmbientScene scene="snow" intensity={1} plane="pane" seed={7} />
       </div>
     ));
-    const frost = document.querySelector<HTMLElement>('[data-slot="ambient-scene-frost"]');
-    if (!frost) throw new Error("no frost");
+    const pane = screen.getByTestId("pane");
+    const drift = () =>
+      pane.querySelector<SVGSVGElement>('[data-slot="ambient-scene-drift"] > svg');
+    await expect.poll(() => drift()?.getAttribute("width")).toBe("300");
     expect(layersIn(document)).toEqual([]);
-    const corners = [...frost.querySelectorAll<HTMLElement>("[data-corner]")];
-    expect(corners.map((corner) => corner.dataset.corner).slice(0, 2)).toEqual(["bl", "br"]);
-    expect(corners.length).toBeGreaterThanOrEqual(3);
-    for (const corner of corners) {
-      expect(getComputedStyle(corner).backgroundImage).toMatch(/^url\("data:image\/svg\+xml/);
-    }
-    const heavy = Number(getComputedStyle(frost).opacity);
-    setIntensity(0.35);
+    const box = drift()?.getBoundingClientRect();
+    expect(box?.top).toBeLessThan(pane.getBoundingClientRect().top);
+    setWidth(420);
     flush();
-    const light = Number(getComputedStyle(frost).opacity);
-    expect(heavy).toBeGreaterThan(0);
-    expect(heavy).toBeLessThanOrEqual(0.5);
-    expect(light).toBeLessThan(heavy);
+    await expect.poll(() => drift()?.getAttribute("width")).toBe("420");
   });
 
-  it("each seed grows its own frost, and the same seed grows the same frost again", () => {
+  it("a pane plane's snow follows the pane's corner round, and redraws when the corner changes", async () => {
+    const [radius, setRadius] = createSignal<string>();
+    render(() => (
+      <div data-testid="pane" style={{ position: "relative", width: "300px", height: "160px" }}>
+        <AmbientScene scene="snow" intensity={1} plane="pane" seed={7} radius={radius()} />
+      </div>
+    ));
+    const crest = () =>
+      screen.getByTestId("pane").querySelector('[data-part="crest"]')?.getAttribute("d");
+    await expect.poll(() => crest()).toBe(growDrift(300, 0, 7)?.crest);
+    setRadius("28px");
+    flush();
+    await expect.poll(() => crest()).toBe(growDrift(300, 28, 7)?.crest);
+  });
+
+  it("each seed lays its own drift, and the same seed lays the same drift again", async () => {
     const panes = [1, 2, 3, 4, 5, 6, 1];
     render(() => (
       <For each={panes}>
@@ -174,16 +187,33 @@ describe("AmbientScene", () => {
         )}
       </For>
     ));
-    const looks = screen.getAllByTestId("pane").map((pane) =>
-      [...pane.querySelectorAll<HTMLElement>("[data-corner]")]
-        .map((corner) => {
-          const style = getComputedStyle(corner);
-          return `${corner.dataset.corner} ${style.width} ${style.opacity} ${style.backgroundImage.length}`;
-        })
-        .join("|"),
-    );
+    const crests = () =>
+      screen
+        .getAllByTestId("pane")
+        .map((pane) => pane.querySelector('[data-part="crest"]')?.getAttribute("d"));
+    await expect.poll(() => crests().every(Boolean)).toBe(true);
+    const looks = crests();
     expect(looks[6]).toBe(looks[0]);
     expect(new Set(looks.slice(0, 6)).size).toBe(6);
+  });
+
+  it("a pane plane's drift shades its lumps inside the snow's own outline", async () => {
+    render(() => (
+      <div data-testid="pane" style={{ position: "relative", width: "300px", height: "160px" }}>
+        <AmbientScene scene="snow" intensity={1} plane="pane" seed={7} />
+      </div>
+    ));
+    const drift = growDrift(300, 0, 7);
+    const lumps = () => [
+      ...screen.getByTestId("pane").querySelectorAll('[data-part="bulges"], [data-part="pockets"]'),
+    ];
+    await expect.poll(() => lumps().length).toBe(2);
+    expect(lumps().map((part) => part.getAttribute("d"))).toEqual([drift?.pockets, drift?.bulges]);
+    for (const part of lumps()) {
+      const clip = part.closest("[clip-path]")?.getAttribute("clip-path");
+      const outline = document.getElementById(clip?.match(/^url\(#(.+)\)$/)?.[1] ?? "");
+      expect(outline?.querySelector("path")?.getAttribute("d")).toBe(drift?.body);
+    }
   });
 
   it("the layer fills its parent, hidden from assistive technology, and a press reaches the content beneath", async () => {

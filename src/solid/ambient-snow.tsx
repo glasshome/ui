@@ -1,5 +1,15 @@
-import { type Component, createMemo, For, Show } from "solid-js";
+import {
+  type Component,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  For,
+  onSettled,
+  Show,
+} from "solid-js";
 import type { AmbientPlane } from "../lib/ambient-scenes.js";
+import { seededSequence } from "../lib/seeded.js";
+import { growDrift } from "../lib/snow-drift.js";
 
 type Range = readonly [min: number, max: number];
 type Point = readonly [x: number, y: number];
@@ -21,17 +31,6 @@ const DEPTHS: readonly Depth[] = [
 // A gradient stops at its tile's edge, so every flake keeps clear of it on the smallest tile, a swatch's far one.
 const EDGE = 0.03;
 const CANDIDATES = 12;
-
-function seededSequence(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const round = (value: number, places: number) => {
   const scale = 10 ** places;
@@ -88,45 +87,100 @@ const PLANES: Record<AmbientPlane, readonly Depth["name"][]> = {
   pane: [],
 };
 
-const CORNERS = ["bl", "br", "tl", "tr"] as const;
-const FERN_VARIANTS = 3;
-
-interface Growth {
-  corner: (typeof CORNERS)[number];
-  fern: number;
-  scale: number;
-  strength: number;
-}
-
-/** Each pane grows its own frost from its seed: which ferns, how far, how thick, and a top corner sometimes bare. */
-function growth(seed: number): Growth[] {
-  const next = seededSequence(seed);
-  const bareTop = next() < 0.5 ? (next() < 0.5 ? "tl" : "tr") : null;
-  return CORNERS.filter((corner) => corner !== bareTop).map((corner) => ({
-    corner,
-    fern: Math.floor(next() * FERN_VARIANTS),
-    scale: round(0.7 + next() * 0.55, 2),
-    strength: round(0.6 + next() * 0.4, 2),
-  }));
-}
-
-/** Ice ferns in a pane's corners, the stronger the heavier the snow. */
-const Frost: Component<{ intensity: number; seed: number }> = (props) => (
-  <div data-slot="ambient-scene-frost" style={{ "--_ambient-frost": props.intensity }}>
-    <For each={growth(props.seed)}>
-      {(grown) => (
-        <div
-          data-corner={grown.corner}
-          style={{
-            "--_frost-fern": `var(--_frost-fern-${grown.fern})`,
-            "--_frost-scale": grown.scale,
-            opacity: grown.strength,
-          }}
-        />
-      )}
-    </For>
-  </div>
-);
+/** Snow on a pane's top edge, redrawn to the pane's width and corner when either changes. */
+const Drift: Component<{ seed: number; radius?: string }> = (props) => {
+  const id = `ambient-drift-${createUniqueId()}`;
+  const [width, setWidth] = createSignal<number>();
+  const [radius, setRadius] = createSignal(0);
+  let holder: HTMLDivElement | undefined;
+  let corner: HTMLSpanElement | undefined;
+  onSettled(() => {
+    const scene = holder?.parentElement;
+    if (!scene || !corner) return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === corner) setRadius(entry.contentRect.width);
+        else setWidth(entry.contentRect.width);
+      }
+    });
+    observer.observe(scene);
+    observer.observe(corner);
+    return () => observer.disconnect();
+  });
+  const drift = createMemo(() => {
+    const across = width();
+    return across === undefined ? undefined : growDrift(across, radius(), props.seed);
+  });
+  return (
+    <div
+      data-slot="ambient-scene-drift"
+      ref={(node) => {
+        holder = node;
+      }}
+      style={{ "--_pane-radius": props.radius }}
+    >
+      <span
+        data-part="corner"
+        ref={(node) => {
+          corner = node;
+        }}
+      />
+      <Show when={drift()}>
+        {(d) => (
+          <svg
+            width={d().width}
+            height={d().height}
+            viewBox={`0 0 ${d().width} ${d().height}`}
+            style={{ top: `${-d().lift}px` }}
+          >
+            <defs>
+              <linearGradient
+                id={id}
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                x2="0"
+                y1={d().shadeFrom}
+                y2={d().shadeTo}
+              >
+                <stop offset="0" data-tone="top" />
+                <stop offset="0.42" data-tone="mid" />
+                <stop offset="0.7" data-tone="shade" />
+                <stop offset="1" data-tone="deep" />
+              </linearGradient>
+              <filter id={`${id}-shadow`} x="-5%" y="-60%" width="110%" height="300%">
+                <feDropShadow dx="0" dy="2.2" stdDeviation="2.2" data-tone="shadow" />
+              </filter>
+              <filter id={`${id}-soft`}>
+                <feGaussianBlur stdDeviation="0.35" />
+              </filter>
+              <filter id={`${id}-lumps`} x="-5%" y="-50%" width="110%" height="200%">
+                <feGaussianBlur stdDeviation="1.5" />
+              </filter>
+              <clipPath id={`${id}-body`}>
+                <path d={d().body} />
+              </clipPath>
+            </defs>
+            <g filter={`url(#${id}-shadow)`}>
+              <path d={d().body} fill={`url(#${id})`} filter={`url(#${id}-soft)`} />
+            </g>
+            <g clip-path={`url(#${id}-body)`}>
+              <g filter={`url(#${id}-lumps)`}>
+                <path d={d().pockets} data-part="pockets" />
+                <path d={d().bulges} data-part="bulges" />
+              </g>
+            </g>
+            <path d={d().crest} data-part="crest" filter={`url(#${id}-soft)`} />
+            <g data-part="glints">
+              <For each={d().glints}>
+                {(glint) => <circle cx={glint.x} cy={glint.y} r={glint.r} opacity={glint.alpha} />}
+              </For>
+            </g>
+          </svg>
+        )}
+      </Show>
+    </div>
+  );
+};
 
 const Fall: Component<{ intensity: number; plane?: AmbientPlane }> = (props) => (
   <For each={SHEETS.filter((sheet) => !props.plane || PLANES[props.plane].includes(sheet.depth))}>
@@ -144,13 +198,16 @@ const Fall: Component<{ intensity: number; plane?: AmbientPlane }> = (props) => 
   </For>
 );
 
-export const SnowScene: Component<{ intensity: number; plane?: AmbientPlane; seed?: number }> = (
-  props,
-) => (
+export const SnowScene: Component<{
+  intensity: number;
+  plane?: AmbientPlane;
+  seed?: number;
+  radius?: string;
+}> = (props) => (
   <Show
     when={props.plane === "pane"}
     fallback={<Fall intensity={props.intensity} plane={props.plane} />}
   >
-    <Frost intensity={props.intensity} seed={props.seed ?? 0} />
+    <Drift seed={props.seed ?? 0} radius={props.radius} />
   </Show>
 );

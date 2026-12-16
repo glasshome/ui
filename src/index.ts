@@ -6,7 +6,13 @@ export {
   alertFill,
   alertIconBgStyle,
 } from "./lib/alert-tones.js";
-export { AMBIENT_SCENE_IDS, type AmbientPlane, type AmbientSceneId } from "./lib/ambient-scenes.js";
+export {
+  AMBIENT_PANE_GLASS,
+  AMBIENT_SCENE_IDS,
+  type AmbientPlane,
+  type AmbientSceneId,
+  ambientPaneStyle,
+} from "./lib/ambient-scenes.js";
 export { buttonVariants, ICON_BUTTON_CLASS, OUTLINE_SURFACE } from "./lib/button-variants.js";
 export {
   CARD_BLUR,
