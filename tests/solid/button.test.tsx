@@ -31,6 +31,36 @@ describe("Button xl", () => {
     expect(well).not.toBeNull();
     expect(well?.className).toContain("rounded-full");
   });
+
+  it.each([
+    ["sized by its label", undefined],
+    ["stretched to its row", "w-full"],
+  ])("keeps a label too long for its row inside the pill when %s", (_, stretch) => {
+    const { container } = render(() => (
+      <div style={{ width: "240px" }}>
+        <Button size="xl" class={stretch}>
+          <ButtonWell icon="lucide:download" />
+          <span>Rejoindre la conversation de la communauté</span>
+        </Button>
+      </div>
+    ));
+    const rect = (selector: string) =>
+      container.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect();
+    const label = document.createRange();
+    label.selectNodeContents(container.querySelector("button > span:last-child") ?? container);
+    const past = (inner: DOMRect, outer: DOMRect) =>
+      Math.max(
+        outer.left - inner.left,
+        inner.right - outer.right,
+        outer.top - inner.top,
+        inner.bottom - outer.bottom,
+      );
+    const pill = rect("button");
+    expect(past(pill, rect("div"))).toBeLessThanOrEqual(0);
+    expect(past(rect('[data-slot="button-well"]'), pill)).toBeLessThanOrEqual(0);
+    expect(past(label.getBoundingClientRect(), pill)).toBeLessThanOrEqual(0);
+    expect(label.getClientRects().length).toBeGreaterThan(1);
+  });
 });
 
 describe("filled buttons are lit", () => {
