@@ -22,6 +22,15 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.4.0](https://github.com/glasshome/ui/compare/v2.3.2...v2.4.0) (2026-12-17)
+
+
+### Features
+
+* **ambient:** snow settles on each pane's top and piles in its corner ([7517a2d](https://github.com/glasshome/ui/commit/7517a2d8cad04c062619a47c05e12c2058264574))
+* **material:** Frosted reads as frosted, milkier and calmer than Glass ([397136a](https://github.com/glasshome/ui/commit/397136a79acdfcfd34bd7a133836fcb25c4fcc04))
+* snow settles on each pane and piles in its corner, and Frosted frosts ([105dc73](https://github.com/glasshome/ui/commit/105dc738b644e2b869d137dce4bc41aa13d8c07f))
+
 ## [2.3.2](https://github.com/glasshome/ui/compare/v2.3.1...v2.3.2) (2026-12-16)
 
 
