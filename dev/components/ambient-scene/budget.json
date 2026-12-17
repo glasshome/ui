@@ -18,8 +18,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1038,
-        "reason": "polls 2026-12-12: measured 1022 (highest of three runs) +16; was 1031; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+        "max": 1076,
+        "reason": "polls 2026-12-16: measured 1060 (highest of three runs) +16; was 1038; the snow scene draws a textured drift on each pane now, and the guest loads that code with the scene though this scenario draws no drift; it measured 1020 before the drift"
       }
     }
   },
@@ -42,8 +42,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1038,
-        "reason": "polls 2026-12-12: measured 1022 (highest of three runs) +16; was 1032; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+        "max": 1076,
+        "reason": "polls 2026-12-16: measured 1060 (highest of three runs) +16; was 1038; the snow scene draws a textured drift on each pane now, and the guest loads that code with the scene though this scenario draws no drift; it measured 1016 before the drift"
       }
     }
   }

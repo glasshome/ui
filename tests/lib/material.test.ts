@@ -131,20 +131,30 @@ describe("material presets", () => {
     expect(vars["--_material-face-raised"]).toBe("1");
   });
 
-  it("grain bakes its strength into the noise tile; an accent is written as given", () => {
+  it("grain bakes its strength into the veil; an accent is written as given", () => {
     const vars = resolveMaterial(
       { v: 1, preset: "frosted", dials: { grain: 0.5, accent: "oklch(0.65 0.26 0)" } },
       "dynamic",
     );
-    expect(vars["--_material-grain"]).toContain("0 0 0 0.15 0");
+    expect(vars["--_material-grain"]).toContain("rgb(240 246 255 / 0.275)");
     expect(vars["--material-accent"]).toBe("oklch(0.65 0.26 0)");
   });
 
   it("Frosted is Glass with a frost; Glass stays clear", () => {
     expect(resolveMaterial({ v: 1, preset: "frost" }, "dynamic")["--_material-grain"]).toContain(
-      "0 0 0 0.12 0",
+      "rgb(240 246 255 / 0.33)",
     );
     expect(resolveMaterial(FROSTED, "dynamic")["--_material-grain"]).toBe("none");
+  });
+
+  it("Frosted calms its colour against Glass, and dark mode lays a third of its frost", () => {
+    const glass = resolveMaterial(FROSTED, "dynamic", "dark");
+    const frost = resolveMaterial({ v: 1, preset: "frost" }, "dynamic", "dark");
+    expect(Number(frost["--material-tint"])).toBeLessThan(Number(glass["--material-tint"]));
+    expect(parseFloat(frost["--material-clarity"] ?? "")).toBeGreaterThan(
+      parseFloat(glass["--material-clarity"] ?? ""),
+    );
+    expect(frost["--_material-grain"]).toContain("rgb(240 246 255 / 0.11)");
   });
 
   it("Paper and Neon carry their own terms; a dial never reaches a term", () => {

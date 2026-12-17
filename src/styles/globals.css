@@ -128,8 +128,8 @@
   inherits: false;
 }
 
-/* Top-most layer: a tiled noise slice over the fill. Untyped for the same
- * reason as --glass-frost. */
+/* Top-most layer over the fill: the material's frost and a worn scene's pane
+ * art. Untyped for the same reason as --glass-frost. */
 @property --glass-grain {
   syntax: "*";
   inherits: false;
