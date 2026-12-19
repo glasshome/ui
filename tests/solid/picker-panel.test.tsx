@@ -1,10 +1,12 @@
 /* One picker panel: every field-shaped picker opens the same way, an opaque
  * panel anchored over the trigger, one trigger recipe, one search row, and the
  * package's own controls inside the rows. */
-import { cleanup, fireEvent, render, waitFor } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
+import { cleanup, render, waitFor } from "@solidjs/testing-library";
+import { type JSX } from "@solidjs/web";
 import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
+import { press } from "../press.js";
 
 import { AreaPicker } from "../../src/solid/area-picker.js";
 import {
@@ -57,7 +59,7 @@ const mediaStore: MediaStore = {
 };
 
 const withData = (ui: () => JSX.Element) =>
-  render(() => <EntityDataContext.Provider value={adapter}>{ui()}</EntityDataContext.Provider>);
+  render(() => <EntityDataContext value={adapter}>{ui()}</EntityDataContext>);
 
 const panel = () => document.querySelector<HTMLElement>('[data-slot="popover-content"]');
 
@@ -88,7 +90,7 @@ describe("PopoverContent surface", () => {
     expect(content).not.toBeNull();
     expect(content?.dataset.surface).toBe("field");
     expect(content?.className).toContain("glass-sink");
-    expect(content?.className).toContain("w-[var(--kb-popper-anchor-width)]");
+    expect(content?.className).toContain("w-[var(--popover-anchor-width)]");
     expect(content?.className).not.toContain("backdrop-blur");
     expect(PADDING.test(content?.className ?? "")).toBe(false);
   });
@@ -113,7 +115,7 @@ describe("PickerSearch", () => {
       <Popover surface="field" defaultOpen>
         <PopoverAnchor as="div">anchor</PopoverAnchor>
         <PopoverContent>
-          <PickerSearch value="" onValueChange={() => {}} aria-label="Search areas" />
+          <PickerSearch value="" onChange={() => {}} aria-label="Search areas" />
         </PopoverContent>
       </Popover>
     ));
@@ -130,22 +132,34 @@ describe("PickerSearch", () => {
       expect(el.className).not.toMatch(/(^|\s)glass(\s|$)/);
     }
   });
+
+  it("clear empties the query and keeps typing in the input", async () => {
+    const [value, setValue] = createSignal("lamp");
+    const view = render(() => (
+      <PickerSearch
+        value={value()}
+        onChange={setValue}
+        clearLabel="Clear search"
+        aria-label="Search"
+      />
+    ));
+    await press(view.getByLabelText("Clear search"));
+    expect(value()).toBe("");
+    expect(document.activeElement).toBe(view.getByRole("textbox"));
+  });
 });
 
 describe("picker triggers", () => {
   const cases: Array<[string, () => JSX.Element]> = [
     ["AreaPicker", () => <AreaPicker value="" onChange={() => {}} />],
     ["IconPicker", () => <IconPicker value="" onChange={() => {}} />],
-    [
-      "EntitySelector",
-      () => <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} />,
-    ],
+    ["EntitySelector", () => <EntitySelector domain="light" value={[]} onChange={() => {}} />],
     [
       "ImagePicker",
       () => (
-        <MediaStoreContext.Provider value={mediaStore}>
+        <MediaStoreContext value={mediaStore}>
           <ImagePicker value="" onChange={() => {}} />
-        </MediaStoreContext.Provider>
+        </MediaStoreContext>
       ),
     ],
   ];
@@ -166,8 +180,28 @@ describe("picker triggers", () => {
       const { container } = withData(ui);
       const trigger = firstButton(container);
       expect(trigger.hasAttribute("data-expanded")).toBe(false);
-      fireEvent.click(trigger);
+      await press(trigger);
       await waitFor(() => expect(trigger.hasAttribute("data-expanded")).toBe(true));
+    });
+
+    it(`${name} gives focus back to its trigger when Escape closes the panel`, async () => {
+      const { container } = withData(ui);
+      const trigger = firstButton(container);
+      await press(trigger);
+      await waitFor(() => expect(panel()?.contains(document.activeElement)).toBe(true));
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(panel()).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(trigger));
+    });
+  }
+
+  for (const [name, ui] of cases.filter(([n]) => n !== "ImagePicker")) {
+    it(`${name} opens with its search focused, so a keyboard can search and reach a row`, async () => {
+      const { container } = withData(ui);
+      await press(firstButton(container));
+      await waitFor(() =>
+        expect(document.activeElement?.getAttribute("data-slot")).toBe("picker-search-input"),
+      );
     });
   }
 });
@@ -175,45 +209,45 @@ describe("picker triggers", () => {
 describe("EntitySelector rows", () => {
   it("uses the package Checkbox in multiple mode", async () => {
     const { container } = withData(() => (
-      <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} />
+      <EntitySelector domain="light" value={[]} onChange={() => {}} />
     ));
-    fireEvent.click(firstButton(container));
+    await press(firstButton(container));
     await waitFor(() => expect(document.querySelector('[data-slot="checkbox"]')).not.toBeNull());
   });
 
   it("shows no checkbox in single mode", async () => {
     const { container } = withData(() => (
-      <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} multiple={false} />
+      <EntitySelector domain="light" value={[]} onChange={() => {}} multiple={false} />
     ));
-    fireEvent.click(firstButton(container));
+    await press(firstButton(container));
     await waitFor(() => expect(document.querySelector('[role="option"]')).not.toBeNull());
     expect(document.querySelector('[data-slot="checkbox"]')).toBeNull();
   });
 });
 
 describe("AreaPicker indicator", () => {
-  it("rests on a selected row in multi mode", () => {
+  it("rests on a selected row in multi mode", async () => {
     const [values, setValues] = createSignal<string[]>(["bedroom"]);
     const { container } = render(() => (
-      <EntityDataContext.Provider value={adapter}>
-        <AreaPicker values={values()} onValuesChange={setValues} />
-      </EntityDataContext.Provider>
+      <EntityDataContext value={adapter}>
+        <AreaPicker multiple value={values()} onChange={setValues} />
+      </EntityDataContext>
     ));
-    fireEvent.click(firstButton(container));
+    await press(firstButton(container));
     const highlighted = document.querySelector<HTMLElement>(
       '[data-slot="area-picker-row"][data-highlighted]',
     );
     expect(highlighted?.textContent).toContain("Bedroom");
   });
 
-  it("rests on the selected row in single mode", () => {
+  it("rests on the selected row in single mode", async () => {
     const [value, setValue] = createSignal("kitchen");
     const { container } = render(() => (
-      <EntityDataContext.Provider value={adapter}>
+      <EntityDataContext value={adapter}>
         <AreaPicker value={value()} onChange={setValue} />
-      </EntityDataContext.Provider>
+      </EntityDataContext>
     ));
-    fireEvent.click(firstButton(container));
+    await press(firstButton(container));
     const highlighted = document.querySelector<HTMLElement>(
       '[data-slot="area-picker-row"][data-highlighted]',
     );
@@ -224,9 +258,9 @@ describe("AreaPicker indicator", () => {
 describe("EntitySelector listbox wiring", () => {
   it("names the highlighted row on the search input", async () => {
     const { container } = withData(() => (
-      <EntitySelector domain="light" entityIds={["light.counter"]} onEntityIdsChange={() => {}} />
+      <EntitySelector domain="light" value={["light.counter"]} onChange={() => {}} />
     ));
-    fireEvent.click(firstButton(container));
+    await press(firstButton(container));
     await waitFor(() => expect(document.querySelector('[role="option"]')).not.toBeNull());
 
     const highlighted = document.querySelector<HTMLElement>("[role=option][data-highlighted]");
@@ -242,9 +276,9 @@ describe("EntitySelector listbox wiring", () => {
 
   it("keeps the option rows a direct concern of the listbox", async () => {
     const { container } = withData(() => (
-      <EntitySelector domain="light" entityIds={[]} onEntityIdsChange={() => {}} />
+      <EntitySelector domain="light" value={[]} onChange={() => {}} />
     ));
-    fireEvent.click(firstButton(container));
+    await press(firstButton(container));
     await waitFor(() => expect(document.querySelector('[role="option"]')).not.toBeNull());
     const option = document.querySelector<HTMLElement>('[role="option"]');
     // Everything between the listbox and its options is layout, so nothing in
@@ -261,7 +295,7 @@ describe("EntitySelector listbox wiring", () => {
 
 describe("Popover statics", () => {
   it("keeps the Kobalte parts reachable off the root", () => {
-    for (const part of ["Portal", "Content", "Trigger", "Anchor", "Title", "CloseButton"]) {
+    for (const part of ["Content", "Trigger", "Anchor", "Title", "CloseButton"]) {
       expect(typeof (Popover as unknown as Record<string, unknown>)[part]).toBe("function");
     }
   });

@@ -1,7 +1,13 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
-import { afterEach, describe, expect, it } from "vitest";
+import { createSignal, flush } from "solid-js";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { Dock } from "../../src/solid/dock.js";
+import { nextFrame } from "../harness/frame";
+import { settle } from "../harness/mount";
+import { setViewportWidth } from "../viewport.js";
+
+/* Every slot has a dot; the ones past the last page draw nothing and take no input. */
+const PAGE_DOTS = '[data-slot="dock-page"]:not([inert])';
 
 describe("Dock paging", () => {
   const items = (n: number) =>
@@ -12,80 +18,122 @@ describe("Dock paging", () => {
       onClick: () => {},
     }));
 
-  function measured(scrollWidth: number, clientWidth: number) {
-    Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
-      configurable: true,
-      get() {
-        return this.getAttribute("data-slot") === "dock-bar" ? scrollWidth : 0;
-      },
-    });
-    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
-      configurable: true,
-      get() {
-        return this.getAttribute("data-slot") === "dock-bar" ? clientWidth : 400;
-      },
-    });
-  }
-
-  afterEach(() => {
-    // @ts-expect-error restoring the prototype the measurement stub replaced
-    delete HTMLElement.prototype.scrollWidth;
-    // @ts-expect-error restoring the prototype the measurement stub replaced
-    delete HTMLElement.prototype.clientWidth;
-  });
+  /* Room for five of twelve items at the sm sizes, so three pages. */
+  const OVERFLOWING_BOX = 340;
 
   it("shows no page dots while every item fits", async () => {
-    measured(300, 400);
-    const { container } = render(() => <Dock items={items(3)} />);
-    await new Promise((r) => setTimeout(r, 150));
+    const { container } = render(() => (
+      <div style={{ width: "400px" }}>
+        <Dock items={items(3)} />
+      </div>
+    ));
+    await settle();
 
-    expect(container.querySelector('[data-slot="dock-pages"]')).toBeNull();
+    expect(container.querySelectorAll(PAGE_DOTS)).toHaveLength(0);
   });
 
   it("takes the room it has from the box the app gave it, not from its own surface", async () => {
+    onTestFinished(() => setViewportWidth(1024));
     // The surface hugs the strip; only the outer box knows what the app allowed.
-    Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
-      configurable: true,
-      get() {
-        return this.getAttribute("data-slot") === "dock-bar" ? 900 : 0;
-      },
-    });
-    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
-      configurable: true,
-      get() {
-        const slot = this.getAttribute("data-slot");
-        if (slot === "dock") return 1200;
-        if (slot === "dock-surface") return 600;
-        return 900;
-      },
-    });
-    const { container } = render(() => <Dock items={items(10)} />);
-    await new Promise((r) => setTimeout(r, 150));
+    const [box, setBox] = createSignal(OVERFLOWING_BOX);
+    const { container } = render(() => (
+      <div style={{ width: `${box()}px` }}>
+        <Dock items={items(10)} />
+      </div>
+    ));
+    await settle();
+    expect(container.querySelectorAll(PAGE_DOTS).length).toBeGreaterThan(1);
+    setBox(1200);
+    await setViewportWidth(1000);
+    await settle();
 
-    expect(container.querySelector('[data-slot="dock-pages"]')).toBeNull();
-    expect(container.querySelector<HTMLElement>('[data-slot="dock-bar"]')?.style.width).toBe("");
+    expect(container.querySelectorAll(PAGE_DOTS)).toHaveLength(0);
   });
 
   it("shows a dot per page once the strip overflows, the first one current", async () => {
-    measured(1000, 400);
-    const { container } = render(() => <Dock items={items(12)} />);
-    await new Promise((r) => setTimeout(r, 150));
+    const { container } = render(() => (
+      <div style={{ width: `${OVERFLOWING_BOX}px` }}>
+        <Dock items={items(12)} />
+      </div>
+    ));
+    await settle();
 
-    const dots = container.querySelectorAll('[data-slot="dock-pages"] button');
+    const dots = container.querySelectorAll(PAGE_DOTS);
     expect(dots).toHaveLength(3);
     expect(dots[0]?.getAttribute("aria-current")).toBe("true");
     expect(dots[1]?.getAttribute("aria-current")).toBeNull();
   });
 
   it("snaps the strip instead of free-scrolling it", async () => {
-    measured(1000, 400);
-    const { container } = render(() => <Dock items={items(12)} />);
-    await new Promise((r) => setTimeout(r, 150));
+    const { container } = render(() => (
+      <div style={{ width: `${OVERFLOWING_BOX}px` }}>
+        <Dock items={items(12)} />
+      </div>
+    ));
+    await settle();
 
     const bar = container.querySelector('[data-slot="dock-bar"]');
     expect(bar?.className).toContain("snap-x");
     expect(container.querySelector('[data-slot="dock-item"]')?.className).toContain("snap-start");
   });
+
+  it.each(["bottom", "left", "right"] as const)(
+    "draws a %s dock's pages in its first frame and never moves them after",
+    async (placement) => {
+      const side = placement !== "bottom";
+      const { container } = render(() => (
+        <div
+          style={{ width: side ? "200px" : `${OVERFLOWING_BOX}px`, height: side ? "340px" : "" }}
+        >
+          <Dock items={items(12)} placement={placement} />
+        </div>
+      ));
+      const look = () => {
+        const box = (slot: string) => {
+          const r = container.querySelector(`[data-slot="${slot}"]`)?.getBoundingClientRect();
+          return [r?.left, r?.top, r?.width, r?.height].map((n) => Math.round(n ?? 0));
+        };
+        const drawn = [...container.querySelectorAll('[data-slot="dock-page"]')].filter((dot) => {
+          const r = dot.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        }).length;
+        return { surface: box("dock-surface"), bar: box("dock-bar"), drawn };
+      };
+      const first = look();
+      expect(first.drawn).toBe(3);
+      for (let i = 0; i < 4; i++) {
+        // per-frame the surface, strip and drawn dots in each of the four frames after mount
+        await nextFrame();
+        expect(look()).toEqual(first);
+      }
+    },
+  );
+
+  it.each(["bottom", "left", "right"] as const)(
+    "draws a paging %s dock's items in its first frame where they stay once the strip scrolls",
+    async (placement) => {
+      const side = placement !== "bottom";
+      const { container } = render(() => (
+        <div
+          style={{ width: side ? "200px" : `${OVERFLOWING_BOX}px`, height: side ? "340px" : "" }}
+        >
+          <Dock items={items(12)} placement={placement} />
+        </div>
+      ));
+      const places = () =>
+        [...container.querySelectorAll('[data-slot="dock-item"]')].map((item) => {
+          const r = item.getBoundingClientRect();
+          return [Math.round(r.left), Math.round(r.top)];
+        });
+      const first = places();
+      await settle();
+
+      expect(container.querySelector('[data-slot="dock-bar"]')?.className).toMatch(
+        /overflow-[xy]-auto/,
+      );
+      expect(places()).toEqual(first);
+    },
+  );
 });
 
 describe("Dock hold", () => {
@@ -101,13 +149,16 @@ describe("Dock hold", () => {
 
     expect(flood().hasAttribute("data-hold")).toBe(false);
     setHold({ x: 12, y: 8, fired: false });
+    flush();
     expect(flood().hasAttribute("data-hold")).toBe(true);
     expect(flood().style.left).toBe("12px");
     expect(flood().style.width).toMatch(/px$/);
     setHold({ x: 12, y: 8, fired: true });
+    flush();
     expect(flood().hasAttribute("data-fired")).toBe(true);
     expect(flood().hasAttribute("data-hold")).toBe(false);
     setHold(null);
+    flush();
     expect(flood().hasAttribute("data-fired")).toBe(false);
     expect(flood().style.left).toBe("12px");
   });
@@ -124,6 +175,7 @@ describe("Dock mode rim", () => {
     const { container } = render(() => <Dock items={two} glow={on()} />);
     expect(container.querySelector('[data-slot="dock-glow"]')).toBeNull();
     setOn(true);
+    flush();
     expect(container.querySelector('[data-slot="dock-glow"]')).not.toBeNull();
   });
 });
@@ -147,8 +199,34 @@ describe("Dock drop target", () => {
       );
     expect(marked()).toEqual([]);
     setTarget("b");
+    flush();
     expect(marked()).toEqual(["b"]);
     // Unmounting clears the dock's overflow timer, which would otherwise fire after teardown.
+    unmount();
+  });
+
+  it("lights the active item, and lends the light to a drop target while a drag is over it", () => {
+    const [target, setTarget] = createSignal<string | null>(null);
+    const { container, unmount } = render(() => (
+      <Dock
+        items={["a", "b"].map((id) => ({
+          id,
+          icon: <span />,
+          label: id,
+          isActive: id === "a",
+          isDropTarget: id === target(),
+        }))}
+      />
+    ));
+    const lit = () =>
+      [...container.querySelectorAll("[data-lit]")].map((e) => e.getAttribute("data-dock-id"));
+    for (const item of container.querySelectorAll('[data-slot="dock-item"]')) {
+      expect(item.firstElementChild?.getAttribute("data-on")).toBe("lit");
+    }
+    expect(lit()).toEqual(["a"]);
+    setTarget("b");
+    flush();
+    expect(lit()).toEqual(["b"]);
     unmount();
   });
 });

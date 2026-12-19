@@ -1,4 +1,5 @@
-import { For, type JSX, Show } from "solid-js";
+import { For, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { SECTION_ROW_SURFACE } from "../lib/card-classes.js";
 import { FIELD_CHROME } from "../lib/input-classes.js";
 import { cn } from "../lib/utils.js";
@@ -15,6 +16,8 @@ export interface DashboardPreviewTile {
   h: number;
   /** A render shot at exactly this w x h; never a render of another size. */
   src?: string;
+  /** Smaller copies of `src` as a srcset; the tile's share of `boardWidth` picks one. */
+  srcset?: string;
   icon: string;
   label: string;
   description?: string;
@@ -28,6 +31,8 @@ export function DashboardPreview(props: {
   tiles: DashboardPreviewTile[];
   /** Rows shown at most; the rest is cut at the bottom edge. */
   maxRows?: number;
+  /** The widest the board draws, as a CSS length; tiles with a srcset ask for their share of it. */
+  boardWidth?: string;
   /** Sit the dashboard in a recessed well, the ground it would stand on. */
   stage?: boolean;
   class?: string;
@@ -67,6 +72,13 @@ export function DashboardPreview(props: {
                 {(src) => (
                   <img
                     src={src()}
+                    srcset={tile.srcset}
+                    sizes={
+                      tile.srcset
+                        ? // ui-text-ok: a CSS length for sizes
+                          `calc(${props.boardWidth ?? "100vw"} * ${(span(tile.w, CELL.w) / width()).toFixed(4)})`
+                        : undefined
+                    }
                     alt={tile.label}
                     loading="lazy"
                     decoding="async"
@@ -94,8 +106,16 @@ export function DashboardPreview(props: {
 
 const u = (n: number) => `calc(var(--dp-unit) * ${n})`;
 
+/** The share of a small icon tile's shorter side its glyph fills. */
+const GLYPH_SHARE = 0.42;
+
+/** Below this board width a name would be a smudge, so the glyph takes the tile instead. */
+const NAMED_FROM = "@max-[520px]:hidden";
+
 function IconTile(props: { tile: DashboardPreviewTile }) {
   const roomy = () => props.tile.w >= 2 && props.tile.h >= 2;
+  const fitted = () =>
+    Math.min(span(props.tile.w, CELL.w), span(props.tile.h, CELL.h)) * GLYPH_SHARE;
   return (
     <div
       data-slot="dashboard-preview-icon-tile"
@@ -104,16 +124,25 @@ function IconTile(props: { tile: DashboardPreviewTile }) {
         "text-muted-foreground flex h-full w-full items-center overflow-hidden",
         roomy() ? "flex-col justify-center text-center" : "justify-center",
       )}
-      style={{ "border-radius": u(20), gap: u(roomy() ? 8 : 10), padding: u(12) }}
+      style={{
+        "border-radius": u(20),
+        gap: u(roomy() ? 8 : 10),
+        padding: u(12),
+        "--dp-glyph": u(roomy() ? 32 : 22),
+        "--dp-glyph-fit": u(fitted()),
+      }}
     >
       <Icon
         icon={props.tile.icon}
         width="1em"
         height="1em"
-        style={{ "font-size": u(roomy() ? 32 : 22) }}
-        class="text-foreground/80 shrink-0"
+        class="text-foreground/80 shrink-0 text-[length:var(--dp-glyph)] @max-[520px]:text-[length:var(--dp-glyph-fit)]"
       />
-      <div class="flex min-w-0 flex-col" style={{ gap: u(4) }}>
+      <div
+        data-slot="dashboard-preview-icon-tile-label"
+        class={cn("flex min-w-0 flex-col", NAMED_FROM)}
+        style={{ gap: u(4) }}
+      >
         <span class="text-foreground/90 truncate font-medium" style={{ "font-size": u(13) }}>
           {props.tile.label}
         </span>

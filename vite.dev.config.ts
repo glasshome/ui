@@ -5,7 +5,8 @@ import type { IconifyIcon, IconifyJSON } from "@iconify/types";
 import { getIconData } from "@iconify/utils";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
+import { driveReports } from "./dev/harness/report-middleware";
 
 /* Dev-only gallery server (`bun run dev:gallery`). The publishable library
  * build stays in vite.config.ts; this config never ships anything. */
@@ -14,7 +15,6 @@ const require = createRequire(import.meta.url);
 const ICON_SETS: Record<string, string> = {
   lucide: require.resolve("@iconify-json/lucide/icons.json"),
   mdi: require.resolve("@iconify-json/mdi/icons.json"),
-  "simple-icons": require.resolve("@iconify-json/simple-icons/icons.json"),
 };
 const ICON_PREFIXES = Object.keys(ICON_SETS);
 const ICONS_ID = "virtual:gallery-icons";
@@ -77,12 +77,12 @@ function galleryIcons(): Plugin {
 
 export default defineConfig({
   root: "dev",
-  plugins: [solid(), tailwindcss(), galleryIcons()],
+  plugins: [solid(), tailwindcss(), galleryIcons(), driveReports()],
   resolve: {
     conditions: ["@glasshome/source"],
   },
   server: {
-    port: 5199,
+    port: Number(process.env.GALLERY_PORT ?? 5199),
   },
   build: {
     rollupOptions: {

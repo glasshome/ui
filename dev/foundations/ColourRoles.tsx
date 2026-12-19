@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import themeCss from "../../src/styles/theme.css?raw";
-import { contrastRatio, parseThemeBlock } from "../../src/tokens";
+import { contrastRatio } from "../../src/tokens";
+import { parseThemeBlock } from "../../src/tokens/theme-css";
 
 const LIGHT = parseThemeBlock(themeCss, ":root");
 const DARK = parseThemeBlock(themeCss, ".dark");
@@ -16,12 +17,9 @@ const ROLES = [
   "--success",
   "--warning",
   "--destructive",
-  "--love",
   "--chart-1",
-  "--chart-2",
   "--chart-3",
   "--chart-4",
-  "--chart-5",
 ];
 
 interface Swatch {

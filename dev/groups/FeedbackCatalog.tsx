@@ -3,13 +3,13 @@ import {
   AlertDescription,
   AlertTitle,
   Button,
-  GlassToast,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
   Progress,
   Skeleton,
   Spinner,
+  Term,
   Toaster,
   Tooltip,
   TooltipContent,
@@ -17,6 +17,7 @@ import {
   toast,
 } from "../../src/solid";
 import { Axis, CatalogGroup, Specimen } from "../CatalogKit";
+import { LightTile } from "../components/stale-veil/scenarios";
 
 export function FeedbackCatalog() {
   return (
@@ -81,6 +82,14 @@ export function FeedbackCatalog() {
         </Button>
       </Specimen>
 
+      <Specimen name="StaleVeil" span={2}>
+        <Axis of="shown">
+          <LightTile shown={false} lit />
+          <LightTile shown lit />
+          <LightTile shown />
+        </Axis>
+      </Specimen>
+
       <Specimen name="Toaster" try="success" span={2}>
         <Toaster />
         <Button
@@ -113,18 +122,9 @@ export function FeedbackCatalog() {
         >
           info
         </Button>
-        <Button variant="outline" onClick={() => toast.message("Draft restored")}>
+        <Button variant="outline" onClick={() => toast("Draft restored")}>
           message
         </Button>
-      </Specimen>
-
-      <Specimen name="GlassToast" span={2}>
-        <Axis of="kind">
-          <GlassToast kind="success" title="Saved" description="Your changes are live." />
-          <GlassToast kind="warning" title="Certificate expires soon" />
-          <GlassToast kind="error" title="Upload failed" />
-          <GlassToast kind="message" title="Draft restored" />
-        </Axis>
       </Specimen>
 
       <Specimen name="Tooltip" state="open" span={2}>
@@ -137,6 +137,21 @@ export function FeedbackCatalog() {
             <TooltipContent>Turn off lights</TooltipContent>
           </Tooltip>
         </div>
+      </Specimen>
+
+      <Specimen name="Term" try="Hub account">
+        <p class="text-sm">
+          Connect your{" "}
+          <Term
+            term={{
+              icon: "lucide:cloud",
+              title: "Hub account",
+              line: "Your account on glasshome.app. It holds PRO and lets you share.",
+              href: "https://glasshome.app/docs/hub/faq",
+            }}
+          />{" "}
+          in Settings.
+        </p>
       </Specimen>
 
       <Specimen name="HoverCard" try="@glasshome">

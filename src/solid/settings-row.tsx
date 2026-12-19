@@ -1,9 +1,10 @@
-import { createUniqueId, type JSX, Show } from "solid-js";
+import { createUniqueId, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { Button } from "./button.js";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "./field.js";
 import { Icon } from "./icon.js";
-import { IconPicker, type IconPickerProps } from "./icon-picker.js";
 import { Input } from "./input.js";
+import { useUiText } from "./locale.js";
 import { Switch } from "./switch.js";
 
 /**
@@ -12,10 +13,11 @@ import { Switch } from "./switch.js";
  */
 
 export function SectionAddButton(props: { onClick: () => void }) {
+  const text = useUiText();
   return (
     <Button variant="outline" size="sm" onClick={props.onClick}>
       <Icon icon="lucide:plus" width={14} height={14} />
-      Add
+      {text("ui.settings-row.add")}
     </Button>
   );
 }
@@ -28,62 +30,16 @@ export function SectionEmpty(props: { children: JSX.Element }) {
   );
 }
 
-export function RowActions(props: {
-  onEdit: () => void;
-  onDelete: () => void;
-  deleteDisabled?: boolean;
-  deleteTitle?: string;
-  showDelete?: boolean;
-}) {
+/** `for` names one control by the label; without it the label names the group of controls. */
+export function LabeledField(props: { label: string; for?: string; children: JSX.Element }) {
+  const id = createUniqueId();
   return (
-    <div data-slot="row-actions" class="flex items-center gap-1">
-      <Button variant="ghost" size="icon" class="size-8" onClick={props.onEdit}>
-        <Icon icon="lucide:pencil" width={14} height={14} />
-      </Button>
-      <Show when={props.showDelete ?? true}>
-        <Button
-          variant="ghost"
-          size="icon"
-          class="text-destructive hover:text-destructive size-8"
-          onClick={props.onDelete}
-          disabled={props.deleteDisabled}
-          title={props.deleteTitle}
-        >
-          <Icon icon="lucide:trash-2" width={14} height={14} />
-        </Button>
-      </Show>
-    </div>
-  );
-}
-
-export function LabeledField(props: { label: string; children: JSX.Element }) {
-  return (
-    <div data-slot="labeled-field" class="flex flex-col gap-1">
-      <p data-slot="labeled-field-label" class="text-sm font-medium">
+    <div data-slot="labeled-field" role="group" aria-labelledby={id} class="flex flex-col gap-1">
+      <label id={id} for={props.for} data-slot="labeled-field-label" class="text-sm font-medium">
         {props.label}
-      </p>
+      </label>
       {props.children}
     </div>
-  );
-}
-
-export function LabeledIconPicker(props: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  /** @deprecated Pass `search` to `provideIcons` once; removed in 2.0.0. */
-  searchIcons?: IconPickerProps["searchIcons"];
-}) {
-  return (
-    <LabeledField label={props.label}>
-      <IconPicker
-        value={props.value}
-        onChange={props.onChange}
-        placeholder={props.placeholder}
-        searchIcons={props.searchIcons}
-      />
-    </LabeledField>
   );
 }
 
@@ -93,9 +49,11 @@ export function LabeledInput(props: {
   onInput: (value: string) => void;
   placeholder?: string;
 }) {
+  const id = createUniqueId();
   return (
-    <LabeledField label={props.label}>
+    <LabeledField label={props.label} for={id}>
       <Input
+        id={id}
         value={props.value}
         onInput={(e) => props.onInput(e.currentTarget.value)}
         placeholder={props.placeholder}

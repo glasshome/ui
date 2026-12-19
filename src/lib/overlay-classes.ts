@@ -2,9 +2,9 @@ import { Z_CLASS } from "./layers.js";
 
 /* Flat frost. No corner sheen: on a panel this size the 120% radial is a
  * 13-step grey ramp that bands and washes half the surface, so the glass read
- * comes from the rim line, the blur and the grain instead. */
+ * comes from the rim line and the blur instead. */
 const OVERLAY_KNOBS =
-  "glass glass-frost [--glass-rim:0.5] [--glass-lift:0.6] [--glass-light:0] [--glass-edge:color-mix(in_srgb,var(--border)_90%,transparent)]";
+  "glass surface glass-frost [--glass-rim:0.5] [--glass-lift:0.6] [--glass-light:0] [--glass-edge:color-mix(in_srgb,var(--border)_90%,transparent)]";
 
 /* Split from the surface the way CARD_BLUR is, so a host can gate it off and
  * paint a precomputed frost instead. */
@@ -22,10 +22,12 @@ export const OVERLAY_SURFACE = `${OVERLAY_SURFACE_BASE} ${OVERLAY_BLUR}`;
  * behind it would just be see-through. */
 export const OVERLAY_SURFACE_OPAQUE = `${OVERLAY_KNOBS} [--glass-base:var(--popover)]`;
 
-/* Modal scrim behind dialogs/sheets, from the theme's own --scrim so light can
- * darken while dark keeps its background wash. BottomSheet keeps its own
- * unblurred scrim (backdrop-blur is too slow on mobile). */
-export const SCRIM_CLASS = "bg-scrim backdrop-blur-md";
+/* Touch screens only dim: a full-screen blur over moving widgets re-blurs every frame on a tablet GPU. */
+export const SCRIM_CLASS = "bg-scrim backdrop-blur-md pointer-coarse:backdrop-blur-none";
+
+/* overflow-hidden makes the scrim a scroll container, so overscroll-behavior applies to it. */
+export const SCROLL_CONTAIN = "overscroll-contain";
+export const SCRIM_CONTAIN = `${SCROLL_CONTAIN} overflow-hidden`;
 
 export const PANEL_TAIL = `${Z_CLASS.overlay} rounded-md text-popover-foreground outline-hidden`;
 
@@ -38,12 +40,5 @@ export const FLOATING_PANEL_SURFACE = `${OVERLAY_SURFACE} ${PANEL_TAIL}`;
  * menus add p-1, popovers p-4, pickers none. */
 export const FLOATING_PANEL = `${OVERLAY_SURFACE} relative ${PANEL_TAIL}`;
 
-/* Zero-height rect on the trigger's top edge. With gutter 0 and the panel
- * width bound to --kb-popper-anchor-width, the panel covers the trigger and
- * grows downward from it. */
-export const anchorToTriggerTop = (anchor?: HTMLElement) => {
-  const r = anchor?.getBoundingClientRect();
-  return r
-    ? { x: r.left, y: r.top, width: r.width, height: 0 }
-    : { x: 0, y: 0, width: 0, height: 0 };
-};
+/* The modal layer's own root. Its box, containment and stacking never change, so going dormant only adds skipping. */
+export const LAYER_ROOT = `pointer-events-none fixed inset-0 ${Z_CLASS.overlay} [contain:layout_paint_style] *:pointer-events-auto data-[dormant]:[content-visibility:hidden] not-supports-[content-visibility:hidden]:data-[dormant]:hidden`;

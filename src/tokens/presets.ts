@@ -21,10 +21,6 @@ export interface ThemePreset {
 
 export const DEFAULT_THEME_ID = "midnight-glass";
 
-/** Font stacks as shipped in styles/theme.css. */
-export const FONT_SANS = '"Geist Variable", ui-sans-serif, system-ui, sans-serif';
-export const FONT_MONO = '"GeistMono Variable", "JetBrains Mono", "Fira Code", Consolas, monospace';
-
 function bg(
   id: string,
   options?: {
@@ -70,6 +66,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   // Midnight Glass — hand-tuned, canonical palette from styles/theme.css.
   {
     id: "midnight-glass",
+    // ui-text-ok: preset proper name, like the positional names below
     name: "Midnight Glass",
     radius: 1.4,
     swatch: ["#1a6baa", "#22b8cf"],

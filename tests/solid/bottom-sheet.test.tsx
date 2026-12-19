@@ -1,10 +1,13 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { createSignal, flush } from "solid-js";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { commands } from "vitest/browser";
 import {
   BottomSheet,
+  BottomSheetBody,
   BottomSheetClose,
   BottomSheetContent,
+  BottomSheetOverlay,
   BottomSheetPortal,
   BottomSheetTitle,
   BottomSheetTrigger,
@@ -66,6 +69,7 @@ describe("BottomSheet labelling", () => {
     const panel = document.querySelector<HTMLElement>('[data-slot="bottom-sheet-content"]');
     expect(panel?.getAttribute("aria-labelledby")).toBe("first-title");
     setTitleId("second-title");
+    flush();
     expect(panel?.getAttribute("aria-labelledby")).toBe("second-title");
     expect(document.querySelector('[data-slot="bottom-sheet-title"]')?.id).toBe("second-title");
   });
@@ -98,7 +102,7 @@ describe("BottomSheet content style", () => {
     ));
     const panel = document.querySelector<HTMLElement>('[data-slot="bottom-sheet-content"]');
     expect(panel?.style.getPropertyValue("--glass-tone")).toBe("red");
-    expect(panel?.style.getPropertyValue("touch-action")).toBe("pan-y");
+    expect(panel?.style.getPropertyValue("touch-action")).toBe("none");
   });
 });
 
@@ -118,7 +122,7 @@ describe("BottomSheet focus trap", () => {
         </button>
         <BottomSheet open={open()} onOpenChange={setOpen}>
           <BottomSheetPortal>
-            <BottomSheetContent ariaLabel="Thermostat">Controls</BottomSheetContent>
+            <BottomSheetContent aria-label="Thermostat">Controls</BottomSheetContent>
           </BottomSheetPortal>
         </BottomSheet>
       </>
@@ -128,5 +132,65 @@ describe("BottomSheet focus trap", () => {
     setOpen(true);
     expect(focus.mock.calls.length).toBeLessThanOrEqual(2);
     focus.mockRestore();
+  });
+});
+
+describe("BottomSheet motion", () => {
+  it("settles from opening to open once nothing animates", async () => {
+    render(() => (
+      <BottomSheet open>
+        <BottomSheetPortal>
+          <BottomSheetContent aria-label="Sheet">body</BottomSheetContent>
+        </BottomSheetPortal>
+      </BottomSheet>
+    ));
+    const panel = document.querySelector<HTMLElement>('[data-slot="bottom-sheet-content"]');
+    expect(panel?.getAttribute("data-state")).toBe("opening");
+    await expect.poll(() => panel?.getAttribute("data-state")).toBe("open");
+  });
+
+  it("times no transition under reduced motion, a literal duration class included", async () => {
+    await commands.emulateMedia({ reducedMotion: "reduce" });
+    onTestFinished(() => commands.emulateMedia({ reducedMotion: "no-preference" }));
+    render(() => (
+      <BottomSheet open>
+        <BottomSheetPortal>
+          <BottomSheetOverlay />
+          <BottomSheetContent aria-label="Sheet">body</BottomSheetContent>
+        </BottomSheetPortal>
+      </BottomSheet>
+    ));
+    const scrim = document.querySelector<HTMLElement>('[data-slot="bottom-sheet-overlay"]');
+    expect(scrim).not.toBeNull();
+    const parts = [scrim, ...document.querySelectorAll('[data-slot="bottom-sheet-content"] *')];
+    for (const el of parts) {
+      if (!el) continue;
+      const longest = Math.max(
+        ...getComputedStyle(el).transitionDuration.split(",").map(parseFloat),
+      );
+      expect(longest, el.outerHTML.slice(0, 80)).toBeLessThan(0.001);
+    }
+  });
+});
+
+describe("BottomSheet body", () => {
+  it("marks its body scrolled once the content leaves the top, and clears it back at the top", async () => {
+    render(() => (
+      <BottomSheet open>
+        <BottomSheetPortal>
+          <BottomSheetContent aria-label="Sheet">
+            <BottomSheetBody>
+              <div style={{ height: "3000px", flex: "none" }}>tall</div>
+            </BottomSheetBody>
+          </BottomSheetContent>
+        </BottomSheetPortal>
+      </BottomSheet>
+    ));
+    const body = document.querySelector<HTMLElement>('[data-slot="bottom-sheet-body"]');
+    await expect.poll(() => body?.hasAttribute("data-scrolled")).toBe(false);
+    body?.scrollTo({ top: 120 });
+    await expect.poll(() => body?.hasAttribute("data-scrolled")).toBe(true);
+    body?.scrollTo({ top: 0 });
+    await expect.poll(() => body?.hasAttribute("data-scrolled")).toBe(false);
   });
 });

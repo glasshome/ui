@@ -1,0 +1,50 @@
+{
+  "behind-a-widget": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 30,
+          "reason": "baseline 2026-12-04: the mount's recalcs, three flake layers in place of one element per flake, 24 in each of 3 runs, plus 25% on elements restyled; the paused loops restyle nothing after it"
+        },
+        "largestRecalc": {
+          "max": 12,
+          "reason": "baseline 2026-12-04: the mount's largest recalc with three flake layers; max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2026-12-04: the mount's one layout; max of 3 runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1076,
+        "reason": "polls 2026-12-16: measured 1060 (highest of three runs) +16; was 1038; the snow scene draws a textured drift on each pane now, and the guest loads that code with the scene though this scenario draws no drift; it measured 1020 before the drift"
+      }
+    }
+  },
+  "heaviest": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 30,
+          "reason": "baseline 2026-12-04: the mount's recalcs, three flake layers in place of one element per flake, 24 in each of 3 runs, plus 25% on elements restyled; the paused loops restyle nothing after it"
+        },
+        "largestRecalc": {
+          "max": 12,
+          "reason": "baseline 2026-12-04: the mount's largest recalc with three flake layers; max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2026-12-04: the mount's one layout; max of 3 runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1076,
+        "reason": "polls 2026-12-16: measured 1060 (highest of three runs) +16; was 1038; the snow scene draws a textured drift on each pane now, and the guest loads that code with the scene though this scenario draws no drift; it measured 1016 before the drift"
+      }
+    }
+  }
+}

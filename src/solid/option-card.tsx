@@ -1,24 +1,16 @@
-import { useRadioGroupContext } from "@kobalte/core/radio-group";
-import {
-  children,
-  createContext,
-  createSignal,
-  type JSX,
-  onCleanup,
-  onMount,
-  Show,
-  useContext,
-} from "solid-js";
+import { children, createContext, createSignal, onSettled, Show } from "solid-js";
+import { useRequired } from "../lib/context.js";
+import { type JSX } from "@solidjs/web";
 import { CARD_SURFACE } from "../lib/card-classes.js";
-import { STAGGER } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
+import { useUiText } from "./locale.js";
 import { Ornament } from "./ornament.js";
 import { PickerRow } from "./picker-row.js";
-import { RadioGroup, RadioGroupItem } from "./radio-group.js";
+import { isItemActivation, RadioGroup, RadioGroupItem, useRadioGroup } from "./radio-group.js";
 
 /* Tone without .glass-tint: the card holds body copy, which must stay foreground-coloured. */
-const OPTION_CARD_CHROME = `${CARD_SURFACE} group/option-card relative cursor-pointer overflow-hidden rounded-xl transition-glass duration-200 [&:not([style*=--glass-tone])]:[--glass-tone:var(--primary)] [--glass-wash:9%] hover:[--glass-wash:16%] has-[:focus-visible]:[--glass-edge:var(--ring)] has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 data-[checked]:[--glass-wash:30%] data-[checked]:[--glass-edge:oklch(from_var(--glass-tone)_l_c_h/0.75)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50`;
+const OPTION_CARD_CHROME = `${CARD_SURFACE} group/option-card relative cursor-pointer overflow-hidden rounded-xl transition-glass duration-(--duration-expand) [&:not([style*=--glass-tone])]:[--glass-tone:var(--primary)] [--glass-wash:9%] hover:[--glass-wash:16%] has-[:focus-visible]:[--glass-edge:var(--ring)] has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 data-[checked]:[--glass-wash:30%] data-[checked]:[--glass-edge:oklch(from_var(--glass-tone)_l_c_h/0.75)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50`;
 
 /* Sub-options live inside the card: the card grows (a grid row morphing
  * 0fr -> 1fr on the morph token) while it is picked, and the content settles
@@ -28,10 +20,10 @@ const OPTION_CARD_DRAWER =
 /* Flat: hover is a tint, the current row is the check plus full text colour.
  * The rows start under the title text (card pad + icon + gap, less the row's own pad). */
 const OPTION_CHOICE_ROW =
-  "rounded-sm text-foreground/75 transition-colors hover:bg-foreground/5 aria-checked:text-foreground";
+  "rounded-sm text-foreground/75 transition-colors duration-(--duration-state) hover:bg-foreground/5 aria-checked:text-foreground";
 
 const OPTION_CARD_DRAWER_CONTENT =
-  "-translate-y-2 flex flex-col gap-0.5 pr-1 pb-2 pl-[calc(var(--spacing)*3.5+54px)] opacity-0 transition-[opacity,translate] duration-(--duration-expand) ease-(--ease-morph) group-data-[checked]/option-card:translate-y-0 group-data-[checked]/option-card:opacity-100 group-data-[checked]/option-card:delay-[80ms]";
+  "-translate-y-2 flex flex-col gap-0.5 pr-1 pb-2 pl-[calc(var(--spacing)*3.5+54px)] opacity-0 transition-[opacity,translate] duration-(--duration-expand) ease-(--ease-morph) group-data-[checked]/option-card:translate-y-0 group-data-[checked]/option-card:opacity-100";
 
 /* Sub-options are rows of the card, chosen in place: the same row a picker
  * list shows, flat on the card (a glass pill on a glass card is a layer too
@@ -52,16 +44,17 @@ export function OptionChoice(props: {
   icon?: string;
   disabled?: boolean;
 }) {
-  const card = useContext(OptionChoiceContext);
-  if (!card) throw new Error("OptionChoice renders inside an OptionCard");
-  onMount(() => onCleanup(card.register(props.value)));
+  const card = useRequired(OptionChoiceContext, "OptionChoice", "OptionCard");
+  onSettled(() => {
+    return card.register(props.value);
+  });
   const selected = () => card.subValue() === props.value;
   return (
     <PickerRow
       as="button"
       type="button"
       role="radio"
-      aria-checked={selected()}
+      aria-checked={selected() ? "true" : "false"}
       data-slot="option-choice"
       class={OPTION_CHOICE_ROW}
       disabled={props.disabled}
@@ -86,7 +79,7 @@ export function OptionCardGroup(props: {
   return (
     <RadioGroup
       class={cn("gap-2", props.class)}
-      value={props.value ?? undefined}
+      value={props.value ?? ""}
       onChange={props.onChange}
       aria-label={props["aria-label"]}
       aria-labelledby={props["aria-labelledby"]}
@@ -110,6 +103,8 @@ export function OptionCard(props: {
    *  which the group's `onChange` alone never reports. */
   onPick?: () => void;
   disabled?: boolean;
+  /** Picks do nothing while the pick's work runs; unlike `disabled` it keeps focus. */
+  busy?: boolean;
   class?: string;
   /** The current sub-option (an OptionChoice value). */
   subValue?: string;
@@ -118,7 +113,8 @@ export function OptionCard(props: {
    *  reveal them while it is picked. */
   children?: JSX.Element;
 }) {
-  const group = useRadioGroupContext();
+  const group = useRadioGroup();
+  const text = useUiText();
   const checked = () => group.isSelectedValue(props.value);
   const [choices, setChoices] = createSignal<string[]>([]);
   const choice: ChoiceContext = {
@@ -130,7 +126,7 @@ export function OptionCard(props: {
     },
   };
   const kids = children(() => (
-    <OptionChoiceContext.Provider value={choice}>{props.children}</OptionChoiceContext.Provider>
+    <OptionChoiceContext value={choice}>{props.children}</OptionChoiceContext>
   ));
   return (
     <div
@@ -145,8 +141,11 @@ export function OptionCard(props: {
       <RadioGroupItem
         value={props.value}
         disabled={props.disabled}
+        busy={props.busy}
         showControl={false}
-        onClick={() => !props.disabled && props.onPick?.()}
+        onClick={(event: MouseEvent) =>
+          !props.disabled && !props.busy && isItemActivation(event) && props.onPick?.()
+        }
         class="relative w-full cursor-pointer overflow-hidden rounded-[inherit] text-left"
       >
         {/* On the header row, not the card: a grown card keeps its rows clear. */}
@@ -154,14 +153,17 @@ export function OptionCard(props: {
         <div data-slot="option-card-row" class="flex w-full items-center gap-3.5 p-3.5">
           <OptionIconWell icon={props.icon} image={props.iconImage} />
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span data-slot="option-card-title" class="text-[15px] leading-snug font-semibold">
+            <span
+              data-slot="option-card-title"
+              class="text-[15px] leading-snug font-semibold wrap-break-word"
+            >
               {props.title}
             </span>
             <Show when={props.description}>
               {(description) => (
                 <span
                   data-slot="option-card-description"
-                  class="text-muted-foreground text-sm leading-normal"
+                  class="text-muted-foreground text-sm leading-normal wrap-break-word"
                 >
                   {description()}
                 </span>
@@ -176,9 +178,8 @@ export function OptionCard(props: {
             {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is always radiogroup or group, both take aria-label */}
             <div
               role={choices().length > 0 ? "radiogroup" : "group"}
-              aria-label={`${props.title} options`}
+              aria-label={text("ui.option-card.options", { title: props.title })}
               class={OPTION_CARD_DRAWER_CONTENT}
-              classList={{ [STAGGER]: checked() }}
             >
               {kids()}
             </div>
@@ -195,7 +196,7 @@ function OptionIconWell(props: { icon?: string; image?: string }) {
       <span
         data-slot="option-card-icon"
         aria-hidden="true"
-        class="grid size-10 shrink-0 place-items-center rounded-[14px] bg-[color-mix(in_oklab,var(--surface-tone)_80%,black)] [color:oklch(from_var(--surface-tone)_calc((0.75_-_l)*100)_0_0)]"
+        class="color-calc:[color:oklch(from_var(--surface-tone)_calc((0.75_-_l)*100)_0_0)] text-primary-foreground grid size-10 shrink-0 place-items-center rounded-[14px] bg-[color-mix(in_oklab,var(--surface-tone)_80%,black)]"
       >
         <Show
           when={props.image}
@@ -209,9 +210,3 @@ function OptionIconWell(props: { icon?: string; image?: string }) {
     </Show>
   );
 }
-
-/**
- * @deprecated OptionCard carries the same props; HeroOption is an alias.
- * @alias
- */
-export const HeroOption = OptionCard;

@@ -1,15 +1,16 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
-import { MENU_ITEM } from "../lib/menu-classes.js";
-import { STAGGER } from "../lib/motion-classes.js";
+import { createMemo, createSignal, For, onFlush, Show } from "solid-js";
+import { focusWithoutTracking } from "../lib/behavior/focus-scope.js";
+import { MENU_ITEM, MENU_ITEM_RADIUS } from "../lib/menu-classes.js";
 import { PICKER_LIST } from "../lib/picker-classes.js";
 import { cn } from "../lib/utils.js";
 import { useEntityData } from "./entity-data.js";
 import { Icon } from "./icon.js";
+import { useUiText } from "./locale.js";
 import { PickerRow } from "./picker-row.js";
 import { PickerSearch } from "./picker-search.js";
 import { PickerTrigger } from "./picker-trigger.js";
 import { Popover, PopoverAnchor, PopoverContent } from "./popover.js";
-import { SlidingIndicator } from "./sliding-indicator.js";
+import { SelectionScope } from "./selection.js";
 
 interface AreaPickerBaseProps {
   placeholder?: string;
@@ -23,25 +24,25 @@ interface AreaPickerBaseProps {
 }
 
 interface AreaPickerSingleProps extends AreaPickerBaseProps {
+  multiple?: false;
   value: string;
   onChange: (value: string) => void;
-  values?: undefined;
-  onValuesChange?: undefined;
 }
 
 interface AreaPickerMultiProps extends AreaPickerBaseProps {
-  values: string[];
-  onValuesChange: (values: string[]) => void;
-  value?: undefined;
-  onChange?: undefined;
+  multiple: true;
+  value: string[];
+  onChange: (value: string[]) => void;
 }
 
 type AreaPickerProps = AreaPickerSingleProps | AreaPickerMultiProps;
 
 export function AreaPicker(props: AreaPickerProps) {
   const data = useEntityData();
+  const text = useUiText();
   const [open, setOpen] = createSignal(false);
   const [search, setSearch] = createSignal("");
+  let searchRef: HTMLInputElement | undefined;
 
   const areas = data.useAreas();
 
@@ -62,38 +63,37 @@ export function AreaPicker(props: AreaPickerProps) {
     );
   });
 
-  const multi = () => props.values !== undefined;
+  const multi = () => props.multiple === true;
+  const picked = () => (props.multiple === true ? props.value : []);
+  const single = () => (props.multiple === true ? "" : props.value);
   // Only ids the home still has: a stale grant shows as its own greyed row and
   // leaves the value on the next toggle.
   const selected = createMemo(() => {
-    const ids = props.values ?? [];
-    return ids.filter((id) => areaList().some((a) => a.id === id));
+    return picked().filter((id) => areaList().some((a) => a.id === id));
   });
   const missing = createMemo(() => {
     const q = search().trim().toLowerCase();
-    return (props.values ?? [])
+    return picked()
       .filter((id) => !areaList().some((a) => a.id === id))
       .filter((id) => !q || id.toLowerCase().includes(q));
   });
   const isSelected = (areaId: string) =>
-    multi() ? selected().includes(areaId) : props.value === areaId;
+    multi() ? selected().includes(areaId) : single() === areaId;
 
   const triggerArea = createMemo(() => {
     if (!multi()) {
-      const v = props.value;
+      const v = single();
       return v ? areaList().find((a) => a.id === v) : undefined;
     }
     const only = selected();
     return only.length === 1 ? areaList().find((a) => a.id === only[0]) : undefined;
   });
 
-  // One glass pill (SlidingIndicator) tracks the highlighted row and animates
-  // between rows, exactly like the Select. Hover wins; otherwise the pill rests
-  // on a selected row, which in multi mode is the first one still listed.
+  // Hover wins; otherwise the highlight rests on a selected row (in multi mode the first still listed).
   const [hovered, setHovered] = createSignal<string | null>(null);
   const restingId = createMemo(() => {
     const list = filtered();
-    if (!multi()) return list.some((a) => a.id === props.value) ? (props.value ?? null) : null;
+    if (!multi()) return list.some((a) => a.id === single()) ? single() : null;
     const ids = selected();
     return list.find((a) => ids.includes(a.id))?.id ?? null;
   });
@@ -102,24 +102,29 @@ export function AreaPicker(props: AreaPickerProps) {
   // A re-tap on the picked area clears it, the way every other picker toggles.
   const selectArea = (areaId: string) => {
     if (props.disabled) return;
-    props.onChange?.(areaId === props.value && props.allowClear !== false ? "" : areaId);
-    setOpen(false);
-    setSearch("");
+    // Its own flush: async work onChange starts would hold a close written beside it.
+    onFlush(() => {
+      setOpen(false);
+      setSearch("");
+    });
+    if (props.multiple === true) return;
+    props.onChange(areaId === props.value && props.allowClear !== false ? "" : areaId);
   };
 
   const showTriggerClear = () =>
-    props.allowClear !== false && (multi() ? selected().length > 0 : Boolean(props.value));
+    props.allowClear !== false && (multi() ? selected().length > 0 : Boolean(single()));
 
   const clearSelection = () => {
     if (props.disabled) return;
-    props.onChange?.("");
-    props.onValuesChange?.([]);
+    if (props.multiple === true) props.onChange([]);
+    else props.onChange("");
   };
 
   const toggleArea = (areaId: string) => {
     if (props.disabled) return;
+    if (props.multiple !== true) return;
     const current = selected();
-    props.onValuesChange?.(
+    props.onChange(
       current.includes(areaId) ? current.filter((id) => id !== areaId) : [...current, areaId],
     );
   };
@@ -144,7 +149,7 @@ export function AreaPicker(props: AreaPickerProps) {
           aria-labelledby={props["aria-labelledby"]}
           disabled={props.disabled}
           onClear={showTriggerClear() ? clearSelection : undefined}
-          clearLabel={multi() ? "Clear areas" : "Clear area"}
+          clearLabel={text(multi() ? "ui.area-picker.clear-many" : "ui.area-picker.clear-one")}
         >
           <Show
             when={triggerArea()}
@@ -153,11 +158,14 @@ export function AreaPicker(props: AreaPickerProps) {
                 when={selected().length > 1}
                 fallback={
                   <span class="text-muted-foreground flex-1 text-left">
-                    {props.placeholder ?? (multi() ? "Select areas..." : "Select area...")}
+                    {props.placeholder ??
+                      text(multi() ? "ui.area-picker.select-many" : "ui.area-picker.select-one")}
                   </span>
                 }
               >
-                <span class="flex-1 truncate text-left">{selected().length} rooms</span>
+                <span class="flex-1 truncate text-left">
+                  {text("ui.area-picker.rooms", { count: selected().length })}
+                </span>
               </Show>
             }
           >
@@ -173,25 +181,33 @@ export function AreaPicker(props: AreaPickerProps) {
         </PickerTrigger>
       </PopoverAnchor>
       <PopoverContent
-        onOpenAutoFocus={(e) => e.preventDefault()}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          // preventScroll: the panel is portalled at (0,0) until the popper places it.
+          focusWithoutTracking(searchRef);
+        }}
         onInteractOutside={() => setOpen(false)}
       >
         <div class="flex flex-col">
           <PickerSearch
+            inputRef={(el) => {
+              searchRef = el;
+            }}
             value={search()}
-            onValueChange={setSearch}
-            placeholder="Search areas..."
-            aria-label="Search areas"
+            onChange={setSearch}
+            placeholder={text("ui.area-picker.search-placeholder")}
+            aria-label={text("ui.area-picker.search")}
           />
-          <SlidingIndicator
-            activeSelector="[data-highlighted]"
-            orientation="vertical"
-            indicatorClass="rounded-sm"
-            class={cn("flex flex-col gap-0.5 p-1", STAGGER, PICKER_LIST)}
+          <SelectionScope
+            marker="highlighted"
+            radius={MENU_ITEM_RADIUS}
+            class={cn("flex flex-col gap-0.5 p-1", PICKER_LIST)}
             onMouseLeave={() => setHovered(null)}
           >
             <Show when={filtered().length === 0 && missing().length === 0}>
-              <div class="text-muted-foreground py-4 text-center text-sm">No areas found</div>
+              <div class="text-muted-foreground py-4 text-center text-sm">
+                {text("ui.area-picker.none")}
+              </div>
             </Show>
             <For each={missing()}>
               {(areaId) => (
@@ -200,7 +216,7 @@ export function AreaPicker(props: AreaPickerProps) {
                   class={cn(MENU_ITEM, "text-muted-foreground/60")}
                 >
                   <span class="truncate">{areaId}</span>
-                  <span class="shrink-0 text-xs">no longer exists</span>
+                  <span class="shrink-0 text-xs">{text("ui.area-picker.missing")}</span>
                 </div>
               )}
             </For>
@@ -210,8 +226,8 @@ export function AreaPicker(props: AreaPickerProps) {
                   as="button"
                   type="button"
                   data-slot="area-picker-row"
-                  data-highlighted={highlightedId() === area.id || undefined}
-                  aria-pressed={multi() ? isSelected(area.id) : undefined}
+                  highlighted={highlightedId() === area.id}
+                  aria-pressed={multi() ? (isSelected(area.id) ? "true" : "false") : undefined}
                   icon={area.icon || "mdi:home-floor-1"}
                   title={area.name}
                   subtitle={`${area.entityCount} ${area.entityCount === 1 ? "entity" : "entities"}`}
@@ -222,7 +238,7 @@ export function AreaPicker(props: AreaPickerProps) {
                 />
               )}
             </For>
-          </SlidingIndicator>
+          </SelectionScope>
         </div>
       </PopoverContent>
     </Popover>

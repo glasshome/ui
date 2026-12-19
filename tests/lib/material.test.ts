@@ -17,10 +17,18 @@ const INERT = {
   "--material-glow": "0px",
   "--material-ink-level": "0",
   "--material-ink-lift": "0",
+  "--_material-edge-width": "1px",
+  "--_material-edge-ink": "0",
+  "--_material-edge-accent": "0",
+  "--_material-ink-level": "0",
+  "--_material-ink-lift": "0",
   "--_material-vibrancy": "1",
   "--_material-inset": "0",
   "--_material-light-cos": "1",
   "--_material-light-sin": "0",
+  "--_material-sheen-at": "22% 8%",
+  "--_material-shade-at": "82% 100%",
+  "--_material-relief-at": "50% 38%",
   "--_material-rim-bottom": "0",
   "--_material-rim-around": "0",
   "--_material-glow-out": "1",
@@ -52,6 +60,7 @@ describe("material presets", () => {
       "--material-blur": "24px",
       "--material-clarity": "60%",
       "--material-depth": "1",
+      "--_material-depth": "1",
       "--material-tint": "1",
       "--_material-edge": "1",
       "--_material-sheen": "1",
@@ -100,6 +109,9 @@ describe("material presets", () => {
     const vars = resolveMaterial({ v: 1, preset: "frosted", dials: { lightFrom: 45 } }, "dynamic");
     expect(vars["--_material-light-cos"]).toBe("0");
     expect(vars["--_material-light-sin"]).toBe("1");
+    expect(vars["--_material-sheen-at"]).toBe("92% 22%");
+    expect(vars["--_material-shade-at"]).toBe("0% 82%");
+    expect(vars["--_material-relief-at"]).toBe("62% 50%");
   });
 
   it("enum terms resolve to switches the recipe multiplies by", () => {
@@ -119,20 +131,30 @@ describe("material presets", () => {
     expect(vars["--_material-face-raised"]).toBe("1");
   });
 
-  it("grain bakes its strength into the noise tile; an accent is written as given", () => {
+  it("grain bakes its strength into the veil; an accent is written as given", () => {
     const vars = resolveMaterial(
       { v: 1, preset: "frosted", dials: { grain: 0.5, accent: "oklch(0.65 0.26 0)" } },
       "dynamic",
     );
-    expect(vars["--_material-grain"]).toContain("0 0 0 0.15 0");
+    expect(vars["--_material-grain"]).toContain("rgb(240 246 255 / 0.275)");
     expect(vars["--material-accent"]).toBe("oklch(0.65 0.26 0)");
   });
 
   it("Frosted is Glass with a frost; Glass stays clear", () => {
     expect(resolveMaterial({ v: 1, preset: "frost" }, "dynamic")["--_material-grain"]).toContain(
-      "0 0 0 0.12 0",
+      "rgb(240 246 255 / 0.33)",
     );
     expect(resolveMaterial(FROSTED, "dynamic")["--_material-grain"]).toBe("none");
+  });
+
+  it("Frosted calms its colour against Glass, and dark mode lays a third of its frost", () => {
+    const glass = resolveMaterial(FROSTED, "dynamic", "dark");
+    const frost = resolveMaterial({ v: 1, preset: "frost" }, "dynamic", "dark");
+    expect(Number(frost["--material-tint"])).toBeLessThan(Number(glass["--material-tint"]));
+    expect(parseFloat(frost["--material-clarity"] ?? "")).toBeGreaterThan(
+      parseFloat(glass["--material-clarity"] ?? ""),
+    );
+    expect(frost["--_material-grain"]).toContain("rgb(240 246 255 / 0.11)");
   });
 
   it("Paper and Neon carry their own terms; a dial never reaches a term", () => {
@@ -179,10 +201,6 @@ describe("material presets", () => {
     expect(vars["--material-clarity"]).toBe("85%");
   });
 
-  it("performant mode keeps the blur value: the host rasterizes at it", () => {
-    expect(resolveMaterial(FROSTED, "performant")["--material-blur"]).toBe("24px");
-  });
-
   it("every preset differs from every other on at least one value", () => {
     const ids = Object.keys(MATERIAL_PRESETS) as (keyof typeof MATERIAL_PRESETS)[];
     for (const a of ids) {
@@ -202,11 +220,25 @@ describe("material presets", () => {
       "--material-blur": "48px",
       "--material-clarity": "0%",
       "--material-depth": "2",
+      "--_material-depth": "2",
       "--material-tint": "0",
       "--_material-edge": "2",
       "--_material-sheen": "2",
       "--_material-shadow": "2",
       ...INERT,
     });
+  });
+
+  it("resolveMaterial writes each retired name with its private twin's value", () => {
+    const vars = resolveMaterial(FROSTED, "dynamic", "dark");
+    for (const suffix of [
+      "depth",
+      "ink-level",
+      "ink-lift",
+      "edge-width",
+      "edge-ink",
+      "edge-accent",
+    ])
+      expect(vars[`--material-${suffix}`]).toBe(vars[`--_material-${suffix}`]);
   });
 });

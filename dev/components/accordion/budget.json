@@ -1,0 +1,367 @@
+{
+  "default": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 20,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1457,
+        "reason": "polls 2026-12-12: measured 1441 (highest of three runs) +16; was 1450; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+      }
+    }
+  },
+  "press": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 20,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 53,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 16,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
+        },
+        "layouts": {
+          "max": 7,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 25,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 8,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
+        },
+        "layouts": {
+          "max": 6,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+        }
+      }
+    },
+    "mainThreadMotion": ["gridTemplateRows"],
+    "guest": {
+      "workPolls": {
+        "max": 1756,
+        "reason": "polls 2026-12-12: measured 1740 (highest of three runs) +16; was 1750; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+      }
+    }
+  },
+  "keyboard-nav": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 22,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 17,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 8,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
+        },
+        "layouts": {
+          "max": 6,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 8,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      },
+      "3": {
+        "elementsRestyled": {
+          "max": 13,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      },
+      "4": {
+        "elementsRestyled": {
+          "max": 13,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      },
+      "5": {
+        "elementsRestyled": {
+          "max": 13,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      }
+    },
+    "mainThreadMotion": [
+      "borderBottomColor",
+      "borderLeftColor",
+      "borderRightColor",
+      "borderTopColor",
+      "boxShadow",
+      "outlineWidth",
+      "gridTemplateRows"
+    ],
+    "guest": {
+      "workPolls": {
+        "max": 1561,
+        "reason": "polls 2026-12-12: measured 1545 (highest of three runs) +16; was 1555; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+      }
+    }
+  },
+  "multiple": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 38,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 23,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 8,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
+        },
+        "layouts": {
+          "max": 6,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+        }
+      }
+    },
+    "mainThreadMotion": ["gridTemplateRows"],
+    "guest": {
+      "workPolls": {
+        "max": 1661,
+        "reason": "polls 2026-12-12: measured 1645 (highest of three runs) +16; was 1655; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+      }
+    }
+  },
+  "not-collapsible": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 20,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 7,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1486,
+        "reason": "polls 2026-12-12: measured 1470 (highest of three runs) +16; was 1480; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+      }
+    }
+  },
+  "disabled-item": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 22,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 17,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 0,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 0,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 29,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 8,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
+        },
+        "layouts": {
+          "max": 6,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+        }
+      },
+      "3": {
+        "elementsRestyled": {
+          "max": 8,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      }
+    },
+    "mainThreadMotion": [
+      "borderBottomColor",
+      "borderLeftColor",
+      "borderRightColor",
+      "borderTopColor",
+      "boxShadow",
+      "outlineWidth",
+      "gridTemplateRows"
+    ],
+    "guest": {
+      "workPolls": {
+        "max": 1537,
+        "reason": "polls 2026-12-12: measured 1521 (highest of three runs) +16; was 1530; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+      }
+    }
+  },
+  "in-shadow-root": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 32,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 22,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 54,
+          "reason": "2026-11-29: re-measured on the Solid 2 build after merging localization (grid disclosure wrapper, anchored ResizeObserver); max of 3 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 16,
+          "reason": "2026-11-26: the content's one min-h-0 wrapper for the grid disclosure motion (ui#196); max of 3 runs"
+        },
+        "layouts": {
+          "max": 7,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+        }
+      }
+    },
+    "mainThreadMotion": ["gridTemplateRows"]
+  }
+}

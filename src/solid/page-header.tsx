@@ -1,9 +1,10 @@
-import { type JSX, Show } from "solid-js";
+import { children, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { CARD_BLUR, CARD_SURFACE_BASE } from "../lib/card-classes.js";
 import { SECTION_OUTER_RADIUS } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { CountPill } from "./count-pill.js";
-import { type GlassSurface, NOOP_GLASS, SectionIcon } from "./section-card.js";
+import { SectionIcon } from "./section-card.js";
 
 /**
  * Page banner header, shared by dash and hub: the card surface with a display
@@ -11,9 +12,8 @@ import { type GlassSurface, NOOP_GLASS, SectionIcon } from "./section-card.js";
  * + title + count pill + subtitle on the left, actions on the right. The caller
  * owns the space around it.
  *
- * `glass` is dash's performant-blur injection (like SectionCard); omit (hub) for
- * a normal frosted banner. `logo` is the watermark image src; omit for no
- * watermark (the package ships no asset).
+ * `logo` is the watermark image src; omit for no watermark (the package ships
+ * no asset).
  */
 export function PageHeader(props: {
   /** Iconify icon name for the banner glyph. */
@@ -28,17 +28,14 @@ export function PageHeader(props: {
   actions?: JSX.Element;
   /** Watermark image src (e.g. the app logo). Omit for no watermark. */
   logo?: string;
-  /** Performant-blur injection (dash). Omit for a normal frosted banner. */
-  glass?: GlassSurface;
 }) {
-  const glass = () => props.glass ?? NOOP_GLASS;
+  const iconNode = children(() => props.iconNode);
+  const subtitle = children(() => props.subtitle);
+  const actions = children(() => props.actions);
   return (
     <div
       data-slot="page-header"
-      ref={glass().ref}
-      class={cn(CARD_SURFACE_BASE, SECTION_OUTER_RADIUS, "relative overflow-hidden")}
-      classList={{ [CARD_BLUR]: !(glass().active?.() ?? false) }}
-      style={glass().style?.() ?? {}}
+      class={cn(CARD_SURFACE_BASE, CARD_BLUR, SECTION_OUTER_RADIUS, "relative overflow-hidden")}
     >
       <Show when={props.logo}>
         {(logo) => (
@@ -50,9 +47,12 @@ export function PageHeader(props: {
           />
         )}
       </Show>
-      <div data-slot="page-header-row" class="relative flex items-center gap-3 p-4 sm:gap-5 sm:p-6">
+      <div
+        data-slot="page-header-row"
+        class="relative flex flex-wrap items-center gap-3 p-4 sm:gap-5 sm:p-6"
+      >
         <Show
-          when={props.iconNode}
+          when={iconNode()}
           fallback={
             <Show when={props.icon}>
               {(icon) => (
@@ -61,13 +61,16 @@ export function PageHeader(props: {
             </Show>
           }
         >
-          {props.iconNode}
+          {iconNode()}
         </Show>
-        <div data-slot="page-header-headings" class="flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-2">
+        <div
+          data-slot="page-header-headings"
+          class="flex min-w-[min(100%,12rem)] flex-1 flex-col gap-1.5 sm:gap-2"
+        >
           <div data-slot="page-header-headline" class="flex min-w-0 items-center gap-2 sm:gap-3">
             <h1
               data-slot="page-header-title"
-              class="text-foreground min-w-0 truncate pb-0.5 text-[1.75rem] leading-none font-bold tracking-[-0.035em] sm:text-[2.5rem]"
+              class="text-foreground line-clamp-2 min-w-0 pb-1 text-[1.75rem] leading-[1.1] font-bold tracking-[-0.035em] text-balance [overflow-wrap:anywhere] sm:text-[2.5rem]"
             >
               {props.title}
             </h1>
@@ -75,18 +78,21 @@ export function PageHeader(props: {
               <CountPill>{props.count}</CountPill>
             </Show>
           </div>
-          <Show when={props.subtitle}>
+          <Show when={subtitle()}>
             <div
               data-slot="page-header-subtitle"
               class="text-muted-foreground flex items-center gap-2 text-sm"
             >
-              {props.subtitle}
+              {subtitle()}
             </div>
           </Show>
         </div>
-        <Show when={props.actions}>
-          <div data-slot="page-header-actions" class="flex shrink-0 items-center gap-2">
-            {props.actions}
+        <Show when={actions()}>
+          <div
+            data-slot="page-header-actions"
+            class="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2"
+          >
+            {actions()}
           </div>
         </Show>
       </div>

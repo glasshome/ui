@@ -1,59 +1,325 @@
-import { Accordion as AccordionPrimitive } from "@kobalte/core/accordion";
-import { type Component, type ComponentProps, type ParentComponent, splitProps } from "solid-js";
+import {
+  type Accessor,
+  type Component,
+  createContext,
+  createSignal,
+  createUniqueId,
+  type ParentComponent,
+  omit,
+  createEffect,
+  merge,
+} from "solid-js";
+import { useRequired } from "../lib/context.js";
+import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
+import { claimKeys } from "../lib/behavior/claims.js";
+import { type Collection, createCollection } from "../lib/behavior/collection.js";
+import { createControllableSignal } from "../lib/behavior/controllable.js";
+import { focusWithoutTracking, trackFocus } from "../lib/behavior/focus-scope.js";
+import { Polymorphic } from "../lib/behavior/polymorphic.js";
+import { callEventHandler, forwardRef } from "../lib/behavior/solid.js";
+import { DISCLOSURE_MOTION } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
+import {
+  CollapsibleContentRoot,
+  CollapsibleRoot,
+  CollapsibleTriggerRoot,
+  useCollapsible,
+} from "./collapsible.js";
 import { Icon } from "./icon.js";
 
-const Accordion = AccordionPrimitive;
+type AccordionProps = Omit<ComponentProps<"div">, "onChange"> & {
+  as?: ValidComponent;
+  value?: string[];
+  defaultValue?: string[];
+  onChange?: (value: string[]) => void;
+  multiple?: boolean;
+  collapsible?: boolean;
+  shouldFocusWrap?: boolean;
+};
 
-const AccordionItem: Component<ComponentProps<typeof AccordionPrimitive.Item>> = (props) => {
-  const [local, rest] = splitProps(props, ["class"]);
+type AccordionItemProps = Omit<ComponentProps<"div">, "onChange"> & {
+  as?: ValidComponent;
+  value: string;
+  disabled?: boolean;
+  forceMount?: boolean;
+};
+
+type AccordionHeaderProps = ComponentProps<"h3"> & { as?: ValidComponent };
+type AccordionTriggerProps = ComponentProps<"button"> & { as?: ValidComponent };
+type AccordionContentProps = ComponentProps<"div"> & { as?: ValidComponent };
+
+interface AccordionContextValue {
+  rootId: Accessor<string>;
+  isOpen: (value: string) => boolean;
+  toggle: (value: string) => void;
+  collection: Collection;
+}
+
+interface AccordionItemContextValue {
+  value: Accessor<string>;
+  itemId: Accessor<string>;
+  triggerId: Accessor<string | undefined>;
+  setTriggerId: (id: string | undefined) => void;
+}
+
+const AccordionContext = createContext<AccordionContextValue>();
+const AccordionItemContext = createContext<AccordionItemContextValue>();
+
+function useAccordion(): AccordionContextValue {
+  const ctx = useRequired(AccordionContext, "An accordion part", "Accordion");
+  return ctx;
+}
+
+function useAccordionItem(): AccordionItemContextValue {
+  const ctx = useRequired(AccordionItemContext, "An accordion part", "AccordionItem");
+  return ctx;
+}
+
+const NAVIGATION_KEYS = new Set(["ArrowDown", "ArrowUp", "Home", "End"]);
+const NAVIGATION_CLAIM = claimKeys(NAVIGATION_KEYS);
+const ESCAPE_CLAIM = claimKeys(["Escape"]);
+
+const AccordionRoot: Component<AccordionProps> = (props) => {
+  const fallbackId = `accordion-${createUniqueId()}`;
+  const others = omit(
+    props,
+    "ref",
+    "value",
+    "defaultValue",
+    "onChange",
+    "multiple",
+    "collapsible",
+    "shouldFocusWrap",
+  );
+  const [value, setValue] = createControllableSignal<string[]>({
+    value: () => props.value,
+    defaultValue: () => props.defaultValue ?? [],
+    onChange: (next) => props.onChange?.(next),
+  });
+  const mayEmpty = () => !!props.multiple || !!props.collapsible;
+  const [el, setEl] = createSignal<HTMLElement>();
+  const collection = createCollection({
+    root: el,
+    itemSelector: "[data-key]",
+    orientation: () => "vertical",
+    focus: "roving",
+    loop: () => props.shouldFocusWrap ?? true,
+    claimsKeys: false,
+  });
+
+  const toggle = (item: string) => {
+    const current = value();
+    if (current.includes(item)) {
+      if (props.multiple) setValue(current.filter((v) => v !== item));
+      else if (props.collapsible) setValue([]);
+    } else setValue(props.multiple ? [...current, item] : [item]);
+  };
+
+  createEffect(el, (node) => {
+    if (!node) return;
+    const keydown = (event: KeyboardEvent) => {
+      const onTrigger = event.target instanceof HTMLElement && event.target.matches("[data-key]");
+      if (onTrigger && NAVIGATION_KEYS.has(event.key)) return collection.onKeyDown(event);
+      if (event.key !== "Escape" || event.defaultPrevented || !mayEmpty()) return;
+      if (value().length === 0) return;
+      event.preventDefault();
+      setValue([]);
+    };
+    node.addEventListener("keydown", keydown);
+    return () => node.removeEventListener("keydown", keydown);
+  });
+
+  const ctx: AccordionContextValue = {
+    rootId: () => others.id || fallbackId,
+    isOpen: (item) => value().includes(item),
+    toggle,
+    collection,
+  };
+
+  const passed = merge({ id: fallbackId }, others, {
+    defaultAs: "div" as ValidComponent,
+    ref: (node: HTMLElement) => {
+      setEl(node);
+      forwardRef(() => props.ref, node);
+    },
+    get "data-claim"() {
+      return mayEmpty() && value().length > 0 ? ESCAPE_CLAIM : undefined;
+    },
+  });
   return (
-    <AccordionPrimitive.Item
+    <AccordionContext value={ctx}>
+      <Polymorphic {...passed} />
+    </AccordionContext>
+  );
+};
+
+const AccordionItemRoot: Component<AccordionItemProps> = (props) => {
+  const accordion = useAccordion();
+  const fallbackId = `${accordion.rootId()}-item-${createUniqueId()}`;
+  const others = omit(props, "value", "disabled");
+  const [triggerId, setTriggerId] = createSignal<string>();
+  const itemId = () => others.id || fallbackId;
+
+  const passed = merge({ id: fallbackId }, others, {
+    get open() {
+      return accordion.isOpen(props.value);
+    },
+    onOpenChange: () => accordion.toggle(props.value),
+    get disabled() {
+      return props.disabled;
+    },
+  });
+  return (
+    <AccordionItemContext value={{ value: () => props.value, itemId, triggerId, setTriggerId }}>
+      <CollapsibleRoot {...passed} />
+    </AccordionItemContext>
+  );
+};
+
+const AccordionHeader: Component<AccordionHeaderProps> = (props) => {
+  const collapsible = useCollapsible();
+  const passed = merge(collapsible.markers, props, { defaultAs: "h3" as ValidComponent });
+  return <Polymorphic {...passed} />;
+};
+
+const AccordionTriggerRoot: Component<AccordionTriggerProps> = (props) => {
+  const accordion = useAccordion();
+  const item = useAccordionItem();
+  const collapsible = useCollapsible();
+  const others = omit(props, "ref", "onClick");
+  const [el, setEl] = createSignal<HTMLElement>();
+  const id = () => others.id || `${item.itemId()}-trigger`;
+  createEffect(id, (value) => {
+    item.setTriggerId(value);
+    return () => item.setTriggerId(undefined);
+  });
+
+  let focused: ReturnType<typeof trackFocus> | undefined;
+  createEffect(el, (node) => {
+    if (!node) return;
+    const tracked = trackFocus(node);
+    focused = tracked;
+    const focus = () => accordion.collection.highlight(item.value(), "pointer");
+    node.addEventListener("focus", focus);
+    return () => {
+      tracked.stop();
+      node.removeEventListener("focus", focus);
+    };
+  });
+
+  const click: JSX.EventHandler<HTMLButtonElement, MouseEvent> = (event) => {
+    callEventHandler(event, props.onClick);
+    // WebKit leaves a clicked button unfocused, and the arrows move from the focused trigger.
+    const node = el();
+    if (node && !collapsible.disabled() && !focused?.has()) focusWithoutTracking(node);
+  };
+
+  const passed = merge(
+    {
+      get "data-key"() {
+        return item.value();
+      },
+      "data-claim": NAVIGATION_CLAIM,
+    },
+    others,
+    {
+      get id() {
+        return id();
+      },
+      onClick: click,
+      ref: (node: HTMLButtonElement) => {
+        setEl(node);
+        forwardRef(() => props.ref, node);
+      },
+    },
+  );
+  return <CollapsibleTriggerRoot {...passed} />;
+};
+
+const CONTENT_VARS = {
+  "--accordion-content-height": "var(--collapsible-content-height)",
+  "--accordion-content-width": "var(--collapsible-content-width)",
+};
+
+const CONTENT_VARS_CSS = Object.entries(CONTENT_VARS)
+  .map(([name, value]) => `${name}:${value};`)
+  .join("");
+
+const AccordionContentRoot: Component<AccordionContentProps> = (props) => {
+  const item = useAccordionItem();
+  const others = omit(props, "style");
+  const passed = merge(
+    {
+      role: "region" as const,
+      get "aria-labelledby"() {
+        return item.triggerId();
+      },
+      get style() {
+        return typeof props.style === "string"
+          ? `${CONTENT_VARS_CSS}${props.style}`
+          : { ...CONTENT_VARS, ...props.style };
+      },
+    },
+    others,
+  );
+  return <CollapsibleContentRoot {...passed} />;
+};
+
+const Accordion = Object.assign(AccordionRoot, {
+  Root: AccordionRoot,
+  Item: AccordionItemRoot,
+  Header: AccordionHeader,
+  Trigger: AccordionTriggerRoot,
+  Content: AccordionContentRoot,
+});
+
+const AccordionItem: Component<AccordionItemProps> = (props) => {
+  const rest = omit(props, "class");
+  return (
+    <AccordionItemRoot
       data-slot="accordion-item"
-      class={cn("border-b last:border-b-0", local.class)}
+      class={cn("border-b last:border-b-0", props.class)}
       {...rest}
     />
   );
 };
 
-const AccordionTrigger: ParentComponent<ComponentProps<typeof AccordionPrimitive.Trigger>> = (
-  props,
-) => {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+const AccordionTrigger: ParentComponent<AccordionTriggerProps> = (props) => {
+  const rest = omit(props, "class", "children");
   return (
-    <AccordionPrimitive.Header class="flex">
-      <AccordionPrimitive.Trigger
+    <AccordionHeader class="flex">
+      <AccordionTriggerRoot
         data-slot="accordion-trigger"
         class={cn(
-          "focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&[data-expanded]>[data-slot=icon]]:rotate-180",
-          local.class,
+          "focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all duration-(--duration-state) outline-none hover:underline focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&[data-expanded]>[data-slot=icon]]:rotate-180",
+          props.class,
         )}
         {...rest}
       >
-        {local.children}
+        {props.children}
         <Icon
           icon="lucide:chevron-down"
           width={16}
           height={16}
-          class="text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-200"
+          class="text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 transition-transform duration-(--duration-expand)"
         />
-      </AccordionPrimitive.Trigger>
-    </AccordionPrimitive.Header>
+      </AccordionTriggerRoot>
+    </AccordionHeader>
   );
 };
 
-const AccordionContent: ParentComponent<ComponentProps<typeof AccordionPrimitive.Content>> = (
-  props,
-) => {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+const AccordionContent: ParentComponent<AccordionContentProps> = (props) => {
+  const rest = omit(props, "class", "children");
   return (
-    <AccordionPrimitive.Content
+    <AccordionContentRoot
       data-slot="accordion-content"
-      class="data-[closed]:animate-accordion-up data-[expanded]:animate-accordion-down overflow-hidden text-sm"
+      class={cn(DISCLOSURE_MOTION, "text-sm")}
       {...rest}
     >
-      <div class={cn("pt-0 pb-4", local.class)}>{local.children}</div>
-    </AccordionPrimitive.Content>
+      <div class="min-h-0">
+        <div class={cn("pt-0 pb-4", props.class)}>{props.children}</div>
+      </div>
+    </AccordionContentRoot>
   );
 };
 

@@ -1,0 +1,2 @@
+document
+tab, Go to slide 2, not selected, position 2, set size 2

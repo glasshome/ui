@@ -1,8 +1,10 @@
-import { type Component, createSignal, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import { ICON_BUTTON_CLASS } from "../lib/button-variants.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
+import { useUiText } from "./locale.js";
 import { toast } from "./sonner.js";
+import { useCopyText } from "./use-copy-text.js";
 
 interface CopyButtonProps {
   text: string;
@@ -10,17 +12,15 @@ interface CopyButtonProps {
 }
 
 const CopyButton: Component<CopyButtonProps> = (props) => {
-  const [copied, setCopied] = createSignal(false);
+  const { state, copy } = useCopyText();
+  const text = useUiText();
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(props.text);
-      setCopied(true);
-      toast.success("Copied to clipboard");
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Failed to copy");
-    }
+    if (await copy(props.text)) toast.success(text("ui.copy-button.copied-toast"));
+    else
+      toast.error(text("ui.copy-button.failed-toast"), {
+        description: text("ui.copy-button.failed-hint"),
+      });
   };
 
   return (
@@ -29,10 +29,10 @@ const CopyButton: Component<CopyButtonProps> = (props) => {
       data-slot="copy-button"
       onClick={handleCopy}
       class={cn(ICON_BUTTON_CLASS, "size-8", props.class)}
-      aria-label={copied() ? "Copied!" : "Copy to clipboard"}
+      aria-label={text(state() === "copied" ? "ui.copy-button.copied" : "ui.copy-button.copy")}
     >
       <Show
-        when={copied()}
+        when={state() === "copied"}
         fallback={
           <Icon icon="lucide:copy" width={16} height={16} class="text-muted-foreground h-4 w-4" />
         }

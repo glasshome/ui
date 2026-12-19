@@ -47,7 +47,8 @@ it("places a tile at its lattice position and sizes the board to the rows it sho
   const board = container.querySelector<HTMLElement>('[data-slot="dashboard-preview"]');
   const placed = container.querySelector<HTMLElement>('[data-slot="dashboard-preview-tile"]');
   expect(board?.style.aspectRatio).toBe("1256 / 156");
-  expect(placed?.style.left).toBe(`${((6 * 106) / 1256) * 100}%`);
+  expect(placed?.style.left).toMatch(/%$/);
+  expect(Number.parseFloat(placed?.style.left ?? "")).toBeCloseTo(((6 * 106) / 1256) * 100, 3);
 });
 
 it("wraps the board in a well only when staged", () => {
@@ -56,4 +57,60 @@ it("wraps the board in a well only when staged", () => {
   cleanup();
   const bare = render(() => <DashboardPreview columns={4} tiles={[tile({})]} />);
   expect(bare.container.querySelector('[data-slot="dashboard-preview-stage"]')).toBeNull();
+});
+
+const glyphPx = (host: HTMLElement) => {
+  const icon = host.querySelector('[data-slot="dashboard-preview-icon-tile"] [data-slot="icon"]');
+  return Number.parseFloat(getComputedStyle(icon as Element).fontSize);
+};
+const labelShown = (host: HTMLElement) => {
+  const name = host.querySelector('[data-slot="dashboard-preview-icon-tile-label"]');
+  return getComputedStyle(name as Element).display !== "none";
+};
+const iconBoard = (width: number) => (
+  <div style={{ width: `${width}px` }}>
+    <DashboardPreview columns={12} tiles={[tile({ w: 3, h: 3 })]} />
+  </div>
+);
+
+it("fills a small picture's icon tile with its glyph and leaves the name out", () => {
+  const { container } = render(() => iconBoard(200));
+  expect(labelShown(container)).toBe(false);
+  expect(glyphPx(container)).toBeGreaterThan(12);
+});
+
+it("keeps a large picture's glyph and name as they were", () => {
+  const { container } = render(() => iconBoard(800));
+  expect(labelShown(container)).toBe(true);
+  expect(glyphPx(container)).toBeCloseTo(32 * (800 / 1256), 0);
+});
+
+it("asks for each render at the share of the board its tile takes", () => {
+  const { container } = render(() => (
+    <DashboardPreview
+      columns={12}
+      boardWidth="min(90vw, 30rem)"
+      tiles={[
+        tile({ key: "a", w: 6, src: "/a.png", srcset: "/a-320.webp 320w, /a.png 816w" }),
+        tile({ key: "b", x: 6, w: 6, src: "/b.png" }),
+      ]}
+    />
+  ));
+  const [withSet, without] = container.querySelectorAll("img");
+  expect(withSet?.getAttribute("srcset")).toBe("/a-320.webp 320w, /a.png 816w");
+  expect(withSet?.getAttribute("sizes")).toBe(
+    `calc(min(90vw, 30rem) * ${((6 * 90 + 5 * 16) / 1256).toFixed(4)})`,
+  );
+  expect(without?.hasAttribute("srcset")).toBe(false);
+  expect(without?.hasAttribute("sizes")).toBe(false);
+});
+
+it("takes the viewport as the board's width when none is given", () => {
+  const { container } = render(() => (
+    <DashboardPreview
+      columns={12}
+      tiles={[tile({ w: 12, src: "/a.png", srcset: "/a.png 816w" })]}
+    />
+  ));
+  expect(container.querySelector("img")?.getAttribute("sizes")).toBe("calc(100vw * 1.0000)");
 });

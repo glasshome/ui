@@ -1,0 +1,5 @@
+document
+button, Open One | polite: Stack | polite: Top
+button, Open Two | polite: Stack | polite: Top
+button, Open Three | polite: Stack | polite: Top
+dialog, Two | button, Close Two | polite: Stack

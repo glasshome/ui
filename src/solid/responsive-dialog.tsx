@@ -1,17 +1,7 @@
-import type { VariantProps } from "cva";
-import {
-  type Component,
-  type ComponentProps,
-  createContext,
-  createSignal,
-  type JSX,
-  type ParentComponent,
-  Show,
-  splitProps,
-  useContext,
-  type ValidComponent,
-} from "solid-js";
-import type { buttonVariants } from "../lib/button-variants.js";
+import { type Component, createContext, type ParentComponent, Show, omit } from "solid-js";
+import { useRequired } from "../lib/context.js";
+import { type ComponentProps, type JSX } from "@solidjs/web";
+import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { createIsMobile } from "../lib/use-is-mobile.js";
 import {
   BottomSheet,
@@ -21,11 +11,11 @@ import {
   BottomSheetOverlay,
   BottomSheetPortal,
   BottomSheetTitle,
-  BottomSheetTrigger,
 } from "./bottom-sheet/index.js";
 import { Button } from "./button.js";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./dialog.js";
-import { createModalParts, type ModalSize } from "./dialog-parts.js";
+import { useUiText } from "./locale.js";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog.js";
+import { createModalHead, createModalParts, type ModalSize } from "./dialog-parts.js";
 
 interface ResponsiveDialogContextValue {
   open: () => boolean;
@@ -36,8 +26,7 @@ interface ResponsiveDialogContextValue {
 const ResponsiveDialogContext = createContext<ResponsiveDialogContextValue>();
 
 function useResponsiveDialogContext(): ResponsiveDialogContextValue {
-  const ctx = useContext(ResponsiveDialogContext);
-  if (!ctx) throw new Error("ResponsiveDialog parts must be used within <ResponsiveDialog>");
+  const ctx = useRequired(ResponsiveDialogContext, "ResponsiveDialog parts", "ResponsiveDialog");
   return ctx;
 }
 
@@ -46,27 +35,27 @@ interface ResponsiveDialogProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   defaultOpen?: boolean;
+  /** The centred dialog stays mounted and dormant between opens; the bottom sheet ignores it. */
+  keep?: boolean;
 }
 
-/** Centred kobalte dialog from `sm` up, drag-to-dismiss bottom sheet below it.
+/** Centred dialog from `sm` up, drag-to-dismiss bottom sheet below it.
  *  Both branches render the same parts, so a call site never branches. */
 const ResponsiveDialog: ParentComponent<ResponsiveDialogProps> = (props) => {
-  const [uncontrolledOpen, setUncontrolledOpen] = createSignal(props.defaultOpen ?? false);
+  const [open, setOpen] = createControllableSignal<boolean>({
+    value: () => props.open,
+    defaultValue: () => props.defaultOpen ?? false,
+    onChange: (next) => props.onOpenChange?.(next),
+  });
   const mobile = createIsMobile();
   const isMobile = () => mobile() === true;
 
-  const open = () => (props.open !== undefined ? props.open === true : uncontrolledOpen());
-  const setOpen = (next: boolean) => {
-    if (props.open === undefined) setUncontrolledOpen(next);
-    props.onOpenChange?.(next);
-  };
-
   return (
-    <ResponsiveDialogContext.Provider value={{ open, setOpen, isMobile }}>
+    <ResponsiveDialogContext value={{ open, setOpen, isMobile }}>
       <Show
         when={isMobile()}
         fallback={
-          <Dialog open={open()} onOpenChange={setOpen}>
+          <Dialog open={open()} onOpenChange={setOpen} keep={props.keep}>
             {props.children}
           </Dialog>
         }
@@ -75,54 +64,42 @@ const ResponsiveDialog: ParentComponent<ResponsiveDialogProps> = (props) => {
           {props.children}
         </BottomSheet>
       </Show>
-    </ResponsiveDialogContext.Provider>
+    </ResponsiveDialogContext>
   );
 };
 
-const ResponsiveDialogTrigger: ParentComponent<
-  ComponentProps<"button"> & { as?: ValidComponent }
-> = (props) => {
-  const ctx = useResponsiveDialogContext();
-  return (
-    <Show when={ctx.isMobile()} fallback={<DialogTrigger {...props} />}>
-      <BottomSheetTrigger {...props} />
-    </Show>
-  );
-};
-
-type ResponsiveDialogContentProps = ComponentProps<"div"> & {
+type ResponsiveDialogContentProps = Omit<ComponentProps<"div">, "style"> & {
+  style?: JSX.CSSProperties | string;
   /** Desktop panel width. The mobile sheet is always full width. */
   size?: ModalSize;
-  /** Names a panel that has no `ResponsiveDialogTitle`. */
-  ariaLabel?: string;
   /** Desktop only: opens the panel beside this element instead of centred. The mobile sheet ignores it. */
   anchor?: HTMLElement;
 };
 
 const ResponsiveDialogContent: ParentComponent<ResponsiveDialogContentProps> = (props) => {
   const ctx = useResponsiveDialogContext();
-  const [local, rest] = splitProps(props, ["class", "children", "size", "ariaLabel", "anchor"]);
+  const rest = omit(props, "class", "children", "size", "anchor", "aria-label");
 
   return (
     <Show
       when={ctx.isMobile()}
       fallback={
         <DialogContent
-          class={local.class}
-          size={local.size}
-          ariaLabel={local.ariaLabel}
-          anchor={local.anchor}
+          class={props.class}
+          size={props.size}
+          anchor={props.anchor}
+          aria-label={props["aria-label"]}
           {...rest}
         >
-          {local.children}
+          {props.children}
         </DialogContent>
       }
     >
       <BottomSheetPortal>
         <BottomSheetOverlay />
-        <BottomSheetContent class={local.class} ariaLabel={local.ariaLabel} {...rest}>
+        <BottomSheetContent class={props.class} aria-label={props["aria-label"]} {...rest}>
           <BottomSheetHandle />
-          {local.children}
+          {props.children}
         </BottomSheetContent>
       </BottomSheetPortal>
     </Show>
@@ -153,24 +130,29 @@ const ResponsiveDialogDescription: Component<ComponentProps<"p">> = (props) => {
   );
 };
 
+const ResponsiveDialogHead = createModalHead(
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogDescription,
+);
+
 /** Defaults to the footer's outline button; an icon-only close passes `ghost`
  *  so the glyph is not boxed. */
-const ResponsiveDialogClose: ParentComponent<
-  ComponentProps<"button"> & VariantProps<typeof buttonVariants>
-> = (props) => {
-  const [local, rest] = splitProps(props, ["children", "class", "variant", "size"]);
+const ResponsiveDialogClose: ParentComponent<ComponentProps<typeof Button>> = (props) => {
+  const rest = omit(props, "children", "class", "variant", "size");
   const ctx = useResponsiveDialogContext();
+  const text = useUiText();
 
   return (
     <Button
       data-slot="responsive-dialog-close"
-      variant={local.variant ?? "outline"}
-      size={local.size}
+      variant={props.variant ?? "outline"}
+      size={props.size}
       onClick={() => ctx.setOpen(false)}
-      class={local.class}
+      class={props.class}
       {...rest}
     >
-      {local.children ?? "Close"}
+      {props.children ?? text("ui.dialog.close")}
     </Button>
   );
 };
@@ -180,9 +162,6 @@ export {
   ResponsiveDialogBody,
   ResponsiveDialogClose,
   ResponsiveDialogContent,
-  ResponsiveDialogDescription,
   ResponsiveDialogFooter,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-  ResponsiveDialogTrigger,
+  ResponsiveDialogHead,
 };

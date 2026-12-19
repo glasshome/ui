@@ -1,7 +1,9 @@
 // Fails when styles/theme.css and tokens/presets.ts (midnight-glass) drift.
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { DEFAULT_THEME_ID, getPreset, parseThemeBlock, type ThemeColors } from "../src/tokens";
+import { DEFAULT_THEME_ID, getPreset } from "../src/tokens/presets";
+import type { ThemeColors } from "../src/tokens/theme-colors";
+import { parseThemeBlock } from "../src/tokens/theme-css";
 
 const css = readFileSync(
   path.resolve(path.dirname(new URL(import.meta.url).pathname), "../src/styles/theme.css"),

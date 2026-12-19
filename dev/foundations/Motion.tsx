@@ -2,7 +2,7 @@ import { createSignal, For } from "solid-js";
 import { MODAL_MOTION, MORPH_MOTION, SETTLE_MOTION } from "../../src";
 import { Button, Card } from "../../src/solid";
 import themeCss from "../../src/styles/theme.css?raw";
-import { parseThemeBlock } from "../../src/tokens";
+import { parseThemeBlock } from "../../src/tokens/theme-css";
 
 const ROOT = parseThemeBlock(themeCss, ":root");
 

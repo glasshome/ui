@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { cleanup, render, screen } from "@solidjs/testing-library";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Button } from "../../src/solid/button.js";
 import {
@@ -6,20 +6,18 @@ import {
   ResponsiveDialogBody,
   ResponsiveDialogClose,
   ResponsiveDialogContent,
-  ResponsiveDialogDescription,
   ResponsiveDialogFooter,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-  ResponsiveDialogTrigger,
+  ResponsiveDialogHead,
 } from "../../src/solid/responsive-dialog.js";
+
 import { setViewportWidth } from "../viewport.js";
 
 const DESKTOP_WIDTH = 1280;
 const PHONE_WIDTH = 390;
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
-  setViewportWidth(DESKTOP_WIDTH);
+  await setViewportWidth(DESKTOP_WIDTH);
 });
 
 beforeEach(() => setViewportWidth(DESKTOP_WIDTH));
@@ -28,10 +26,12 @@ function Specimen(props: { class?: string }) {
   return (
     <ResponsiveDialog open>
       <ResponsiveDialogContent class={props.class} size="sm">
-        <ResponsiveDialogHeader action={<Button>Reset</Button>}>
-          <ResponsiveDialogTitle>Edit widget</ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>Change what it shows.</ResponsiveDialogDescription>
-        </ResponsiveDialogHeader>
+        <ResponsiveDialogHead
+          icon="mdi:cog"
+          action={<Button>Reset</Button>}
+          title="Edit widget"
+          line="Change what it shows."
+        />
         <ResponsiveDialogBody>rows</ResponsiveDialogBody>
         <ResponsiveDialogFooter>
           <Button>Save</Button>
@@ -49,7 +49,7 @@ const dialogEl = () => {
 
 const scrollers = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>("*")).filter((el) =>
-    el.className.includes("overflow-y-auto"),
+    (el.getAttribute("class") ?? "").includes("overflow-y-auto"),
   );
 
 describe("ResponsiveDialog desktop branch", () => {
@@ -129,32 +129,14 @@ describe("ResponsiveDialog mobile branch", () => {
   });
 });
 
-describe("ResponsiveDialog trigger", () => {
-  it("renders one button for Trigger as={Button} and opens on click", () => {
-    render(() => (
-      <ResponsiveDialog>
-        <ResponsiveDialogTrigger as={Button}>Open</ResponsiveDialogTrigger>
-        <ResponsiveDialogContent>
-          <ResponsiveDialogTitle>Opened</ResponsiveDialogTitle>
-        </ResponsiveDialogContent>
-      </ResponsiveDialog>
-    ));
-
-    const buttons = document.querySelectorAll("button");
-    expect(buttons).toHaveLength(1);
-    fireEvent.click(buttons[0] as HTMLButtonElement);
-    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
-  });
-});
-
 describe("ResponsiveDialogClose", () => {
-  it("is named by its visible text, on both branches", () => {
+  it("is named by its visible text, on both branches", async () => {
     for (const width of [DESKTOP_WIDTH, PHONE_WIDTH]) {
-      setViewportWidth(width);
+      await setViewportWidth(width);
       render(() => (
         <ResponsiveDialog open>
           <ResponsiveDialogContent>
-            <ResponsiveDialogTitle>Edit widget</ResponsiveDialogTitle>
+            <ResponsiveDialogHead icon="mdi:cog" title="Edit widget" />
             <ResponsiveDialogFooter>
               <ResponsiveDialogClose>Not now</ResponsiveDialogClose>
             </ResponsiveDialogFooter>
@@ -167,5 +149,18 @@ describe("ResponsiveDialogClose", () => {
       );
       cleanup();
     }
+  });
+});
+
+describe("ResponsiveDialogContent naming", () => {
+  it("a content part takes aria-label and names its dialog with it", async () => {
+    render(() => (
+      <ResponsiveDialog open>
+        <ResponsiveDialogContent aria-label="Porch">
+          <p>x</p>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+    ));
+    expect(await screen.findByRole("dialog", { name: "Porch" })).toBeTruthy();
   });
 });

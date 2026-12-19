@@ -1,109 +1,255 @@
-import { ContextMenu as ContextMenuPrimitive } from "@kobalte/core/context-menu";
-import { type Component, type ComponentProps, type ParentComponent, splitProps } from "solid-js";
-import { OVERLAY_MOTION } from "../lib/motion-classes.js";
+import {
+  type Component,
+  createContext,
+  createSignal,
+  createUniqueId,
+  onSettled,
+  omit,
+  createEffect,
+  merge,
+} from "solid-js";
+import { useRequired } from "../lib/context.js";
+import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
+import { createControllableSignal } from "../lib/behavior/controllable.js";
+import { Polymorphic } from "../lib/behavior/polymorphic.js";
+import { callEventHandler, forwardRef } from "../lib/behavior/solid.js";
+import { createHold } from "../lib/hold.js";
+import { MOTION_EXIT_MS, OVERLAY_MOTION } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
 import {
-  MENU_CONTENT_CLASS,
-  MenuCheckboxItemPart,
-  MenuContentIndicator,
+  MenuContentPart,
+  type MenuContentProps,
+  MenuItemIndicator,
+  type MenuItemProps,
   MenuItemPart,
-  MenuLabelPart,
-  MenuRadioItemPart,
   MenuSeparatorPart,
-  MenuSubContentPart,
-  MenuSubTriggerPart,
 } from "./menu-parts.js";
+import {
+  createMenuLevel,
+  MenuLevelProvider,
+  type MenuPlacement,
+  parsePlacement,
+  useMenuLevel,
+} from "./menu-level.js";
 
-const ContextMenu = ContextMenuPrimitive;
-const ContextMenuGroup = ContextMenuPrimitive.Group;
-const ContextMenuSub = ContextMenuPrimitive.Sub;
-const ContextMenuRadioGroup = ContextMenuPrimitive.RadioGroup;
+interface ContextMenuRootProps {
+  onOpenChange?: (open: boolean) => void;
+  placement?: MenuPlacement;
+  gutter?: number;
+  children?: JSX.Element;
+}
 
-const ContextMenuTrigger: Component<ComponentProps<typeof ContextMenuPrimitive.Trigger>> = (
-  props,
-) => {
-  return <ContextMenuPrimitive.Trigger data-slot="context-menu-trigger" {...props} />;
+type Point = { x: number; y: number };
+
+const PointContext = createContext<(point: Point) => void>();
+
+const usePoint = (): ((point: Point) => void) => {
+  const setPoint = useRequired(PointContext, "ContextMenuTrigger", "ContextMenu");
+  return setPoint;
 };
 
-const ContextMenuSubTrigger: ParentComponent<
-  ComponentProps<typeof ContextMenuPrimitive.SubTrigger> & { inset?: boolean }
-> = (props) => <MenuSubTriggerPart slotName="context-menu-sub-trigger" {...props} />;
-
-const ContextMenuSubContent: Component<ComponentProps<typeof ContextMenuPrimitive.SubContent>> = (
-  props,
-) => <MenuSubContentPart slotName="context-menu-sub-content" {...props} />;
-
-const ContextMenuContent: Component<ComponentProps<typeof ContextMenuPrimitive.Content>> = (
-  props,
-) => {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+const ContextMenuRoot: Component<ContextMenuRootProps> = (props) => {
+  const [isOpen, setOpen] = createControllableSignal<boolean>({
+    value: () => undefined,
+    defaultValue: () => false,
+    onChange: (next) => props.onOpenChange?.(next),
+  });
+  const [point, setPoint] = createSignal<Point>({ x: 0, y: 0 });
+  const placement = () => parsePlacement(props.placement ?? "right-start");
+  const level = createMenuLevel({
+    open: isOpen,
+    onOpenChange: setOpen,
+    anchor: (trigger) => {
+      const at = point();
+      return {
+        getBoundingClientRect: () => ({ left: at.x, top: at.y, width: 0, height: 0 }),
+        getRootNode: () => trigger?.getRootNode() ?? document,
+      };
+    },
+    side: () => placement()[0],
+    align: () => placement()[1],
+    offset: () => props.gutter ?? 2,
+    triggerIsArea: true,
+  });
   return (
-    <ContextMenuPrimitive.Portal>
-      <ContextMenuPrimitive.Content
-        data-slot="context-menu-content"
-        class={cn(
-          MENU_CONTENT_CLASS,
-          OVERLAY_MOTION,
-          "overflow-x-hidden overflow-y-auto",
-          local.class,
-        )}
-        {...rest}
-      >
-        <MenuContentIndicator>{local.children}</MenuContentIndicator>
-      </ContextMenuPrimitive.Content>
-    </ContextMenuPrimitive.Portal>
+    <PointContext value={setPoint}>
+      <MenuLevelProvider value={level}>{props.children}</MenuLevelProvider>
+    </PointContext>
   );
 };
 
-const ContextMenuItem: Component<
-  ComponentProps<typeof ContextMenuPrimitive.Item> & {
-    inset?: boolean;
-    tone?: string;
-    /** @deprecated pass `tone="var(--destructive)"` instead */
-    variant?: "default" | "destructive";
-  }
-> = (props) => <MenuItemPart slotName="context-menu-item" {...props} />;
+type TriggerOwnProps = {
+  disabled?: boolean;
+  id?: string;
+  ref?: unknown;
+  style?: JSX.CSSProperties | string;
+  onContextMenu?: JSX.EventHandlerUnion<HTMLElement, MouseEvent>;
+  onPointerDown?: JSX.EventHandlerUnion<HTMLElement, PointerEvent>;
+  onPointerMove?: JSX.EventHandlerUnion<HTMLElement, PointerEvent>;
+  onPointerUp?: JSX.EventHandlerUnion<HTMLElement, PointerEvent>;
+  onPointerCancel?: JSX.EventHandlerUnion<HTMLElement, PointerEvent>;
+};
 
-const ContextMenuCheckboxItem: ParentComponent<
-  ComponentProps<typeof ContextMenuPrimitive.CheckboxItem>
-> = (props) => <MenuCheckboxItemPart slotName="context-menu-checkbox-item" {...props} />;
+type ContextMenuTriggerProps<T extends ValidComponent = "div"> = TriggerOwnProps & {
+  as?: T;
+} & Omit<ComponentProps<T>, "as" | keyof TriggerOwnProps>;
 
-const ContextMenuRadioItem: ParentComponent<
-  ComponentProps<typeof ContextMenuPrimitive.RadioItem>
-> = (props) => <MenuRadioItemPart slotName="context-menu-radio-item" {...props} />;
+type Bound<E extends Event> = E & { currentTarget: HTMLElement; target: Element };
 
-const ContextMenuLabel: Component<
-  ComponentProps<typeof ContextMenuPrimitive.GroupLabel> & { inset?: boolean }
-> = (props) => <MenuLabelPart slotName="context-menu-label" {...props} />;
+const NO_CALLOUT = "-webkit-touch-callout: none";
+const MENU_CLAIM = "prevent:contextmenu stop:contextmenu";
 
-const ContextMenuSeparator: Component<ComponentProps<typeof ContextMenuPrimitive.Separator>> = (
-  props,
-) => <MenuSeparatorPart slotName="context-menu-separator" {...props} />;
+function ContextMenuTrigger<T extends ValidComponent = "div">(
+  props: ContextMenuTriggerProps<T>,
+): JSX.Element {
+  const level = useMenuLevel();
+  const menu = level.menu;
+  const setPoint = usePoint();
+  const rest = omit(
+    props as ContextMenuTriggerProps<ValidComponent>,
+    "id",
+    "ref",
+    "disabled",
+    "style",
+    "onContextMenu",
+    "onPointerDown",
+    "onPointerMove",
+    "onPointerUp",
+    "onPointerCancel",
+  );
+  const fallback = createUniqueId();
+  const id = (): string => props.id || fallback;
+  createEffect(id, (value) => {
+    level.setTriggerId(value);
+    return () => level.setTriggerId(undefined);
+  });
+  const disabled = () => props.disabled ?? false;
+  const openAt = (point: Point) => {
+    setPoint(point);
+    menu.show("content");
+  };
+  let pressedAt: Point = { x: 0, y: 0 };
+  const hold = createHold({ onHold: () => openAt(pressedAt) });
+  onSettled(() => hold.cancel);
+  const [el, setEl] = createSignal<HTMLElement>();
 
-const ContextMenuShortcut: Component<ComponentProps<"span">> = (props) => {
-  const [local, rest] = splitProps(props, ["class"]);
+  // Bound on the element, since Solid's delegated handlers never reach inside a closed shadow root.
+  createEffect(el, (node) => {
+    if (!node) return;
+    const onMenu = (event: MouseEvent) => {
+      callEventHandler(event as Bound<MouseEvent>, props.onContextMenu);
+      // A fired hold already opened the menu and spent this press.
+      if (disabled() || event.defaultPrevented) return;
+      event.preventDefault();
+      event.stopPropagation();
+      openAt({ x: event.clientX, y: event.clientY });
+    };
+    const onDown = (event: PointerEvent) => {
+      callEventHandler(event as Bound<PointerEvent>, props.onPointerDown);
+      if (disabled() || event.pointerType === "mouse") return;
+      pressedAt = { x: event.clientX, y: event.clientY };
+      hold.down(event);
+    };
+    const onMove = (event: PointerEvent) => {
+      callEventHandler(event as Bound<PointerEvent>, props.onPointerMove);
+      hold.move(event);
+    };
+    const onUp = (event: PointerEvent) => {
+      callEventHandler(event as Bound<PointerEvent>, props.onPointerUp);
+      hold.up();
+    };
+    const onCancel = (event: PointerEvent) => {
+      callEventHandler(event as Bound<PointerEvent>, props.onPointerCancel);
+      hold.cancel();
+    };
+    node.addEventListener("contextmenu", onMenu);
+    node.addEventListener("pointerdown", onDown);
+    node.addEventListener("pointermove", onMove);
+    node.addEventListener("pointerup", onUp);
+    node.addEventListener("pointercancel", onCancel);
+    return () => {
+      node.removeEventListener("contextmenu", onMenu);
+      node.removeEventListener("pointerdown", onDown);
+      node.removeEventListener("pointermove", onMove);
+      node.removeEventListener("pointerup", onUp);
+      node.removeEventListener("pointercancel", onCancel);
+      menu.releaseTrigger(node);
+    };
+  });
+
+  const passed = merge({ "data-slot": "context-menu-trigger" }, rest, {
+    defaultAs: "div" as ValidComponent,
+    get id() {
+      return id();
+    },
+    ref: (node: HTMLElement) => {
+      setEl(node);
+      menu.setTrigger(node);
+      forwardRef(() => props.ref, node);
+    },
+    get style() {
+      const own = props.style;
+      return typeof own === "string"
+        ? `${NO_CALLOUT}; ${own}`
+        : { "-webkit-touch-callout": "none", ...own };
+    },
+    get "data-claim"() {
+      if (disabled()) return undefined;
+      return [MENU_CLAIM, hold.claim()].filter(Boolean).join(" ");
+    },
+    get "data-disabled"() {
+      return disabled() ? "" : undefined;
+    },
+    get "data-expanded"() {
+      return menu.open() ? "" : undefined;
+    },
+    get "data-closed"() {
+      return menu.open() ? undefined : "";
+    },
+  });
+  return <Polymorphic {...passed} />;
+}
+
+// The panel opens at the pointer with its start corner there, so it unfolds from that corner.
+const ORIGIN_AT_POINTER =
+  "data-[side=right]:origin-top-left data-[side=left]:origin-top-right data-[side=bottom]:origin-top-left data-[side=top]:origin-bottom-left";
+
+const ContextMenuContent: Component<MenuContentProps> = (props) => {
+  const rest = omit(props, "class");
   return (
-    <span
-      data-slot="context-menu-shortcut"
-      class={cn("text-muted-foreground ml-auto text-xs tracking-widest", local.class)}
+    <MenuContentPart
+      slotName="context-menu-content"
+      motionClass={cn(OVERLAY_MOTION, ORIGIN_AT_POINTER, "overflow-x-hidden overflow-y-auto")}
+      exitMs={MOTION_EXIT_MS.overlay}
+      class={props.class}
       {...rest}
     />
   );
 };
 
+function ContextMenuItem<T extends ValidComponent = "div">(props: MenuItemProps<T>): JSX.Element {
+  return (
+    <MenuItemPart slotName="context-menu-item" {...(props as MenuItemProps<ValidComponent>)} />
+  );
+}
+
+const ContextMenuSeparator: Component<ComponentProps<"hr">> = (props) => (
+  <MenuSeparatorPart slotName="context-menu-separator" {...props} />
+);
+
+const ContextMenu = Object.assign(ContextMenuRoot, {
+  Root: ContextMenuRoot,
+  Trigger: ContextMenuTrigger,
+  Content: ContextMenuContent,
+  Item: ContextMenuItem,
+  Separator: ContextMenuSeparator,
+  ItemIndicator: MenuItemIndicator,
+});
+
 export {
   ContextMenu,
-  ContextMenuCheckboxItem,
   ContextMenuContent,
-  ContextMenuGroup,
   ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
   ContextMenuTrigger,
 };

@@ -1,72 +1,64 @@
-import { AlertDialog as AlertDialogPrimitive } from "@kobalte/core/alert-dialog";
-import { useDialogContext } from "@kobalte/core/dialog";
-import type { VariantProps } from "cva";
-import { type Component, type ComponentProps, type ParentComponent, splitProps } from "solid-js";
-import { buttonVariants } from "../lib/button-variants.js";
+import { usePortalMount } from "./portal-mount.js";
+import { type Component, type ParentComponent, omit } from "solid-js";
+import { type ComponentProps, type JSX } from "@solidjs/web";
+import { ModalFrame, useDialogContext } from "../lib/behavior/modal-root.js";
+import { MOTION_EXIT_MS } from "../lib/motion-classes.js";
+import { type ButtonSize, type ButtonVariant, buttonVariants } from "../lib/button-variants.js";
 import { cn } from "../lib/utils.js";
 import {
   createModalDismiss,
+  createModalHead,
   createModalParts,
+  createModalRootSkin,
+  createModalTextParts,
+  type ModalHeadProps,
   MODAL_ANCHOR,
-  MODAL_DESCRIPTION,
   MODAL_PANEL,
   MODAL_SCRIM,
-  MODAL_TITLE,
   MODAL_WIDTH,
+  type ModalContentProps,
   type ModalDismissProps,
-  ModalScrollLock,
+  ModalCover,
   type ModalSize,
 } from "./dialog-parts.js";
+import { forwardRef } from "../lib/behavior/solid.js";
 
-const AlertDialog: ParentComponent<ComponentProps<typeof AlertDialogPrimitive>> = (props) => (
-  <AlertDialogPrimitive {...props} preventScroll={false} />
-);
+const AlertDialog = createModalRootSkin("alertdialog");
 
-const AlertDialogTrigger: Component<ComponentProps<typeof AlertDialogPrimitive.Trigger>> = (
-  props,
-) => <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />;
+const { Title: AlertDialogTitle, Description: AlertDialogDescription } =
+  createModalTextParts("alert-dialog");
 
-const AlertDialogOverlay: Component<ComponentProps<typeof AlertDialogPrimitive.Overlay>> = (
-  props,
-) => {
-  const [local, rest] = splitProps(props, ["class"]);
-  return (
-    <AlertDialogPrimitive.Overlay
-      data-slot="alert-dialog-overlay"
-      class={cn(MODAL_SCRIM, local.class)}
-      {...rest}
-    />
-  );
-};
-
-type AlertDialogContentProps = ComponentProps<typeof AlertDialogPrimitive.Content> & {
+type AlertDialogContentProps = ModalContentProps & {
   size?: ModalSize;
-  /** Names a panel that has no `AlertDialogTitle`. A registered Title wins. */
-  ariaLabel?: string;
 };
 
 const AlertDialogContent: ParentComponent<AlertDialogContentProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "children", "size", "ariaLabel"]);
-  const context = useDialogContext();
+  const portalMount = usePortalMount();
+  const rest = omit(props, "class", "children", "size", "style", "ref", "slot");
+  const ctx = useDialogContext();
   return (
-    <AlertDialogPrimitive.Portal>
-      <ModalScrollLock />
-      <AlertDialogOverlay />
-      <AlertDialogPrimitive.Content
-        data-slot="alert-dialog-content"
-        role="alertdialog"
-        aria-label={context.titleId() ? undefined : local.ariaLabel}
-        class={cn(
+    <>
+      <ModalCover panel={ctx.panel} open={ctx.isOpen} dormant={ctx.dormant} />
+      <ModalFrame
+        slot="alert-dialog"
+        mount={portalMount}
+        exitMs={MOTION_EXIT_MS.modal}
+        scrimClass={MODAL_SCRIM}
+        panelClass={cn(
           MODAL_PANEL,
-          MODAL_WIDTH[local.size ?? "md"],
-          MODAL_ANCHOR[local.size ?? "md"],
-          local.class,
+          MODAL_WIDTH[props.size ?? "md"],
+          MODAL_ANCHOR[props.size ?? "md"],
+          props.class,
         )}
+        panelStyle={typeof props.style === "object" ? props.style : undefined}
+        ref={(el: HTMLElement) => {
+          forwardRef(() => props.ref, el);
+        }}
         {...rest}
       >
-        {local.children}
-      </AlertDialogPrimitive.Content>
-    </AlertDialogPrimitive.Portal>
+        {props.children}
+      </ModalFrame>
+    </>
   );
 };
 
@@ -76,45 +68,29 @@ const {
   Footer: AlertDialogFooter,
 } = createModalParts("alert-dialog");
 
-const AlertDialogTitle: Component<ComponentProps<typeof AlertDialogPrimitive.Title>> = (props) => {
-  const [local, rest] = splitProps(props, ["class"]);
-  return (
-    <AlertDialogPrimitive.Title
-      data-slot="alert-dialog-title"
-      class={cn(MODAL_TITLE, local.class)}
-      {...rest}
-    />
-  );
-};
+/** An alert dialog is read aloud as a description, and the line carries the consequence. */
+type AlertDialogHeadProps = ModalHeadProps & { line: JSX.Element };
 
-const AlertDialogDescription: Component<ComponentProps<typeof AlertDialogPrimitive.Description>> = (
-  props,
-) => {
-  const [local, rest] = splitProps(props, ["class"]);
-  return (
-    <AlertDialogPrimitive.Description
-      data-slot="alert-dialog-description"
-      class={cn(MODAL_DESCRIPTION, local.class)}
-      {...rest}
-    />
-  );
-};
+const AlertDialogHead = createModalHead<AlertDialogHeadProps>(
+  AlertDialogHeader,
+  AlertDialogTitle as Component<ComponentProps<"h2">>,
+  AlertDialogDescription as Component<ComponentProps<"p">>,
+);
 
-type AlertDialogButtonProps = ModalDismissProps &
-  Partial<Pick<VariantProps<typeof buttonVariants>, "variant" | "size">>;
+type AlertDialogButtonProps = ModalDismissProps & { variant?: ButtonVariant; size?: ButtonSize };
 
-const ActionDismiss = createModalDismiss("alert-dialog-action");
-const CancelDismiss = createModalDismiss("alert-dialog-cancel");
+const ActionDismiss = createModalDismiss("alert-dialog-action", useDialogContext);
+const CancelDismiss = createModalDismiss("alert-dialog-cancel", useDialogContext);
 
 /** Confirming action. Pass `variant` (e.g. "destructive"); layering a second
  *  buttonVariants() call through `class` cannot work, because the variants
  *  carry tone as arbitrary custom properties that tailwind-merge keeps side by
  *  side, leaving the later stylesheet rule to win. */
 const AlertDialogAction: ParentComponent<AlertDialogButtonProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "variant", "size"] as const);
+  const rest = omit(props, "class", "variant", "size");
   return (
     <ActionDismiss
-      class={cn(buttonVariants({ variant: local.variant, size: local.size }), local.class)}
+      class={cn(buttonVariants({ variant: props.variant, size: props.size }), props.class)}
       {...rest}
     />
   );
@@ -122,12 +98,12 @@ const AlertDialogAction: ParentComponent<AlertDialogButtonProps> = (props) => {
 
 /** This family's Close: the outline button that dismisses without acting. */
 const AlertDialogCancel: ParentComponent<AlertDialogButtonProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "variant", "size"] as const);
+  const rest = omit(props, "class", "variant", "size");
   return (
     <CancelDismiss
       class={cn(
-        buttonVariants({ variant: local.variant ?? "outline", size: local.size }),
-        local.class,
+        buttonVariants({ variant: props.variant ?? "outline", size: props.size }),
+        props.class,
       )}
       {...rest}
     />
@@ -140,9 +116,6 @@ export {
   AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
+  AlertDialogHead,
 };

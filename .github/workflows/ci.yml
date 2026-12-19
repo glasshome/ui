@@ -12,6 +12,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run check:tokens
@@ -24,11 +29,35 @@ jobs:
       - run: bun run check:styling
         continue-on-error: true
       - run: bun run check:types
-      - run: bun run test
       - run: bunx playwright install --with-deps chromium
+      - run: bun run test
       - run: bun run gallery:shots --verify-triggers
       - run: bun run build
+      - run: bun run check:api
       - run: bun run check:publish
       # Real Node runtime import of the server-safe entries (root + tokens);
       # ./solid is browser-only, it creates DOM templates at import time.
       - run: node -e "await import('./dist/index.js'); await import('./dist/tokens/index.js')"
+
+  visual:
+    runs-on: ubuntu-latest
+    # Baselines hold only in this image's fonts and rasteriser; its tag follows the playwright pin.
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update && apt-get install -y unzip
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: bun install --frozen-lockfile
+      - run: bun run test:visual
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-actual-and-diff
+          path: .vitest/
+          if-no-files-found: ignore
+      - run: bun run test:webkit

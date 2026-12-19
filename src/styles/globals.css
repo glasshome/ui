@@ -9,6 +9,56 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* tw-animate's enter and exit without its filter: an open never animates a blur. */
+@theme inline {
+  @keyframes enter {
+    from {
+      opacity: var(--tw-enter-opacity, 1);
+      transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0)
+        scale3d(var(--tw-enter-scale, 1), var(--tw-enter-scale, 1), var(--tw-enter-scale, 1))
+        rotate(var(--tw-enter-rotate, 0));
+    }
+  }
+  @keyframes exit {
+    to {
+      opacity: var(--tw-exit-opacity, 1);
+      transform: translate3d(var(--tw-exit-translate-x, 0), var(--tw-exit-translate-y, 0), 0)
+        scale3d(var(--tw-exit-scale, 1), var(--tw-exit-scale, 1), var(--tw-exit-scale, 1))
+        rotate(var(--tw-exit-rotate, 0));
+    }
+  }
+}
+
+/* Only the panel that grows from its opener reads these, so moving it never restyles what it holds. */
+@property --anchored-above {
+  syntax: "*";
+  inherits: false;
+}
+@property --anchored-below {
+  syntax: "*";
+  inherits: false;
+}
+@property --anchored-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --morph-scale {
+  syntax: "*";
+  inherits: false;
+}
+@property --morph-w {
+  syntax: "*";
+  inherits: false;
+}
+@property --morph-h {
+  syntax: "*";
+  inherits: false;
+}
+@property --morph-radius {
+  syntax: "*";
+  inherits: false;
+}
+
 /* Typed + inherits:false: a knob never leaks into a nested glass element, each
  * element's calc() resolves against its own value, and typed knobs animate. */
 @property --glass-tone {
@@ -55,7 +105,7 @@
   inherits: false;
   initial-value: 0;
 }
-/* 1 when a .glass-halo beside the surface draws its outer glow instead. */
+/* 1 when a .glass-halo beside the surface draws its outer glow and lift shadow instead. */
 @property --glass-halo {
   syntax: "<number>";
   inherits: false;
@@ -71,19 +121,15 @@
   inherits: false;
   initial-value: 1;
 }
-/* Frost slot: one full background layer (image + position / size + repeat),
- * host-supplied, composited at the BOTTOM of the formula — the static
- * equivalent of what backdrop-filter shows behind the element. Dash's
- * performant-blur engine sets it inline per surface; unset -> the layer falls
- * back to `none`. inherits:false so a surface's viewport-aligned slice never
- * leaks into nested glass (inputs inside a frosted card). */
+/* Frost slot: one host-supplied background layer, composited at the bottom of the glass
+ * formula; unset falls back to `none`. inherits:false keeps it out of nested glass. */
 @property --glass-frost {
   syntax: "*";
   inherits: false;
 }
 
-/* Top-most layer: a tiled noise slice over the fill. Untyped for the same
- * reason as --glass-frost. */
+/* Top-most layer over the fill: the material's frost and a worn scene's pane
+ * art. Untyped for the same reason as --glass-frost. */
 @property --glass-grain {
   syntax: "*";
   inherits: false;
@@ -106,6 +152,11 @@
   inherits: true;
   initial-value: 1;
 }
+@property --_material-depth {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
 @property --material-tint {
   syntax: "<number>";
   inherits: true;
@@ -117,8 +168,18 @@
   inherits: true;
   initial-value: 1px;
 }
+@property --_material-edge-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1px;
+}
 /* 0..1, how far the edge colour moves toward the foreground ink. */
 @property --material-edge-ink {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_material-edge-ink {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
@@ -126,6 +187,11 @@
 /* 0..1, how far the edge moves toward the surface's own hue (its tone, else
  * the accent). */
 @property --material-edge-accent {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_material-edge-accent {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
@@ -142,8 +208,18 @@
   inherits: true;
   initial-value: 0;
 }
+@property --_material-ink-lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 /* Registered so the Ink body's style query compares a computed number. */
 @property --material-ink-level {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_material-ink-level {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
@@ -256,14 +332,23 @@
  * and inline style knobs still win. Rim shadows are declared on .glass (not
  * :root) so calc(var(--glass-rim)) resolves per element, not frozen at :root. */
 :root {
-  /* biome-ignore-start lint/correctness/noMissingVarFunction: transition-property takes property names, and these are the registered knobs */
   --glass-transition:
-    --glass-tone, --glass-wash, --glass-light, --glass-shade, --glass-rim, --glass-lift,
-    --glass-glow, --glass-drop, --glass-text, --material-depth, --material-tint, --_material-edge,
-    --_material-sheen, --_material-shadow, --material-edge-width, --material-edge-ink,
-    --material-edge-accent, --material-glow, color, background-color, border-color, box-shadow,
-    opacity, transform, translate, scale, width, height;
-  /* biome-ignore-end lint/correctness/noMissingVarFunction: see above */
+    color, background-color, border-color, box-shadow, opacity, transform, translate, scale, width,
+    height;
+}
+
+/* WebKit before 17.4 resolves rem against 1px once a registered knob transitions, shrinking the surface. */
+@supports (transition-behavior: allow-discrete) {
+  :root {
+    /* biome-ignore-start lint/correctness/noMissingVarFunction: transition-property takes property names */
+    --glass-transition:
+      --glass-tone, --glass-wash, --glass-light, --glass-shade, --glass-rim, --glass-lift,
+      --glass-glow, --glass-drop, --glass-text, --_material-depth, --material-tint,
+      --_material-edge, --_material-sheen, --_material-shadow, --_material-edge-width,
+      --_material-edge-ink, --_material-edge-accent, --material-glow, color, background-color,
+      border-color, box-shadow, opacity, transform, translate, scale, width, height;
+    /* biome-ignore-end lint/correctness/noMissingVarFunction: see above */
+  }
 }
 
 @layer utilities {
@@ -318,34 +403,43 @@
   :where(.glass-sink) {
     --glass-rim-shine: var(--glass-rim-sink);
   }
-  /* Frosted: large translucent panels (dialogs, sheets, menus). A fine grey
-	 * grain on top breaks the 8-bit banding a wide low-alpha gradient shows,
-	 * and reads as frost instead of a flat plate. */
+  /* Overlays: a faint flat lift that a dark sheet's title contrast depends on. */
   :where(.glass-frost) {
-    --glass-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.7  0 0 0 0 0.7  0 0 0 0 0.7  0 0 0 0.05 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+    --glass-grain: linear-gradient(rgb(218 218 218 / 0.025), rgb(218 218 218 / 0.025));
   }
 }
 
 :where(.glass, .glass-halo) {
   /* The surface's own hue, opaque: its tone when it has one, the accent otherwise
 	 * (a transparent tone mixes to the accent at low alpha; the /1 restores it). */
-  --material-hue: oklch(
+  --_material-hue: oklch(
     from color-mix(in srgb, var(--glass-tone) 99%, var(--material-accent)) l c h / 1
   );
   /* Glow scales with --glass-lift, the knob that already says how big a surface
 	 * floats: a card (0.45) takes the full bloom, a chip or button (0) about a third. */
-  --material-reach: calc(0.35 + var(--glass-lift) * 1.45);
-  --_glass-bloom: calc(var(--material-glow) * var(--material-reach) * var(--_material-glow-out));
+  --_material-reach: calc(0.35 + var(--glass-lift) * 1.45);
+  --_glass-bloom: calc(var(--material-glow) * var(--_material-reach) * var(--_material-glow-out));
 }
-/* A surface's outer glow as its own layer, laid over the surface's box with the
- * same tone and lift. Its z-index lifts the glow over neighbouring surfaces;
- * the surface itself sets --glass-halo: 1 so the glow is not drawn twice. */
+/* A surface's outer glow and lift shadow as their own layer, laid over the surface's
+ * box with the same tone and lift. Its z-index lifts the glow over neighbouring surfaces;
+ * the surface itself sets --glass-halo: 1 so neither is drawn twice. */
 :where(.glass-halo) {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  box-shadow: 0 0 var(--_glass-bloom) oklch(from var(--material-hue) l c h / 0.65);
+  box-shadow:
+    calc(-10px * var(--_material-light-sin)) calc(10px * var(--_material-light-cos)) 30px -16px
+      oklch(0 0 0 / calc(var(--glass-lift) * var(--_material-shadow))),
+    0 0 var(--_glass-bloom) oklch(from var(--_material-hue) l c h / 0.65);
+}
+
+:where(.glass-backdrop) {
+  will-change: opacity;
+  transition: opacity var(--duration-morph) var(--ease-expand);
+}
+.reduce-blur :where(.glass-backdrop) {
+  display: none;
 }
 
 /* The ONE glass formula. Neutral by default (--glass-tone transparent makes
@@ -370,13 +464,47 @@
   --glass-wash-2: calc(var(--glass-wash) / var(--_material-wash-split));
   --glass-wash-angle: var(--_material-wash-angle);
   --surface-wash: calc(var(--glass-wash) * var(--material-tint));
-  border: var(--material-edge-width) solid
+  /* One property per term, so a term the theme zeroes is swapped for nothing below. */
+  --_glass-sheen-img: radial-gradient(
+    var(--glass-sheen, 120% 120%) at var(--_material-sheen-at),
+    oklch(1 0 0 / calc(var(--glass-light) * var(--_material-sheen))),
+    transparent 58%
+  );
+  --_glass-shade-img: radial-gradient(
+    120% 120% at var(--_material-shade-at),
+    oklch(0 0 0 / calc(var(--glass-shade) * var(--_material-sheen))),
+    transparent 58%
+  );
+  --_glass-relief-img: radial-gradient(
+    circle at var(--_material-relief-at),
+    oklch(1 0 0 / calc(0.07 * var(--_material-face-raised) * var(--_material-relief))),
+    transparent 70%
+  );
+  --_glass-bloom-shadow: 0 0 calc(var(--_glass-bloom) * (1 - var(--glass-halo)))
+    oklch(from var(--_material-hue) l c h / 0.65);
+  --_glass-glow-in-shadow: inset 0 0 calc(var(--material-glow) * 0.9 * var(--_material-glow-in))
+    color-mix(in oklab, var(--_material-hue) calc(65% * var(--_material-glow-in)), transparent);
+  --_glass-inner-glow-shadow: inset 0 28px 36px -16px
+    color-mix(
+      in oklab,
+      color-mix(in srgb, var(--_material-hue) calc(var(--_material-inner-glow-hue) * 100%), white)
+        calc(var(--_material-inner-glow) * 60%),
+      transparent
+    );
+  --_glass-inset-shadow:
+    inset 0 0 calc(var(--_material-inset) * 28px) oklch(0 0 0 / calc(var(--_material-inset) * 0.55)),
+    inset
+      calc(var(--_material-inset) * 3px * (var(--_material-light-cos) - var(--_material-light-sin)))
+      calc(var(--_material-inset) * 3px * (var(--_material-light-sin) + var(--_material-light-cos)))
+      calc(var(--_material-inset) * 10px) calc(var(--_material-inset) * -4px)
+      oklch(1 0 0 / calc(var(--_material-inset) * 0.35));
+  border: var(--_material-edge-width) solid
     color-mix(
       in srgb,
-      var(--material-hue) calc(var(--material-edge-accent) * 100%),
+      var(--_material-hue) calc(var(--_material-edge-accent) * 100%),
       color-mix(
         in srgb,
-        var(--material-ink) calc(var(--material-edge-ink) * 100%),
+        var(--_material-ink) calc(var(--_material-edge-ink) * 100%),
         var(--glass-edge)
       )
     );
@@ -385,26 +513,8 @@
 	 * would put the frost above the fill. Layer order top→bottom: grain, light,
 	 * shade, tone wash, base fill, frost. */
   background:
-    var(--glass-grain, none),
-    radial-gradient(
-      var(--glass-sheen, 120% 120%) at
-        calc(50% + (-28% * var(--_material-light-cos) + 42% * var(--_material-light-sin)))
-        calc(50% + (-28% * var(--_material-light-sin) - 42% * var(--_material-light-cos))),
-      oklch(1 0 0 / calc(var(--glass-light) * var(--_material-sheen))),
-      transparent 58%
-    ),
-    radial-gradient(
-      120% 120% at calc(50% + (32% * var(--_material-light-cos) - 50% * var(--_material-light-sin)))
-        calc(50% + (32% * var(--_material-light-sin) + 50% * var(--_material-light-cos))),
-      oklch(0 0 0 / calc(var(--glass-shade) * var(--_material-sheen))),
-      transparent 58%
-    ),
-    radial-gradient(
-      circle at calc(50% + 12% * var(--_material-light-sin))
-        calc(50% - 12% * var(--_material-light-cos)),
-      oklch(1 0 0 / calc(0.07 * var(--_material-face-raised) * var(--_material-relief))),
-      transparent 70%
-    ),
+    var(--glass-grain, none), var(--_glass-sheen-img), var(--_glass-shade-img),
+    var(--_glass-relief-img),
     linear-gradient(
       var(--glass-wash-angle),
       color-mix(
@@ -424,27 +534,48 @@
     inset 0 -2px 4px color-mix(in srgb, var(--glass-tone) var(--glass-glow), transparent),
     0 1px 3px color-mix(in srgb, var(--glass-tone) var(--glass-drop), transparent),
     calc(-10px * var(--_material-light-sin)) calc(10px * var(--_material-light-cos)) 30px -16px
-      oklch(0 0 0 / calc(var(--glass-lift) * var(--_material-shadow))),
-    0 0 calc(var(--_glass-bloom) * (1 - var(--glass-halo)))
-      oklch(from var(--material-hue) l c h / 0.65),
-    inset 0 0 calc(var(--material-glow) * 0.9 * var(--_material-glow-in))
-      oklch(from var(--material-hue) l c h / calc(0.65 * var(--_material-glow-in))),
-    inset 0 28px 36px -16px
-      oklch(
-        from
-          color-mix(
-            in srgb,
-            var(--material-hue) calc(var(--_material-inner-glow-hue) * 100%),
-            white
-          )
-          l c h / calc(var(--_material-inner-glow) * 0.6)
-      ),
-    inset 0 0 calc(var(--_material-inset) * 28px) oklch(0 0 0 / calc(var(--_material-inset) * 0.55)),
-    inset
-      calc(var(--_material-inset) * 3px * (var(--_material-light-cos) - var(--_material-light-sin)))
-      calc(var(--_material-inset) * 3px * (var(--_material-light-sin) + var(--_material-light-cos)))
-      calc(var(--_material-inset) * 10px) calc(var(--_material-inset) * -4px)
-      oklch(1 0 0 / calc(var(--_material-inset) * 0.35));
+      oklch(0 0 0 / calc(var(--glass-lift) * var(--_material-shadow) * (1 - var(--glass-halo)))),
+    var(--_glass-bloom-shadow),
+    var(--_glass-glow-in-shadow),
+    var(--_glass-inner-glow-shadow),
+    var(--_glass-inset-shadow);
+}
+@container style(--_material-sheen: 0) {
+  :where(.glass) {
+    --_glass-sheen-img: none;
+    --_glass-shade-img: none;
+  }
+}
+@container style(--_material-face-raised: 0) {
+  :where(.glass) {
+    --_glass-relief-img: none;
+  }
+}
+@container style(--_material-relief: 0) {
+  :where(.glass) {
+    --_glass-relief-img: none;
+  }
+}
+@container style(--material-glow: 0px) {
+  :where(.glass) {
+    --_glass-bloom-shadow: 0 0 #0000;
+    --_glass-glow-in-shadow: 0 0 #0000;
+  }
+}
+@container style(--_material-glow-in: 0) {
+  :where(.glass) {
+    --_glass-glow-in-shadow: 0 0 #0000;
+  }
+}
+@container style(--_material-inner-glow: 0) {
+  :where(.glass) {
+    --_glass-inner-glow-shadow: 0 0 #0000;
+  }
+}
+@container style(--_material-inset: 0) {
+  :where(.glass) {
+    --_glass-inset-shadow: 0 0 #0000;
+  }
 }
 /* A raised face makes the controls neumorphic: wells pressed into the surface,
  * knobs and keys standing out of it, what is on lit in the accent and glowing. */
@@ -508,9 +639,11 @@
 }
 
 /* Two-tone wash: the second colour is the surface's own tone turned, so a toneless surface stays clear. */
-@container style(--_material-two-tone: 1) {
-  :where(.glass) {
-    --glass-tone-2: oklch(from var(--glass-tone) l c calc(h + 60));
+@supports (color: light-dark(red, red)) {
+  @container style(--_material-two-tone: 1) {
+    :where(.glass) {
+      --glass-tone-2: oklch(from var(--glass-tone) l c calc(h + 60));
+    }
   }
 }
 
@@ -545,7 +678,7 @@
  * a nudge, so it misses the line. Both are pseudos because a negative-z child
  * paints above its parent's own background and border; contain: layout anchors
  * them and makes the stacking context without repositioning the surface. */
-@container not style(--material-ink-level: 0) {
+@container not style(--_material-ink-level: 0) {
   :where(.glass-halo) {
     box-shadow: none;
   }
@@ -553,8 +686,8 @@
     --ink-r: var(--radius);
     --ink-line: color-mix(
       in oklch,
-      var(--foreground) calc(var(--material-ink-lift) * 100%),
-      var(--material-ink)
+      var(--foreground) calc(var(--_material-ink-lift) * 100%),
+      var(--_material-ink)
     );
     contain: layout;
     background: none;
@@ -594,7 +727,7 @@
     mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 2.55'/></filter><rect width='120' height='120' filter='url(%23c)'/></svg>")
       0 0 / 120px 120px repeat;
     mask-clip: no-clip;
-    opacity: var(--material-ink-level);
+    opacity: var(--_material-ink-level);
     box-shadow:
       -2px 2px 0 -1.2px color-mix(in srgb, var(--ink-line) 55%, transparent),
       2px -1.5px 0 -1.4px color-mix(in srgb, var(--ink-line) 45%, transparent);
@@ -634,11 +767,16 @@
     transparent 360deg
   );
   animation: spin-slow 8s linear infinite;
+  animation-play-state: var(--_orbit-play, running);
 }
 @media (prefers-reduced-motion: reduce) {
   :where(.glass-edge-orbit) > * {
     animation: none;
   }
+}
+/* Ambient loops under an open modal re-blur its glass every frame (page-cover.ts); each selector ends in a class or attribute, as a trailing * restyles the whole page. */
+[data-page][data-covered] .glass-edge-orbit {
+  --_orbit-play: paused;
 }
 
 /**
@@ -674,13 +812,9 @@
   }
 }
 
-/* Alert/toast icon chrome + description spacing: structural (same rationale as
+/* Alert/toast watermark chrome + description spacing: structural (same rationale as
  * .carousel-stack below), so real CSS instead of [&>svg]: arbitrary variants.
  * Values mirror the former utilities: size-[18px], size-28, mt-0.5. */
-.gh-alert-icon > svg {
-  width: 18px;
-  height: 18px;
-}
 .gh-alert-icon-bg > svg {
   width: 7rem;
   height: 7rem;
@@ -749,52 +883,448 @@
   }
 }
 
-/* Children arrive one after another. Mount-only (a CSS animation runs when
- * the child is inserted), so a live re-render never re-staggers; a child
- * added later takes its own slot, capped so a long list never waits. The
- * travel is `translate`, never `transform`, so a positioned child (the
- * sliding indicator) keeps its own transform. A group is transparent: its
- * rows take slots, it does not. Slots come from --i: nth-child below for a
- * flat list, or written inline by a part that knows its true order. */
-@keyframes stagger-in {
+/* Solid Carousel (solid/carousel.tsx): every slide shares one cell and nothing is measured, so a
+ * widget in a Worker draws it as the page does. The selected slide arrives from the side it was
+ * moved toward and the previous one leaves the other way; --carousel-drag is how far a swipe
+ * carried them, so the move goes on from where the finger let go. */
+[data-slot="carousel-track"] {
+  --carousel-x: 1;
+  --carousel-y: 0;
+  --carousel-enter: 100%;
+  --carousel-leave: -100%;
+  --carousel-drag: 0px;
+  display: grid;
+  isolation: isolate;
+}
+[data-slot="carousel-track"][data-orientation="vertical"] {
+  --carousel-x: 0;
+  --carousel-y: 1;
+}
+[data-slot="carousel-track"][data-dir="prev"] {
+  --carousel-enter: -100%;
+  --carousel-leave: 100%;
+}
+[data-slot="carousel-track"] > * {
+  grid-column: 1;
+  grid-row: 1;
+}
+[data-slot="carousel-track"] > :not([data-selected], [data-prev], [data-peek]) {
+  visibility: hidden;
+}
+[data-slot="carousel-track"] > [data-selected] {
+  z-index: 2;
+}
+[data-slot="carousel-track"] > [data-prev] {
+  z-index: 1;
+}
+[data-slot="carousel-track"][data-transition="slide"][data-dir] > [data-selected] {
+  animation: carousel-slide-in var(--duration-morph) var(--ease-morph);
+}
+[data-slot="carousel-track"][data-transition="slide"][data-dir] > [data-prev] {
+  animation: carousel-slide-out var(--duration-morph) var(--ease-morph) forwards;
+}
+[data-slot="carousel-track"][data-transition="fade"][data-dir] > [data-selected] {
+  animation: carousel-fade-in var(--duration-morph) var(--ease-morph);
+}
+[data-slot="carousel-track"][data-transition="fade"][data-dir] > [data-prev] {
+  animation: carousel-fade-out var(--duration-morph) var(--ease-morph) forwards;
+}
+[data-slot="carousel-track"][data-transition="slide"][data-dragging] > [data-selected] {
+  animation: none;
+  transform: translate(
+    calc(var(--carousel-x) * var(--carousel-drag)),
+    calc(var(--carousel-y) * var(--carousel-drag))
+  );
+}
+[data-slot="carousel-track"]:is([data-dragging], :not([data-dir])) > [data-prev]:not([data-peek]) {
+  visibility: hidden;
+}
+[data-slot="carousel-track"][data-dragging] {
+  user-select: none;
+}
+[data-slot="carousel-track"][data-transition="slide"][data-dragging] > [data-peek] {
+  --carousel-peek: calc(100% * var(--carousel-side) + var(--carousel-drag));
+  animation: none;
+  transform: translate(
+    calc(var(--carousel-x) * var(--carousel-peek)),
+    calc(var(--carousel-y) * var(--carousel-peek))
+  );
+}
+[data-slot="carousel-track"] > [data-peek="next"] {
+  --carousel-side: 1;
+}
+[data-slot="carousel-track"] > [data-peek="prev"] {
+  --carousel-side: -1;
+}
+[data-slot="carousel-track"]:not([data-transition="slide"]) > [data-peek] {
+  visibility: hidden;
+}
+@keyframes carousel-slide-in {
   from {
-    opacity: 0;
-    /* Upward: a child of a scroll container must not extend its scrollable
-		 * height mid-animation, and rows trail a downward-growing edge. */
-    translate: 0 -8px;
+    transform: translate(
+      calc(var(--carousel-x) * (var(--carousel-enter) + var(--carousel-drag))),
+      calc(var(--carousel-y) * (var(--carousel-enter) + var(--carousel-drag)))
+    );
+  }
+}
+@keyframes carousel-slide-out {
+  from {
+    transform: translate(
+      calc(var(--carousel-x) * var(--carousel-drag)),
+      calc(var(--carousel-y) * var(--carousel-drag))
+    );
   }
   to {
-    opacity: 1;
-    translate: 0 0;
+    transform: translate(
+      calc(var(--carousel-x) * var(--carousel-leave)),
+      calc(var(--carousel-y) * var(--carousel-leave))
+    );
   }
 }
-.gh-stagger > :not([role="group"]),
-.gh-stagger > [role="group"] > * {
-  animation: stagger-in calc(var(--duration-morph) * 0.5) var(--ease-emphasis) both;
-  animation-delay: calc(var(--stagger-base, 80ms) + var(--i, 0) * var(--stagger-step, 60ms));
+@keyframes carousel-fade-in {
+  from {
+    opacity: 0;
+  }
 }
-.gh-stagger > :nth-child(2) {
-  --i: 1;
-}
-.gh-stagger > :nth-child(3) {
-  --i: 2;
-}
-.gh-stagger > :nth-child(4) {
-  --i: 3;
-}
-.gh-stagger > :nth-child(5) {
-  --i: 4;
-}
-.gh-stagger > :nth-child(6) {
-  --i: 5;
-}
-.gh-stagger > :nth-child(n + 7) {
-  --i: 6;
+@keyframes carousel-fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
-/* Icon: the box a glyph sits in, sized by its width/height attributes. */
-svg[data-slot="icon"] {
-  display: inline-block;
-  vertical-align: 0;
-  flex-shrink: 0;
+/* Selection (solid/selection.tsx). Plain CSS on data attributes: a published widget compiles its
+ * utilities from the ui source it was built against, so a new utility here would be missing there. */
+[data-selection-highlight],
+[data-selection-flyer] {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  --glass-tone: var(--selection-tone, var(--material-accent));
+}
+/* Hidden, not removed: a display swap would lay out on every selection change. */
+[data-selection-highlight] {
+  inset: var(--selection-inset, 0);
+  visibility: hidden;
+}
+/* Layered, so a material's own corners (Ink's hand-drawn ones are unlayered) still win. */
+@layer base {
+  [data-selection-highlight] {
+    border-radius: inherit;
+  }
+  [data-selection-flyer] {
+    border-radius: var(--selection-radius);
+  }
+}
+[data-pressed] > [data-selection-highlight][data-on="pressed"],
+[data-selected] > [data-selection-highlight][data-on="selected"],
+[data-highlighted] > [data-selection-highlight][data-on="highlighted"],
+[data-lit] > [data-selection-highlight][data-on="lit"] {
+  visibility: inherit;
+}
+[data-on][data-selection-highlight][data-landing] {
+  visibility: hidden;
+}
+/* Balanced rows (lib/balance-rows.ts): a wrapping row until the column count is known. */
+@layer base {
+  [data-balanced-rows] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  [data-balanced-rows][data-balanced] {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(var(--balance-columns), minmax(max-content, 1fr));
+  }
+  [data-balance-content] {
+    display: inline-flex;
+    width: max-content;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+  }
+}
+/* Its transparent border is part of the segment the old indicator covered. */
+[data-slot="toggle-group-item"] {
+  --selection-inset: -1px;
+}
+/* Out of layout at rest: a hidden box at its last place would still stretch a scroller. */
+[data-selection-flyer] {
+  top: 0;
+  left: 0;
+  display: none;
+  transition: none;
+}
+[data-selection-flyer][data-flying] {
+  display: block;
+  animation-name: selection-glide-a, selection-squash-a;
+  animation-duration: var(--duration-slide);
+  animation-timing-function: ease-in-out;
+}
+/* A second name per flight restarts the keyframes when a flight redirects mid-air. */
+[data-selection-flyer][data-flying="b"] {
+  animation-name: selection-glide-b, selection-squash-b;
+}
+@keyframes selection-glide-a {
+  from {
+    translate: var(--selection-from);
+  }
+}
+@keyframes selection-glide-b {
+  from {
+    translate: var(--selection-from);
+  }
+}
+@keyframes selection-squash-a {
+  from {
+    scale: var(--selection-scale-from);
+  }
+  50% {
+    scale: var(--selection-scale-peak);
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes selection-squash-b {
+  from {
+    scale: var(--selection-scale-from);
+  }
+  50% {
+    scale: var(--selection-scale-peak);
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+/* Icon: the box a glyph sits in, sized by its width/height attributes. In base, so a display utility on an Icon wins. */
+@layer base {
+  svg[data-slot="icon"] {
+    display: inline-block;
+    vertical-align: 0;
+    flex-shrink: 0;
+  }
+}
+
+/* Dock paging from its slot count and its room alone: the first frame already
+ * holds the whole-item strip, the bottom dot room and the dots, with no measure. */
+@layer components {
+  [data-slot="dock"] {
+    --dock-item: calc(var(--spacing) * 11);
+    --dock-gap: calc(var(--spacing) * 0.5);
+    --dock-pad: calc(var(--spacing) * 1.5);
+    --dock-pad-start: var(--dock-pad);
+    --dock-dot-room: calc(var(--spacing) * 4);
+    --dock-pitch: calc(var(--dock-item) + var(--dock-gap));
+    --dock-content: calc(var(--dock-slots, 0) * var(--dock-pitch) - var(--dock-gap));
+    --dock-chrome: calc(
+      var(--dock-pad-start) + var(--dock-pad) + var(--dock-lead, 0px) + var(--dock-companion, 0px)
+    );
+    /* 1px of slack: a room laid out at exactly the content's length rounds a hair short. */
+    --dock-strip: min(
+      var(--dock-content),
+      max(
+        min(var(--dock-item), var(--dock-room)),
+        round(down, var(--dock-room) + var(--dock-gap) + 1px, var(--dock-pitch)) - var(--dock-gap)
+      )
+    );
+    --dock-hidden: calc(var(--dock-content) - var(--dock-strip));
+    container-type: inline-size;
+    contain-intrinsic-inline-size: calc(var(--dock-content) + var(--dock-chrome));
+    @variant sm {
+      --dock-item: calc(var(--spacing) * 12);
+      --dock-gap: var(--spacing);
+      --dock-pad: calc(var(--spacing) * 2);
+      --dock-dot-room: calc(var(--spacing) * 5);
+    }
+    &[data-grip] {
+      --dock-pad-start: calc(var(--spacing) * 5);
+      @variant sm {
+        --dock-pad-start: calc(var(--spacing) * 6);
+      }
+    }
+    & > [data-slot="dock-surface"] {
+      padding: var(--dock-pad);
+    }
+    & > [data-slot="dock-surface"] > [data-slot="dock-bar"] {
+      flex-shrink: 0;
+    }
+    /* Before the observer says the strip pages, an overflowing one already sits where it scrolls from. */
+    & > [data-slot="dock-surface"] > [data-slot="dock-bar"]:not([data-paged]) {
+      justify-content: center;
+      justify-content: safe center;
+    }
+  }
+  [data-slot="dock-page"] {
+    --dock-dot-left: calc(
+      var(--dock-content) + var(--dock-gap) - var(--dock-page) *
+        (var(--dock-strip) + var(--dock-gap))
+    );
+    /* Nothing past the last page that holds a slot, and nothing at all while every slot fits. */
+    --dock-dot-on: max(0px, min(var(--dock-dot-left), var(--dock-hidden)));
+  }
+
+  [data-slot="dock"][data-placement="bottom"] {
+    --dock-room: calc(100cqw - var(--dock-chrome));
+    & > [data-slot="dock-surface"] {
+      padding-left: var(--dock-pad-start);
+      padding-bottom: max(var(--dock-pad), min(var(--dock-hidden), var(--dock-dot-room)));
+    }
+    & > [data-slot="dock-surface"] > [data-slot="dock-bar"] {
+      width: var(--dock-strip);
+    }
+    & > [data-slot="dock-surface"] > [data-slot="dock-pages"] > [data-slot="dock-page"] {
+      --dock-dot-length: calc(var(--spacing) * 1.5);
+      width: min(var(--dock-dot-on), var(--dock-dot-length));
+      height: calc(var(--spacing) * 1.5);
+      &[aria-current] {
+        --dock-dot-length: calc(var(--spacing) * 4);
+      }
+      &:not(:first-child) {
+        margin-left: min(var(--dock-dot-on), calc(var(--spacing) * 1.5));
+      }
+    }
+  }
+
+  /* A side dock writes vertically so its inline-size container is its height. */
+  [data-slot="dock"]:not([data-placement="bottom"]) {
+    --dock-room: calc(100cqh - var(--dock-chrome));
+    writing-mode: vertical-lr;
+    & > * {
+      writing-mode: horizontal-tb;
+    }
+    & > [data-slot="dock-surface"] {
+      padding-top: var(--dock-pad-start);
+    }
+    & > [data-slot="dock-surface"] > [data-slot="dock-bar"] {
+      height: var(--dock-strip);
+    }
+    & > [data-slot="dock-surface"] > [data-slot="dock-pages"] > [data-slot="dock-page"] {
+      --dock-dot-length: var(--spacing);
+      width: var(--spacing);
+      height: min(var(--dock-dot-on), var(--dock-dot-length));
+      &[aria-current] {
+        --dock-dot-length: calc(var(--spacing) * 4);
+      }
+      &:not(:first-child) {
+        margin-top: min(var(--dock-dot-on), calc(var(--spacing) * 1.5));
+      }
+    }
+  }
+}
+
+/* AmbientScene (solid/ambient-scene.tsx). Keyframe values stay literal: a var() in one keeps the loop off the compositor. */
+[data-slot="ambient-scene"] {
+  container-type: size;
+}
+/* The front plane shows only while the scene window is live, so no flake rests on a widget. */
+[data-slot="ambient-scene"][data-plane="front"] {
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+html[data-ambient="live"] [data-slot="ambient-scene"][data-plane="front"] {
+  opacity: 1;
+}
+:is(.reduce-blur, .reduce-motion) [data-slot="ambient-scene"][data-plane="front"] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="ambient-scene"][data-plane="front"] {
+    display: none;
+  }
+}
+/* A quarter tile, so a loop still moves its layer a whole number of tiles. */
+[data-slot="ambient-scene"][data-swatch] {
+  --_ambient-tile: 0.25;
+}
+/* A loop moves its layer one tile down its skewed axis, so its last frame draws its first; the side overhang is height x tan(skew). */
+[data-slot="ambient-scene-layer"] {
+  position: absolute;
+  bottom: 0;
+  background-image: var(--ambient-flakes);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-play-state: paused;
+  &[data-depth="far"] {
+    top: -304px;
+    right: 0;
+    left: calc(-5.25cqh - 1px);
+    transform-origin: 100% 100%;
+    background-size: calc(320px * var(--_ambient-tile, 1)) calc(304px * var(--_ambient-tile, 1));
+    transform: skewX(-3deg);
+    animation-name: ambient-snow-far;
+    animation-duration: 8s;
+  }
+  &[data-depth="mid"] {
+    top: -368px;
+    right: calc(-7cqh - 1px);
+    left: 0;
+    transform-origin: 0 100%;
+    background-size: calc(384px * var(--_ambient-tile, 1)) calc(368px * var(--_ambient-tile, 1));
+    transform: skewX(4deg);
+    animation-name: ambient-snow-mid;
+    animation-duration: 6.5s;
+  }
+  &[data-depth="near"] {
+    top: -432px;
+    right: calc(-12.3cqh - 1px);
+    left: 0;
+    transform-origin: 0 100%;
+    background-size: calc(448px * var(--_ambient-tile, 1)) calc(432px * var(--_ambient-tile, 1));
+    transform: skewX(7deg);
+    animation-name: ambient-snow-near;
+    animation-duration: 5s;
+  }
+}
+html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
+  animation-play-state: running;
+}
+[data-page][data-covered] [data-slot="ambient-scene-layer"] {
+  animation-play-state: paused;
+}
+/* Stays after the depth rules, which it ties on specificity; a still layer rests where the paused loop holds it at mount. */
+:is(.reduce-blur, .reduce-motion, [data-motion="still"]) [data-slot="ambient-scene-layer"] {
+  animation-name: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="ambient-scene-layer"][data-depth] {
+    animation-name: none;
+  }
+}
+@keyframes ambient-snow-far {
+  from {
+    transform: skewX(-3deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: skewX(-3deg) translate3d(0, 304px, 0);
+  }
+}
+@keyframes ambient-snow-mid {
+  from {
+    transform: skewX(4deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: skewX(4deg) translate3d(0, 368px, 0);
+  }
+}
+@keyframes ambient-snow-near {
+  from {
+    transform: skewX(7deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: skewX(7deg) translate3d(0, 432px, 0);
+  }
+}
+
+/* Unlayered, so these beat the layered blur utilities. */
+:where(.surface, .glasshome-widget)
+  :where(.surface:not([data-material-preview]), .glasshome-widget) {
+  backdrop-filter: none;
+}
+/* A control on no surface sits on the wallpaper: it takes the card floor. */
+:where([data-slot="button"].glass-control):not(:where(.surface, .glasshome-widget) *) {
+  --glass-base: var(--card);
+}
+:where(.glass-control):not(:where(.glass)):not(:where(.surface, .glasshome-widget) *) {
+  background-color: var(--card);
 }

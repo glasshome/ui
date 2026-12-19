@@ -62,6 +62,11 @@ mid-animation), and a surface that skips the blur takes an opaque fill
 (`CARD_SURFACE_OPAQUE`, `OVERLAY_SURFACE_OPAQUE`) — a translucent fill with
 nothing blurred behind it is just see-through.
 
+Only surfaces blur. Controls (buttons, toggles, tracks, alerts, badges) never
+blur, and a surface (`.surface`, `.glasshome-widget`) never blurs inside
+another surface, except a material preview marked `data-material-preview`. A
+control on no surface takes the opaque `--card` fill.
+
 Mixing rules: tone washes mix in **srgb** (oklch drags a tone mixed toward
 transparent down to mud); tinted text mixes in **oklab** (no hue channel, so a
 tone desaturates without swinging yellow — `glassToneText()`).
@@ -76,28 +81,28 @@ identity; the tier scales all of them at once, chrome and widgets alike.
 | --- | --- | --- | --- |
 | `--material-blur` | length | 24px | the backdrop radius (`--glass-blur` overrides it when set) |
 | `--material-clarity` | % | 60% | the card fill's share of `--card` (the rest is wallpaper) |
-| `--material-depth` | number | 1 | the default for edge, sheen and shadow below; read by nothing else |
+| `--_material-depth` | number | 1 | the default for edge, sheen and shadow below; read by nothing else |
 | `--material-tint` | number | 1 | `--glass-wash`, `--glass-wash-2` |
-| `--material-glow` | length | 0px | an outer bloom in `--material-hue` (Neon 3px) |
-| `--material-ink-level` | number | 0 | above 0, the Ink body: every surface hand-inked |
+| `--material-glow` | length | 0px | an outer bloom in `--_material-hue` (Neon 3px) |
+| `--_material-ink-level` | number | 0 | above 0, the Ink body: every surface hand-inked |
 
 Four more are preset terms, inert at their defaults and never a homeowner dial.
-Glow scales with `--glass-lift` (`--material-reach`), so a chip takes about a
-third of what a card takes. `--material-hue` is the surface's own hue,
+Glow scales with `--glass-lift` (`--_material-reach`), so a chip takes about a
+third of what a card takes. `--_material-hue` is the surface's own hue,
 opaque: its tone when it has one, the accent otherwise.
 
 | Variable | Type | Default | Turns on |
 | --- | --- | --- | --- |
-| `--material-edge-width` | length | 1px | the edge weight (Neon 1px) |
-| `--material-edge-ink` | number | 0 | the edge's mix toward `--material-ink` (Paper 0.3) |
-| `--material-ink-lift` | number | 0 | the Ink line's mix toward `--foreground` (Chalk 1) |
-| `--material-edge-accent` | number | 0 | the edge's mix toward `--material-hue` (Neon 0.35) |
+| `--_material-edge-width` | length | 1px | the edge weight (Neon 1px) |
+| `--_material-edge-ink` | number | 0 | the edge's mix toward `--_material-ink` (Paper 0.3) |
+| `--_material-ink-lift` | number | 0 | the Ink line's mix toward `--foreground` (Chalk 1) |
+| `--_material-edge-accent` | number | 0 | the edge's mix toward `--_material-hue` (Neon 0.35) |
 
-`--material-ink` is fixed per mode in theme.css: dark ink in light mode, a mid
+`--_material-ink` is fixed per mode in theme.css: dark ink in light mode, a mid
 grey in dark mode.
 
 **Ink** is the second formula body, selected by a style query while
-`--material-ink-level` is above 0. The surface paints nothing itself and takes
+`--_material-ink-level` is above 0. The surface paints nothing itself and takes
 uneven radii scaled from `--radius`; `::before` lays the fill with its own radii
 and a nudge, so it strays over and under the line, and `::after` draws the line
 (opacity = the level) with two faint offset passes. No images or masks: it
@@ -119,10 +124,7 @@ is on, a white knob, a neutral off knob.
 **What widgets read.** `--material-*` is the material, readable: the parts
 below plus `--material-blur`, `-clarity`, `-tint`, `-glow`. `--_material-*` is
 how it is drawn and private (the `--_` prefix says so); `--glass-*` are knobs to
-set on a `.glass` element, never to read. The pre-1.21 internal names
-(`--material-depth`, `-hue`, `-reach`, `-ink*`, `-edge-*`) still work, retired
-by name; widget-cli warns on those reads (`internal-material-vars`, removed in
-SDK 2.0).
+set on a `.glass` element, never to read. The nine retired names (`--material-depth`, `-hue`, `-reach`, `-ink*`, `-edge-*`) are private `--_material-*` in ui 2, which reads only those; `:root` keeps the retired names beside them for SDK 1 widgets.
 
 | Variable | What it is |
 | --- | --- |
@@ -179,30 +181,52 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 |---|---|---|
 | a panel | `<Card>` | `border bg-card/NN backdrop-blur` |
 | a floating panel | `<Overlay>` / the overlay-wearing primitive | raw `bg-popover shadow` |
-| a modal | `<ResponsiveDialog>` (desktop dialog + mobile bottom sheet), `<Dialog>` for desktop-only; `anchor={el}` on the content opens the desktop panel beside the element that opened it | `<Sheet side="bottom">` as a modal; a popover restyled or repositioned as a modal |
-| an avatar or icon beside a modal title | `<Header media={…}>` | a hand-rolled row inside the header |
-| a tab row in a modal header | `<Tabs layout="split">` around the parts, `<Header wrap action={<TabsList class="w-auto">…}>` | `class="contents"` on `Tabs` and `flex-wrap` by hand |
+| a one-word hint on hover or focus; a richer preview card on hover; one hint that trails the pointer over many targets | `<Tooltip>`; `<HoverCard>`; `<FollowTooltip at>` | a `title` attribute, a popover opened on `mouseenter`, a positioned div following `mousemove` |
+| a modal | `<ResponsiveDialog>` (desktop dialog + mobile bottom sheet), `<Dialog>` for desktop-only; `anchor={el}` on the content opens the desktop panel beside the element that opened it | a popover restyled or repositioned as a modal |
+| the top of a modal: what it is about and what it asks | `<ResponsiveDialogHead icon tone title line>` (or `DialogHead`, `AlertDialogHead`; `avatar` for a dialog about a person): media, a few-word title, one line, no free children | `*Header` with a title, a paragraph and a hand-rolled media row; a title and a paragraph with no media |
+| a yes/no on one object | `<ConfirmDialog icon title line actionLabel onConfirm>`; `children` shows the thing | a hand-written `AlertDialogContent` with a header and a paragraph |
+| a word a homeowner may not know (an account kind, a feature name) | `<Term term={…}>`: tap opens an icon, one line and a docs link in place; the app keeps one glossary of definitions | a helper paragraph or a hover-only tooltip explaining it |
+| a tab row in a modal header | `<Tabs layout="split">` around the parts, `<ResponsiveDialogHead wrap action={<TabsList class="w-auto">…}>` | `class="contents"` on `Tabs` and `flex-wrap` by hand |
 | a form inside a modal | `<Body as="form" id="…">` + a footer button with `form="…"` | a `display: contents` form wrapper inside the Body |
 | a glyph | `<Icon icon="lucide:plus" width={16}>` (inline svg from the host's `provideIcons` source) | `<iconify-icon>`, `@iconify-icon/solid` |
 | a status chip | `<Badge tone="var(--success)">` | `rounded-lg bg-green-500/10` |
 | a callout | `<Alert tone="warning">` | `border-amber-500/30 bg-amber-500/10` |
-| a labelled group inside a card | `<SectionGroup icon label count action>` | a hand-rolled `SectionIcon` + `SectionSubtitle` header row |
-| a titled group of form rows | `<FieldSet>` + `<FieldLegend>` (+ `<FieldDescription>`) | a tracked uppercase `SectionLabel` eyebrow |
+| a button while the work its press started runs | `<Button busy={saving()}>`: keeps focus, so the popover or dialog around it stays open | `disabled={saving()}`, which drops focus to the page |
+| a button that is the choice already in effect (a worn theme's "In use") | `<Button current={worn()}>`: sets `aria-current`, keeps focus, ignores the press, dims without a progress cursor | `busy={worn()}`, which claims work is running, or `disabled={worn()}` |
+| a switch, select or text field while the work its change started runs | `<Switch busy={saving()}>` / `<Select busy={saving()}>` / `<Input busy={saving()}>`: keeps focus, ignores the press or edit | `disabled={saving()}` |
+| a switch's name | `<Switch aria-label="…">`, or `aria-labelledby` naming its visible label: tsc refuses a Switch with neither | an unnamed `<Switch>` |
+| a menu row while the work its press started runs | `<DropdownMenuRadioItem busy={saving()}>` (any menu row): keeps focus, ignores the press, keeps the menu open | `disabled={saving()}` |
+| a labelled group inside a card | `<SectionGroup icon label count action>` | a hand-rolled `SectionIcon` + heading header row |
+| a titled group of form rows | `<FieldSet>` + `<FieldLegend>` (+ `<FieldDescription>`) | a tracked uppercase eyebrow |
 | rows that belong to the row above them | `<FieldSubGroup>` | a bare `<Separator>` and a left pad |
 | picking one of a few described choices | `<OptionCardGroup>` + `<OptionCard>` | a hand-rolled `role="radio"` card list |
-| picking one of a few results you can see (pictures, shapes, previews) | `<PreviewTileGroup>` + `<PreviewTile>` | a grid of `aria-pressed` buttons by hand |
+| picking one of a few results you can see (pictures, shapes, previews) | `<PreviewTileGroup>` + `<PreviewTile>`; `scroll` makes a phone row that is a grid from `sm`, `dashed` is the empty choice, `<PreviewTileAction>` the way to more (a glyph on a dashed face, or children as a picture on a solid one) | a grid of `aria-pressed` buttons by hand, a "More" tile that is a radio |
+| where a catalog item comes from (official, community, built in) | `<SourceMarks official builtIn>`, in a tile through `<PreviewTile marks>` | a `badge-check` icon or a "Built in" byline by hand |
+| the icon a dock item will wear, or an empty place in the dock | `<IconPicker variant="slot">`, `<SlotButton dashed label>`: the dock's own slot shape (`DOCK_SLOT_SHAPE`) | a round or square button sized by hand beside an input |
+| picking one of a short row of places or kinds, a glyph over a name, tap again to clear | `<GlyphTileGroup>` + `<GlyphTile badge>`: a row on a phone, wrapping from `sm`. `<AreaPicker>` stays the searchable popover for a long list | a `ToggleGroup` of chips with an icon inside each segment |
+| turning people and screens on or off, some always on (who sees it) | `<FaceToggleGroup lockedIds>` + `<FaceToggle kind>`: an avatar over a name, a locked face reads on and says it always sees it | a `Switch` per person in a list |
 | one colour out of a few | `<SwatchPicker>` (+ a picker as its child) | round buttons by hand |
-| an editor that leaves the page live behind it | `<DockedPanel>` + its Header, Body, Footer | a `<Sheet>` with its scrim hidden |
+| an editor that leaves the page live behind it | `<DockedPanel>` + its Header, Body, Footer | a modal with its scrim hidden |
 | tabs above a stack of toggle groups | `<TabsTrigger icon>` | an `<Icon>` placed inside the trigger by hand |
-| picking one area, or several | `<AreaPicker>` (`values` + `onValuesChange` for multi) | a hand-rolled checkbox list of areas |
+| a tab row on its own, a glyph beside each word | `<TabsTrigger icon inline>` | an `<Icon>` placed inside the trigger by hand |
+| picking one area, or several | `<AreaPicker>` (`multiple` with `value: string[]` + `onChange` for several) | a hand-rolled checkbox list of areas |
 | a field-shaped picker's trigger | `<PickerTrigger>` (chevron, clear button, expanded state) | a `PICKER_TRIGGER` button with its own chevron |
 | a table that can grow past a screenful | `createTableWindow(rows, { resetOn })` + `<TableLoadMore>` at its end | every row rendered at once; an `IntersectionObserver` by hand |
 | position inside a multi-step flow | `<StepIndicator count index>` | a hand-rolled row of dots |
 | tinted text alone | `glassToneText(tone)` | ad-hoc color-mix |
 | a metallic tier chip | `<TierBadge>` | gradients by hand |
 | the ambient motion window | `startMotionWindow()` | an app-local timer writing `data-motion` |
-| a built-in wallpaper | `GEOMETRIC_HOUSES_SVG` from `@glasshome/ui/backgrounds` | an app's own copy of the SVG |
+| weather drifting behind content (snow) | `<AmbientScene scene intensity>` from `AMBIENT_SCENE_IDS`, mounted last in a positioned parent, above the backdrop layers and below the content; the snow is white, so it needs a dark or photo backdrop: it moves inside the motion window and rests still under reduced motion, `.reduce-blur` and a still preview | a falling-flake keyframe loop or a canvas in the app |
+| a press-and-hold | `createHold({ onHold, onArm, onDisarm })`, its `down`, `move`, `up`, `cancel` on the pointer handlers (it spends the press and its release) | a `setTimeout` beside a `pointerdown`; `HOLD_MS` or `spendLongPress` by hand |
+| copying text or an image | `<CopyButton>`, `useCopyText()`, `copyText()` / `copyImage()` (from the click; text still loading goes in as a promise) | `navigator.clipboard`, `document.execCommand("copy")` |
+| a built-in wallpaper | a row in dash's background registry (`features/background/background-registry.ts`) | a wallpaper in ui |
+| the app's navigation dock on any viewport edge, with paging and an arrival glow for newcomers | `<Dock placement="bottom\|left\|right" arrivedIds>`; a side edge pages vertically with the dots behind the icons on the outer side, taking no width; while editing, a six-dot grip at the start of the dock (top of a side dock, left end of a bottom one) carries it to another edge | a second dock component for the side, a glow keyframe in the app |
+| editing the dock in place: remove badges, an add slot, drag to reorder, carry the dock to another edge | `<Dock editing onRemove onAdd onReorder onMovePlacement>` and `DockItem.removable`; reorder reports the full id order once on release (Alt+arrows move the focused item) | a separate edit screen, drag handlers or a jiggle keyframe in the app |
+| tools beside the dock while a mode is on, or a control that belongs to the dock but is no item | `<Dock companion companionOpen>`: a second glass unit that grows out of the dock, above a bottom dock and under a side dock (so a side dock keeps its width), and adds to its measured size; `<Dock lead>`: inside the glass before the strip, never paged away | a bar positioned against `--dock-height` in the app, a chip that pages with the items |
+| a segmented pick in a column | `<ToggleGroup orientation="vertical">` | a column of buttons with a hand-drawn selection |
 | pointing at a control while the user operates it | `<Spotlight>` (`blocking` on a targetless veil so the action inside the bubble is the only press that lands; a target taller than half the viewport places the bubble inside it, near the top, instead of above or below; the bubble carries a tail toward its `anchor`, which defaults to `target` and may point at a different element than the hole) | a hand-rolled fixed overlay with a cutout |
+| a key, press or default a part handles, so a sealed widget's host takes it at the event (a widget run in a Worker answers after the browser acted) | `data-claim` with `claimKeys`, `keepKeys` (keys it also stops), `selfKeys` (keys it takes only as their target), `prevent:<type>`, `stop:<type>`, as a prop on the part's own element; `createClaim` on an element another part renders (a collection root, a layer panel); a behavior that handles keys declares them itself, as `createCollection` does | a `preventDefault` with no claim beside it; a claim on a container whose content holds text fields |
+| marking content that is a moment old and not live yet | `<StaleVeil shown>` as the last child of a positioned parent, with `STALE_CONTENT` (black and white, no transition) on that parent, surface tint included: a 40% veil in `--background` that fades in once on `--duration-state`, inert and `aria-hidden` (the host names and announces the state) | a hand-rolled dim `div`, a `backdrop-filter` grey, a looping pulse or a spinner over the content |
 
 Server-run `.astro` markup imports `@glasshome/ui/solid` too: the `solid`
 export condition hands Astro the source, and a component with no `client:`
@@ -237,10 +261,24 @@ answer; every rule here makes that hunt shorter.
    stop at one bordered row layer (`SectionRow`, `OptionCard`). A `Card` or
    `SectionCard` never goes inside another glass surface.
 
+## Dialog anatomy
+
+A homeowner opens a dialog with one question: what is this asking me? The head answers it before any line is read.
+
+1. **Head.** `*Head`: media (a toned icon per state, or the avatar when the dialog is about a person), a title of at most six words that names the outcome or the question ("Same person?", "Remove Anna?"), and at most one line of at most 90 characters and one sentence. No free children.
+2. **Body shows the thing.** Avatars, a code, a preview, the choices. A paragraph of help becomes the thing itself, or a `Term` in the line.
+3. **Left-aligned.** No `text-center`, `self-center`, `mx-auto` or a centred `flex-col` stack. A code or a QR may centre with a `dialog-anatomy-ok` reason.
+4. **Actions live in the Footer**, right-aligned, primary last. A Body holds no `Button` except an icon button, a `CopyButton`, a link, an `Alert` action and a button inside a row (`SectionRow`, `li`, `OptionCard`, input group). A Head `action` is a step indicator, tabs, a close or a link, never the work.
+5. **The Footer holds buttons**: no sentence, no `mr-auto`, no `justify-*`. A confirm is `ConfirmDialog`.
+6. **A confirm names its object** in the title and its consequence in the line.
+7. **A workbench** (a search palette, a catalog) has no Head and carries `aria-label`.
+
+Held by the `dialog-anatomy` gate in apps and in this package.
+
 ## Motion (the pillar)
 
-Motion is one system, not per-component flair. Four rules, all held by
-`lib/motion-classes.ts`, `.gh-stagger` and the `--glass-*` transition in
+Motion is one system, not per-component flair. The rules are held by
+`lib/motion-classes.ts` and the `--glass-*` transition in
 `globals.css`, on the theme tokens `--duration-*` / `--ease-*` (zeroed under
 `prefers-reduced-motion`):
 
@@ -252,27 +290,43 @@ Motion is one system, not per-component flair. Four rules, all held by
    opened it: a picker or menu panel unrolls out of its trigger's box
    (`MORPH_MOTION`, `FIELD_MOTION`), a dialog rises into place (`MODAL_MOTION`),
    a card with sub-options grows to reveal them (OptionCard's drawer), an
-   indicator slides and stretches (SlidingIndicator, position bars). Nothing is
+   indicator slides and stretches (SelectionScope, position bars). Nothing is
    swapped in below or beside its origin.
-3. **Children arrive one after another.** The rows behind a growing edge stagger
-   in (`STAGGER` = `.gh-stagger`, base 80ms, 60ms per row, capped), so a panel is
-   read top to bottom as it opens. Mount-only: live re-renders never re-stagger.
+3. **Children arrive with their panel.** Rows never animate one by one: the
+   panel's own motion carries them. Animations that run beside each other and
+   end at different times keep the main thread drawing every frame, and each of
+   those frames restyles every animating element. New motion
+   animates `transform`, `translate`, `scale` or `opacity`, which the compositor
+   runs; `clip-path` and registered custom properties run on the main thread.
 4. **Leaving is the same path, faster.** Contract on `--ease-contract` at half
    the arrival time. Pressables dip (`PRESS_DIP`).
 5. **Ambient motion is an event.** A wallpaper or decorative loop runs for a
    window after mount or a touch, then freezes mid-phase; an idle screen
    animates nothing. `startMotionWindow()` (package root) holds
    `html[data-motion="live"]` for the window: 30 s, woken by `pointerdown`,
-   frozen on tab hide. Dash wraps it as `createMotionWindow` for Solid's
+   frozen on tab hide. An ambient scene (falling snow) moves only in the
+   scene window, `html[data-ambient="live"]`: it opens with the motion window
+   on load and on return to the tab, and on `openAmbientWindow()`, never on a
+   touch, so a scene never costs a scroll its frames. Dash wraps it as `createMotionWindow` for Solid's
    lifecycle; hub calls it directly. Light-DOM loops gate on that attribute,
    widget shadow roots on the inherited `--motion-ambient` (1 live, else 0)
    or, for a loop that can only pause, `--motion-play` (`running` live, else
-   `paused`). A wrapper with `data-motion="still"` opts out: thumbnails are
+   `paused`). The tokens go live only under `[data-motion-reader]`, which the
+   widget realm puts on a widget whose styles name them: a custom property
+   written on `html` restyles the whole page. A wrapper with `data-motion="still"` opts out: thumbnails are
    stills. A mode indicator is not decoration: it may loop for as long
    as its mode is on, provided the mode itself is bounded (dash leaves edit mode
    after three idle minutes). `.glass-edge-orbit` is that rim.
+   An open modal pauses all of it under itself: once its open animation ends,
+   `coverPage()` sets `data-covered` on the app's `[data-page]` root (never
+   `html`), and a sealed widget's modal reaches it through the realm. An app
+   without a `[data-page]` root gets no pause.
 
 `HOLD_MOTION`: hold progress. A fill grows out of the touch while held, dissolves once the hold fires, and drains back faster if let go early (holding the dock to change modes).
+
+`DOCK_ARRIVE_MOTION`: a newcomer in the dock glows in the accent once and leaves nothing behind (`--duration-arrive`, zeroed under reduced motion).
+
+`DOCK_EDIT_MOTION`: in dock edit mode every item sways a hair, neighbours out of step, rotate only; the item under a finger stands still (`--duration-jiggle`, zeroed under reduced motion, where the remove badges and the dashed add slot still mark the mode).
 
 `RISE_MOTION`: `MODAL_MOTION`'s twin for a surface that stays mounted; its closed state is a resting style, since a mount door's exit ends and leaves the element showing.
 
@@ -287,9 +341,16 @@ gets any motion of its own; a motion need none of them covers is added to
 - `tone` — a CSS **color** string on glass primitives (`Badge`, indicators).
   `Alert.tone` is the one semantic enum (`info|warning|success|destructive`);
   it keys the `ALERT_TONES` table.
+- `size` — one scale: `sm`, `md`, `lg`. `md` is the middle step and the
+  default on every sized control (`Button` adds `icon`, `xl`, `none`;
+  `Alert` has `sm` and `md`). `CONTROL_H` keys are `sm`, `md`, `lg`.
+- `value` + `onChange` — every value control (`InputOTP`, `PickerSearch`,
+  `AreaPicker`, `EntitySelector`, `Select`, `Tabs`, `Slider`, ...) takes the
+  current `value` and reports the next one through `onChange(value)`. A control
+  that holds several takes `multiple` and a `value` array, never a second prop name.
 - `as` — polymorphic element/component. Never `component`.
 - `variant` — cva **style** axis only. Layout choices get their own prop
-  (`WidgetCard.layout = "row" | "tile"`).
+  (`Tabs.layout = "stack" | "split"`).
 - Every rendered part carries `data-slot="<component>-<part>"`
   (bottom-sheet's `data-sheet-*` attributes are functional drag hooks, not
   slots).
@@ -311,9 +372,10 @@ Checklist for a new component:
 3. `data-slot` on every rendered part.
 4. Astro twin only if server-rendered pages need it; share every class string
    through a pure `lib/` file, never duplicate it.
-5. Export via `src/solid/index.ts` (components) and root `src/index.ts` (pure
-   recipes needed by SSR).
-6. Register a specimen in the gallery (`dev/groups/*` in this package).
+5. Export via `src/solid/index.ts` (components, anything importing `solid-js`) or root
+   `src/index.ts` (class recipes, motion, framework-free functions): one entry per name.
+6. Register a specimen in the gallery (`dev/groups/*` in this package). A
+   component with behaviour also gets a harness folder (`dev/HARNESS.md`).
 7. Comments: only constraints the code cannot express (rendering bugs worked
    around, cascade requirements, a11y invariants). One line each.
 

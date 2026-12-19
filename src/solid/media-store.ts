@@ -1,4 +1,12 @@
-import { createContext, createSignal, useContext } from "solid-js";
+import {
+  type Accessor,
+  type Context,
+  createContext,
+  createSignal,
+  untrack,
+  useContext,
+} from "solid-js";
+import { englishFormat } from "../lib/format.js";
 
 export type StoredMedia = {
   id: string;
@@ -26,7 +34,9 @@ export type MediaStoreErrorKind =
   | "upload_rate_exceeded"
   | "server_storage_full"
   | "no_active_household"
-  | "upload_failed";
+  | "upload_failed"
+  /** The host already told the person why; a surface shows nothing of its own. */
+  | "announced";
 
 export class MediaStoreError extends Error {
   readonly kind: MediaStoreErrorKind;
@@ -49,24 +59,55 @@ export type MediaIndex = {
 /** "thumb" is a server-side derivative, longest edge ~400px, for grids. */
 export type MediaVariant = "original" | "thumb";
 
-export interface MediaStore {
+export interface MediaUrls {
+  url(id: string, variant?: MediaVariant): string | undefined;
+}
+
+export interface MediaStore extends MediaUrls {
   index(): Promise<MediaIndex>;
   upload(file: File): Promise<StoredMedia>;
   remove(id: string): Promise<void>;
   url(id: string, variant?: MediaVariant): string;
+  /** false: this holder may not delete, so a gallery offers no Delete. */
+  readonly canRemove?: boolean;
 }
 
-export const MediaStoreContext = createContext<MediaStore>();
+/** `null` withholds the store from a tree, even where the host registered one. */
+export const MediaStoreContext = createContext<MediaStore | null>();
 
-let defaultStore: MediaStore | undefined;
+/** A tree's own url source, over the one the host provided. */
+export const MediaUrlsContext = createContext<MediaUrls | null>(null);
 
-/** Host apps call this once at startup; MediaStoreContext overrides it per-tree. */
-export function provideMediaStore(store: MediaStore): void {
-  defaultStore = store;
+let defaultStore: Accessor<MediaStore | null> = () => null;
+let defaultUrls: MediaUrls | undefined;
+
+/** Host apps call this once at startup; MediaStoreContext overrides it per-tree. An accessor is read each time a picker mounts. */
+export function provideMediaStore(store: MediaStore | Accessor<MediaStore | null>): void {
+  defaultStore = typeof store === "function" ? store : () => store;
+}
+
+/** Resolves stored ids to image urls in a tree that shows images but cannot manage them. */
+export function provideMediaUrls(urls: MediaUrls): void {
+  defaultUrls = urls;
+}
+
+// Outside any root (a widget's plain helper call) there is no tree to read, so the host's registration answers.
+function contextOutsideRoot<T>(context: Context<T>): T | undefined {
+  try {
+    return useContext(context);
+  } catch {
+    return undefined;
+  }
 }
 
 export function useMediaStore(): MediaStore | undefined {
-  return useContext(MediaStoreContext) ?? defaultStore;
+  const scoped = contextOutsideRoot(MediaStoreContext);
+  if (scoped === null) return undefined;
+  return scoped ?? untrack(defaultStore) ?? undefined;
+}
+
+export function useMediaUrls(): MediaUrls | undefined {
+  return useMediaStore() ?? contextOutsideRoot(MediaUrlsContext) ?? defaultUrls;
 }
 
 /** One grid page. The picker and the library both slice by this, so neither can
@@ -83,7 +124,7 @@ export function isMediaImage(item: StoredMedia): boolean {
 export function sortMediaForClearing(media: StoredMedia[]): StoredMedia[] {
   return media.filter(isMediaImage).sort((a, b) => {
     if ((a.usedBy === 0) !== (b.usedBy === 0)) return a.usedBy === 0 ? -1 : 1;
-    return a.id.localeCompare(b.id);
+    return englishFormat.compare(a.id, b.id);
   });
 }
 
@@ -120,13 +161,7 @@ export function imagePreset(value: string | null | undefined): string | undefine
   return value?.startsWith(PRESET_PREFIX) ? value.slice(PRESET_PREFIX.length) : undefined;
 }
 
-export function mediaUrl(id: string | null | undefined): string | undefined {
+export function imageUrl(id: string | null | undefined): string | undefined {
   if (!id || imagePreset(id) !== undefined) return undefined;
-  return useMediaStore()?.url(id);
+  return useMediaUrls()?.url(id);
 }
-
-/**
- * Reads better than mediaUrl in an image widget's source.
- * @alias
- */
-export const imageUrl = mediaUrl;

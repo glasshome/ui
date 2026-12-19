@@ -1,3 +1,5 @@
+import { type Accessor, createEffect } from "solid-js";
+
 /* A row of segments that scrolls sideways (tabs, a scrolling toggle group):
  * the selected segment stays in view and a clipped edge fades out, so the row
  * reads as "more this way" instead of ending mid-label. */
@@ -12,36 +14,43 @@ function writeClip(list: HTMLElement): void {
   list.toggleAttribute("data-clip-end", end > 1);
 }
 
-/** Centres the segment matching `selected` whenever it changes; drives
- *  scrollLeft, since scrollIntoView would scroll the page with it. */
-export function trackScroll(list: HTMLElement, selected: string, attribute: string): () => void {
-  const reveal = () => {
-    writeClip(list);
-    if (list.scrollWidth <= list.clientWidth) return;
-    const item = list.querySelector(selected);
+/** Centres the segment matching `selected` in `list` whenever `selection` changes; drives
+ *  scrollLeft, since scrollIntoView would scroll the page with it. Tracks nothing while `list` is undefined. */
+export function trackScroll(
+  list: Accessor<HTMLElement | undefined>,
+  selected: string,
+  selection: Accessor<unknown>,
+): void {
+  const reveal = (el: HTMLElement) => {
+    writeClip(el);
+    if (el.scrollWidth <= el.clientWidth) return;
+    const item = el.querySelector(selected);
     if (!item) return;
-    const track = list.getBoundingClientRect();
+    const track = el.getBoundingClientRect();
     const box = item.getBoundingClientRect();
-    const left = list.scrollLeft + (box.left - track.left) - (track.width - box.width) / 2;
+    const left = el.scrollLeft + (box.left - track.left) - (track.width - box.width) / 2;
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    list.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
+    el.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
   };
-  const clip = () => writeClip(list);
+  createEffect(list, (el) => {
+    if (!el) return;
+    const clip = () => writeClip(el);
+    const resize = new ResizeObserver(clip);
+    resize.observe(el);
+    el.addEventListener("scroll", clip, { passive: true });
+    return () => {
+      resize.disconnect();
+      el.removeEventListener("scroll", clip);
+    };
+  });
   // A frame late: on mount the track has no width yet, and during a press
   // the focus scroll cancels a smooth scroll started in the same task.
-  let frame = requestAnimationFrame(reveal);
-  const observer = new MutationObserver(() => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(reveal);
-  });
-  observer.observe(list, { attributes: true, attributeFilter: [attribute], subtree: true });
-  const resize = new ResizeObserver(clip);
-  resize.observe(list);
-  list.addEventListener("scroll", clip, { passive: true });
-  return () => {
-    cancelAnimationFrame(frame);
-    observer.disconnect();
-    resize.disconnect();
-    list.removeEventListener("scroll", clip);
-  };
+  createEffect(
+    () => [list(), selection()] as const,
+    ([el]) => {
+      if (!el) return;
+      const frame = requestAnimationFrame(() => reveal(el));
+      return () => cancelAnimationFrame(frame);
+    },
+  );
 }

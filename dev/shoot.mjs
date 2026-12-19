@@ -1,6 +1,5 @@
 // Screenshot gallery specimens without a dev server: build the gallery static,
-// serve the folder from disk through Playwright's request interception (ES
-// modules are refused over file://), shoot each named cell.
+// serve it from disk (drive/serve.ts), shoot each named cell.
 //
 //   bun run gallery:shots                      every cell
 //   bun run gallery:shots ResponsiveDialog Select
@@ -13,18 +12,15 @@
 // Trigger text resolves inside the cell's [data-stage] body only: the header
 // chip repeats it, and an unscoped locator clicks the chip instead.
 //   flags: --width 1280 --height 900 --stage phone|tablet|desktop --reduced-motion --light --scale 2
-//          --out ~/.cache/glasshome-gallery-shots --no-build
+//          --out ~/.cache/glasshome-gallery-shots --build <dir> (reuse a gallery build)
 //
 // CHROMIUM_PATH points at a system Chromium when Playwright's bundled one
 // cannot launch (NixOS).
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
+import { buildGallery, checkoutSlug, ORIGIN, serveGallery } from "./drive/serve.ts";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const pkg = resolve(here, "..");
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
@@ -50,7 +46,6 @@ const width = stageW ?? widthFlag;
 const height = stageH ?? heightFlag;
 const scale = Number(flag("scale", 1));
 const light = flag("light", false) === true;
-const noBuild = flag("no-build", false) === true;
 const reducedMotion = flag("reduced-motion", false) === true;
 const verifyTriggers = flag("verify-triggers", false) === true;
 const route = flag("route", null);
@@ -66,38 +61,16 @@ const press = click
   : rightClick
     ? { text: String(rightClick), button: "right", prefix: "right-" }
     : null;
-// Per-checkout cache dirs, so parallel worktrees never overwrite each other.
-const checkout = pkg
-  .replace(/[^a-z0-9]+/gi, "-")
-  .replace(/^-|-$/g, "")
-  .toLowerCase();
 const outDir = resolve(
-  String(flag("out", join(homedir(), ".cache", "glasshome-gallery-shots", checkout))),
+  String(flag("out", join(homedir(), ".cache", "glasshome-gallery-shots", checkoutSlug()))),
 );
-const buildDir = join(homedir(), ".cache", "glasshome-gallery-build", checkout);
+const reuse = flag("build", null);
 const names = args.filter((a) => !a.startsWith("--"));
 
-if (!noBuild) {
-  const r = spawnSync(
-    "bunx",
-    ["vite", "build", "--config", "vite.dev.config.ts", "--base", "./", "--outDir", buildDir],
-    { cwd: pkg, stdio: "inherit" },
-  );
-  if (r.status !== 0) process.exit(r.status ?? 1);
-}
+const buildDir = reuse ? resolve(String(reuse)) : await buildGallery();
 mkdirSync(outDir, { recursive: true });
 
 const { chromium } = await import("playwright");
-const MIME = {
-  html: "text/html",
-  js: "text/javascript",
-  css: "text/css",
-  svg: "image/svg+xml",
-  woff2: "font/woff2",
-  woff: "font/woff",
-  png: "image/png",
-  json: "application/json",
-};
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const page = await browser.newPage({
   viewport: { width, height },
@@ -105,18 +78,7 @@ const page = await browser.newPage({
   colorScheme: light ? "light" : "dark",
 });
 if (reducedMotion) await page.emulateMedia({ reducedMotion: "reduce" });
-await page.route("http://gallery.local/**", (route) => {
-  let path = new URL(route.request().url()).pathname;
-  if (path === "/") path = "/index.html";
-  const file = join(buildDir, path);
-  if (!existsSync(file)) return route.fulfill({ status: 404, body: "" });
-  const ext = file.split(".").pop();
-  return route.fulfill({
-    status: 200,
-    contentType: MIME[ext] ?? "application/octet-stream",
-    body: readFileSync(file),
-  });
-});
+await serveGallery(page, buildDir);
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -156,7 +118,7 @@ async function settle() {
 }
 
 async function verify() {
-  await page.goto("http://gallery.local/#/all");
+  await page.goto(`${ORIGIN}/#/all`);
   await page.locator("[data-specimen]").first().waitFor();
   await settle();
   const cells = page.locator("[data-try]");
@@ -184,11 +146,14 @@ async function verify() {
 }
 
 async function shootRoute(target) {
-  await page.goto(`http://gallery.local/stage.html#/${target}`);
+  await page.goto(`${ORIGIN}/stage.html#/${target}`);
   try {
-    await page.locator("[data-screen]").first().waitFor({ state: "visible", timeout: SETTLE_MS });
+    await page
+      .locator("[data-screen], [data-scenario]")
+      .first()
+      .waitFor({ state: "visible", timeout: SETTLE_MS });
   } catch {
-    console.error(`no [data-screen] rendered at stage.html#/${target}`);
+    console.error(`no [data-screen] or [data-scenario] rendered at stage.html#/${target}`);
     return 2;
   }
   await settle();
@@ -199,7 +164,7 @@ async function shootRoute(target) {
 }
 
 async function shootSpecimens() {
-  await page.goto("http://gallery.local/#/all");
+  await page.goto(`${ORIGIN}/#/all`);
   await page.waitForTimeout(800);
 
   const cells = page.locator("[data-specimen]");
@@ -252,6 +217,7 @@ const code = verifyTriggers
     : await shootSpecimens();
 
 await browser.close();
+if (!reuse) rmSync(buildDir, { recursive: true, force: true });
 if (errors.length) {
   console.error(`page errors (${errors.length}):\n${errors.slice(0, 5).join("\n")}`);
   process.exit(1);

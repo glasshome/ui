@@ -1,12 +1,5 @@
-import {
-  type Component,
-  type ComponentProps,
-  createContext,
-  type JSX,
-  Show,
-  splitProps,
-  useContext,
-} from "solid-js";
+import { children, type Component, createContext, Show, omit, useContext } from "solid-js";
+import { type ComponentProps, type JSX } from "@solidjs/web";
 import {
   ALERT_CLASS,
   ALERT_CONTENT_CLASS,
@@ -21,16 +14,16 @@ import {
 } from "../lib/alert-tones.js";
 import { glassToneText } from "../lib/glass-tone.js";
 import { cn } from "../lib/utils.js";
-
-export type { AlertTone };
+import { trusted } from "./icon-nodes.js";
 
 type AlertProps = ComponentProps<"div"> & {
   tone?: AlertTone;
+  /** The corner watermark's glyph; an Alert with an `action` shows no watermark. */
   icon?: JSX.Element;
   title?: JSX.Element;
   action?: JSX.Element;
   /** `sm`: a one-line note inside a list, with tighter padding and smaller text. */
-  size?: "default" | "sm";
+  size?: "md" | "sm";
 };
 
 // Lets `AlertTitle`, used as a child, pick up the same tone colour the
@@ -38,87 +31,99 @@ type AlertProps = ComponentProps<"div"> & {
 // tone="destructive">` rendered in plain foreground: same markup, same slot,
 // same size class, but colourless, because it had no way to see the tone its
 // parent had already resolved.
-const AlertToneContext = createContext<() => string>();
+const AlertToneContext = createContext<(() => string) | null>(null);
+
+// Its own component so title and children resolve under AlertToneContext.
+const AlertBody: Component<{ title?: JSX.Element; toneColor: string; children?: JSX.Element }> = (
+  props,
+) => {
+  const title = children(() => props.title);
+  const body = children(() => props.children);
+  return (
+    <>
+      <Show when={title()}>
+        <p
+          data-slot="alert-title"
+          class={ALERT_TITLE_CLASS}
+          style={{ color: glassToneText(props.toneColor) }}
+        >
+          {title()}
+        </p>
+      </Show>
+      <Show when={body()}>
+        <div data-slot="alert-description" class={ALERT_DESCRIPTION_CLASS}>
+          {body()}
+        </div>
+      </Show>
+    </>
+  );
+};
 
 const Alert: Component<AlertProps> = (props) => {
-  const [local, rest] = splitProps(props, [
-    "class",
-    "tone",
-    "icon",
-    "title",
-    "action",
-    "children",
-    "size",
-  ]);
-  const toneKey = () => local.tone ?? "info";
+  const rest = omit(props, "class", "tone", "icon", "title", "action", "children", "size");
+  const toneKey = () => props.tone ?? "info";
   const tone = () => ALERT_TONES[toneKey()];
+  const icon = children(() => props.icon);
+  const action = children(() => props.action);
   return (
     <div
       data-slot="alert"
-      role={local.tone === "destructive" ? "alert" : "status"}
-      data-size={local.size ?? "default"}
+      role={props.tone === "destructive" ? "alert" : "status"}
+      data-size={props.size ?? "md"}
       class={cn(
         ALERT_CLASS,
-        "glass glass-tint",
-        local.size === "sm" && ALERT_SM_CLASS,
-        local.class,
+        "glass glass-tint shrink-0",
+        props.size === "sm" && ALERT_SM_CLASS,
+        props.class,
       )}
       style={{ "--glass-tone": tone().color, color: "var(--foreground)" }}
       {...rest}
     >
-      <span class={ALERT_ICON_BG_CLASS} style={alertIconBgStyle(tone().color)} aria-hidden="true">
-        <Show
-          when={local.icon}
-          fallback={
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              innerHTML={ALERT_ICON_PATHS[toneKey()]}
-            />
-          }
-        >
-          {local.icon}
-        </Show>
-      </span>
+      {/* The action sits in the watermark's corner, so an Alert with one shows none. */}
+      <Show when={!action()}>
+        <span class={ALERT_ICON_BG_CLASS} style={alertIconBgStyle(tone().color)} aria-hidden="true">
+          <Show
+            when={icon()}
+            fallback={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                innerHTML={trusted(ALERT_ICON_PATHS[toneKey()])}
+              />
+            }
+          >
+            {icon()}
+          </Show>
+        </span>
+      </Show>
       <div class={ALERT_CONTENT_CLASS}>
-        <AlertToneContext.Provider value={() => tone().color}>
-          <Show when={local.title}>
-            <p
-              data-slot="alert-title"
-              class={ALERT_TITLE_CLASS}
-              style={{ color: glassToneText(tone().color) }}
-            >
-              {local.title}
-            </p>
-          </Show>
-          <Show when={local.children}>
-            <div data-slot="alert-description" class={ALERT_DESCRIPTION_CLASS}>
-              {local.children}
-            </div>
-          </Show>
-        </AlertToneContext.Provider>
+        <AlertToneContext value={() => tone().color}>
+          <AlertBody title={props.title} toneColor={tone().color}>
+            {props.children}
+          </AlertBody>
+        </AlertToneContext>
       </div>
-      <Show when={local.action}>
+      <Show when={action()}>
         {/* self-center: the row is items-start for the icon, which would strand
 				    the action at the top of a multi-line body. */}
-        <div class="flex shrink-0 items-center self-center">{local.action}</div>
+        <div class="flex shrink-0 items-center self-center">{action()}</div>
       </Show>
     </div>
   );
 };
 
 const AlertTitle: Component<ComponentProps<"div">> = (props) => {
-  const [local, rest] = splitProps(props, ["class"]);
+  const rest = omit(props, "class");
   const toneColor = useContext(AlertToneContext);
   return (
     <div
       data-slot="alert-title"
-      class={cn(ALERT_TITLE_CLASS, local.class)}
+      class={cn(ALERT_TITLE_CLASS, props.class)}
       style={toneColor ? { color: glassToneText(toneColor()) } : undefined}
       {...rest}
     />
@@ -126,9 +131,9 @@ const AlertTitle: Component<ComponentProps<"div">> = (props) => {
 };
 
 const AlertDescription: Component<ComponentProps<"div">> = (props) => {
-  const [local, rest] = splitProps(props, ["class"]);
+  const rest = omit(props, "class");
   return (
-    <div data-slot="alert-description" class={cn(ALERT_DESCRIPTION_CLASS, local.class)} {...rest} />
+    <div data-slot="alert-description" class={cn(ALERT_DESCRIPTION_CLASS, props.class)} {...rest} />
   );
 };
 

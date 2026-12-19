@@ -1,25 +1,32 @@
 import {
   type Component,
-  type ComponentProps,
   createContext,
   createEffect,
   createMemo,
-  createRenderEffect,
   createSignal,
-  type JSX,
   onCleanup,
   type ParentComponent,
-  Show,
-  splitProps,
-  useContext,
-  type ValidComponent,
+  omit,
 } from "solid-js";
-import { Dynamic, Portal } from "solid-js/web";
+import { createSlot } from "../../lib/behavior/slot.js";
+import { useRequired } from "../../lib/context.js";
+import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
+import { Layer } from "../../lib/behavior/layer.js";
+import { Polymorphic } from "../../lib/behavior/polymorphic.js";
+import { usePortalMount } from "../portal-mount.js";
+import { createControllableSignal } from "../../lib/behavior/controllable.js";
 import { Z } from "../../lib/layers.js";
-import { OVERLAY_SURFACE_OPAQUE } from "../../lib/overlay-classes.js";
-import { cn } from "../../lib/utils.js";
 import {
-  callEventHandler,
+  OVERLAY_SURFACE_OPAQUE,
+  SCRIM_CONTAIN,
+  SCROLL_CONTAIN,
+} from "../../lib/overlay-classes.js";
+import { coverNow } from "../../lib/page-cover.js";
+import { callEventHandler } from "../../lib/behavior/solid.js";
+import { cn } from "../../lib/utils.js";
+import { type MotionEvent, watchMotion } from "../../lib/behavior/presence.js";
+import { MOTION_EXIT_MS } from "../../lib/motion-classes.js";
+import {
   createModalLabels,
   createModalParts,
   MODAL_DESCRIPTION,
@@ -28,12 +35,13 @@ import {
   ModalLabelsProvider,
   useModalLabels,
 } from "../dialog-parts.js";
-import { EASE, TRANSITION_MS } from "./constants.js";
 import { attachDrag } from "./drag-controller.js";
-import { type InitialFocus, trapFocus } from "./focus-trap.js";
+import { createDismiss } from "../../lib/behavior/dismiss.js";
+import { createFocusScope, type InitialFocus } from "../../lib/behavior/focus-scope.js";
+import { createHideOutside } from "../../lib/behavior/hide-outside.js";
+import { registerLayer } from "../../lib/behavior/layer-stack.js";
 import { watchKeyboard } from "./keyboard.js";
-import { acquireScrollLock, releaseScrollLock } from "./scroll-lock.js";
-import { assertTransition, type SheetState } from "./state-machine.js";
+import { assertTransition, followOpen, type SheetState } from "./state-machine.js";
 
 interface BottomSheetContextValue {
   state: () => SheetState;
@@ -43,13 +51,18 @@ interface BottomSheetContextValue {
   dismissible: () => boolean;
   contentRef: () => HTMLDivElement | undefined;
   setContentRef: (el: HTMLDivElement | undefined) => void;
+  releaseContentRef: (el: HTMLDivElement) => void;
 }
+
+const isSheetMotion = (e: MotionEvent) =>
+  "animationName" in e
+    ? e.animationName === "bs-slide-up" || e.animationName === "bs-slide-down"
+    : e.propertyName === "transform";
 
 const BottomSheetContext = createContext<BottomSheetContextValue>();
 
 function useBottomSheetContext(): BottomSheetContextValue {
-  const ctx = useContext(BottomSheetContext);
-  if (!ctx) throw new Error("BottomSheet components must be used within <BottomSheet>");
+  const ctx = useRequired(BottomSheetContext, "BottomSheet parts", "BottomSheet");
   return ctx;
 }
 
@@ -62,41 +75,32 @@ interface BottomSheetRootProps {
 }
 
 const BottomSheet: ParentComponent<BottomSheetRootProps> = (props) => {
-  const [uncontrolled, setUncontrolled] = createSignal(props.defaultOpen ?? false);
-  const [state, setStateRaw] = createSignal<SheetState>("closed");
-  const [contentRef, setContentRef] = createSignal<HTMLDivElement | undefined>(undefined);
-
-  const isControlled = () => props.open !== undefined;
-  const open = (): boolean => (isControlled() ? props.open === true : uncontrolled());
-
-  const setOpen = (next: boolean) => {
-    if (!isControlled()) setUncontrolled(next);
-    props.onOpenChange?.(next);
-  };
+  const [open, setOpen] = createControllableSignal<boolean>({
+    value: () => props.open,
+    defaultValue: () => props.defaultOpen ?? false,
+    onChange: (next) => props.onOpenChange?.(next),
+  });
+  // The signal lags until flush; a transition checks against the last write.
+  let written: SheetState = "closed";
+  const [state, setStateRaw] = createSignal<SheetState>((prev?: SheetState) => {
+    const current = prev ?? "closed";
+    const next = followOpen(current, open());
+    assertTransition(current, next);
+    written = next;
+    return next;
+  });
+  const [contentRef, setContentRef, releaseContentRef] = createSlot<HTMLDivElement>();
 
   const setState = (next: SheetState) => {
-    const current = state();
-    assertTransition(current, next);
+    assertTransition(written, next);
+    written = next;
     setStateRaw(next);
   };
 
   const dismissible = () => props.dismissible !== false;
 
-  createEffect(() => {
-    const isOpen = open();
-    const s = state();
-    if (isOpen && s === "closed") {
-      setState("opening");
-    } else if (
-      !isOpen &&
-      (s === "open" || s === "opening" || s === "pressing" || s === "dragging" || s === "snapping")
-    ) {
-      setState("closing");
-    }
-  });
-
   return (
-    <BottomSheetContext.Provider
+    <BottomSheetContext
       value={{
         state,
         setState,
@@ -105,10 +109,11 @@ const BottomSheet: ParentComponent<BottomSheetRootProps> = (props) => {
         dismissible,
         contentRef,
         setContentRef,
+        releaseContentRef,
       }}
     >
       {props.children}
-    </BottomSheetContext.Provider>
+    </BottomSheetContext>
   );
 };
 
@@ -117,44 +122,44 @@ type SheetButtonProps = ComponentProps<"button"> &
   Partial<Pick<ComponentProps<"a">, "href" | "target" | "rel">> & { as?: ValidComponent };
 
 const BottomSheetTrigger: ParentComponent<SheetButtonProps> = (props) => {
-  const [local, rest] = splitProps(props, ["children", "onClick", "as"]);
+  const rest = omit(props, "children", "onClick", "as");
   const ctx = useBottomSheetContext();
-  const component = () => local.as ?? "button";
   return (
-    <Dynamic
-      component={component()}
-      type={component() === "button" ? "button" : undefined}
+    <Polymorphic
+      defaultAs="button"
+      as={props.as}
       data-slot="bottom-sheet-trigger"
       aria-haspopup="dialog"
-      aria-expanded={ctx.open()}
+      aria-expanded={ctx.open() ? "true" : "false"}
       onClick={(event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element }) => {
-        callEventHandler(event, local.onClick);
+        callEventHandler(event, props.onClick);
         ctx.setOpen(true);
       }}
       {...rest}
     >
-      {local.children}
-    </Dynamic>
+      {props.children}
+    </Polymorphic>
   );
 };
 
 interface BottomSheetPortalProps {
   children: JSX.Element;
-  mount?: Node;
+  mount?: Element;
 }
 
 const BottomSheetPortal: Component<BottomSheetPortalProps> = (props) => {
   const ctx = useBottomSheetContext();
+  const portalMount = usePortalMount();
   const mounted = () => ctx.state() !== "closed";
   return (
-    <Show when={mounted()}>
-      <Portal mount={props.mount}>{props.children}</Portal>
-    </Show>
+    <Layer mount={props.mount ?? portalMount} when={mounted()}>
+      {props.children}
+    </Layer>
   );
 };
 
 const BottomSheetOverlay: Component<ComponentProps<"div">> = (props) => {
-  const [local, rest] = splitProps(props, ["class"]);
+  const rest = omit(props, "class");
   const ctx = useBottomSheetContext();
 
   const dataState = () => {
@@ -171,9 +176,9 @@ const BottomSheetOverlay: Component<ComponentProps<"div">> = (props) => {
       data-state={dataState()}
       aria-hidden="true"
       class={cn(
-        "fixed inset-0 bg-black/80 transition-opacity duration-300 ease-out",
+        `fixed inset-0 touch-none bg-black/80 transition-opacity duration-300 ease-out ${SCRIM_CONTAIN}`,
         "data-[state=closing]:opacity-0 data-[state=open]:opacity-100",
-        local.class,
+        props.class,
       )}
       style={{ "z-index": Z.sheet }}
       {...rest}
@@ -183,30 +188,18 @@ const BottomSheetOverlay: Component<ComponentProps<"div">> = (props) => {
 
 interface BottomSheetContentProps extends ComponentProps<"div"> {
   initialFocus?: InitialFocus;
-  /** Names a sheet that has no `BottomSheetTitle`. A registered Title wins. */
-  ariaLabel?: string;
 }
 
 const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => {
-  const [local, rest] = splitProps(props, [
-    "class",
-    "children",
-    "initialFocus",
-    "ariaLabel",
-    "style",
-  ]);
+  const rest = omit(props, "class", "children", "initialFocus", "aria-label", "style");
   const ctx = useBottomSheetContext();
   const labels = createModalLabels();
   let el: HTMLDivElement | undefined;
 
-  /* Keyed on presence, not on mount: a sheet rendered without
-   * BottomSheetPortal stays in the tree while closed and must not hold the
-   * page lock. Release also runs on unmount, so no animation can strand it. */
   const present = createMemo(() => ctx.state() !== "closed");
-  createEffect(() => {
-    if (!present()) return;
-    acquireScrollLock();
-    onCleanup(releaseScrollLock);
+
+  createEffect(present, (on) => {
+    if (on && el) return coverNow(el);
   });
 
   const clearAnimInline = () => {
@@ -216,28 +209,25 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
     el.style.transform = "";
   };
 
-  const onAnimationEnd = (e: AnimationEvent) => {
-    if (e.target !== el) return;
-    const s = ctx.state();
-    if (s === "opening" && e.animationName === "bs-slide-up") ctx.setState("open");
-    else if (s === "closing" && e.animationName === "bs-slide-down") ctx.setState("closed");
-  };
+  createEffect(ctx.state, (s) => {
+    if (s !== "opening" && s !== "closing" && s !== "snapping") return;
+    const node = el;
+    if (!node) return;
+    return watchMotion(
+      node,
+      MOTION_EXIT_MS.sheet,
+      () => {
+        if (s === "opening") ctx.setState("open");
+        else {
+          ctx.setState(s === "snapping" ? "open" : ctx.open() ? "opening" : "closed");
+          clearAnimInline();
+        }
+      },
+      isSheetMotion,
+    );
+  });
 
-  const onTransitionEnd = (e: TransitionEvent) => {
-    if (e.target !== el) return;
-    if (e.propertyName !== "transform") return;
-    const s = ctx.state();
-    if (s === "snapping") {
-      ctx.setState("open");
-      clearAnimInline();
-    } else if (s === "closing") {
-      ctx.setState("closed");
-      clearAnimInline();
-    }
-  };
-
-  createEffect(() => {
-    const node = ctx.contentRef();
+  createEffect(ctx.contentRef, (node) => {
     if (!node) return;
     const handle = attachDrag({
       el: node,
@@ -245,84 +235,42 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
       setState: ctx.setState,
       requestClose: () => ctx.setOpen(false),
     });
-    onCleanup(() => handle.destroy());
+    return () => handle.destroy();
   });
 
-  createEffect(() => {
-    const node = ctx.contentRef();
-    if (!node) return;
-    if (ctx.state() === "closed") return;
-    const handle = watchKeyboard(node);
-    onCleanup(() => handle.destroy());
+  createEffect(
+    () => (present() ? ctx.contentRef() : undefined),
+    (node) => {
+      if (!node) return;
+      const handle = watchKeyboard(node);
+      return () => handle.destroy();
+    },
+  );
+
+  const handle = registerLayer({
+    element: ctx.contentRef,
+    open: ctx.open,
+    kind: "modal",
+    escape: ctx.dismissible,
+    dismiss: () => ctx.setOpen(false),
   });
 
-  createEffect(() => {
-    const s = ctx.state();
-    if (s !== "open" && s !== "opening") return;
-    if (!el) return;
-    const handle = trapFocus(el, local.initialFocus ?? "container");
-    onCleanup(() => handle.release());
+  createHideOutside({ layer: handle, active: ctx.open });
+
+  createFocusScope({
+    container: ctx.contentRef,
+    active: () => ctx.state() !== "closed" && ctx.state() !== "closing",
+    trapped: () => true,
+    initialFocus: props.initialFocus ?? "container",
   });
 
-  createEffect(() => {
-    if (ctx.state() === "closed") return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (!ctx.dismissible()) return;
-      e.preventDefault();
+  createDismiss({
+    layer: handle,
+    outsidePress: ctx.dismissible,
+    onDismiss: (reason) => {
+      if (reason === "outside-press" && ctx.state() !== "open") return;
       ctx.setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    onCleanup(() => document.removeEventListener("keydown", onKey));
-  });
-
-  // setTimeout(0) lets the click that opened the sheet finish bubbling
-  // before the dismiss listener is attached. Touch defers to `click` so
-  // drag/scroll intent can be detected first.
-  createEffect(() => {
-    if (ctx.state() === "closed") return;
-    if (!ctx.dismissible()) return;
-
-    let attached = false;
-    let pendingClick: ((e: MouseEvent) => void) | null = null;
-
-    const PORTAL_LAYER_SELECTOR =
-      '[data-kb-top-layer], [role="dialog"], [role="menu"], [role="listbox"], [role="combobox"], [role="tooltip"]';
-    const isOutside = (target: EventTarget | null): boolean => {
-      if (!(target instanceof Element) || !el) return false;
-      if (el.contains(target)) return false;
-      if (target.closest("[data-sheet-content]")) return false;
-      if (target.closest(PORTAL_LAYER_SELECTOR)) return false;
-      return true;
-    };
-
-    const onPointerDown = (e: PointerEvent) => {
-      if (!isOutside(e.target)) return;
-      const dismiss = () => {
-        if (ctx.state() === "open") ctx.setOpen(false);
-      };
-      if (e.pointerType === "touch") {
-        if (pendingClick) document.removeEventListener("click", pendingClick);
-        pendingClick = () => {
-          dismiss();
-          pendingClick = null;
-        };
-        document.addEventListener("click", pendingClick, { once: true });
-      } else {
-        dismiss();
-      }
-    };
-
-    const timer = window.setTimeout(() => {
-      document.addEventListener("pointerdown", onPointerDown, true);
-      attached = true;
-    }, 0);
-
-    onCleanup(() => {
-      window.clearTimeout(timer);
-      if (attached) document.removeEventListener("pointerdown", onPointerDown, true);
-      if (pendingClick) document.removeEventListener("click", pendingClick);
-    });
+    },
   });
 
   const setRef = (node: HTMLDivElement) => {
@@ -331,7 +279,7 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
   };
 
   onCleanup(() => {
-    ctx.setContentRef(undefined);
+    if (el) ctx.releaseContentRef(el);
   });
 
   const prefersReducedMotion = () =>
@@ -344,40 +292,35 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
         ref={setRef}
         role="dialog"
         aria-modal="true"
-        aria-label={labels.labelledBy() ? undefined : local.ariaLabel}
+        aria-label={labels.labelledBy() ? undefined : props["aria-label"]}
         aria-labelledby={labels.labelledBy()}
         aria-describedby={labels.describedBy()}
-        tabIndex={-1}
+        tabindex={-1}
         data-slot="bottom-sheet-content"
         data-sheet-content=""
         data-state={ctx.state()}
         data-reduced-motion={prefersReducedMotion() ? "" : undefined}
-        onAnimationEnd={onAnimationEnd}
-        onTransitionEnd={onTransitionEnd}
         style={{
-          ...(typeof local.style === "object" ? local.style : {}),
+          ...(typeof props.style === "object" ? props.style : {}),
           "z-index": Z.sheet,
-          "--bs-duration": `${TRANSITION_MS}ms`,
-          "--bs-ease": EASE,
           "will-change": "transform",
-          "touch-action": "pan-y",
+          "touch-action": "none",
           "-webkit-tap-highlight-color": "transparent",
         }}
         class={cn(
           "bs-content",
-          `fixed inset-x-0 bottom-0 flex ${MODAL_MAX_H} flex-col rounded-t-xl ${OVERLAY_SURFACE_OPAQUE} outline-none`,
-          "after:absolute after:inset-x-0 after:top-full after:h-1/2 after:bg-inherit",
-          local.class,
+          `fixed inset-x-0 bottom-0 flex ${MODAL_MAX_H} flex-col ${SCROLL_CONTAIN} overflow-hidden rounded-t-xl ${OVERLAY_SURFACE_OPAQUE} outline-none [--glass-edge:transparent]`,
+          props.class,
         )}
       >
-        {local.children}
+        {props.children}
       </div>
     </ModalLabelsProvider>
   );
 };
 
 const BottomSheetHandle: Component<ComponentProps<"div">> = (props) => {
-  const [local, rest] = splitProps(props, ["class"]);
+  const rest = omit(props, "class");
   return (
     <div
       data-slot="bottom-sheet-handle"
@@ -385,7 +328,7 @@ const BottomSheetHandle: Component<ComponentProps<"div">> = (props) => {
       aria-hidden="true"
       class={cn(
         "flex h-8 w-full shrink-0 touch-none items-center justify-center select-none",
-        local.class,
+        props.class,
       )}
       {...rest}
     >
@@ -396,67 +339,63 @@ const BottomSheetHandle: Component<ComponentProps<"div">> = (props) => {
 
 /* Only the Body: a titled, footed sheet is a ResponsiveDialog, which renders
  * its own Header and Footer around this same surface. */
-const {
-  Header: BottomSheetHeader,
-  Body: BottomSheetBody,
-  Footer: BottomSheetFooter,
-} = createModalParts("bottom-sheet");
+const { Body: BottomSheetBody } = createModalParts("bottom-sheet");
 
 const BottomSheetTitle: Component<ComponentProps<"h2">> = (props) => {
-  const [local, rest] = splitProps(props, ["class"]);
+  const rest = omit(props, "class");
   const labels = useModalLabels();
-  const id = () => rest.id ?? labels?.titleId;
-  createRenderEffect(() => labels?.registerTitle(id()));
+  const id = () => rest.id || labels?.titleId;
+  createEffect(id, (value) => {
+    return labels?.registerTitle(value);
+  });
   return (
-    <h2 data-slot="bottom-sheet-title" id={id()} class={cn(MODAL_TITLE, local.class)} {...rest} />
+    <h2 data-slot="bottom-sheet-title" id={id()} class={cn(MODAL_TITLE, props.class)} {...rest} />
   );
 };
 
 const BottomSheetDescription: Component<ComponentProps<"p">> = (props) => {
-  const [local, rest] = splitProps(props, ["class"]);
+  const rest = omit(props, "class");
   const labels = useModalLabels();
-  const id = () => rest.id ?? labels?.descriptionId;
-  createRenderEffect(() => labels?.registerDescription(id()));
+  const id = () => rest.id || labels?.descriptionId;
+  createEffect(id, (value) => {
+    return labels?.registerDescription(value);
+  });
   return (
     <p
       data-slot="bottom-sheet-description"
       id={id()}
-      class={cn(MODAL_DESCRIPTION, local.class)}
+      class={cn(MODAL_DESCRIPTION, props.class)}
       {...rest}
     />
   );
 };
 
 const BottomSheetClose: ParentComponent<SheetButtonProps> = (props) => {
-  const [local, rest] = splitProps(props, ["children", "onClick", "as"]);
+  const rest = omit(props, "children", "onClick", "as");
   const ctx = useBottomSheetContext();
-  const component = () => local.as ?? "button";
   return (
-    <Dynamic
-      component={component()}
-      type={component() === "button" ? "button" : undefined}
+    <Polymorphic
+      defaultAs="button"
+      as={props.as}
       data-slot="bottom-sheet-close"
       onClick={(event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element }) => {
-        callEventHandler(event, local.onClick);
+        callEventHandler(event, props.onClick);
         ctx.setOpen(false);
       }}
       {...rest}
     >
-      {local.children}
-    </Dynamic>
+      {props.children}
+    </Polymorphic>
   );
 };
 
-/** @deprecated the shared modal parts; `BottomSheetHeader` and `BottomSheetFooter` stay as aliases. */
 export {
   BottomSheet,
   BottomSheetBody,
   BottomSheetClose,
   BottomSheetContent,
   BottomSheetDescription,
-  BottomSheetFooter,
   BottomSheetHandle,
-  BottomSheetHeader,
   BottomSheetOverlay,
   BottomSheetPortal,
   BottomSheetTitle,

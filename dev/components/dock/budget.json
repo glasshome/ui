@@ -1,0 +1,79 @@
+{
+  "fits": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 4,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 3,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2026-11-19, max of 3 T50 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 95,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 16,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+        },
+        "layouts": {
+          "max": 3,
+          "reason": "baseline 2026-11-19, max of 3 T50 runs"
+        }
+      }
+    },
+    "mainThreadMotion": ["color"],
+    "guest": {
+      "workPolls": {
+        "max": 2035,
+        "reason": "polls 2026-12-12: measured 2019 (highest of three runs) +16; was 2031; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+      }
+    }
+  },
+  "pages": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 142,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 110,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 7,
+          "reason": "baseline 2026-11-19, max of 3 T50 runs (5) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "baseline 2026-11-19, max of 3 T50 runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2026-11-19, max of 3 T50 runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 4276,
+        "reason": "polls 2026-12-12: measured 4260 (highest of three runs) +16; was 4251; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+      }
+    }
+  }
+}

@@ -1,3 +1,10 @@
+/* Relative colors that calc() on a channel hang WebKit before 17.4; light-dark() arrived after, so it gates them. */
+@custom-variant color-calc {
+  @supports (color: light-dark(red, red)) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -24,15 +31,11 @@
   --color-primary-tint-foreground: var(--primary-tint-foreground);
   --color-accent-tint-foreground: var(--accent-tint-foreground);
   --color-warning-tint-foreground: var(--warning-tint-foreground);
-  --color-love: var(--love);
   --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
   --font-caveat: var(--font-caveat);
   --font-bebas: var(--font-bebas);
 
@@ -47,7 +50,6 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 16px);
 
-  --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
   --shadow: var(--shadow);
@@ -56,13 +58,9 @@
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
 
-  --animate-collapsible-down: collapsible-down 0.2s ease-out;
-  --animate-collapsible-up: collapsible-up 0.2s ease-out;
+  --animate-disclosure-open: disclosure-open var(--duration-expand) ease-out;
+  --animate-disclosure-close: disclosure-close var(--duration-expand) ease-out;
 
-  /* Select "native expand": the panel unfolds out of the trigger edge. Kobalte
-	 * exposes no data-side, only --kb-select-content-transform-origin (set to the
-	 * trigger edge per placement), so a scaleY from that origin grows the panel
-	 * down when it opens below and up when above, no direction class needed. */
   --animate-select-in: select-in var(--duration-expand) var(--ease-expand) both;
   --animate-select-out: select-out var(--duration-micro) var(--ease-contract) both;
 
@@ -74,24 +72,49 @@
   --animate-morph-in: morph-in var(--duration-morph) var(--ease-morph) both;
   --animate-morph-out: morph-out calc(var(--duration-morph) / 2) var(--ease-contract) both;
   /* Unfilled once done, so the anchored panel's clip lets go and its shadow shows. */
-  --animate-anchored-in: morph-in var(--duration-morph) var(--ease-morph) backwards;
+  --animate-anchored-in: anchored-in var(--duration-morph) var(--ease-morph) backwards;
+  --animate-anchored-out: anchored-out calc(var(--duration-morph) / 2) var(--ease-contract) both;
+
+  /* A newcomer's glow: shown at once, gone by the end, nothing left behind. */
+  --animate-dock-arrive: dock-arrive var(--duration-arrive) var(--ease-emphasis) both;
+  /* Edit mode's sway: a loop that lasts exactly as long as the mode. */
+  --animate-dock-jiggle: dock-jiggle var(--duration-jiggle) ease-in-out infinite alternate;
 }
 
-@keyframes collapsible-down {
+@keyframes dock-jiggle {
   from {
-    height: 0;
+    rotate: -1.4deg;
   }
   to {
-    height: var(--kb-collapsible-content-height);
+    rotate: 1.4deg;
   }
 }
 
-@keyframes collapsible-up {
+@keyframes dock-arrive {
   from {
-    height: var(--kb-collapsible-content-height);
+    opacity: 1;
   }
   to {
-    height: 0;
+    opacity: 0;
+  }
+}
+
+/* A grid row grows to its content's own height, so nothing measures it first. */
+@keyframes disclosure-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+
+@keyframes disclosure-close {
+  from {
+    grid-template-rows: 1fr;
+  }
+  to {
+    grid-template-rows: 0fr;
   }
 }
 
@@ -101,22 +124,13 @@
  * expand to the bottom rather than a separate box dropping in. No scale, so the
  * option text never squishes; opacity fades in slightly so it isn't a hard wipe. */
 @keyframes select-in {
-  /* The trigger opens on pointerdown and the panel appears under the cursor, so
-	 * the same click's pointerup would land on an option (press-drag-select) and
-	 * instantly pick/close. Ignore pointer events for the open animation so that
-	 * release passes through and the panel stays open; a fresh click then selects. */
   from {
     opacity: 0;
     clip-path: inset(0 0 100% 0 round var(--radius-md));
-    pointer-events: none;
-  }
-  90% {
-    pointer-events: none;
   }
   to {
     opacity: 1;
     clip-path: inset(0 0 0 0 round var(--radius-md));
-    pointer-events: auto;
   }
 }
 @keyframes morph-in {
@@ -127,18 +141,28 @@
         calc(100% - var(--morph-y, 0px) - var(--morph-h, 2.5rem)) var(--morph-x, 0px) round
         var(--morph-radius, 9999px)
     );
-    pointer-events: none;
   }
   35% {
     opacity: 1;
   }
-  90% {
-    pointer-events: none;
-  }
   to {
     opacity: 1;
     clip-path: inset(0 0 0 0 round var(--radius-md));
-    pointer-events: auto;
+  }
+}
+@keyframes anchored-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--morph-scale, 0.9));
+  }
+  35% {
+    opacity: 1;
+  }
+}
+@keyframes anchored-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--morph-scale, 0.9));
   }
 }
 @keyframes morph-out {
@@ -197,7 +221,6 @@
   --primary-tint-foreground: oklch(0.42 0.2 215.221);
   --accent-tint-foreground: oklch(0.46 0.16 195);
   --warning-tint-foreground: oklch(0.52 0.11 70);
-  --love: oklch(0.66 0.22 16);
   --destructive: oklch(0.54 0.19 23.0704);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.855 0.014 250);
@@ -221,12 +244,9 @@
 	 * (--material-control-knob) on its accent track. */
   --thumb-face-off: oklch(0.62 0.015 250);
   --chart-1: oklch(0.7459 0.1483 156.4499);
-  --chart-2: oklch(0.48 0.2 215.221);
   --chart-3: oklch(0.7336 0.1758 50.5517);
   --chart-4: oklch(0.5828 0.1809 259.7276);
-  --chart-5: oklch(0.559 0 0);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "GeistMono Variable", "JetBrains Mono", "Fira Code", Consolas, monospace;
   --font-caveat: "Caveat Variable", cursive;
   --font-bebas: "Bebas Neue", ui-sans-serif, system-ui, sans-serif;
@@ -235,13 +255,19 @@
   --material-blur: 24px;
   --material-clarity: 60%;
   --material-depth: 1;
+  --_material-depth: 1;
   --material-tint: 1;
   --material-edge-width: 1px;
+  --_material-edge-width: 1px;
   --material-edge-ink: 0;
+  --_material-edge-ink: 0;
   --material-edge-accent: 0;
+  --_material-edge-accent: 0;
   --material-glow: 0px;
   --material-ink-level: 0;
+  --_material-ink-level: 0;
   --material-ink-lift: 0;
+  --_material-ink-lift: 0;
   --_material-vibrancy: 1;
   --_material-edge: 1;
   --_material-sheen: 1;
@@ -249,6 +275,9 @@
   --_material-inset: 0;
   --_material-light-cos: 1;
   --_material-light-sin: 0;
+  --_material-sheen-at: 22% 8%;
+  --_material-shade-at: 82% 100%;
+  --_material-relief-at: 50% 38%;
   --_material-rim-bottom: 0;
   --_material-rim-around: 0;
   --_material-glow-out: 1;
@@ -267,13 +296,13 @@
   --material-accent: var(--primary);
   --_material-fill: 0;
   --material-ink: oklch(0.16 0 0);
+  --_material-ink: oklch(0.16 0 0);
   --shadow-x: 0px;
   --shadow-y: 2px;
   --shadow-blur: 3px;
   --shadow-spread: 0px;
   --shadow-opacity: 0.16;
   --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-sm: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
   --shadow: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
@@ -298,19 +327,29 @@
   --duration-micro: 120ms;
   --duration-state: 160ms;
   --duration-expand: 200ms;
+  --duration-slide: 220ms;
   /* The hold fill: HOLD_MS - HOLD_GRACE_MS (lib/hold.ts), so it completes as the hold fires. */
   --duration-hold: 250ms;
-  /* Ambient motion is an event (SPEC motion rule 5): 1 while the host holds
-	 * html[data-motion="live"], else 0. Inherits into widget shadow roots, so a
-	 * loop multiplies its duration by it: calc(var(--motion-ambient, 0) * 1s).
-	 * --motion-play is its keyword twin for a loop that can only pause. */
+  /* How long a newcomer in the dock glows (DOCK_ARRIVE_MOTION). */
+  --duration-arrive: 2400ms;
+  /* One sway of the dock's edit mode (DOCK_EDIT_MOTION). */
+  --duration-jiggle: 140ms;
+  /* Ambient motion is an event (SPEC motion rule 5): 1 on a [data-motion-reader]
+	 * while the host holds html[data-motion="live"], else 0. A loop multiplies its
+	 * duration by it: calc(var(--motion-ambient, 0) * 1s). --motion-play is its
+	 * keyword twin for a loop that can only pause. */
   --motion-ambient: 0;
   --motion-play: paused;
 }
 
-html[data-motion="live"] {
+html[data-motion="live"] [data-motion-reader] {
   --motion-ambient: 1;
   --motion-play: running;
+}
+
+[data-page][data-covered] [data-motion-reader] {
+  --motion-ambient: 0;
+  --motion-play: paused;
 }
 
 .dark {
@@ -333,7 +372,6 @@ html[data-motion="live"] {
   --primary-tint-foreground: oklch(0.78 0.16 215.221);
   --accent-tint-foreground: oklch(0.8 0.14 195);
   --warning-tint-foreground: oklch(0.82 0.13 85);
-  --love: oklch(0.72 0.19 14);
   --destructive: oklch(0.7106 0.1661 22.2162);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.26 0.012 250);
@@ -350,12 +388,9 @@ html[data-motion="live"] {
   --field-edge: color-mix(in srgb, var(--border) 60%, transparent);
   --thumb-face-off: oklch(0.45 0.015 250);
   --chart-1: oklch(0.8003 0.1821 151.711);
-  --chart-2: oklch(0.48 0.2 215.221);
   --chart-3: oklch(0.8077 0.1035 19.5706);
   --chart-4: oklch(0.6691 0.1569 260.1063);
-  --chart-5: oklch(0.7058 0 0);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "GeistMono Variable", "JetBrains Mono", "Fira Code", Consolas, monospace;
   --font-caveat: "Caveat Variable", cursive;
   --font-bebas: "Bebas Neue", ui-sans-serif, system-ui, sans-serif;
@@ -366,7 +401,6 @@ html[data-motion="live"] {
   --shadow-spread: 0px;
   --shadow-opacity: 0.16;
   --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
   --shadow-sm: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
   --shadow: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
@@ -375,6 +409,7 @@ html[data-motion="live"] {
   --shadow-xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 8px 10px -1px hsl(0 0% 0% / 0.16);
   --shadow-2xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.4);
   --material-ink: oklch(0.68 0 0);
+  --_material-ink: oklch(0.68 0 0);
 }
 
 @layer base {
@@ -383,6 +418,12 @@ html[data-motion="live"] {
   }
   body {
     @apply bg-background text-foreground relative m-0 min-h-screen min-w-[320px];
+  }
+  :is(h1, h2, h3, h4, h5, h6) {
+    text-wrap: balance;
+  }
+  :is(p, li, dd, figcaption, blockquote) {
+    text-wrap: pretty;
   }
   /* Tailwind v4 Preflight drops the old cursor:pointer default on buttons, so
 	 * native interactive elements (raw <button>, role=button, <summary>, control
@@ -407,82 +448,6 @@ html[data-motion="live"] {
   display: none;
 }
 
-/* Weather widget animations */
-@keyframes rainFall {
-  to {
-    transform: translateY(110vh);
-  }
-}
-
-@keyframes snowFall {
-  to {
-    transform: translateY(110vh);
-  }
-}
-
-@keyframes sway {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(20px);
-  }
-}
-
-@keyframes windBlow {
-  to {
-    transform: translateX(calc(100vw + 200px));
-  }
-}
-
-@keyframes swirl {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate(30px, -20px) rotate(180deg);
-  }
-}
-
-@keyframes cloudDrift {
-  to {
-    transform: translateX(calc(100vw + 200px));
-  }
-}
-
-@keyframes fogDrift {
-  to {
-    transform: translateX(50vw);
-  }
-}
-
-@keyframes shootingStar {
-  0% {
-    transform: translate(0, 0) rotate(-45deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-400px, 400px) rotate(-45deg);
-    opacity: 0;
-  }
-}
-
-/* Loading and Error screen animations */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
 @keyframes spin-slow {
   from {
     transform: rotate(0deg);
@@ -492,96 +457,7 @@ html[data-motion="live"] {
   }
 }
 
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-spin-slow {
-  animation: spin-slow 8s linear infinite;
-}
-
-/* Line clamp utilities */
-.line-clamp-1 {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-}
-
-.line-clamp-2 {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.line-clamp-3 {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-/* Widget fade-in and slide animation */
-@keyframes widget-slot-in {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.widget-slot-in {
-  opacity: 0;
-  animation: widget-slot-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-/* Area title transition animations only */
-::view-transition-old(area-title),
-::view-transition-new(area-title) {
-  animation-duration: 0.4s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-::view-transition-old(area-title) {
-  animation-name: fade-out-scale;
-}
-
-::view-transition-new(area-title) {
-  animation-name: fade-in-scale;
-}
-
-@keyframes fade-out-scale {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-}
-
-@keyframes fade-in-scale {
-  from {
-    opacity: 0;
-    transform: scale(1.05);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @media (prefers-reduced-motion) {
-  ::view-transition-old(area-title),
-  ::view-transition-new(area-title) {
-    animation: none !important;
-  }
-
   /* Anything timed off the motion scale stops moving, no per-component opt-in. */
   :root {
     --duration-micro: 0ms;
@@ -589,11 +465,20 @@ html[data-motion="live"] {
     --duration-expand: 0ms;
     --duration-morph: 0ms;
     --duration-hold: 0ms;
+    --duration-arrive: 0ms;
+    --duration-jiggle: 0ms;
+    --duration-slide: 0ms;
   }
   /* tw-animate enter/exit classes carry their own fallback duration. */
   .animate-in,
   .animate-out {
     --tw-animation-duration: 1ms;
+  }
+  /* A literal duration-* class bypasses the scale. 0, as the scale is: no transition starts at all. */
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
   }
 }
 
@@ -601,8 +486,8 @@ html[data-motion="live"] {
 .reduce-blur,
 .reduce-blur * {
   --tw-backdrop-blur: initial !important;
+  /* Unprefixed only: the minifier folds a pair into the -webkit- form alone, which Chromium ignores. */
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
 }
 /* A control that cannot blur takes the opaque card fill, never bare see-through. */
 .reduce-blur .glass-control {
@@ -610,18 +495,23 @@ html[data-motion="live"] {
 }
 
 /* Accessibility: minimize animations/transitions when reduce-motion is active */
+/* The tokens too, so motion timed in JS (Web Animations) stops as well. */
+.reduce-motion {
+  --duration-micro: 0ms;
+  --duration-state: 0ms;
+  --duration-expand: 0ms;
+  --duration-morph: 0ms;
+  --duration-hold: 0ms;
+  --duration-arrive: 0ms;
+  --duration-jiggle: 0ms;
+  --duration-slide: 0ms;
+}
 .reduce-motion,
 .reduce-motion * {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
-}
-
-/* Inline SVG background houses: position lives in keyframes, restore static spot. */
-.reduce-motion .house-shape {
-  animation: none !important;
-  transform: translate(var(--tx), var(--ty)) rotate(var(--rot));
 }
 
 /* BottomSheet animations */
@@ -641,9 +531,7 @@ html[data-motion="live"] {
     transform: translate3d(0, 100%, 0);
   }
 }
-/* --bs-duration and --bs-ease are published inline by BottomSheetContent from
-   bottom-sheet/constants.ts; --modal-max-h comes from MODAL_MAX_H, the height
-   cap every modal panel shares. */
+/* Timing matches bottom-sheet/constants.ts as literals: a var() animation here can restyle the whole sheet subtree. */
 .bs-content {
   transform: translate3d(0, 100%, 0);
   bottom: var(--bs-keyboard-offset, 0);
@@ -652,7 +540,7 @@ html[data-motion="live"] {
   max-height: calc(var(--modal-max-h) - var(--bs-keyboard-offset, 0px));
 }
 .bs-content[data-state="opening"] {
-  animation: bs-slide-up var(--bs-duration) var(--bs-ease) forwards;
+  animation: bs-slide-up 500ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 .bs-content[data-state="open"],
 .bs-content[data-state="pressing"],
@@ -661,7 +549,17 @@ html[data-motion="live"] {
   transform: translate3d(0, 0, 0);
 }
 .bs-content[data-state="closing"] {
-  animation: bs-slide-down var(--bs-duration) var(--bs-ease) forwards;
+  animation: bs-slide-down 500ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+/* A body at its top leaves a downward swipe to the sheet's drag, since a touchmove listener may be passive.
+   Widgets ship this sheet, so it keeps to syntax the sealed realm's CSS scanner accepts. */
+.bs-content [data-slot$="-body"]:not([data-scrolled]) {
+  touch-action: pan-down pinch-zoom;
+}
+@supports not (touch-action: pan-down) {
+  .bs-content [data-slot$="-body"]:not([data-scrolled]) {
+    touch-action: none;
+  }
 }
 .bs-content[data-reduced-motion] {
   animation-duration: 0ms !important;

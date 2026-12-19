@@ -72,8 +72,7 @@ headings already carry `id` and `scroll-mt-24`.
 ```
 
 - `of` is the component's real prop name. A closed union
-  (`variant|size|state|tone|layout|parts`) does not fit: `ColorSlider.channel`,
-  `Carousel.transition`, `SchemaForm.formType`, `EntitySelector.domain` and
+  (`variant|size|state|tone|layout|parts`) does not fit: `Carousel.transition`, `SchemaForm.formType`, `EntitySelector.domain` and
   orientation pairs fall outside it, and `SPEC.md` reserves `variant` for the
   cva style axis.
 - `try` is the interaction. 18 hints are this today, and `shoot.mjs:113,122`
@@ -159,7 +158,7 @@ gate registry does not reach into a submodule.
    Type-only exports and `SCREAMING_CASE` class strings are excluded by rule.
    A part also counts as covered when it renders as a JSX tag inside the
    specimen of another export declared in the same source file
-   (`DialogTitle` inside `Dialog`'s cell). Rendering from a different file does
+   (`DialogHead` inside `Dialog`'s cell). Rendering from a different file does
    not count, and neither does a part no specimen renders. Without this rule 188
    of 282 component exports report; with it, 30 did on day one.
 2. Every `<Specimen name>` is an export name.

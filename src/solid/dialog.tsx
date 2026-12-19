@@ -1,70 +1,66 @@
-import { Dialog as DialogPrimitive, useDialogContext } from "@kobalte/core/dialog";
-import type { VariantProps } from "cva";
+import { usePortalMount } from "./portal-mount.js";
 import {
   type Component,
-  type ComponentProps,
   createEffect,
+  createMemo,
   createSignal,
-  onCleanup,
   type ParentComponent,
-  splitProps,
+  omit,
 } from "solid-js";
+import { type ComponentProps, type JSX } from "@solidjs/web";
 import { overAnchor } from "../lib/anchor-placement.js";
-import { buttonVariants } from "../lib/button-variants.js";
+import { ModalFrame, useDialogContext } from "../lib/behavior/modal-root.js";
+import { MOTION_EXIT_MS } from "../lib/motion-classes.js";
+import { type ButtonSize, type ButtonVariant, buttonVariants } from "../lib/button-variants.js";
 import { cn } from "../lib/utils.js";
+import { useUiText } from "./locale.js";
 import {
   ANCHORED_PANEL,
   createModalDismiss,
+  createModalHead,
   createModalParts,
+  createModalRootSkin,
+  createModalTextParts,
   MODAL_ANCHOR,
-  MODAL_DESCRIPTION,
   MODAL_PANEL,
   MODAL_SCRIM,
-  MODAL_TITLE,
   MODAL_WIDTH,
+  type ModalContentProps,
   type ModalDismissProps,
-  ModalScrollLock,
+  ModalCover,
   type ModalSize,
 } from "./dialog-parts.js";
+import { forwardRef } from "../lib/behavior/solid.js";
 
-/* Kobalte's own scroll lock is off everywhere: one refcounted lock
- * (bottom-sheet/scroll-lock.ts) serves every modal family, so a nested modal
- * cannot release the page early. */
-const Dialog: ParentComponent<ComponentProps<typeof DialogPrimitive>> = (props) => (
-  <DialogPrimitive {...props} preventScroll={false} />
-);
+const Dialog = createModalRootSkin("dialog");
 
-const DialogTrigger: Component<ComponentProps<typeof DialogPrimitive.Trigger>> = (props) => (
-  <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
-);
+const { Title: DialogTitle, Description: DialogDescription } = createModalTextParts("dialog");
 
-type DialogCloseProps = ModalDismissProps &
-  Partial<Pick<VariantProps<typeof buttonVariants>, "variant" | "size">>;
+type DialogCloseProps = ModalDismissProps & { variant?: ButtonVariant; size?: ButtonSize };
 
-const DialogDismiss = createModalDismiss("dialog-close");
+const DialogDismiss = createModalDismiss("dialog-close", useDialogContext);
 
 /** Already the outline button, so `as` is for a non-button element (a link),
  *  never for `Button`: two buttonVariants() calls leave tone knobs side by side
  *  and the later stylesheet rule wins. */
 const DialogClose: ParentComponent<DialogCloseProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "variant", "size", "children"]);
+  const rest = omit(props, "class", "variant", "size", "children");
+  const text = useUiText();
   return (
     <DialogDismiss
       class={cn(
-        buttonVariants({ variant: local.variant ?? "outline", size: local.size }),
-        local.class,
+        buttonVariants({ variant: props.variant ?? "outline", size: props.size }),
+        props.class,
       )}
       {...rest}
     >
-      {local.children ?? "Close"}
+      {props.children ?? text("ui.dialog.close")}
     </DialogDismiss>
   );
 };
 
-type DialogContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
+type DialogContentProps = ModalContentProps & {
   size?: ModalSize;
-  /** Names a panel that has no `DialogTitle`. A registered Title wins. */
-  ariaLabel?: string;
   /** Opens the panel out of this element (the tile it came from): it grows from the element's box
    *  over it instead of appearing centred, and closes back into it. */
   anchor?: HTMLElement;
@@ -80,90 +76,58 @@ const ANCHORED_WIDTH: Record<ModalSize, number> = {
 };
 
 const DialogContent: ParentComponent<DialogContentProps> = (props) => {
-  const [local, others] = splitProps(props, [
-    "class",
-    "children",
-    "size",
-    "ariaLabel",
-    "anchor",
-    "style",
-    "ref",
-  ]);
-  const context = useDialogContext();
+  const portalMount = usePortalMount();
+  const others = omit(props, "class", "children", "size", "anchor", "style", "ref", "slot");
+  const ctx = useDialogContext();
   const [viewport, setViewport] = createSignal(0);
-  const [panel, setPanel] = createSignal<HTMLElement>();
-  const [height, setHeight] = createSignal<number>();
-  createEffect(() => {
-    if (!local.anchor || !context.isOpen()) return;
-    const measure = () => setViewport((n) => n + 1);
-    window.addEventListener("resize", measure);
-    onCleanup(() => window.removeEventListener("resize", measure));
-  });
-  createEffect(() => {
-    const el = panel();
-    if (!local.anchor || !el) return;
-    setHeight(el.offsetHeight);
-    const observer = new ResizeObserver(() => setHeight(el.offsetHeight));
-    observer.observe(el);
-    onCleanup(() => observer.disconnect());
-  });
-  const placement = () => {
+  createEffect(
+    () => !!props.anchor && ctx.isOpen(),
+    (active) => {
+      if (!active) return;
+      const measure = () => setViewport((n) => n + 1);
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    },
+  );
+  const placement = createMemo<JSX.CSSProperties | undefined>((last) => {
+    if (!ctx.isOpen()) return last;
     viewport();
-    const a = local.anchor;
-    return a ? overAnchor(a, ANCHORED_WIDTH[local.size ?? "lg"], height()) : undefined;
-  };
+    const a = props.anchor;
+    return a ? overAnchor(a, ANCHORED_WIDTH[props.size ?? "lg"]) : undefined;
+  });
   return (
-    <DialogPrimitive.Portal>
-      <ModalScrollLock />
-      <DialogPrimitive.Overlay data-slot="dialog-overlay" class={MODAL_SCRIM} />
-      <DialogPrimitive.Content
-        ref={(el: HTMLElement) => {
-          setPanel(el);
-          if (typeof local.ref === "function") local.ref(el);
-        }}
-        data-slot="dialog-content"
-        role="dialog"
-        aria-label={context.titleId() ? undefined : local.ariaLabel}
-        class={cn(
-          local.anchor ? ANCHORED_PANEL : MODAL_PANEL,
-          !local.anchor && MODAL_WIDTH[local.size ?? "lg"],
-          !local.anchor && MODAL_ANCHOR[local.size ?? "lg"],
-          local.class,
+    <>
+      <ModalCover panel={ctx.panel} open={ctx.isOpen} dormant={ctx.dormant} />
+      <ModalFrame
+        slot="dialog"
+        mount={portalMount}
+        exitMs={props.anchor ? MOTION_EXIT_MS.anchored : MOTION_EXIT_MS.modal}
+        scrimClass={MODAL_SCRIM}
+        panelClass={cn(
+          props.anchor ? ANCHORED_PANEL : MODAL_PANEL,
+          !props.anchor && MODAL_WIDTH[props.size ?? "lg"],
+          !props.anchor && MODAL_ANCHOR[props.size ?? "lg"],
+          props.class,
         )}
-        style={{ ...(typeof local.style === "object" ? local.style : {}), ...placement() }}
+        panelStyle={{ ...(typeof props.style === "object" ? props.style : {}), ...placement() }}
+        ref={(el: HTMLElement) => {
+          forwardRef(() => props.ref, el);
+        }}
         {...others}
       >
-        {local.children}
-      </DialogPrimitive.Content>
-    </DialogPrimitive.Portal>
+        {props.children}
+      </ModalFrame>
+    </>
   );
 };
 
 const { Header: DialogHeader, Body: DialogBody, Footer: DialogFooter } = createModalParts("dialog");
 
-const DialogTitle: Component<ComponentProps<typeof DialogPrimitive.Title>> = (props) => {
-  const [local, others] = splitProps(props, ["class"]);
-  return (
-    <DialogPrimitive.Title
-      data-slot="dialog-title"
-      class={cn(MODAL_TITLE, local.class)}
-      {...others}
-    />
-  );
-};
-
-const DialogDescription: Component<ComponentProps<typeof DialogPrimitive.Description>> = (
-  props,
-) => {
-  const [local, others] = splitProps(props, ["class"]);
-  return (
-    <DialogPrimitive.Description
-      data-slot="dialog-description"
-      class={cn(MODAL_DESCRIPTION, local.class)}
-      {...others}
-    />
-  );
-};
+const DialogHead = createModalHead(
+  DialogHeader,
+  DialogTitle as Component<ComponentProps<"h2">>,
+  DialogDescription as Component<ComponentProps<"p">>,
+);
 
 export {
   Dialog,
@@ -172,7 +136,6 @@ export {
   DialogContent,
   DialogDescription,
   DialogFooter,
-  DialogHeader,
+  DialogHead,
   DialogTitle,
-  DialogTrigger,
 };

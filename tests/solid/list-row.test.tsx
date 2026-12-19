@@ -1,5 +1,7 @@
-import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { cleanup, render, screen } from "@solidjs/testing-library";
+import { Show } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { press } from "../press.js";
 
 import { SECTION_ROW_INTERACTIVE } from "../../src/lib/card-classes.js";
 import { ListRow } from "../../src/solid/section-card.js";
@@ -32,6 +34,17 @@ describe("ListRow", () => {
     expect(row(container)).toBeTruthy();
   });
 
+  it("truncates title and subtitle by default and wraps them with wrap", () => {
+    const truncated = render(() => <ListRow title="A long sentence" subtitle="More" />);
+    expect(screen.getByText("A long sentence").className).toContain("truncate");
+    expect(screen.getByText("More").className).toContain("truncate");
+    truncated.unmount();
+
+    render(() => <ListRow wrap title="A long sentence" subtitle="More" />);
+    expect(screen.getByText("A long sentence").className).not.toContain("truncate");
+    expect(screen.getByText("More").className).not.toContain("truncate");
+  });
+
   it("stays inert without onOpen: no overlay button, no interactive surface", () => {
     const { container } = render(() => <ListRow title="Pulse" />);
 
@@ -39,14 +52,14 @@ describe("ListRow", () => {
     expect(row(container).className).not.toContain(INTERACTIVE_MARKER);
   });
 
-  it("activates from the whole row and carries the interactive surface", () => {
+  it("activates from the whole row and carries the interactive surface", async () => {
     const onOpen = vi.fn();
     const { container } = render(() => (
       <ListRow title="Ihsen" onOpen={onOpen} openLabel="Open Ihsen" />
     ));
 
     expect(row(container).className).toContain(INTERACTIVE_MARKER);
-    fireEvent.click(screen.getByLabelText("Open Ihsen"));
+    await press(screen.getByLabelText("Open Ihsen"));
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
@@ -66,7 +79,14 @@ describe("ListRow", () => {
     expect(withActions.container.querySelector('[data-icon="lucide:chevron-right"]')).toBeNull();
   });
 
-  it("keeps actions clickable above the open overlay", () => {
+  it("treats an actions slot that renders nothing as no actions: the chevron shows", () => {
+    const { container } = render(() => (
+      <ListRow title="A" onOpen={() => {}} openLabel="A" actions={<Show when={false}>x</Show>} />
+    ));
+    expect(container.querySelector('[data-icon="lucide:chevron-right"]')).toBeTruthy();
+  });
+
+  it("keeps actions clickable above the open overlay", async () => {
     const onOpen = vi.fn();
     const onAction = vi.fn();
     render(() => (
@@ -82,7 +102,7 @@ describe("ListRow", () => {
       />
     ));
 
-    fireEvent.click(screen.getByText("Delete"));
+    await press(screen.getByText("Delete"));
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(onOpen).not.toHaveBeenCalled();
   });

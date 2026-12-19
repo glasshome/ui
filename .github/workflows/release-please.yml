@@ -20,9 +20,13 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: Refuse a cut while a planned break is open
+        run: bash scripts/refuse-open-majors.sh
+
       - uses: googleapis/release-please-action@v4
         id: release
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         with:
           release-type: node
 
@@ -88,6 +92,8 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         if: ${{ steps.gate.outputs.go == 'true' }}
+        with:
+          bun-version: 1.4.4
       - run: |
           set -euo pipefail
           for attempt in 1 2 3; do
@@ -107,6 +113,8 @@ jobs:
         if: ${{ steps.gate.outputs.go == 'true' }}
       - run: bun run check:types
         if: ${{ steps.gate.outputs.go == 'true' }}
+      - run: bunx playwright install --with-deps chromium
+        if: ${{ steps.gate.outputs.go == 'true' }}
       - run: bun run test
         if: ${{ steps.gate.outputs.go == 'true' }}
       - run: bun run build
@@ -117,5 +125,8 @@ jobs:
         if: ${{ steps.gate.outputs.go == 'true' }}
       # Explicit --tag: 2.0.0 was published in error and cannot be unpublished,
       # so npm refuses to move "latest" implicitly onto a lower version.
-      - run: npm publish --provenance --access public --tag latest
+      - run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          npm publish --provenance --access public --tag "$(case "$VERSION" in *-*) echo next;; *) echo latest;; esac)"
         if: ${{ steps.gate.outputs.go == 'true' }}

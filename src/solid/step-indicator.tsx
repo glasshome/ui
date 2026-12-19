@@ -1,6 +1,7 @@
-import { For } from "solid-js";
+import { Repeat } from "solid-js";
 import { POSITION_BAR, POSITION_BAR_LIT } from "../lib/position-bar-classes.js";
 import { cn } from "../lib/utils.js";
+import { useUiText } from "./locale.js";
 
 /**
  * Position inside a multi-step flow: lit bars for the eye, one spoken line for
@@ -8,15 +9,16 @@ import { cn } from "../lib/utils.js";
  * the only place the position is readable.
  */
 export function StepIndicator(props: { count: number; index: number; class?: string }) {
-  const steps = () => Array.from({ length: Math.max(props.count, 0) }, (_, step) => step);
-
+  const text = useUiText();
   return (
     <div
       data-slot="step-indicator"
       class={cn("flex items-center justify-center gap-1", props.class)}
     >
-      <span class="sr-only">{`Step ${props.index + 1} of ${props.count}`}</span>
-      <For each={steps()}>
+      <span class="sr-only">
+        {text("ui.step-indicator.position", { step: props.index + 1, count: props.count })}
+      </span>
+      <Repeat count={Math.max(props.count, 0) || 0}>
         {(step) => (
           <span
             data-slot="step-indicator-segment"
@@ -24,7 +26,7 @@ export function StepIndicator(props: { count: number; index: number; class?: str
             class={cn(POSITION_BAR, "w-6", step <= props.index && POSITION_BAR_LIT)}
           />
         )}
-      </For>
+      </Repeat>
     </div>
   );
 }

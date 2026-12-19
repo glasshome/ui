@@ -1,15 +1,12 @@
 import { createSignal, For } from "solid-js";
+import { SelectionHighlight, SelectionScope } from "../../src/solid/selection.js";
 import {
   Button,
   ButtonGroup,
-  ButtonGroupSeparator,
-  ButtonGroupText,
   ButtonWell,
   CopyButton,
   Dock,
   Kbd,
-  KbdGroup,
-  SlidingIndicator,
   Toggle,
   ToggleGroup,
   ToggleGroupItem,
@@ -37,7 +34,7 @@ export function ActionsCatalog() {
         </Axis>
         <Axis of="size">
           <Button size="sm">sm</Button>
-          <Button size="default">default</Button>
+          <Button size="md">md</Button>
           <Button size="lg">lg</Button>
           <Button size="icon" aria-label="settings">
             <Icon icon="lucide:settings" width={16} height={16} />
@@ -56,12 +53,7 @@ export function ActionsCatalog() {
         <ButtonGroup>
           <Button variant="outline">Copy</Button>
           <Button variant="outline">Paste</Button>
-          <ButtonGroupSeparator />
           <Button variant="outline">Cut</Button>
-        </ButtonGroup>
-        <ButtonGroup>
-          <ButtonGroupText>https://</ButtonGroupText>
-          <Button variant="outline">glasshome.app</Button>
         </ButtonGroup>
       </Specimen>
 
@@ -116,15 +108,8 @@ export function ActionsCatalog() {
 
       <Specimen name="Kbd">
         <Kbd>Esc</Kbd>
-        <KbdGroup>
-          <Kbd>⌘</Kbd>
-          <Kbd>K</Kbd>
-        </KbdGroup>
-        <KbdGroup>
-          <Kbd>Ctrl</Kbd>
-          <Kbd>⇧</Kbd>
-          <Kbd>P</Kbd>
-        </KbdGroup>
+        <Kbd>⌘ K</Kbd>
+        <Kbd>Ctrl ⇧ P</Kbd>
       </Specimen>
 
       <Specimen name="Dock" state={dock()} span={2}>
@@ -182,28 +167,32 @@ export function ActionsCatalog() {
         </Axis>
       </Specimen>
 
-      <Specimen name="SlidingIndicator" try="Week" span={2}>
-        <SlidingIndicator
-          active={seg()}
+      <Specimen name="SelectionScope" try="Week" span={2}>
+        <SelectionScope
+          marker="lit"
+          radius="var(--radius-md)"
           class="border-border/50 bg-card/40 inline-flex gap-1 rounded-lg border p-1"
-          indicatorClass="rounded-md"
         >
           <For each={["Day", "Week", "Month"]}>
             {(label, i) => (
               <button
                 type="button"
                 onClick={() => setSeg(i())}
-                class="rounded-md px-3 py-1 text-sm transition-colors"
-                classList={{
-                  "text-foreground": seg() === i(),
-                  "text-muted-foreground hover:text-foreground": seg() !== i(),
-                }}
+                data-lit={seg() === i() ? "" : undefined}
+                class={[
+                  "relative rounded-md px-3 py-1 text-sm transition-colors",
+                  {
+                    "text-foreground": seg() === i(),
+                    "text-muted-foreground hover:text-foreground": seg() !== i(),
+                  },
+                ]}
               >
+                <SelectionHighlight active={seg() === i()} />
                 {label}
               </button>
             )}
           </For>
-        </SlidingIndicator>
+        </SelectionScope>
       </Specimen>
     </CatalogGroup>
   );

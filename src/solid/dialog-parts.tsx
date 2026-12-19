@@ -1,32 +1,114 @@
-import { Button as KobalteButton } from "@kobalte/core/button";
-import { useDialogContext } from "@kobalte/core/dialog";
+import { ButtonRoot, type ButtonRootProps } from "../lib/behavior/button-root.js";
 import {
   type Accessor,
+  children,
   type Component,
-  type ComponentProps,
   createContext,
+  createEffect,
   createSignal,
   createUniqueId,
-  type JSX,
   onCleanup,
-  onMount,
+  onSettled,
   type ParentComponent,
   Show,
-  splitProps,
+  omit,
   useContext,
-  type ValidComponent,
 } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
+import {
+  type InteractOutsideEvent,
+  ModalDescription,
+  type ModalPartProps,
+  type PointerDownOutsideEvent,
+  type ModalRole,
+  ModalRoot,
+  ModalTitle,
+  ModalTrigger,
+} from "../lib/behavior/modal-root.js";
+import { Polymorphic } from "../lib/behavior/polymorphic.js";
+import { callEventHandler, forwardRef } from "../lib/behavior/solid.js";
 import { Z_CLASS } from "../lib/layers.js";
 import { ANCHORED_MOTION, MODAL_MOTION, SCRIM_MOTION } from "../lib/motion-classes.js";
-import { OVERLAY_SURFACE, SCRIM_CLASS } from "../lib/overlay-classes.js";
+import {
+  OVERLAY_SURFACE,
+  SCRIM_CLASS,
+  SCRIM_CONTAIN,
+  SCROLL_CONTAIN,
+} from "../lib/overlay-classes.js";
+import { coverOnceOpen } from "../lib/page-cover.js";
+import { inShadowRoot } from "../lib/shadow-layer.js";
 import { cn } from "../lib/utils.js";
-import { acquireScrollLock, releaseScrollLock } from "./bottom-sheet/scroll-lock.js";
+import { usePortalMount } from "./portal-mount.js";
+import { SectionIcon } from "./section-card.js";
 
-/* kobalte 0.13.13 builds AlertDialog with Object.assign(DialogRoot, ...), the
- * same object Dialog is built from, so whichever of the two modules a bundle
- * evaluates last owns .Content for both. Every family therefore states its own
- * role instead of trusting the primitive's default. */
+export interface ModalRootSkinProps {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Modal toward the page. Defaults to true on the page and false inside a shadow root. */
+  modal?: boolean;
+  /** Stays mounted and dormant after it closes, so the next open shows the same nodes instead of building them. */
+  keep?: boolean;
+  children?: JSX.Element;
+}
+
+export function createModalRootSkin(role: ModalRole): ParentComponent<ModalRootSkinProps> {
+  return (props) => {
+    const mount = usePortalMount();
+    return (
+      <ModalRoot
+        open={props.open}
+        defaultOpen={props.defaultOpen}
+        onOpenChange={props.onOpenChange}
+        modal={props.modal ?? !inShadowRoot(mount)}
+        keep={props.keep}
+        role={role}
+      >
+        {props.children}
+      </ModalRoot>
+    );
+  };
+}
+
+export type ModalContentProps = Omit<ComponentProps<"div">, "style" | "role"> & {
+  as?: ValidComponent;
+  style?: JSX.CSSProperties | string;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  onPointerDownOutside?: (event: PointerDownOutsideEvent) => void;
+  onInteractOutside?: (event: InteractOutsideEvent) => void;
+  onOpenAutoFocus?: (event: Event) => void;
+  onCloseAutoFocus?: (event: Event) => void;
+};
+
+export interface ModalTextParts {
+  Trigger: <T extends ValidComponent = "button">(props: ModalPartProps<T>) => JSX.Element;
+  Title: <T extends ValidComponent = "h2">(props: ModalPartProps<T>) => JSX.Element;
+  Description: <T extends ValidComponent = "p">(props: ModalPartProps<T>) => JSX.Element;
+}
+
+export function createModalTextParts(slot: string): ModalTextParts {
+  return {
+    Trigger: (props) => (
+      <ModalTrigger data-slot={`${slot}-trigger`} {...(props as ModalPartProps<"button">)} />
+    ),
+    Title: (props) => {
+      const rest = omit(props as ModalPartProps<"h2">, "class");
+      return (
+        <ModalTitle data-slot={`${slot}-title`} class={cn(MODAL_TITLE, props.class)} {...rest} />
+      );
+    },
+    Description: (props) => {
+      const rest = omit(props as ModalPartProps<"p">, "class");
+      return (
+        <ModalDescription
+          data-slot={`${slot}-description`}
+          class={cn(MODAL_DESCRIPTION, props.class)}
+          {...rest}
+        />
+      );
+    },
+  };
+}
 
 export type ModalSize = "sm" | "md" | "lg" | "xl" | "full";
 
@@ -59,16 +141,27 @@ export const MODAL_ANCHOR: Record<ModalSize, string> = {
 /* The panel: it clips, it never scrolls, and it carries no padding. Every inset
  * belongs to Header, Body or Footer, so the Body scrollbar rides inside the
  * panel edge instead of under the header. */
-export const MODAL_PANEL = `${OVERLAY_SURFACE} ${MODAL_MOTION} fixed left-1/2 flex ${MODAL_MAX_H} w-[calc(100%-2rem)] -translate-x-1/2 flex-col overflow-hidden rounded-lg outline-none ${Z_CLASS.overlay}`;
+export const MODAL_PANEL = `${OVERLAY_SURFACE} ${MODAL_MOTION} fixed left-1/2 flex ${MODAL_MAX_H} w-[calc(100%-2rem)] -translate-x-1/2 flex-col overflow-hidden ${SCROLL_CONTAIN} rounded-lg outline-none ${Z_CLASS.overlay}`;
 
-/* A panel anchored on the element that opened it: placed and sized inline (lib/anchor-placement),
- * so it drops the centring, and it unrolls out of that element instead of rising in. */
-export const ANCHORED_PANEL = `${OVERLAY_SURFACE} ${ANCHORED_MOTION} fixed flex ${MODAL_MAX_H} flex-col overflow-hidden rounded-lg outline-none ${Z_CLASS.overlay}`;
+/* A panel anchored on the element that opened it: lib/anchor-placement writes where its
+ * element is, these centre the panel on it within the screen from the panel's own height,
+ * and it grows out of that element instead of rising in. */
+const ANCHORED_PLACE =
+  "[translate:0_clamp(var(--anchored-above),-50%,calc(var(--anchored-below)_-_100%))] [transform-origin:var(--anchored-x)_calc(-1*clamp(var(--anchored-above),-50%,calc(var(--anchored-below)_-_100%)))]";
+export const ANCHORED_PANEL = `${OVERLAY_SURFACE} ${ANCHORED_MOTION} ${ANCHORED_PLACE} fixed flex ${MODAL_MAX_H} flex-col overflow-hidden ${SCROLL_CONTAIN} rounded-lg outline-none ${Z_CLASS.overlay}`;
 
-export const MODAL_SCRIM = `${SCRIM_MOTION} fixed inset-0 ${Z_CLASS.overlay} ${SCRIM_CLASS}`;
+export const MODAL_SCRIM = `${SCRIM_MOTION} fixed inset-0 ${Z_CLASS.overlay} ${SCRIM_CLASS} ${SCRIM_CONTAIN}`;
 
-const MODAL_HEADER =
-  "flex shrink-0 items-start gap-4 px-6 pt-6 pb-3 in-data-[slot=bottom-sheet-content]:px-4 [[data-slot=bottom-sheet-handle]+&]:pt-1";
+const MODAL_HEADER_INSET =
+  "shrink-0 px-6 pt-6 pb-3 in-data-[slot=bottom-sheet-content]:px-4 [[data-slot=bottom-sheet-handle]+&]:pt-1";
+const MODAL_HEADER = `flex items-start gap-4 ${MODAL_HEADER_INSET}`;
+/* A head's line runs under the action: the action centres on the title row and its
+ * negative margins keep that row as tall as the title. */
+const MODAL_HEADER_GRID = `grid items-start gap-x-4 gap-y-1.5 ${MODAL_HEADER_INSET}`;
+const MODAL_HEADER_GRID_ACTION = "self-center -my-3";
+/* The title takes the first cell; the line, last, spans the row under the action. */
+const MODAL_HEADER_GRID_TEXT =
+  "row-[1/3] grid min-w-0 grid-cols-subgrid grid-rows-subgrid text-left *:col-start-1 *:min-w-0 [&>:last-child]:col-[1/-1] [&>:last-child]:row-start-2";
 const MODAL_HEADER_MEDIA = "flex shrink-0 items-center";
 /* `grow`, not `flex-1`: a zero basis would make the text column shrink to a
  * word per line beside a wide action instead of pushing it onto the next line
@@ -78,26 +171,30 @@ const MODAL_HEADER_ACTION = "flex shrink-0 items-center gap-2";
 
 /* The only scroll container.
  * - The inset is the full one and a Header or Footer sibling shortens it, keyed
- *   on data-slot rather than on position: kobalte parks a focus-trap <span> at
- *   each end of the panel, and Sheet's `above` and the sheet handle add more
- *   element siblings, so `first:`/`first-of-type:` all lie.
+ *   on data-slot rather than on position: Sheet's `above` and the sheet handle
+ *   add element siblings, so `first:`/`first-of-type:` lie.
  * - `pan-y pinch-zoom` leaves the single-finger vertical gesture to the sheet's
  *   drag arbitration without taking two-finger zoom away.
  * - The reserved scrollbar lives inside the right inset, so the content column
  *   ends where the Header's and Footer's do. */
 const MODAL_BODY =
-  "gh-scroll gh-stagger flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain [touch-action:pan-y_pinch-zoom] [scrollbar-gutter:stable] pl-6 pr-[calc(var(--spacing)*6-var(--scrollbar-gutter,var(--scrollbar-w)))] pt-6 pb-6 [[data-slot$='-header']~&]:pt-3 [&:has(~[data-slot$='-footer'])]:pb-3 in-data-[slot=bottom-sheet-content]:pl-4 in-data-[slot=bottom-sheet-content]:pr-[calc(var(--spacing)*4-var(--scrollbar-gutter,var(--scrollbar-w)))] [[data-slot=bottom-sheet-handle]+&]:pt-1";
+  "gh-scroll relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain [touch-action:pan-y_pinch-zoom] [scrollbar-gutter:stable] pl-6 pr-[calc(var(--spacing)*6-var(--scrollbar-gutter,var(--scrollbar-w)))] pt-6 pb-6 [[data-slot$='-header']~&]:pt-3 [&:has(~[data-slot$='-footer'])]:pb-3 in-data-[slot=bottom-sheet-content]:pl-4 in-data-[slot=bottom-sheet-content]:pr-[calc(var(--spacing)*4-var(--scrollbar-gutter,var(--scrollbar-w)))] [[data-slot=bottom-sheet-handle]+&]:pt-1";
+
+// Out of flow, so content keeps its gap and its first child; it marks where the scroll starts.
+const MODAL_BODY_TOP = "pointer-events-none absolute inset-x-0 top-0 h-px";
 
 const MODAL_FOOTER =
-  "gh-stagger flex shrink-0 flex-col-reverse gap-2 px-6 pt-3 pb-6 sm:flex-row sm:justify-end in-data-[slot=bottom-sheet-content]:px-4";
+  "flex shrink-0 flex-col-reverse gap-2 px-6 pt-3 pb-6 sm:flex-row sm:justify-end in-data-[slot=bottom-sheet-content]:px-4";
 
 export const MODAL_TITLE = "font-semibold text-foreground text-lg leading-none tracking-tight";
 export const MODAL_DESCRIPTION = "text-muted-foreground text-sm";
 
-type ModalHeaderProps = ComponentProps<"div"> & {
+export type ModalHeaderProps = ComponentProps<"div"> & {
   /** Avatar or icon, rendered ahead of the title column. */
   media?: JSX.Element;
   action?: JSX.Element;
+  /** The line under the title; it takes the width under the action too. */
+  line?: JSX.Element;
   /** Lets a wide action (a tab row) drop below the title instead of squeezing
    *  it; a phone has no room for both on one line. */
   wrap?: boolean;
@@ -115,91 +212,180 @@ export interface ModalParts {
 
 export function createModalParts(slot: string): ModalParts {
   const Header: Component<ModalHeaderProps> = (props) => {
-    const [local, rest] = splitProps(props, ["class", "media", "action", "wrap", "children"]);
+    const rest = omit(props, "class", "media", "action", "line", "wrap", "children");
+    const media = children(() => props.media);
+    const action = children(() => props.action);
+    const line = children(() => props.line);
+    const grid = () => Boolean(line()) && !props.wrap;
+    const layout = () =>
+      grid()
+        ? cn(
+            MODAL_HEADER_GRID,
+            media() ? "grid-cols-[auto_minmax(0,1fr)_auto]" : "grid-cols-[minmax(0,1fr)_auto]",
+          )
+        : cn(MODAL_HEADER, props.wrap && "flex-wrap");
     return (
-      <div
-        data-slot={`${slot}-header`}
-        class={cn(MODAL_HEADER, local.wrap && "flex-wrap", local.class)}
-        {...rest}
-      >
-        <Show when={local.media}>
-          <div data-slot={`${slot}-header-media`} class={MODAL_HEADER_MEDIA}>
-            {local.media}
+      <div data-slot={`${slot}-header`} class={cn(layout(), props.class)} {...rest}>
+        <Show when={media()}>
+          <div
+            data-slot={`${slot}-header-media`}
+            class={cn(MODAL_HEADER_MEDIA, grid() && "row-span-2")}
+          >
+            {media()}
           </div>
         </Show>
-        <div data-slot={`${slot}-header-text`} class={MODAL_HEADER_TEXT}>
-          {local.children}
+        <div
+          data-slot={`${slot}-header-text`}
+          class={cn(
+            MODAL_HEADER_TEXT,
+            grid() && MODAL_HEADER_GRID_TEXT,
+            grid() && (media() ? "col-[2/-1]" : "col-[1/-1]"),
+          )}
+        >
+          {props.children}
+          {line()}
         </div>
-        <Show when={local.action}>
-          <div data-slot={`${slot}-header-action`} class={MODAL_HEADER_ACTION}>
-            {local.action}
+        <Show when={action()}>
+          <div
+            data-slot={`${slot}-header-action`}
+            class={cn(
+              MODAL_HEADER_ACTION,
+              grid() && `${MODAL_HEADER_GRID_ACTION} col-[-2/-1] row-start-1`,
+            )}
+          >
+            {action()}
           </div>
         </Show>
       </div>
     );
   };
 
-  /* data-sheet-scroll is the bottom sheet's drag arbitration marker: a Body
-   * inside a sheet must yield the gesture to its own scroll, whichever family
-   * rendered it. */
   const Body: Component<ModalBodyProps> = (props) => {
-    const [local, rest] = splitProps(props, ["class", "as", "ref"]);
+    const rest = omit(props, "class", "as", "ref", "children");
     let el: HTMLElement | undefined;
+    let top: HTMLSpanElement | undefined;
     // Overlay scrollbars reserve no gutter, so the right inset subtracts what the platform actually reserved.
-    onMount(() => {
+    onSettled(() => {
       if (el) el.style.setProperty("--scrollbar-gutter", `${el.offsetWidth - el.clientWidth}px`);
     });
+    // data-scrolled comes from an observer, since a sealed widget cannot read scrollTop; made on the first scroll, as an observer costs a call to the page.
+    let observer: IntersectionObserver | undefined;
+    const watchTop = () => {
+      const box = el;
+      if (!box || !top || observer) return;
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[entries.length - 1];
+          if (entry) box.toggleAttribute("data-scrolled", entry.intersectionRatio < 0.99);
+        },
+        { root: box, threshold: [0.99] },
+      );
+      observer.observe(top);
+    };
+    onSettled(() => {
+      el?.addEventListener("scroll", watchTop, { once: true, passive: true });
+    });
+    onCleanup(() => {
+      el?.removeEventListener("scroll", watchTop);
+      observer?.disconnect();
+    });
     return (
-      <Dynamic
-        component={local.as ?? "div"}
+      <Polymorphic
+        defaultAs="div"
+        as={props.as}
         ref={(node: HTMLElement) => {
           el = node;
-          if (typeof local.ref === "function") local.ref(node as HTMLDivElement);
+          forwardRef(() => props.ref, node);
         }}
         data-slot={`${slot}-body`}
-        data-sheet-scroll=""
-        class={cn(MODAL_BODY, local.class)}
+        class={cn(MODAL_BODY, props.class)}
         {...rest}
-      />
+      >
+        <span ref={top} aria-hidden="true" class={MODAL_BODY_TOP} />
+        {props.children}
+      </Polymorphic>
     );
   };
 
   const Footer: Component<ComponentProps<"div">> = (props) => {
-    const [local, rest] = splitProps(props, ["class"]);
-    return <div data-slot={`${slot}-footer`} class={cn(MODAL_FOOTER, local.class)} {...rest} />;
+    const rest = omit(props, "class");
+    return <div data-slot={`${slot}-footer`} class={cn(MODAL_FOOTER, props.class)} {...rest} />;
   };
 
   return { Header, Body, Footer };
 }
 
-/** Solid's handler prop is a union: a plain function, or the bound
- *  `[handler, data]` form that calls `handler(data, event)`. A wrapper that
- *  only checks for a function silently drops the bound one. */
-export function callEventHandler<T, E extends Event>(
-  event: E & { currentTarget: T; target: Element },
-  handler: JSX.EventHandlerUnion<T, E> | undefined,
-): void {
-  if (!handler) return;
-  if (typeof handler === "function") handler(event);
-  else handler[0](handler[1], event);
+export type ModalMedia =
+  | { icon: string; tone?: string; avatar?: never }
+  | { avatar: JSX.Element; icon?: never; tone?: never };
+
+export type ModalHeadProps = ModalMedia & {
+  /** A few words: the outcome or the question. */
+  title: string;
+  /** One line under the title; a `Term` goes here. */
+  line?: JSX.Element;
+  /** Badges after the title. */
+  status?: JSX.Element;
+  /** The title is a key or an id: mono, breaks anywhere. */
+  mono?: boolean;
+  /** A step indicator, tabs, a close or a link; the work's buttons live in the Footer. */
+  action?: JSX.Element;
+  wrap?: boolean;
+};
+
+/** The header door: media, a title and one line, no free children. A family
+ *  hands in its own Header, Title and Description so ResponsiveDialog still
+ *  switches between dialog and sheet parts at render time. */
+export function createModalHead<P extends ModalHeadProps = ModalHeadProps>(
+  Header: Component<ModalHeaderProps>,
+  Title: Component<ComponentProps<"h2">>,
+  Description: Component<ComponentProps<"p">>,
+): Component<P> {
+  return (props) => {
+    const line = children(() => props.line);
+    const status = children(() => props.status);
+    return (
+      <Header
+        class={line() ? undefined : "items-center"}
+        wrap={props.wrap}
+        action={props.action}
+        media={props.avatar ?? <SectionIcon icon={props.icon} tone={props.tone} size="md" />}
+        line={line() ? <Description>{line()}</Description> : undefined}
+      >
+        <Title
+          class={cn(
+            status() && "flex flex-wrap items-center gap-x-2 gap-y-1",
+            props.mono && "font-mono break-all",
+          )}
+        >
+          {props.title}
+          {status()}
+        </Title>
+      </Header>
+    );
+  };
 }
 
-export type ModalDismissProps = ComponentProps<typeof KobalteButton>;
+export type ModalDismissProps = ButtonRootProps<ValidComponent> & {
+  /** Presses do nothing, the dialog stays open and focus stays put; see Button. */
+  busy?: boolean;
+};
 
-/* Not kobalte's own CloseButton: that one hard-defaults aria-label to its
- * "Dismiss" translation, and an aria-label outranks the visible text, so every
- * labelled button in every modal answered to "Dismiss". Here a name is set only
- * when the caller passes one. AlertDialog is built on the Dialog context, so
- * one factory serves both families. */
-export function createModalDismiss(slot: string): ParentComponent<ModalDismissProps> {
+/* A name is set only when the caller passes one: an aria-label outranks the
+ * visible text, so a default label would rename every close button. Each
+ * family hands in the context its parts close through. */
+export function createModalDismiss(
+  slot: string,
+  useCloser: () => { close(): void },
+): ParentComponent<ModalDismissProps> {
   return (props) => {
-    const [local, rest] = splitProps(props, ["onClick"]);
-    const context = useDialogContext();
+    const rest = omit(props, "onClick");
+    const context = useCloser();
     return (
-      <KobalteButton
+      <ButtonRoot
         data-slot={slot}
         onClick={(event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element }) => {
-          callEventHandler(event, local.onClick);
+          callEventHandler(event, props.onClick);
           context.close();
         }}
         {...rest}
@@ -208,11 +394,18 @@ export function createModalDismiss(slot: string): ParentComponent<ModalDismissPr
   };
 }
 
-/** Renderless. Mounted inside a portal that exists only while the modal is
- *  open, so the refcounted page lock follows the modal's real lifetime. */
-export const ModalScrollLock: Component = () => {
-  onMount(acquireScrollLock);
-  onCleanup(releaseScrollLock);
+/** Renderless, inside the modal's portal: the panel covers the page from the end of its open animation until the portal leaves. */
+export const ModalCover: Component<{
+  panel: Accessor<Element | undefined>;
+  open: Accessor<boolean>;
+  dormant: Accessor<boolean>;
+}> = (props) => {
+  createEffect(
+    () => (props.dormant() ? undefined : props.panel()),
+    (panel) => {
+      if (panel) return coverOnceOpen(panel, props.open);
+    },
+  );
   return null;
 };
 
@@ -221,15 +414,15 @@ export interface ModalLabels {
   descriptionId: string;
   labelledBy: Accessor<string | undefined>;
   describedBy: Accessor<string | undefined>;
-  registerTitle: (id: string | undefined) => void;
-  registerDescription: (id: string | undefined) => void;
+  registerTitle: (id: string | undefined) => () => void;
+  registerDescription: (id: string | undefined) => () => void;
 }
 
-const ModalLabelsContext = createContext<ModalLabels>();
+const ModalLabelsContext = createContext<ModalLabels | null>(null);
 
-/** Kobalte wires title/description ids for its own families; the hand-rolled
- *  surfaces (BottomSheet) wire them through this. The part registers the id it
- *  actually rendered, so a caller's own `id` still labels the panel. */
+/** ModalRoot wires title/description ids for its families; BottomSheet wires
+ *  them through this. The part registers the id it actually rendered, so a
+ *  caller's own `id` still labels the panel. */
 export function createModalLabels(): ModalLabels {
   const titleId = createUniqueId();
   const descriptionId = createUniqueId();
@@ -237,7 +430,7 @@ export function createModalLabels(): ModalLabels {
   const [describedBy, setDescribedBy] = createSignal<string>();
   const register = (set: (id: string | undefined) => void, id: string | undefined) => {
     set(id);
-    onCleanup(() => set(undefined));
+    return () => set(undefined);
   };
   return {
     titleId,
@@ -249,8 +442,8 @@ export function createModalLabels(): ModalLabels {
   };
 }
 
-export const ModalLabelsProvider = ModalLabelsContext.Provider;
+export const ModalLabelsProvider = ModalLabelsContext;
 
 export function useModalLabels(): ModalLabels | undefined {
-  return useContext(ModalLabelsContext);
+  return useContext(ModalLabelsContext) ?? undefined;
 }

@@ -1,9 +1,11 @@
-import { type JSX, mergeProps, Show } from "solid-js";
+import { merge, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { englishFormat, type UiFormat } from "../lib/format.js";
 import { cn } from "../lib/utils.js";
 import { Badge } from "./badge.js";
 import { Icon } from "./icon.js";
-import { ScopeIndicator } from "./scope-indicator.js";
-import { SectionIcon, SectionSubtitle } from "./section-card.js";
+import { useUiFormat, useUiText } from "./locale.js";
+import { SectionIcon, SectionHeading } from "./section-card.js";
 import { WidgetTrustBadge } from "./widget-trust-badge.js";
 
 /**
@@ -33,17 +35,17 @@ export interface WidgetSummary {
   ownerType?: "personal" | "organization";
 }
 
-/** Canonical public detail URL for a widget (`/widgets/@scope/name`). */
-export function widgetHref(w: { scope: string; name: string }): string {
-  return `/widgets/@${w.scope}/${w.name}`;
-}
+const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 
 /** Compact download/count formatting, shared by every surface. */
-export function formatWidgetCount(n: number | null | undefined): string {
+export function formatWidgetCount(
+  n: number | null | undefined,
+  format: UiFormat = englishFormat,
+): string {
   const v = n ?? 0;
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-  if (v >= 1000) return `${(v / 1000).toFixed(1)}k`;
-  return v.toString();
+  if (v >= 1_000_000) return `${format.number(v / 1_000_000, ONE_DECIMAL)}M`;
+  if (v >= 1000) return `${format.number(v / 1000, ONE_DECIMAL)}k`;
+  return format.number(v);
 }
 
 type WidgetIdentityProps = {
@@ -54,13 +56,12 @@ type WidgetIdentityProps = {
   iconTone?: string;
   /** Append `v{latestVersion}` next to the name. Default true. */
   showVersionInline?: boolean;
-  /** Show the (personal/org) scope pill after the @scope/name line. */
-  showScopeIndicator?: boolean;
   class?: string;
 };
 
 export function WidgetIdentity(_props: WidgetIdentityProps) {
-  const props = mergeProps({ iconSize: "sm" as const, showVersionInline: true }, _props);
+  const props = merge({ iconSize: "sm" as const, showVersionInline: true }, _props);
+  const text = useUiText();
   return (
     <div data-slot="widget-identity" class={cn("flex min-w-0 items-center gap-3", props.class)}>
       <SectionIcon size={props.iconSize} tone={props.iconTone}>
@@ -70,33 +71,27 @@ export function WidgetIdentity(_props: WidgetIdentityProps) {
       </SectionIcon>
       <div data-slot="widget-identity-headings" class="flex min-w-0 flex-1 flex-col gap-0.5">
         <div data-slot="widget-identity-headline" class="flex items-center gap-2">
-          <SectionSubtitle class="truncate">
+          <SectionHeading class="truncate">
             {props.widget.displayName || props.widget.name}
-          </SectionSubtitle>
+          </SectionHeading>
           <Show when={props.showVersionInline && props.widget.latestVersion}>
             <span class="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
-              v{props.widget.latestVersion}
+              {text("ui.widget-identity.version", { version: props.widget.latestVersion ?? "" })}
             </span>
           </Show>
           <WidgetTrustBadge isOfficial={!!props.widget.isOfficial} />
 
           <Show when={props.widget.isUnlisted}>
-            <Badge tone="var(--warning)">Unlisted</Badge>
+            <Badge tone="var(--warning)">{text("ui.widget-identity.unlisted")}</Badge>
           </Show>
           <Show when={props.widget.isUnpublished}>
-            <Badge tone="var(--destructive)">Not published</Badge>
+            <Badge tone="var(--destructive)">{text("ui.widget-identity.unpublished")}</Badge>
           </Show>
         </div>
         <div data-slot="widget-identity-scope" class="flex min-w-0 flex-wrap items-center gap-1.5">
           <span class="text-muted-foreground truncate font-mono text-xs">
             @{props.widget.scope}/{props.widget.name}
           </span>
-          <Show when={props.showScopeIndicator}>
-            <ScopeIndicator
-              scope={props.widget.scope}
-              type={props.widget.ownerType ?? "personal"}
-            />
-          </Show>
         </div>
       </div>
     </div>
@@ -112,6 +107,8 @@ export function WidgetMeta(props: {
   showLatestVersion?: boolean;
   class?: string;
 }): JSX.Element {
+  const text = useUiText();
+  const format = useUiFormat();
   return (
     <div
       data-slot="widget-meta"
@@ -120,17 +117,19 @@ export function WidgetMeta(props: {
       <Show when={props.widget.downloadCount != null}>
         <span class="flex items-center gap-1 tabular-nums">
           <Icon icon="lucide:arrow-down-to-line" width={12} height={12} class="size-3" />
-          {formatWidgetCount(props.widget.downloadCount)}
+          {formatWidgetCount(props.widget.downloadCount, format)}
         </span>
       </Show>
       <Show when={props.showVersions && props.widget.versionCount != null}>
         <span class="flex items-center gap-1 tabular-nums">
           <Icon icon="lucide:layers" width={12} height={12} class="size-3" />
-          {props.widget.versionCount} versions
+          {text("ui.widget-identity.versions", { count: props.widget.versionCount ?? 0 })}
         </span>
       </Show>
       <Show when={props.showLatestVersion && props.widget.latestVersion}>
-        <span class="tabular-nums">v{props.widget.latestVersion}</span>
+        <span class="tabular-nums">
+          {text("ui.widget-identity.version", { version: props.widget.latestVersion ?? "" })}
+        </span>
       </Show>
     </div>
   );

@@ -1,7 +1,9 @@
-import { type Component, type ComponentProps, splitProps } from "solid-js";
+import { type Component, createSignal, omit } from "solid-js";
+import { type ComponentProps } from "@solidjs/web";
 import { INPUT_CLASS } from "../lib/input-classes.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
+import { useUiFormat, useUiText } from "./locale.js";
 
 /* The spinner column and the padding that reserves it: one pair, so the value
  * can never run under the chevrons. */
@@ -9,15 +11,28 @@ const SPINNER_COLUMN = "w-10";
 const SPINNER_RESERVE = "pr-10";
 
 const NumberField: Component<Omit<ComponentProps<"input">, "type">> = (props) => {
-  const [local, others] = splitProps(props, ["class", "step", "min", "max"]);
+  const others = omit(props, "class", "step", "min", "max");
   let ref: HTMLInputElement | undefined;
-  const step = () => Number(local.step ?? 1) || 1;
+  const text = useUiText();
+  const format = useUiFormat();
+  const [typed, setTyped] = createSignal<string | undefined>(() => {
+    void props.value;
+    return undefined;
+  });
+  const valueText = () => {
+    const raw = typed() ?? (props.value == null ? "" : String(props.value));
+    const value = Number(raw);
+    return raw.trim() === "" || !Number.isFinite(value)
+      ? undefined
+      : format.number(value, { maximumFractionDigits: 20 });
+  };
+  const step = () => Number(props.step ?? 1) || 1;
 
   const nudge = (dir: 1 | -1) => {
     if (!ref) return;
     let next = (Number(ref.value) || 0) + dir * step();
-    if (local.min != null) next = Math.max(Number(local.min), next);
-    if (local.max != null) next = Math.min(Number(local.max), next);
+    if (props.min != null) next = Math.max(Number(props.min), next);
+    if (props.max != null) next = Math.min(Number(props.max), next);
     ref.value = String(next);
     ref.dispatchEvent(new Event("input", { bubbles: true }));
   };
@@ -28,14 +43,16 @@ const NumberField: Component<Omit<ComponentProps<"input">, "type">> = (props) =>
         ref={ref}
         type="number"
         data-slot="number-field"
-        step={local.step}
-        min={local.min}
-        max={local.max}
+        aria-valuetext={valueText()}
+        onInput={(e) => setTyped(e.currentTarget.value)}
+        step={props.step}
+        min={props.min}
+        max={props.max}
         class={cn(
           INPUT_CLASS,
           SPINNER_RESERVE,
           "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
-          local.class,
+          props.class,
         )}
         {...others}
       />
@@ -49,7 +66,7 @@ const NumberField: Component<Omit<ComponentProps<"input">, "type">> = (props) =>
         <button
           type="button"
           tabindex={-1}
-          aria-label="Increment"
+          aria-label={text("ui.number-field.increment")}
           onClick={() => nudge(1)}
           class="text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted flex flex-1 items-center justify-center transition-colors"
         >
@@ -58,7 +75,7 @@ const NumberField: Component<Omit<ComponentProps<"input">, "type">> = (props) =>
         <button
           type="button"
           tabindex={-1}
-          aria-label="Decrement"
+          aria-label={text("ui.number-field.decrement")}
           onClick={() => nudge(-1)}
           class="text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted flex flex-1 items-center justify-center transition-colors"
         >

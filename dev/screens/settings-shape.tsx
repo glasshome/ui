@@ -1,4 +1,5 @@
-import { createSignal, For, type JSX, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import {
   Alert,
   AlertDialog,
@@ -6,11 +7,7 @@ import {
   AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
   AreaPicker,
   Avatar,
   AvatarFallback,
@@ -26,7 +23,6 @@ import {
   Icon,
   ListRow,
   PageHeader,
-  RowActions,
   SectionCard,
   SectionIcon,
   SectionMeta,
@@ -35,6 +31,7 @@ import {
   SwitchRow,
   ToggleGroup,
   ToggleGroupItem,
+  AlertDialogHead,
 } from "../../src/solid";
 import { DEMO_AREAS, DEMO_ENTITIES, DEMO_PEOPLE, DemoHost } from "../fixtures";
 
@@ -68,6 +65,7 @@ export function DangerZone(props: {
   confirmLabel: string;
   onConfirm: () => void;
 }) {
+  const [confirming, setConfirming] = createSignal(false);
   return (
     <SectionCard icon="lucide:triangle-alert" title={props.title} subtitle={props.subtitle}>
       <div class="flex flex-col gap-3">
@@ -75,16 +73,17 @@ export function DangerZone(props: {
           {props.detail}
         </Alert>
         <div class="flex justify-end">
-          <AlertDialog>
-            <AlertDialogTrigger as={Button} variant="destructive">
+          <AlertDialog open={confirming()} onOpenChange={setConfirming}>
+            <Button variant="destructive" onClick={() => setConfirming(true)}>
               <Icon icon="lucide:trash-2" width={16} height={16} />
               {props.actionLabel}
-            </AlertDialogTrigger>
+            </Button>
             <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{props.confirmTitle}</AlertDialogTitle>
-                <AlertDialogDescription>{props.confirmDescription}</AlertDialogDescription>
-              </AlertDialogHeader>
+              <AlertDialogHead
+                icon="lucide:trash-2"
+                title={props.confirmTitle}
+                line={props.confirmDescription}
+              />
               <AlertDialogBody>
                 <FieldDescription>{props.confirmDetail}</FieldDescription>
               </AlertDialogBody>
@@ -156,7 +155,7 @@ function RoomsCard() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-pressed={!shown().includes(area.id)}
+                  aria-pressed={shown().includes(area.id) ? "false" : "true"}
                   aria-label={`Hide ${area.name}`}
                   onClick={() => toggle(area.id)}
                 >
@@ -203,9 +202,6 @@ function HouseholdCard() {
                 <Show when={index() === 0}>
                   <Badge>Owner</Badge>
                 </Show>
-              }
-              actions={
-                <RowActions onEdit={() => {}} onDelete={() => {}} showDelete={index() > 0} />
               }
             />
           )}
@@ -289,8 +285,9 @@ function DisplayCard() {
           <Field>
             <FieldTitle id="display-rooms">Rooms on this display</FieldTitle>
             <AreaPicker
-              values={rooms()}
-              onValuesChange={setRooms}
+              multiple
+              value={rooms()}
+              onChange={setRooms}
               aria-labelledby="display-rooms"
               placeholder="The whole house"
             />

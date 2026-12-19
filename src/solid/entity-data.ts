@@ -50,7 +50,7 @@ export interface EntityDataAdapter {
   useAreas(): Accessor<AreaViewLike[]>;
 }
 
-export const EntityDataContext = createContext<EntityDataAdapter>();
+export const EntityDataContext = createContext<EntityDataAdapter | null>(null);
 
 /**
  * Module-level fallback for render roots the host's context provider cannot
@@ -70,7 +70,7 @@ export function useEntityData(): EntityDataAdapter {
   if (!adapter) {
     throw new Error(
       "useEntityData: no entity data source. Call provideEntityData(adapter) " +
-        "at app startup or wrap the tree in <EntityDataContext.Provider> " +
+        "at app startup or wrap the tree in <EntityDataContext> " +
         "(dash registers a @glasshome/sync-layer-backed adapter).",
     );
   }

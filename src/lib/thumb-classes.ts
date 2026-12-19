@@ -1,11 +1,6 @@
-/* The size-7 below in px (7 x --spacing, 0.27rem at a 16px root), rounded up:
- * the colour wheel takes its ring thickness as a number, and a ring thinner
- * than the thumb riding it lets the thumb overhang. */
-export const THUMB_SIZE = 31;
-
-/* The one draggable knob: switch, slider, colour slider, colour wheel. Colour
- * is the caller's (state, per-thumb tint, live channel value), everything else
- * is this recipe, so the four controls read as the same physical object. The
+/* The one draggable knob: switch, slider. Colour
+ * is the caller's (state, per-thumb tint), everything else
+ * is this recipe, so the controls read as the same physical object. The
  * focus ring is not part of it: on a slider the thumb takes focus, on a switch
  * the track does. */
 export const THUMB_CLASS =

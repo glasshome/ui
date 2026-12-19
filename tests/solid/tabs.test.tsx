@@ -4,6 +4,7 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../src/solid/tabs.js";
 
 afterEach(cleanup);
@@ -38,10 +39,16 @@ describe("Tabs", () => {
     expect(content?.className).not.toMatch(/(^|\s)mt-/);
   });
 
-  it("gives the trigger and the sliding indicator the same corner radius", () => {
+  it("gives every trigger its own highlight, shown by Kobalte's selected marker", () => {
     const { container } = renderTabs();
-    const trigger = container.querySelector<HTMLElement>('[data-slot="tabs-trigger"]');
-    expect(trigger?.className).toContain("rounded-md");
+    const triggers = container.querySelectorAll<HTMLElement>('[data-slot="tabs-trigger"]');
+    expect(triggers.length).toBeGreaterThan(0);
+    for (const trigger of triggers) {
+      const highlight = trigger.firstElementChild;
+      expect(highlight?.hasAttribute("data-selection-highlight")).toBe(true);
+      expect(highlight?.getAttribute("data-on")).toBe("selected");
+    }
+    expect(container.querySelector("[data-selection-scope]")).not.toBeNull();
   });
 
   it("routes the class prop through to the tabs list and trigger", () => {
@@ -75,6 +82,22 @@ describe("Tabs layout", () => {
     expect(tokens).not.toContain("contents");
   });
 
+  it("inline sets the glyph beside the word and keeps the row one line tall", () => {
+    const { container } = render(() => (
+      <Tabs value="a">
+        <TabsList>
+          <TabsTrigger value="a" icon="lucide:compass" inline>
+            A
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    ));
+    const trigger = container.querySelector<HTMLElement>('[data-slot="tabs-trigger"]');
+    expect(trigger?.className.split(/\s+/)).not.toContain("flex-col");
+    expect(trigger?.querySelector('[data-slot="tabs-trigger-inline-icon"]')).toBeTruthy();
+    expect(container.querySelector('[data-slot="tabs-trigger-icon"]')).toBeNull();
+  });
+
   it("layout=split lets the host lay the parts out, and still shares the tab state", () => {
     const { container } = render(() => (
       <div class="panel">
@@ -96,5 +119,26 @@ describe("Tabs layout", () => {
     expect(container.querySelector('.host-body [data-slot="tabs-content"]')?.textContent).toBe(
       "content",
     );
+  });
+
+  it("returns Shift+Tab to the selected tab after arrows moved focus in manual mode", async () => {
+    const view = render(() => (
+      <Tabs defaultValue="one" activationMode="manual">
+        <TabsList>
+          <TabsTrigger value="one">One</TabsTrigger>
+          <TabsTrigger value="two">Two</TabsTrigger>
+          <TabsTrigger value="three">Three</TabsTrigger>
+        </TabsList>
+        <TabsContent value="one">first</TabsContent>
+        <TabsContent value="two">second</TabsContent>
+        <TabsContent value="three">third</TabsContent>
+      </Tabs>
+    ));
+    view.getByRole("tab", { name: "One" }).focus();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    expect(document.activeElement?.textContent).toBe("Three");
+    await userEvent.keyboard("{Tab}");
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement?.textContent).toBe("One");
   });
 });

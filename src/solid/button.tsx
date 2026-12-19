@@ -1,19 +1,23 @@
-import { Button as KobalteButton } from "@kobalte/core/button";
-import type { VariantProps } from "cva";
-import { type ComponentProps, type JSX, splitProps } from "solid-js";
-import { buttonVariants } from "../lib/button-variants.js";
+import { omit } from "solid-js";
+import { type JSX, type ValidComponent } from "@solidjs/web";
+import { ButtonRoot, type ButtonRootProps } from "../lib/behavior/button-root.js";
+import { type ButtonSize, type ButtonVariant, buttonVariants } from "../lib/button-variants.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 
-type ButtonProps = ComponentProps<typeof KobalteButton> & VariantProps<typeof buttonVariants>;
+type ButtonProps<T extends ValidComponent = "button"> = ButtonRootProps<T> & {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  class?: string;
+};
 
-function Button(props: ButtonProps) {
-  const [local, others] = splitProps(props, ["class", "variant", "size"] as const);
+function Button<T extends ValidComponent = "button">(props: ButtonProps<T>) {
+  const others = omit(props as ButtonProps<ValidComponent>, "class", "variant", "size");
   return (
-    <KobalteButton
+    <ButtonRoot
       data-slot="button"
-      class={cn(buttonVariants({ variant: local.variant, size: local.size }), local.class)}
       {...others}
+      class={cn(buttonVariants({ variant: props.variant, size: props.size }), props.class)}
     />
   );
 }

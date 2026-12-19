@@ -7,6 +7,10 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 ### Bug Fixes
 
+* **glass:** a material term the theme sets to 0 (sheen, relief, glow, inner glow, inset) costs nothing: each term is its own property and a style query swaps it for nothing. Overlays drop the frost grain, and `enter`/`exit` stop animating `filter`.
+
+* **glass:** only surfaces blur. Buttons, toggles, tab and segment tracks, alerts and badges stop blurring, and a surface inside another surface (a card in a dialog, a widget shell in a card) stops blurring too; a material preview keeps its blur with `data-material-preview`. A control on no surface takes the opaque `--card` fill reduce-blur already gave it. `CARD_KNOBS` and `OVERLAY_KNOBS` add the class `surface`, and the literal types of `TRACK_SURFACE` and `ALERT_CLASS` change with their classes.
+
 * **theme:** relight the light-theme semantic roles to pass WCAG AA. `--success`, `--warning`, `--destructive` and `--ring` were high-lightness values tuned for the dark ground, measuring 2.81:1, 2.09:1, 3.59:1 and 3.50:1 against the light `--background` — under the 4.5:1 text floor (3:1 for a focus indicator). Hue held, lightness dropped: now 5.24:1, 5.17:1, 5.21:1 and 4.68:1 (5.56 / 5.49 / 5.53 / 4.97 against `--card`), and white on the destructive fill goes 3.85:1 to 5.59:1. Dark theme unchanged.
 
 * **switch:** stop an off switch reading as on. The thumb was painted `var(--primary)` in both states, so an unchecked switch showed a filled accent knob; off now takes `--muted-foreground`.
@@ -17,6 +21,674 @@ Hand-written; drop this section once release-please cuts the version from the co
 ### Features
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
+
+## [2.4.1](https://github.com/glasshome/ui/compare/v2.4.0...v2.4.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** pin widget-contract 1.1.0 ([1d56f45](https://github.com/glasshome/ui/commit/1d56f456e17b4a420669c3f5395f1fc5f3bfe7b7))
+* **deps:** pin widget-contract 1.1.0 ([5552032](https://github.com/glasshome/ui/commit/5552032c9bb6fb681009d37b9b522a30140d5e9d))
+
+## [2.4.0](https://github.com/glasshome/ui/compare/v2.3.2...v2.4.0) (2026-12-17)
+
+
+### Features
+
+* **ambient:** snow settles on each pane's top and piles in its corner ([7517a2d](https://github.com/glasshome/ui/commit/7517a2d8cad04c062619a47c05e12c2058264574))
+* **material:** Frosted reads as frosted, milkier and calmer than Glass ([397136a](https://github.com/glasshome/ui/commit/397136a79acdfcfd34bd7a133836fcb25c4fcc04))
+* snow settles on each pane and piles in its corner, and Frosted frosts ([105dc73](https://github.com/glasshome/ui/commit/105dc738b644e2b869d137dce4bc41aa13d8c07f))
+
+## [2.3.2](https://github.com/glasshome/ui/compare/v2.3.1...v2.3.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **button:** xl grows to hold a label that wraps ([d7f5885](https://github.com/glasshome/ui/commit/d7f5885503705f1cf924003546c34e4e5b63a84c))
+* **radio-group:** a word longer than the option breaks inside it ([b682a88](https://github.com/glasshome/ui/commit/b682a8813f4a60c00359c3270a629f24af5c3421))
+* the xl button and radio options hold labels that wrap ([675f9bc](https://github.com/glasshome/ui/commit/675f9bc8bbcf22363cbf299381e5cce3be3fee2a))
+
+## [2.3.1](https://github.com/glasshome/ui/compare/v2.3.0...v2.3.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **styles:** the ambient layer's loop and pause survive minifying ([ae6cc6b](https://github.com/glasshome/ui/commit/ae6cc6b5eaa935f047f9fe91b9a331b15f1c4808))
+* **styles:** the ambient layer's loop and pause survive minifying ([af878e7](https://github.com/glasshome/ui/commit/af878e7880b390ec202b3a0f0decf3b6e891e69f))
+
+## [2.3.0](https://github.com/glasshome/ui/compare/v2.2.1...v2.3.0) (2026-12-15)
+
+
+### Features
+
+* **media:** an announced refusal shows nothing of its own ([#219](https://github.com/glasshome/ui/issues/219)) ([d51cf16](https://github.com/glasshome/ui/commit/d51cf16065e922e3b50c3ff094d5599d85eecc77))
+
+## [2.2.1](https://github.com/glasshome/ui/compare/v2.2.0...v2.2.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **icon:** a failed icon batch is asked again instead of cached as missing ([#216](https://github.com/glasshome/ui/issues/216)) ([3efbb7f](https://github.com/glasshome/ui/commit/3efbb7fbc7e1008316517994a34fef54809079b8))
+
+## [2.2.0](https://github.com/glasshome/ui/compare/v2.1.0...v2.2.0) (2026-12-14)
+
+
+### Features
+
+* **glass:** .glass-backdrop layer and motion holds that drop it while the page moves ([a5cc02d](https://github.com/glasshome/ui/commit/a5cc02d0bafd4b6de11a119ce5ed49a98aace797))
+* **glass:** CARD_BLUR_LAYER owns the blur layer's filters beside CARD_BLUR ([bb347ff](https://github.com/glasshome/ui/commit/bb347ff72d6ae3d17cbcabba2921b43de4639436))
+* **motion-hold:** holdFromMark holds from a mark until its animations end ([7ea28e6](https://github.com/glasshome/ui/commit/7ea28e622eeaf2960449bd3ffdb34d66f3ca9efd))
+
+
+### Bug Fixes
+
+* **button:** hold busy and current in one memo ([e1441be](https://github.com/glasshome/ui/commit/e1441bee3ea4002ca469875ef5c5566ded643fbb))
+* **glass:** hold while any finite overlay animation or transition runs, without the landing blink ([7bdafdc](https://github.com/glasshome/ui/commit/7bdafdce08f267f6467149fab8186c07e6af05c0))
+* **glass:** overlays keep the frost's flat lift, so a dark sheet's title holds 4.5:1 ([67b1302](https://github.com/glasshome/ui/commit/67b1302c6bb32ed5b79ac56f0cefb8e7080d85a7))
+* **icon:** a hydrating icon renders the server's shape, so the ids after it line up ([2ceae30](https://github.com/glasshome/ui/commit/2ceae3070dbd0ba51e767a13bd1f2d4df34f15ac))
+* **motion-hold:** a still finger lets the frost back; a layer holds for keyframes only ([97c85b3](https://github.com/glasshome/ui/commit/97c85b303c6feffae01a4cf249189f3cb13e0443))
+* **toggle-group:** the item's balance mark reads its attribute name from balance-rows again ([121c61b](https://github.com/glasshome/ui/commit/121c61b877c89405e78a579b829c2fe15aefa886))
+
+
+### Performance Improvements
+
+* **button:** a fixed native button renders its element directly, and ButtonRoot owns busy and current ([be79d77](https://github.com/glasshome/ui/commit/be79d77ae357338948152f19ff72e627cf2f323d))
+* **focus-scope:** a sealed widget's focus walk is one call its host runs on the page ([763abae](https://github.com/glasshome/ui/commit/763abaef3f80c55b97456193bceec00e7a02f106))
+* **focus-scope:** number a focus walk's moves, so a sealed host stops it at the first the page takes ([533665f](https://github.com/glasshome/ui/commit/533665f5df864a860af566a2484053af1165aa2a))
+* **glass:** a control keeps its stacking context without the blur, so a press lays out nothing ([3460c43](https://github.com/glasshome/ui/commit/3460c43bbeac6d57081c1e203441c8174f7b6b76))
+* **glass:** cheaper glass, motion holds, leaner Button, Icon and spreads ([35d2208](https://github.com/glasshome/ui/commit/35d220821f95c272b971d123f69c81c550bdcd16))
+* **ui:** hoist JSX merge spreads into constants; Icon draws a static svg ([f6c2142](https://github.com/glasshome/ui/commit/f6c21429a70a985ce3105ef24ae755873333efbc))
+* **ui:** spread named values in face toggle, glyph tile and select ([c9c1222](https://github.com/glasshome/ui/commit/c9c122237858d41df3ad136c5d13275a51b0f77f))
+
+## [2.1.0](https://github.com/glasshome/ui/compare/v2.0.2...v2.1.0) (2026-12-13)
+
+
+### Features
+
+* **schema-form:** fold advanced fields under More settings, show short choices as buttons, keep an unset number empty ([d898096](https://github.com/glasshome/ui/commit/d898096eccbd7941e6095b59a12df36ecf3bb736))
+* **schema-form:** settings read at a glance, with a More settings fold and short choices as buttons ([abac312](https://github.com/glasshome/ui/commit/abac312fc8fc75a106b28d8e3557135c117d8892))
+* **theme:** headings wrap balanced and body copy wraps pretty, so no line ends on one word ([72f1dab](https://github.com/glasshome/ui/commit/72f1dab2711c8453000e831f26a91dddffe3989d))
+
+
+### Bug Fixes
+
+* **dialog:** a head with no line centres its title on the media ([8c6a119](https://github.com/glasshome/ui/commit/8c6a119068cf26ec7cfcd591544072e9f74ca9e0))
+* **dialog:** a head's line runs under the action, so a short line stays on one row ([ea12e85](https://github.com/glasshome/ui/commit/ea12e85681db620a451578adba9a9ceb50121e9a))
+* **icon-picker:** name the chosen icon in words and prompt a search when empty ([72a3aa0](https://github.com/glasshome/ui/commit/72a3aa00aeeade99c4ed9dbe6f662300b2eb6310))
+* **schema-form:** pick-several choices are a grid of checkboxes ([a9719c5](https://github.com/glasshome/ui/commit/a9719c5001f2fa4913ebe05ea6a2f36f56ecd7ca))
+* **schema-form:** yes/no fields sit on one row with their switch, and unlabelled choices read as words ([c04f472](https://github.com/glasshome/ui/commit/c04f4726abacff4627872f758a9b7cefff8d30e5))
+
+
+### Performance Improvements
+
+* **harness:** guest poll rows re-set after the settings fold, choices and dialog head ([73b5298](https://github.com/glasshome/ui/commit/73b529828a343e604e3e8b3dcfdd906ad15a731a))
+
+## [2.0.2](https://github.com/glasshome/ui/compare/v2.0.1...v2.0.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **ui:** refs go through createSlot and teardown that writes returns from onSettled; solid 2.0.5 ([a768e7c](https://github.com/glasshome/ui/commit/a768e7ceb2190cfe2b93170f1448b4c59c40c5ef))
+* **ui:** signals a part clears on disposal take owned writes ([5411dd9](https://github.com/glasshome/ui/commit/5411dd96375455995e6f8d00ee9ffc5b33cdd208))
+
+## [2.0.1](https://github.com/glasshome/ui/compare/v2.0.1-rc.1...v2.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** pin the SDK 2 stables ([301ca11](https://github.com/glasshome/ui/commit/301ca1155246ab780da87da34800f273d295a3ef))
+* **deps:** pin the SDK 2 stables ([944e031](https://github.com/glasshome/ui/commit/944e031901f8b8930cadae255d41d8f72c055551))
+
+## [2.0.1-rc.1](https://github.com/glasshome/ui/compare/v1.48.0...v2.0.1-rc.1) (2026-12-10)
+
+
+### Features
+
+* **schema-form:** a field error draws under its own control ([c43c47e](https://github.com/glasshome/ui/commit/c43c47e3a1ed98528ac440db392e09c51c3929c8))
+* **schema-form:** a setting shows only while its when condition holds ([fb615ef](https://github.com/glasshome/ui/commit/fb615ef840039e6820948e73a8153182bc385e82))
+* **schema-form:** a switch says Off and On ([3cfca66](https://github.com/glasshome/ui/commit/3cfca6610b0d6784b86edb9e3ea818802794d44c))
+
+
+### Bug Fixes
+
+* a radio group is one focus stop, its checked radio, before its roving tabindex lands ([b098840](https://github.com/glasshome/ui/commit/b09884045e8e988b8f7ddd766eef0af12183afd2))
+* a radio group whose checked radio is disabled stops on its first usable radio ([5ca3b43](https://github.com/glasshome/ui/commit/5ca3b4335a8504eaed865f347eedcdfb07bdd083))
+* **api-baseline:** follow owned re-exports, split a const's own type, resolve a module reached twice ([b00b2cf](https://github.com/glasshome/ui/commit/b00b2cf5563128922bab61a12233a847bc6ed88b))
+* **carousel:** a stopped release ends the drag; a kept value waits for its slide ([a853b69](https://github.com/glasshome/ui/commit/a853b693efee5421594776f021821b4db2e0fe8b))
+* **carousel:** drags end outside, nothing replays, loops go the short way ([5e09f68](https://github.com/glasshome/ui/commit/5e09f689fee109e70d21ba72bdd5fd005ab82b21))
+* **carousel:** finger swipes work, a drag is heard wherever the mouse goes ([fafbcb8](https://github.com/glasshome/ui/commit/fafbcb8d263fafc008f6c55122e52dfa0b56276f))
+* **carousel:** slides move by CSS and nothing is measured ([6488b0b](https://github.com/glasshome/ui/commit/6488b0b30923cc5d1e56ea5714549bda79bcec9a))
+* **deps:** pin the SDK 2 release candidates ([8a1259f](https://github.com/glasshome/ui/commit/8a1259fc00f0bd4fe31c7674f91cde9e4366e17a))
+* focus lands on a pick-one's checked option; carousel dots are tabs ([dcf6257](https://github.com/glasshome/ui/commit/dcf62572031bdb9f76168efb5cba8c94b0a7d001))
+* **gallery:** the coverage allow list names the exports whose specimen is their parent or their module ([47199df](https://github.com/glasshome/ui/commit/47199dfc5f7707b043fdd7a92aab5ada6175b174))
+* **schema-form:** parse when, decide each setting once, and read hidden tests as unknown ([20086ac](https://github.com/glasshome/ui/commit/20086ac59dc8a2d5f1239ce4dd7db1a6e3c09fa4))
+* **ui:** solid-reactivity reads the oxlint disable form and an explicit cleanup return ([88b1581](https://github.com/glasshome/ui/commit/88b15813ea1a8a51ab8703a4720dde434a8712d4))
+* **ui:** the carousel reads focus from the focus tracker, not activeElement ([ad10fc6](https://github.com/glasshome/ui/commit/ad10fc6c03d6e35e96a8b64f7ad65bb75764d39d))
+* **ui:** the carousel's arrow-key focus moves without tracking ([099cfcc](https://github.com/glasshome/ui/commit/099cfcc8e5d7fe0d60a5addc8cc36a4833128d6b))
+* **ui:** the dock companion blurs its focused button before it hides from assistive tech ([51e2292](https://github.com/glasshome/ui/commit/51e2292d55a728c59a67815c6a160ea5f6065858))
+
+## [1.48.0](https://github.com/glasshome/ui/compare/v1.47.0...v1.48.0) (2026-12-06)
+
+
+### Features
+
+* **ambient-scene:** a pane plane draws what the scene leaves on each glass pane, and snow leaves frost in the corners ([2a1968f](https://github.com/glasshome/ui/commit/2a1968f85b9ac90b76b241ad0d6c13206faf02ad))
+* **ambient-scene:** a scene splits into a back and a front plane, and the front shows only while it falls ([fb434ef](https://github.com/glasshome/ui/commit/fb434ef333bb2b3205b3ac5da4aa73dcfd079426))
+* **ambient-scene:** a swatch packs the scene four times tighter, so a thumbnail of it shows the snow ([d7525eb](https://github.com/glasshome/ui/commit/d7525eb0b70ba1d5b6ab3b65c6ef210892192fe4))
+* **ambient-scene:** AmbientScene draws seeded snow behind content, falling only inside the motion window ([139002b](https://github.com/glasshome/ui/commit/139002bd6639b8c5fd5d73b7e9ccd6bb6b1725db))
+* **ambient-scene:** each pane grows its own frost from a seed ([7bf4722](https://github.com/glasshome/ui/commit/7bf4722088fde3233bf9b524a616f21c831c8fdc))
+* **ambient-scene:** snow scene with frost, played in its own scene window ([3915862](https://github.com/glasshome/ui/commit/3915862dddd713562af9eeae46fd68a40f25f066))
+* **motion:** ambient scenes move in their own scene window, opened on load and return, never by a touch ([1b3f4fc](https://github.com/glasshome/ui/commit/1b3f4fc7d775681ab4ad27e0d37d0aa69ef7db50))
+* **theme-colors:** BackgroundConfig carries an optional ambient scene ([ed442d8](https://github.com/glasshome/ui/commit/ed442d86cc8f3cfa5e38f6df2abde1b5698050b7))
+* **theme-recipe:** a theme carries its ambient scene beside its material, with a when that names its trigger ([b5cd694](https://github.com/glasshome/ui/commit/b5cd694230c77b02c7d125b28926072c2de6dc5e))
+* **ui:** AmbientScene names its scene and intensity as data attributes ([ad62830](https://github.com/glasshome/ui/commit/ad62830446a4adc072a9854fd97d4635af34325b))
+* **ui:** Button current marks the choice already in effect without claiming work runs ([9d265bd](https://github.com/glasshome/ui/commit/9d265bd8df89bc13ecc13d6a7e59bc6e3914cbf9))
+
+
+### Bug Fixes
+
+* **ambient-scene:** snow falls as three tiled layers, so the flakes per square of screen match on a card and a dashboard ([2ea6102](https://github.com/glasshome/ui/commit/2ea6102513a494ced555b32707070b43e8075b17))
+* **styles:** the frost ferns move to their own stylesheet, @glasshome/ui/styles/ambient-frost ([a8bca5e](https://github.com/glasshome/ui/commit/a8bca5e67056dbc64125f2bfd627a14a1308d70e))
+* **styles:** the frost rules travel with the fern art in ambient-frost.css ([14e349b](https://github.com/glasshome/ui/commit/14e349be57928222318a01fb0ac07750cd491dd4))
+* **ui:** the types check skips the ambient-frost stylesheet export, which carries no types ([1360976](https://github.com/glasshome/ui/commit/136097632296ada09bad43f1c1f6833e5abed3c5))
+
+## [1.47.0](https://github.com/glasshome/ui/compare/v1.46.0...v1.47.0) (2026-12-01)
+
+
+### Features
+
+* LocaleProvider takes a catalog in hand; catalogs use the contract's build door ([f9cf52e](https://github.com/glasshome/ui/commit/f9cf52e38a0d5c6bf164d2e62e07cdd7a4a10b56))
+
+## [1.46.0](https://github.com/glasshome/ui/compare/v1.45.0...v1.46.0) (2026-11-26)
+
+
+### Features
+
+* **dashboard-preview:** a tile may carry a srcset, and asks for its share of the board's width ([8e6b81e](https://github.com/glasshome/ui/commit/8e6b81e5fe3c3677c55b2d19527238e280f9dcc2))
+* **dashboard-preview:** a tile may carry a srcset, and asks for its share of the board's width ([ffaf342](https://github.com/glasshome/ui/commit/ffaf34247f7fc1e73df0b3136c7d38980a1cde27))
+
+
+### Bug Fixes
+
+* **anchored:** a part re-places when its own size or its anchor's changes ([c10b9dd](https://github.com/glasshome/ui/commit/c10b9dd5dcb286c181ea9299c0c4cd273f28a373))
+* **anchored:** a part re-places when its own size or its anchor's changes, so a part measured before it laid out (the widget realm's Worker answers the last size the page sent) lands centred ([0d28f5e](https://github.com/glasshome/ui/commit/0d28f5e6d67278f5b90f8f2baaf1efb0e4c07b20))
+* **collapsible:** content opens and closes on a grid row from 0fr to 1fr, so the motion reaches the content's own height in every engine without measuring it ([f7f45d7](https://github.com/glasshome/ui/commit/f7f45d717a64775f87e2d585f10cf0af96c9a441))
+* **collapsible:** content opens and closes on a grid row, so the motion reaches its own height in every engine without measuring ([8152545](https://github.com/glasshome/ui/commit/81525458fa26c0e89938639b9adfd4e8aef51381))
+* **collapsible:** the open and close motion runs to auto when the content's size was never measured, so a sealed widget's accordion grows smoothly instead of jumping at half time ([987abe3](https://github.com/glasshome/ui/commit/987abe35a767bec915b9cd053207264fd83e26f7))
+
+## [1.45.0](https://github.com/glasshome/ui/compare/v1.44.6...v1.45.0) (2026-11-24)
+
+
+### Features
+
+* **i18n:** one form of address per language ([71b317f](https://github.com/glasshome/ui/commit/71b317fb0416a046b8bb0bc059cd9fac6707a0fc))
+* **locale:** LocaleProvider and catalogs in four languages ([30c4d9a](https://github.com/glasshome/ui/commit/30c4d9ab3dc1704875e9162a9bff975cce24189c))
+* parts declare what they take from an event in data-claim ([a76bcc2](https://github.com/glasshome/ui/commit/a76bcc2a87eee7e2d4d5c177e8df36048b9977e3))
+* **select:** busy state ([fd94754](https://github.com/glasshome/ui/commit/fd947546bc102908ac13bbabaa765c972bfeab9f))
+* **select:** busy state ([5ef7c8d](https://github.com/glasshome/ui/commit/5ef7c8d6a84e856d6f0b663bdfc9fc593a9a9f16))
+
+
+### Bug Fixes
+
+* **deps:** @glasshome/ui/testing accepts vitest 5 beside 4 ([61d4b95](https://github.com/glasshome/ui/commit/61d4b954c045b9f807d49d0f7ae1e2c423b9f419))
+* **dock:** a paging strip sits at its start from its first frame ([2c09110](https://github.com/glasshome/ui/commit/2c09110fc072ecae1f5d631e873eafe6c2f4e8de))
+* **dock:** a paging strip sits at its start from its first frame ([ae6bfb2](https://github.com/glasshome/ui/commit/ae6bfb27e07bbb988da9ea5c129129cfcac25a55))
+* **locale:** en-US with no provider, grouped counts ([8db5d86](https://github.com/glasshome/ui/commit/8db5d86c76708c6fe6e71235e3d60f9461d10285))
+* **test:** browser suites allow the gate results directory, so failure screenshots save ([b563aae](https://github.com/glasshome/ui/commit/b563aae455bb9fa2f00c1e148d9a77ac50aaacf4))
+* **test:** failure attachments go to the gate results directory, never the package ([a3d47d2](https://github.com/glasshome/ui/commit/a3d47d2bfeb8f11aff577af33bf5260520c5b400))
+* **test:** the results directory is declared before the browser config reads it ([cdcf327](https://github.com/glasshome/ui/commit/cdcf32783127825ffaa81a352d05c457fcf83225))
+* **ui:** page and section headers move their actions to a second line when the title would lose its room ([b258144](https://github.com/glasshome/ui/commit/b258144f15ca8d3ed5631142bacc5bfe2814a4a0))
+* **ui:** page and section titles wrap to two balanced lines before they clamp ([d6c2f3d](https://github.com/glasshome/ui/commit/d6c2f3d2cd1ad3141a09239d96539e85aaa57300))
+
+## [1.44.6](https://github.com/glasshome/ui/compare/v1.44.5...v1.44.6) (2026-11-21)
+
+
+### Bug Fixes
+
+* **bottom-sheet:** drag the body on WebKit, which ignores touch-action pan-down ([c2458be](https://github.com/glasshome/ui/commit/c2458bea8462415859b1785519ae940e6088fe6c))
+* **bottom-sheet:** drag the body on WebKit, which ignores touch-action pan-down ([8116166](https://github.com/glasshome/ui/commit/8116166495c2cf4577c58cf142b0a73920e15d12))
+* **bottom-sheet:** take the body's scroll with no layout read, tested in WebKit ([4a51e2e](https://github.com/glasshome/ui/commit/4a51e2e2cb13e2dc622a935798db9a048d624ee0))
+
+## [1.44.5](https://github.com/glasshome/ui/compare/v1.44.4...v1.44.5) (2026-11-20)
+
+
+### Bug Fixes
+
+* **slider:** keep a hovered thumb centred on its value ([9bd5bb1](https://github.com/glasshome/ui/commit/9bd5bb1528c5e6453cb7b716fa3e30c81c94d902))
+* **slider:** keep a hovered thumb centred on its value ([ebb2bd0](https://github.com/glasshome/ui/commit/ebb2bd0a2a5626bc155e97f0bf8f190cb1c20523))
+
+## [1.44.4](https://github.com/glasshome/ui/compare/v1.44.3...v1.44.4) (2026-11-20)
+
+
+### Bug Fixes
+
+* **bottom-sheet:** time the slide with literals so closing restyles only the sheet ([2795ad1](https://github.com/glasshome/ui/commit/2795ad1bb8e4f96de6d850333f5355693ba265d9))
+* **bottom-sheet:** time the slide with literals so closing restyles only the sheet ([ea1965c](https://github.com/glasshome/ui/commit/ea1965ce01d85f709162c7bdfad0ffd11f91f1de))
+
+## [1.44.3](https://github.com/glasshome/ui/compare/v1.44.2...v1.44.3) (2026-11-20)
+
+
+### Bug Fixes
+
+* **dock:** draw the page dots from the slot count in the first frame ([0e48367](https://github.com/glasshome/ui/commit/0e4836711ce5f3ed230f7e1d2c655bba170eee88))
+* **dock:** draw the page dots from the slot count in the first frame ([133a0dd](https://github.com/glasshome/ui/commit/133a0dd8d51ffa7bda27350572fb261808e042e5))
+
+## [1.44.2](https://github.com/glasshome/ui/compare/v1.44.1...v1.44.2) (2026-11-20)
+
+
+### Bug Fixes
+
+* **glass:** WebKit before 17.4 transitions only plain properties ([bbb0f89](https://github.com/glasshome/ui/commit/bbb0f89da0d703b7f0493f4b6ac63cadee2795ea))
+* **glass:** WebKit before 17.4 transitions only plain properties ([b6d43a7](https://github.com/glasshome/ui/commit/b6d43a7ae20f642f83ce81a8aca918bf828f125f))
+
+## [1.44.1](https://github.com/glasshome/ui/compare/v1.44.0...v1.44.1) (2026-11-19)
+
+
+### Bug Fixes
+
+* **motion:** reduced motion starts no transition at all, as the zeroed scale does ([50c8b54](https://github.com/glasshome/ui/commit/50c8b54d0ed26fab8fba8cbb077dbe060769b079))
+* **motion:** reduced motion stops every transition, a literal duration class included ([912daab](https://github.com/glasshome/ui/commit/912daab5605b6c14dd0962406104f4e5b39b516d))
+* **motion:** reduced motion stops every transition, a literal duration class included ([4aa8ce1](https://github.com/glasshome/ui/commit/4aa8ce1a3932915047238f49a24ea7abe10e5e98))
+
+## [1.44.0](https://github.com/glasshome/ui/compare/v1.43.0...v1.44.0) (2026-11-19)
+
+
+### Features
+
+* **data-table:** TableFilterSelect takes a JSX label and an icon ([d35ba33](https://github.com/glasshome/ui/commit/d35ba337a0d54c0796238e39f0340eec4323ffa8))
+* **data-table:** TableFilterSelect takes a JSX label and an icon; stacked toggle items keep their height ([5b1d8d9](https://github.com/glasshome/ui/commit/5b1d8d9e83534fd5e1f52525eb10c588aa990810))
+
+
+### Bug Fixes
+
+* **bottom-sheet:** a body at its top hands a downward swipe to the drag again ([c1bec4f](https://github.com/glasshome/ui/commit/c1bec4f6cc6ae0bb5841ab03a874781ec1a9dfb4))
+* **bottom-sheet:** a body at its top hands a downward swipe to the drag again ([d514cb4](https://github.com/glasshome/ui/commit/d514cb4d59e0cfbde314508cd6f2fad70774796d))
+* **bottom-sheet:** a released drag settles at once under reduced motion ([f76f255](https://github.com/glasshome/ui/commit/f76f255112432181376766924110121c5acb11d0))
+* **bottom-sheet:** drag arbitration reads scroll geometry, never computed overflow ([07049a2](https://github.com/glasshome/ui/commit/07049a240446883d753504960eff3f5b5329d270))
+* **bottom-sheet:** drag from anywhere on the sheet, even where touchmove is passive ([28119ed](https://github.com/glasshome/ui/commit/28119ed5827496b6120632c76332ec84a3f9465a))
+* **bottom-sheet:** drag from anywhere, clip content, no grey edge ([5ba6e5f](https://github.com/glasshome/ui/commit/5ba6e5fc66a102435e15b8abf8c5310f26b0b590))
+* **bottom-sheet:** the sheet clips what it holds, and the drag moves in the pointermove itself ([56a4197](https://github.com/glasshome/ui/commit/56a4197dc7895b7928c81bb4fa9834da42e9acfc))
+* **data-table:** TableFilterSelect tests find the trigger by its label; label is a render function, not a slot ([0a5fe08](https://github.com/glasshome/ui/commit/0a5fe08c04ef9a1b0b356113987a8b52120b776e))
+* **data-table:** TableLoadMore watches its end only once the page scrolls, through one shared observer ([a70c8ba](https://github.com/glasshome/ui/commit/a70c8baf465511b636640e52e8dd8e7bed8f16f1))
+* **dialog:** a modal Body observes its top only once it scrolls ([ac08199](https://github.com/glasshome/ui/commit/ac08199aa58e09a4cbb1dbd63512d3703d3963cd))
+* **dialog:** a modal Body observes its top only once it scrolls ([8fd2e8b](https://github.com/glasshome/ui/commit/8fd2e8be4ad20afa77f29616dd1828303d915e39))
+* **dock:** measure the room from a ResizeObserver, never a style read ([91136f9](https://github.com/glasshome/ui/commit/91136f98b8cc8558880a50f5425e5bda9ead0d3f))
+* **dock:** page in the frame after the observer reports, never inside its callback ([37719b2](https://github.com/glasshome/ui/commit/37719b2c8d19c65218a9923af1c325ee831c26cf))
+* **focus:** one focusin tracker per root answers where focus sits ([505aa17](https://github.com/glasshome/ui/commit/505aa173e6ceddddfaec0ed37d060e1253a9ad23))
+* **toggle-group:** stacked items keep their control height ([2c99dd4](https://github.com/glasshome/ui/commit/2c99dd41f6391b0ee879735bf6cfcf6914dfc97c))
+
+
+### Performance Improvements
+
+* guest DOM calls off the scenario path, focus from one tracker ([da830b2](https://github.com/glasshome/ui/commit/da830b2ece0f1f333cfb66cde49ee689e61c7f08))
+* **motion:** rows arrive with their panel; the drive stops polling per frame ([94443ac](https://github.com/glasshome/ui/commit/94443ac3fb2d5cd970d62be90e969bccdf362124))
+* **motion:** rows arrive with their panel; the row stagger is gone ([acb223d](https://github.com/glasshome/ui/commit/acb223d8f3f8db296e0691f53a2af9abb1ec1ae6))
+* **selection:** read the scope's frame once per flight ([e3795d9](https://github.com/glasshome/ui/commit/e3795d927b8284d89df0d8991305a9b2e7cfdb57))
+
+## [1.43.0](https://github.com/glasshome/ui/compare/v1.42.0...v1.43.0) (2026-11-18)
+
+
+### Features
+
+* **anchored:** a placed part carries data-anchored ([9521426](https://github.com/glasshome/ui/commit/9521426b12a6610c2d9e7630ed570c66a3059eb6))
+* **anchored:** overlap places a part over its anchor from the facing edge, never flipping ([f4c58f1](https://github.com/glasshome/ui/commit/f4c58f142f0b10f31dbcc70fbeb07eac697fc92d))
+* **anchored:** place a part beside a box with no element ([8996889](https://github.com/glasshome/ui/commit/89968892bb50a74c5445a2bbc78194f55363055f))
+* **behavior:** the blocks a popover needs: cover the anchor, focus outside, pointer blocking, focus read per root ([2c64bf0](https://github.com/glasshome/ui/commit/2c64bf0e2dd146a1efa777a849051056777378b9))
+* **collection:** createTypeahead matches over texts with no items in the DOM ([ff1cc44](https://github.com/glasshome/ui/commit/ff1cc444584a087b6494cec726c6e68d501da8c5))
+* **color:** own Color and parseColor, ported from @internationalized/color ([3ced1be](https://github.com/glasshome/ui/commit/3ced1be57f4eb83ce5cd2a7dbe0789549bbe437a))
+* **menu:** DropdownMenu and ContextMenu on the owned menu block ([06ab1f5](https://github.com/glasshome/ui/commit/06ab1f5f67336126731f9553f71892933a2ca468))
+* **menu:** owned menu block ([7283fda](https://github.com/glasshome/ui/commit/7283fdaff841e921b5cb793365c668e77ae7f615))
+* **popover:** Popover, HoverCard and Term leave Kobalte ([a05396e](https://github.com/glasshome/ui/commit/a05396ee4d4ec4d383fc4569ef35077d95cb369b))
+* primitives ask the page for no style, order or observer ([3aa6149](https://github.com/glasshome/ui/commit/3aa614943139e4f4db8139bb768f6d3101975af3))
+* primitives ask the page for no style, order or observer ([ff372e0](https://github.com/glasshome/ui/commit/ff372e0964af898b5dbf955eb035d17a6549b6d8))
+* **slider:** own Slider, ColorSlider and ColorWheel on a range block ([474de6c](https://github.com/glasshome/ui/commit/474de6ce25d5dacafca2182eb14dea7cb620fd1f))
+
+
+### Bug Fixes
+
+* **anchored:** a covering panel sits on its anchor near the viewport edge ([a811acd](https://github.com/glasshome/ui/commit/a811acd8e6a61e9df227cc34d4e6af1c1a656fff))
+* **build:** relative imports in behavior and color carry .js, so node16 consumers resolve their types ([b29c2f6](https://github.com/glasshome/ui/commit/b29c2f668f66d1967fca4951ef501bd2d5cf7c84))
+* **focus:** shadow-layer and clipboard read focus through activeOf ([bb896ad](https://github.com/glasshome/ui/commit/bb896ad83cf88705bdd3def53e39a3e152bc199f))
+* **menu:** the build names MenuItemIndicator's props in emitted types ([784dbd9](https://github.com/glasshome/ui/commit/784dbd91bb31983c0be7cb8b8919c3bd4f0bfce0))
+* selection decides after the task that moved the marker ([23ac4bc](https://github.com/glasshome/ui/commit/23ac4bc777545f366e2813e1daaa9d93ae46dc6e))
+* selection decides after the task that moved the marker ([f5fd3b5](https://github.com/glasshome/ui/commit/f5fd3b5d35b32e90177cfc6a8486718427805e90))
+* **selection:** the highlight never flies in from an item out of sight ([10944ea](https://github.com/glasshome/ui/commit/10944eae7c69ce3be638f4327c33935776d4fe9e))
+* **select:** select and menus answer a click with no press behind it ([41fe522](https://github.com/glasshome/ui/commit/41fe5228f083015d25bdd8fdbed4c7fdf30f68ec))
+* **slider:** drags and keys reach the slider family inside a closed shadow root ([51e74fa](https://github.com/glasshome/ui/commit/51e74fadcd5130898be3f19a7cd93e8e0e92019f))
+* **toggle-group, collection:** balanced rows and the roving tab stop read no layout ([b268a0e](https://github.com/glasshome/ui/commit/b268a0e4bf25789efa91b4db8f6faa4bac1abc70))
+* **toggle-group, collection:** balanced rows and the roving tab stop read no layout ([ead1517](https://github.com/glasshome/ui/commit/ead1517623c8fbeb71c6f798aa29b3cf8c437139))
+* **toggle-group:** a group that fits one row keeps its equal columns ([9241334](https://github.com/glasshome/ui/commit/924133471cc2bd9a38de70e30e13348378747fc8))
+* **toggle-group:** balanced rows change layout a frame after their observer reports ([69775fd](https://github.com/glasshome/ui/commit/69775fdaa59609aacdb70a981cf8857996d1f51d))
+* **toggle-group:** balanced rows wrap on the first frame and never overflow ([7cffade](https://github.com/glasshome/ui/commit/7cffadeeb15e622979e7feef98c4e60d3be856e6))
+* **ui:** an arrow key picks a card without onPick, and a radio group survives reset, read-only arrows and a null value ([a1dc740](https://github.com/glasshome/ui/commit/a1dc74063e47bcb5b38182ab346afe2dd13ea981))
+* **ui:** opening an accordion item runs no motion on the items already open ([f7ec780](https://github.com/glasshome/ui/commit/f7ec78069a4fd8b564ef4af7e8336c1bd174284d))
+
+
+### Performance Improvements
+
+* **glass:** light positions computed once per material, not per surface ([#144](https://github.com/glasshome/ui/issues/144)) ([f4446c6](https://github.com/glasshome/ui/commit/f4446c636d91937ad48e28d0d623ed3336cb76ec))
+
+## [1.42.0](https://github.com/glasshome/ui/compare/v1.41.0...v1.42.0) (2026-11-18)
+
+
+### Features
+
+* **behavior:** collections in DOM order with roving focus and typeahead ([7cc959e](https://github.com/glasshome/ui/commit/7cc959e7ef2a1f8685425ddcc697fe63e69295ee))
+* **behavior:** dismiss judged by the composed path, Escape consumed in the layer ([2f43745](https://github.com/glasshome/ui/commit/2f437459966dd12f9f991f3228c6a9ddaf8ac719))
+* **behavior:** focus scope and untracked focus; BottomSheet and shadow-root layers use them ([c45dd5e](https://github.com/glasshome/ui/commit/c45dd5e85d89610d3a7b6e77a53bd9a4f57d8d46))
+* **behavior:** hide outside without inert or a body walker ([8023bfa](https://github.com/glasshome/ui/commit/8023bfafb97c104aefc3d65f227241971a090d73))
+* **behavior:** one controllable-signal helper; BottomSheet, ResponsiveDialog and Switch use it ([16b8f13](https://github.com/glasshome/ui/commit/16b8f1363a9bc46f3726f52efbfdf44fa0dbc8da))
+* **behavior:** one layer stack with the top layer; Kobalte layers, BottomSheet and Spotlight register in it ([8d8b837](https://github.com/glasshome/ui/commit/8d8b8371e83bef1bdf82209c72db470911edd5b6))
+* **behavior:** one polymorphic part ([b768dbd](https://github.com/glasshome/ui/commit/b768dbde2e9fed3904938c3f02f00b7c8a0b31e1))
+* **behavior:** presence ends on the element's own motion or its declared exit ([755329d](https://github.com/glasshome/ui/commit/755329d278df79b6bfda3f4e4741bbded11f986e))
+* **behavior:** script placement; Tooltip leaves Kobalte ([178bef2](https://github.com/glasshome/ui/commit/178bef26927884fa349c4d32e01bb8241d4d4c91))
+* **behavior:** ui owns its overlay foundations (phase 2) ([a2d84ea](https://github.com/glasshome/ui/commit/a2d84ea8f21da2b9de15f9b4a626eb2809bbac2c))
+* **dev:** blocks are harness subjects; Solid 2 effect, merge and omit ([4df4c1a](https://github.com/glasshome/ui/commit/4df4c1a6e700dfa489625fb4f87e59b75bdc2402))
+* **dev:** the StaleVeil reveal scenario toggles by keyboard and STALE_CONTENT is a solid export ([a1a4e8e](https://github.com/glasshome/ui/commit/a1a4e8e5cc8a3ce18f6af96e14e96574019ee407))
+* **dialog:** a kept Dialog stays mounted and dormant between opens ([dce87f7](https://github.com/glasshome/ui/commit/dce87f7be94ed07ad29d1bf2e586ece8c285ce9c))
+* **dialog:** a kept Dialog stays mounted and dormant between opens ([dea8d29](https://github.com/glasshome/ui/commit/dea8d29cac838578df05f75272920437b4a5f0f9))
+* **dialog:** AlertDialog and Sheet on the owned modal root; Kobalte's dialog leaves ui ([19780de](https://github.com/glasshome/ui/commit/19780debd88cc4eb26907adff7a59193e881c33a))
+* **dialog:** modal roots say they are modal ([5c8e41c](https://github.com/glasshome/ui/commit/5c8e41c2a93544d3fadc7cb6cbac651728fd45f2))
+* **dialog:** ui owns the modal root; Dialog leaves Kobalte ([4c4bc5f](https://github.com/glasshome/ui/commit/4c4bc5f4cb6e446868e2f79fe33f8da005edcd72))
+* **dialog:** ui owns the modal root; Dialog, AlertDialog and Sheet leave Kobalte ([d1c5ab2](https://github.com/glasshome/ui/commit/d1c5ab26d59abb283d93b80e30f8e7ad27438e22))
+* **overlays:** scroll containment by CSS; no script writes on html or body ([1fce1a3](https://github.com/glasshome/ui/commit/1fce1a3c44dcaa9c7d70f8a11805a9e2b1d0efbb))
+* **solid:** StaleVeil and STALE_CONTENT, the cue for content that is a moment old ([5c6f7ac](https://github.com/glasshome/ui/commit/5c6f7acf5dbefebad7644447918a14d071db3b83))
+* **solid:** StaleVeil is a 40% veil, and STALE_CONTENT greys what it covers ([671a2ba](https://github.com/glasshome/ui/commit/671a2ba6e6202124c56c6f9e22f89c8799fab6fa))
+* **solid:** StaleVeil, a once-fading dim for content that is a moment old ([a2328d9](https://github.com/glasshome/ui/commit/a2328d9ec438c0c7b45841446ca6837d23fa6e8c))
+* **solid:** the StaleVeil scenarios grey the whole card, as a picture in dash is ([a0b6bec](https://github.com/glasshome/ui/commit/a0b6bec31ecb44c476518312720ee0c7db076bfc))
+* **tabs, toggle-group:** leave Kobalte for the owned collection ([9d5a0b4](https://github.com/glasshome/ui/commit/9d5a0b44fed5427626fd2fa8131dd01ec4e29b88))
+* **tabs, toggle-group:** leave Kobalte for the owned collection ([aca1103](https://github.com/glasshome/ui/commit/aca1103a67b5adfd2c13fac3f56ca3eac08eeb0f))
+
+
+### Bug Fixes
+
+* **behavior:** a top-layer layer falls back where the element has no popover API ([3062f0f](https://github.com/glasshome/ui/commit/3062f0ff92811862f00d78b41b7e6554297f9adb))
+* **bottom-sheet:** a snap with no transform change opens at once ([ee9a85a](https://github.com/glasshome/ui/commit/ee9a85aed3101eaf725fa52509adebc9e88ecc18))
+* **bottom-sheet:** the page is covered as the sheet opens ([43be125](https://github.com/glasshome/ui/commit/43be125476719e57ffab440a52da6ddc4fc3881a))
+* **collection:** a removed item hands its tab stop to a present one ([e99ff4e](https://github.com/glasshome/ui/commit/e99ff4e3da72ac68186ed7530ec0beb2cbcc8073))
+* **collection:** the tab stop follows items as they mount, disable or leave, and returns to the selected item when focus leaves ([184bdaf](https://github.com/glasshome/ui/commit/184bdafb5fbf3e020a7c7d7609b995a9aca0a36d))
+* **dev:** preview and drive build the gallery per run; browser suite never discovers deps mid-run ([#127](https://github.com/glasshome/ui/issues/127)) ([a076786](https://github.com/glasshome/ui/commit/a0767865d5ac7e8cc65c7f865576067caa4f7337))
+* **dev:** select long-list budget counts the layout-shift observer the realm now roots ([#128](https://github.com/glasshome/ui/issues/128)) ([a470fc5](https://github.com/glasshome/ui/commit/a470fc5d0ed5bc57713bb84e242336abcba4cd41))
+* **dialog:** a context-menu press beside a modal leaves it open ([d6c2de5](https://github.com/glasshome/ui/commit/d6c2de577447cf53eb1b9a71c8725cbc0aed5bbc))
+* **dialog:** outside and Escape handlers get Kobalte's event shape back ([7355e6a](https://github.com/glasshome/ui/commit/7355e6a49e6824f608c93f9e45d1e93229d3d620))
+* **dialog:** the exit waits for the duration current when the panel closes ([487e58c](https://github.com/glasshome/ui/commit/487e58c0b5af1045b7d65287264aab3924a2d859))
+* **dialog:** the scrim's pointerdown listener is its own, so modal-root imports without a document; contracts drive the exit with fake timers ([9c03515](https://github.com/glasshome/ui/commit/9c03515a48e2d332dea36de491a55882d5aa1e6f))
+* **dialog:** the topmost modal takes Escape from the whole document ([22b1028](https://github.com/glasshome/ui/commit/22b10288d585d53cdf08e0e036acedac8a1c05bb))
+* **dialog:** the trap lets go before onCloseAutoFocus runs, so focus moved outside stays there ([166d05a](https://github.com/glasshome/ui/commit/166d05a2290e713cd5531293a6d99e47dab9424b))
+* **dismiss:** a modal whose library reads its own Escape is not claimed ([15bc758](https://github.com/glasshome/ui/commit/15bc758dd355fe99d07de9912f71a68ea3432347))
+* **drive:** key scrolls land in one frame so their counts hold on any runner ([60d5021](https://github.com/glasshome/ui/commit/60d5021f13e9995b366b335b36e10eb84b30d7d8))
+* **focus-scope:** focus leaving for a known target returns to the first control again ([4ef8900](https://github.com/glasshome/ui/commit/4ef890023d69c2a5dc1a5a950549beab1b9c3074))
+* **focus-scope:** removing a trapped container that holds focus leaves keys reaching the page ([2de2355](https://github.com/glasshome/ui/commit/2de2355532ced51fbc0168e1b9e7c697e5373ae2))
+* **focus-scope:** Tab wraps through stops beside the container, so focus never leaves the page ([151593e](https://github.com/glasshome/ui/commit/151593ede0796da8a1f3cc719296da8cc6385408))
+* **focus-scope:** Tab wraps through stops beside the container, so focus never leaves the page ([135d835](https://github.com/glasshome/ui/commit/135d835f3f85d00c07820a779f815c552189bd6c))
+* **focus:** hold the scope across an unchanged activation without reordering effects ([d004213](https://github.com/glasshome/ui/commit/d004213f2a10214984689be292e23cbd6e392ac2))
+* **focus:** the scope acts only on a real activation change and a same-tick handoff skips the first trigger ([8608b58](https://github.com/glasshome/ui/commit/8608b588aba3c85ad306bead94cb21c99c0e1777))
+* **hide-outside:** a modal keeps the layers above it in the tree, even when both open in one tick ([8b2abdf](https://github.com/glasshome/ui/commit/8b2abdfe04c320f6fd7b23cf1a5943047ccc1580))
+* **hide-outside:** keep layers marked data-kb-top-layer in the tree ([21bca10](https://github.com/glasshome/ui/commit/21bca10e90b59fad0f632a62eed525be6e08dde3))
+* **hover-card:** the layer follows the card's open state and leaves the stack when it closes ([245af8a](https://github.com/glasshome/ui/commit/245af8a9d200a07a7c0b9bf6d56bd592b65a5212))
+* **overlays:** Escape reaches a tooltip through the dismiss block; a modal that stays open still consumes it ([28716b6](https://github.com/glasshome/ui/commit/28716b6a4546caac877d54a7616a6dddd2074278))
+* **spotlight:** a tour without onSkip claims no Escape ([42f2d27](https://github.com/glasshome/ui/commit/42f2d2776a51bd7f0fbff2e32ecf622a337ed260))
+* **tooltip:** Portal renders in place, Kobalte's removed props return as deprecated and ignored, and the tooltip closes when its trigger leaves ([80e24d0](https://github.com/glasshome/ui/commit/80e24d0bbe35e8c59213ae1dd213f67203751a41))
+
+
+### Performance Improvements
+
+* **anchored:** read the floating size and anchor box before writing placement styles ([f7ea3f5](https://github.com/glasshome/ui/commit/f7ea3f53c0e85511021220362b191a712f4abbf5))
+* **overlays:** an open modal pauses the ambient loops under it ([2477b07](https://github.com/glasshome/ui/commit/2477b07fe6b8280f52490e3f56dba9a61a5d2090))
+
+
+### Reverts
+
+* anchored reads the floating size after the position styles it depends on ([5a11cf2](https://github.com/glasshome/ui/commit/5a11cf2d960129a212f31e322561b853c0cd1fa9))
+
+## [1.41.0](https://github.com/glasshome/ui/compare/v1.40.0...v1.41.0) (2026-11-16)
+
+
+### Features
+
+* **solid:** modal Head and ConfirmDialog ([#115](https://github.com/glasshome/ui/issues/115)) ([318b5a8](https://github.com/glasshome/ui/commit/318b5a843d20e075c177cc6da5884c7e21829d0b))
+* **solid:** TabsTrigger inline sets the glyph beside the word ([#120](https://github.com/glasshome/ui/issues/120)) ([a1d495f](https://github.com/glasshome/ui/commit/a1d495fa5ec4287db79f30f987f7553fa92126ba))
+
+
+### Bug Fixes
+
+* **styles:** a covered page pauses ambient loops without restyling the document ([#116](https://github.com/glasshome/ui/issues/116)) ([504dd46](https://github.com/glasshome/ui/commit/504dd46fe8ddf25ff146b96f0f26234750a740da))
+
+
+### Performance Improvements
+
+* **icon:** parse each icon body once and clone it per instance ([#122](https://github.com/glasshome/ui/issues/122)) ([3a41953](https://github.com/glasshome/ui/commit/3a41953c37e419820834b3ae3ea2df80e7dccf09))
+* **overlays:** modal scrim only dims on touch screens ([#125](https://github.com/glasshome/ui/issues/125)) ([10c7063](https://github.com/glasshome/ui/commit/10c7063267bc3986f6ddf48386fe6aecf438aec4))
+
+## [1.40.0](https://github.com/glasshome/ui/compare/v1.39.0...v1.40.0) (2026-11-15)
+
+
+### Features
+
+* **dev:** component harness for owned primitives ([#114](https://github.com/glasshome/ui/issues/114)) ([d4d30f1](https://github.com/glasshome/ui/commit/d4d30f1417a626620238fc8ff8fa9ca509ce55a7))
+* **dock:** a companion beside the dock, a lead inside it, and side docks that page without widening ([#111](https://github.com/glasshome/ui/issues/111)) ([701a537](https://github.com/glasshome/ui/commit/701a53739d1e0d7ae7bd32ce5b603da0d1374693))
+* **solid:** Term explains a word in place ([#113](https://github.com/glasshome/ui/issues/113)) ([a284827](https://github.com/glasshome/ui/commit/a284827af5dc3f2a389468077e5b83d8089f2a92))
+
+## [1.39.0](https://github.com/glasshome/ui/compare/v1.38.0...v1.39.0) (2026-11-07)
+
+
+### Features
+
+* **ui:** Switch and Input take busy, keeping focus while their own work runs ([#110](https://github.com/glasshome/ui/issues/110)) ([92c2667](https://github.com/glasshome/ui/commit/92c26678be1fa9c060fe1d297da33996635029c1))
+
+
+### Bug Fixes
+
+* **dock:** remove badge is a neutral chip with a destructive minus ([441d95e](https://github.com/glasshome/ui/commit/441d95e4d9be18fda8f0111d3c01029f9c88f8ee))
+
+## [1.38.0](https://github.com/glasshome/ui/compare/v1.37.2...v1.38.0) (2026-11-06)
+
+
+### Features
+
+* **button:** busy keeps focus while a press's work runs; image picker's Upload uses it ([93c960d](https://github.com/glasshome/ui/commit/93c960d0f713adf04ae706dc93975186bc8f72b1))
+* **ui:** OptionCard and the dialog action buttons take busy, keeping focus while a press's work runs ([df0ba58](https://github.com/glasshome/ui/commit/df0ba583e6f2c7bda1422997a5af7fb920cfdf15))
+
+
+### Bug Fixes
+
+* **button:** busy adds one spread only while busy, so a Button costs sealed widgets no extra listener or reactive prop ([56d0904](https://github.com/glasshome/ui/commit/56d0904be4bf2b5b5cadd0bc22a87114502996c8))
+* **data-table:** the load-more button is busy while loading, so it keeps focus ([2d1beb9](https://github.com/glasshome/ui/commit/2d1beb96e497bf3dd224d1d594c4b4da2fa74281))
+* **image-picker:** Upload keeps focus as busy, so it needs no hand-off to the panel and back ([5fb8d41](https://github.com/glasshome/ui/commit/5fb8d41de4f627ee6b5056172f5a57baee26b27a))
+* **ui:** a select or popover opened inside a modal is no longer aria-hidden under the focus in it ([4ec507d](https://github.com/glasshome/ui/commit/4ec507d1503d83ef2d5bc3aecf58465c745c08f5))
+* **ui:** ui owns its Kobalte patch, so the published bundle keeps a menu from hiding the page before its content exists ([e05a33b](https://github.com/glasshome/ui/commit/e05a33b5094561a425e67926550cf6f67ec5356e))
+
+## [1.37.2](https://github.com/glasshome/ui/compare/v1.37.1...v1.37.2) (2026-11-06)
+
+
+### Bug Fixes
+
+* **image-picker:** the gallery keeps focus while an upload it started runs ([#104](https://github.com/glasshome/ui/issues/104)) ([f4db063](https://github.com/glasshome/ui/commit/f4db063b079406d9c4fcb8b3b713eacdbfd60fb2))
+
+## [1.37.1](https://github.com/glasshome/ui/compare/v1.37.0...v1.37.1) (2026-11-06)
+
+
+### Bug Fixes
+
+* **picker-trigger:** a field picker gives focus back to its trigger when its panel closes ([#102](https://github.com/glasshome/ui/issues/102)) ([c96b634](https://github.com/glasshome/ui/commit/c96b634ab370c28029ed33d2e09bfcbcc9528d30))
+
+## [1.37.0](https://github.com/glasshome/ui/compare/v1.36.0...v1.37.0) (2026-11-06)
+
+
+### Features
+
+* **dock:** edit chrome with remove badge, add slot and drag reorder ([37830d1](https://github.com/glasshome/ui/commit/37830d1f711c90ef1c8b4f19645ebcee6b457065))
+* **dock:** left and right placement with vertical paging and an arrival glow ([7df39c7](https://github.com/glasshome/ui/commit/7df39c7106a9e80c20095179f0b974dc434be04b))
+* **hold:** createHold is the one hold door and spends its release ([#101](https://github.com/glasshome/ui/issues/101)) ([ae2854b](https://github.com/glasshome/ui/commit/ae2854bf50e51b9685deb9c2ad1de5b5c3a40c69))
+* **ui:** a small dashboard picture fills its icon tiles with the glyph and leaves the names out ([92c08dd](https://github.com/glasshome/ui/commit/92c08dd5e5c8974eec1de836f798773e8c6a7171))
+* **ui:** FaceToggleGroup, people and screens as faces to turn on and off ([ea47660](https://github.com/glasshome/ui/commit/ea4766056b0468b815143fa2cef89f2b75d3180e))
+* **ui:** PreviewTile takes a film shape, a 16 by 9 face for strips that must stay short ([ca8bc61](https://github.com/glasshome/ui/commit/ca8bc61a5114a3909dd26159aab77ff795e60f1c))
+* **ui:** PreviewTileAction can draw a picture on a solid face ([37f1e82](https://github.com/glasshome/ui/commit/37f1e82e28c4936933b222c2c3f13849dda9fb62))
+* **ui:** PreviewTileGroup scrolls sideways on a phone, PreviewTile can be dashed, PreviewTileAction opens a larger set ([65dc3c9](https://github.com/glasshome/ui/commit/65dc3c905d6e3ee05f23fb0a49eac7cc100e6fb6))
+* **ui:** SlotButton and IconPicker variant slot in the dock's own slot shape, GlyphTileGroup for a short row of places ([4e57a4b](https://github.com/glasshome/ui/commit/4e57a4b36d2c06e3f3e0f5ba6f2ee42c685eb32b))
+* **ui:** the dock's slot, face and layout parts, scrolling preview tiles, a film shape ([01de523](https://github.com/glasshome/ui/commit/01de523c55ebda6042fbf0cb889ef4d1b0c7f170))
+
+
+### Bug Fixes
+
+* **dock:** the first tap after a drag reaches the item instead of being swallowed ([e5cff3d](https://github.com/glasshome/ui/commit/e5cff3da34cb03c6540432578703cefbfc61cce7))
+* **dock:** the remove badge's tap area grows outward only, so a tap on an item's middle opens the item ([83ffc6e](https://github.com/glasshome/ui/commit/83ffc6e2fab7099ac9a571e43e2b587c4bb550eb))
+* **ui:** a picked room tile is tinted with an inset ring and its badge sits inside, a face that is on shows a check ([9e5ef6a](https://github.com/glasshome/ui/commit/9e5ef6a7307cb2348c1c410e84357583a57c6b2d))
+* **ui:** a room tile is wide enough for Dining Room and Guest Room ([ef194c8](https://github.com/glasshome/ui/commit/ef194c84d5b464c47328432c73472001bc291a83))
+* **ui:** a scrolling PreviewTileGroup holds its hidden radio inputs, so a sheet around it never scrolls sideways ([3e498ad](https://github.com/glasshome/ui/commit/3e498adda998281e13ca44a667027fdafcf9f1cf))
+* **ui:** a scrolling PreviewTileGroup keeps its picked tile in view through the shared scroll track, so the page never moves ([ef034e7](https://github.com/glasshome/ui/commit/ef034e7f1be2254b1fe34381edc1a55e9fc84e1f))
+
+## [1.36.0](https://github.com/glasshome/ui/compare/v1.35.4...v1.36.0) (2026-11-05)
+
+
+### Features
+
+* **image-picker:** a store can withhold deletion, and the gallery opens with focus on itself ([9a5f918](https://github.com/glasshome/ui/commit/9a5f91818683ec339584eb29403dd9e3887f5566))
+* **image-picker:** own photos in sealed widgets ([70ee27b](https://github.com/glasshome/ui/commit/70ee27b600b52c8348101783c4c7a58e0d513308))
+* **image-picker:** resolve media urls without a store, read a store accessor, and say when uploading is unavailable ([70bb623](https://github.com/glasshome/ui/commit/70bb6237db46809763c5df6742b46cf0a24cf58e))
+
+
+### Bug Fixes
+
+* **image-picker:** a gallery tile keeps its focus across reloads, a tree can scope its own url source, and an empty url shows no image ([70c5e34](https://github.com/glasshome/ui/commit/70c5e34a17cc0bd5bdbba2746e79ba85690dac2a))
+* **toggle-group:** a group that runs out of width wraps into balanced rows ([f8bb770](https://github.com/glasshome/ui/commit/f8bb77067a5e5b9a86c83bf96513eaa392651db2))
+* **toggle-group:** a group that runs out of width wraps into balanced rows ([4ba0eca](https://github.com/glasshome/ui/commit/4ba0eca147e8da4185e77b646f56f88b050a707e))
+
+## [1.35.4](https://github.com/glasshome/ui/compare/v1.35.3...v1.35.4) (2026-11-01)
+
+
+### Bug Fixes
+
+* **glass:** .glass-halo draws the lift shadow with the glow, so a host that clips the surface can draw both beside it ([d58c969](https://github.com/glasshome/ui/commit/d58c969f6bb78c80e578d5df06b8df3b81b42820))
+* **preview-tile:** the face is hidden from assistive tech, so a tile is named by its label alone ([0c7d06d](https://github.com/glasshome/ui/commit/0c7d06dc279127a1da3d17db64a48f5a7bc501a3))
+
+## [1.35.3](https://github.com/glasshome/ui/compare/v1.35.2...v1.35.3) (2026-10-23)
+
+
+### Miscellaneous Chores
+
+* release 1.35.3 ([0ba2240](https://github.com/glasshome/ui/commit/0ba22403cec54e45568b8f5857eeb7d81de55a66))
+
+## [1.35.2](https://github.com/glasshome/ui/compare/v1.35.1...v1.35.2) (2026-10-23)
+
+
+### Tests
+
+* **gallery:** the coverage check runs once, as check:gallery, outside the unit-test pool ([4e5bc66](https://github.com/glasshome/ui/commit/4e5bc66983fa870499e8080b9609ee27710b628e))
+
+## [1.35.1](https://github.com/glasshome/ui/compare/v1.35.0...v1.35.1) (2026-10-20)
+
+
+### Bug Fixes
+
+* **picker-search:** keep focus in the input after clear ([8cbbc63](https://github.com/glasshome/ui/commit/8cbbc63d99e3020f1850f99be01b8c7d7a2bd8fb))
+* **picker-search:** keep focus in the input after clear ([27fd653](https://github.com/glasshome/ui/commit/27fd653c12e9c8d4dae357a5fb4969fc7b049710))
+
+## [1.35.0](https://github.com/glasshome/ui/compare/v1.34.2...v1.35.0) (2026-10-20)
+
+
+### Features
+
+* **ui:** ListRow wrap lets a row show its whole sentence ([d9c1cfb](https://github.com/glasshome/ui/commit/d9c1cfb9793511e5045a9e537af70504751411a8))
+
+
+### Bug Fixes
+
+* **icon:** an icon re-read with the same name keeps its svg under Trusted Types ([c4d3a41](https://github.com/glasshome/ui/commit/c4d3a41327f95694df5d22cce31c889736611dc5))
+* icons keep their svg under Trusted Types; no blur turns backdrop filters off in Chromium ([8e01916](https://github.com/glasshome/ui/commit/8e019163d283aa1a35ba8a04d647e281d0424fdc))
+* **theme:** no blur turns backdrop filters off in Chromium too ([2b2fefe](https://github.com/glasshome/ui/commit/2b2fefee1addba7a42765fd9f7b87d3b4f3bb56c))
+* **ui:** a child AlertTitle keeps its tone again ([f712309](https://github.com/glasshome/ui/commit/f7123091983a7e1e6ac0f182486de174a9ef1e27))
+* **ui:** Checkbox, RadioGroupItem, FieldError and WidgetCard build their slots once ([ce329e7](https://github.com/glasshome/ui/commit/ce329e7269b7a6dcca9422bfcb6cb34cc10e5549))
+* **ui:** slot props build once, so SSR-hydrated islands stop throwing ([6393843](https://github.com/glasshome/ui/commit/6393843658033cde2ae12fc2c7e1f0bb9dc7f3ba))
+* **ui:** slots build once so SSR-hydrated islands stop throwing; ListRow wrap ([4003cc2](https://github.com/glasshome/ui/commit/4003cc2f4b52f0d51ac3692de247c319dcecabf8))
+
+## [1.34.2](https://github.com/glasshome/ui/compare/v1.34.1...v1.34.2) (2026-10-20)
+
+
+### Bug Fixes
+
+* **shadow-layer:** a press inside the layer's own shadow root never reaches the consumer's onInteractOutside ([ed76b72](https://github.com/glasshome/ui/commit/ed76b729e5f25f763c7548453c5833a3171e3824))
+
+## [1.34.1](https://github.com/glasshome/ui/compare/v1.34.0...v1.34.1) (2026-10-19)
+
+
+### Bug Fixes
+
+* **ui:** old engines fall back to the theme's contrast-picked foreground ([2d70b6a](https://github.com/glasshome/ui/commit/2d70b6a3fea8699ed04379f7c3b9a453a7978058))
+* **ui:** old WebKit paints again; relative colors that calc() a channel sit behind color-calc ([48e2007](https://github.com/glasshome/ui/commit/48e20074d984d7a32bb56892d0f9e503e94c55b5))
+* **ui:** old WebKit paints again; relative colors that calc() a channel sit behind the color-calc variant ([85ac552](https://github.com/glasshome/ui/commit/85ac55227fe5811eaa8c77c9a9385a402b9e9779))
+
+## [1.34.0](https://github.com/glasshome/ui/compare/v1.33.2...v1.34.0) (2026-10-18)
+
+
+### Features
+
+* **ui:** overlays portal where the host says and work inside closed shadow roots ([fd132a5](https://github.com/glasshome/ui/commit/fd132a5fef1a4a47a971a42a2e83316ce5cdb0c3))
+* **ui:** overlays work inside closed shadow roots ([816bfb4](https://github.com/glasshome/ui/commit/816bfb42795950b3fa8498402ea294097af22d83))
+
+
+### Bug Fixes
+
+* **ui:** a submenu in a shadow root stays open while focus moves inside it ([946ba6c](https://github.com/glasshome/ui/commit/946ba6c819ce2600568a7810def4aa02ce18319b))
+* **ui:** focus stays inside a dialog rendered in a shadow root ([2f36b0d](https://github.com/glasshome/ui/commit/2f36b0d20186938372f442a521769dcccf3cd1d1))
+* **ui:** shadow-root layers judge presses by the composed path and stack like Kobalte's ([73960df](https://github.com/glasshome/ui/commit/73960df0ed9a36c19e306174ab76148242f92960))
+* **ui:** shadow-root layers per root, menu trees, trigger presses and kept focus ([a138346](https://github.com/glasshome/ui/commit/a1383465a7ed8e49ebf929683082b102d6276ca3))
+
+## [1.33.2](https://github.com/glasshome/ui/compare/v1.33.1...v1.33.2) (2026-10-14)
+
+
+### Miscellaneous Chores
+
+* release 1.33.2 ([bb1c546](https://github.com/glasshome/ui/commit/bb1c546376ab0d34fb2778476579065c71c3f883))
+
+## [1.33.1](https://github.com/glasshome/ui/compare/v1.33.0...v1.33.1) (2026-10-11)
+
+
+### Bug Fixes
+
+* **selection:** gap tests advance fake time through the shared door ([a69794f](https://github.com/glasshome/ui/commit/a69794f8a2d0abe5340046f0a1c4b2e3c9edf5dd))
+
+## [1.33.0](https://github.com/glasshome/ui/compare/v1.32.0...v1.33.0) (2026-10-11)
+
+
+### Features
+
+* **testing:** deny unstubbed fetch in DOM tests ([30be630](https://github.com/glasshome/ui/commit/30be630f74d9fd76efeb0a49cb44d0a8becdadac))
+* **testing:** one fake-time door and settled animations for DOM tests ([72a1ecd](https://github.com/glasshome/ui/commit/72a1ecd9aecc4eec49d47c7a0b675c48b2d088bc))
+* **testing:** useSystemTime pins Date without faking timers ([ae06666](https://github.com/glasshome/ui/commit/ae066663c9d3f2f84da4363916b14c7ce481f364))
+
+
+### Bug Fixes
+
+* **testing:** useFakeTime restores real timers per test, also when the module graph is shared across files ([5d87e50](https://github.com/glasshome/ui/commit/5d87e5042862bf1b10a85e6ffeb7071005057e35))
+
+## [1.32.0](https://github.com/glasshome/ui/compare/v1.31.1...v1.32.0) (2026-10-11)
+
+
+### Features
+
+* **selection:** the highlight rests inside the active item and flies once per change ([#77](https://github.com/glasshome/ui/issues/77)) ([223745f](https://github.com/glasshome/ui/commit/223745f409a759548012c2d235fe063c54c57b92))
+
+## [1.31.1](https://github.com/glasshome/ui/compare/v1.31.0...v1.31.1) (2026-10-11)
+
+
+### Bug Fixes
+
+* **sliding-indicator:** ignore style-only mutations, and write nothing when the place is unchanged ([#75](https://github.com/glasshome/ui/issues/75)) ([f8798f4](https://github.com/glasshome/ui/commit/f8798f496ff7d52be0d8fd6d8f2ece9c69bb1cd6))
+
+## [1.31.0](https://github.com/glasshome/ui/compare/v1.30.0...v1.31.0) (2026-10-10)
+
+
+### Features
+
+* SourceMarks, a marks slot on PreviewTile, and picked rings that survive a scroll edge ([#73](https://github.com/glasshome/ui/issues/73)) ([4865e88](https://github.com/glasshome/ui/commit/4865e88e276b27fb1de5ff7e4dfb3d4172ed5976))
+
+## [1.30.0](https://github.com/glasshome/ui/compare/v1.29.1...v1.30.0) (2026-10-10)
+
+
+### Features
+
+* copyText, copyImage and useCopyText, one clipboard door ([#71](https://github.com/glasshome/ui/issues/71)) ([ff8e958](https://github.com/glasshome/ui/commit/ff8e958a2cbb1705c5534f963bfb059c0466e620))
 
 ## [1.29.1](https://github.com/glasshome/ui/compare/v1.29.0...v1.29.1) (2026-10-08)
 

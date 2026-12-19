@@ -1,248 +1,440 @@
-import { DropdownMenu as MenuPrimitive } from "@kobalte/core/dropdown-menu";
 import {
+  type Accessor,
   type Component,
-  type ComponentProps,
+  createContext,
   createSignal,
+  createUniqueId,
   onCleanup,
-  onMount,
   type ParentComponent,
-  splitProps,
+  Show,
+  omit,
+  untrack,
+  useContext,
+  createEffect,
+  merge,
 } from "solid-js";
+import { type ComponentProps, type JSX, type ValidComponent } from "@solidjs/web";
+import { Layer } from "../lib/behavior/layer.js";
+import { createControllableSignal } from "../lib/behavior/controllable.js";
+import { rowClaim } from "../lib/behavior/menu.js";
+import { Polymorphic } from "../lib/behavior/polymorphic.js";
+import { createPresence } from "../lib/behavior/presence.js";
 import { glassToneText } from "../lib/glass-tone.js";
-import { MENU_ITEM, MENU_ITEM_BASE, MENU_LABEL, MENU_SEPARATOR } from "../lib/menu-classes.js";
-import { STAGGER } from "../lib/motion-classes.js";
+import {
+  MENU_ITEM,
+  MENU_ITEM_BASE,
+  MENU_ITEM_RADIUS,
+  MENU_LABEL,
+  MENU_SEPARATOR,
+} from "../lib/menu-classes.js";
 import { FLOATING_PANEL } from "../lib/overlay-classes.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
-import { SlidingIndicator } from "./sliding-indicator.js";
-
-/*
- * DropdownMenu and ContextMenu are two Root flavors over one Kobalte Menu
- * engine: Item, CheckboxItem, RadioItem, SubTrigger, SubContent, GroupLabel,
- * Separator and ItemIndicator are the identical components either family
- * re-exports (see @kobalte/core's dropdown-menu and context-menu index,
- * which both alias the same ../menu implementation), so they are styled once
- * here under whichever Root happens to be an ancestor.
- */
+import { useMenuLevel } from "./menu-level.js";
+import { usePortalMount } from "./portal-mount.js";
+import { SelectionHighlight, SelectionScope } from "./selection.js";
+import { forwardRef } from "../lib/behavior/solid.js";
 
 /* The panel without its motion: DropdownMenu morphs out of its trigger,
  * ContextMenu unfolds from the pointer. */
-export const MENU_CONTENT_CLASS = cn(FLOATING_PANEL, "min-w-[8rem] overflow-hidden p-1");
+const MENU_CONTENT_CLASS = cn(FLOATING_PANEL, "min-w-[8rem] overflow-hidden p-1");
 
-/** Every menu content and sub content wraps its rows in one sliding highlight,
- *  keyed off Kobalte's roving-focus attribute. The highlighted row's own
- *  --glass-tone (set inline by MenuItemPart) is mirrored onto the indicator,
- *  since --glass-tone does not inherit and the indicator is a sibling, not
- *  an ancestor, of the rows it highlights. */
-export const MenuContentIndicator: ParentComponent = (props) => {
-  let containerRef: HTMLDivElement | undefined;
-  const [tone, setTone] = createSignal<string | undefined>(undefined);
+/** Every menu content and sub content wraps its rows in one selection scope, keyed off the highlighted row. */
+const MenuContentIndicator: ParentComponent = (props) => (
+  // The one element between role="menu" and its rows: an unnamed div there breaks the menu's ownership in the a11y tree.
+  <SelectionScope role="none" marker="highlighted" radius={MENU_ITEM_RADIUS}>
+    {props.children}
+  </SelectionScope>
+);
 
-  const syncTone = () => {
-    const highlighted = containerRef?.querySelector<HTMLElement>("[data-highlighted]");
-    setTone(highlighted?.style.getPropertyValue("--glass-tone") || undefined);
-  };
+export type MenuContentProps = Omit<ComponentProps<"div">, "role">;
 
-  onMount(() => {
-    if (!containerRef) return;
-    const mo = new MutationObserver(syncTone);
-    mo.observe(containerRef, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["data-highlighted"],
-    });
-    containerRef.addEventListener("focusin", syncTone);
-    syncTone();
-    onCleanup(() => {
-      mo.disconnect();
-      containerRef?.removeEventListener("focusin", syncTone);
-    });
+type MenuContentPartProps = MenuContentProps & {
+  slotName: string;
+  motionClass?: string;
+  exitMs: number;
+  onPanel?: (el: HTMLElement) => void;
+};
+
+export const MenuContentPart: Component<MenuContentPartProps> = (props) => {
+  const level = useMenuLevel();
+  const menu = level.menu;
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "ref",
+    "id",
+    "slotName",
+    "motionClass",
+    "exitMs",
+    "onPanel",
+  );
+  const fallback = createUniqueId();
+  const id = (): string => props.id || fallback;
+  createEffect(id, (value) => {
+    level.setContentId(value);
+    return () => level.setContentId(undefined);
+  });
+  const presence = createPresence({
+    present: menu.open,
+    element: menu.content,
+    exitMs: untrack(() => props.exitMs),
   });
 
+  const portalMount = usePortalMount();
+  const Panel: Component = () => {
+    let own: HTMLElement | undefined;
+    onCleanup(() => {
+      if (own) menu.releaseContent(own);
+    });
+    return (
+      <div
+        {...rest}
+        ref={(el) => {
+          own = el;
+          menu.setContent(el);
+          props.onPanel?.(el);
+          forwardRef(() => props.ref, el);
+        }}
+        id={id()}
+        role="menu"
+        tabindex={-1}
+        aria-labelledby={level.triggerId()}
+        data-orientation="horizontal"
+        data-expanded={menu.open() ? "" : undefined}
+        data-closed={menu.open() ? undefined : ""}
+        data-slot={props.slotName}
+        class={cn(MENU_CONTENT_CLASS, props.motionClass, props.class)}
+      >
+        <MenuContentIndicator>{props.children}</MenuContentIndicator>
+      </div>
+    );
+  };
+
   return (
-    <SlidingIndicator
-      ref={containerRef}
-      // The one element between role="menu" and its role="menuitem" rows:
-      // an unnamed div there breaks the menu's ownership in the a11y tree.
-      role="none"
-      class={STAGGER}
-      activeSelector="[data-highlighted]"
-      orientation="vertical"
-      indicatorClass="rounded-sm"
-      indicatorTone={tone()}
-    >
-      {props.children}
-    </SlidingIndicator>
+    <Layer mount={portalMount} when={presence.mounted()}>
+      <Panel />
+    </Layer>
   );
 };
 
 type ToneProps = {
   tone?: string;
-  /** @deprecated pass `tone="var(--destructive)"` instead */
-  variant?: "default" | "destructive";
 };
-
-function resolveTone(local: ToneProps): string | undefined {
-  return local.tone ?? (local.variant === "destructive" ? "var(--destructive)" : undefined);
-}
 
 function toneStyle(tone: string | undefined) {
-  return tone ? { "--glass-tone": tone, color: glassToneText(tone) } : undefined;
+  return tone ? { "--selection-tone": tone, color: glassToneText(tone) } : undefined;
 }
 
-type MenuItemProps = ComponentProps<typeof MenuPrimitive.Item> &
-  ToneProps & { inset?: boolean; slotName: string; style?: Record<string, string> };
-
-/* True order among the menu's rows, labels and separators, for the stagger:
- * nth-child restarts inside a group, the DOM order does not. Refs fire before
- * insertion, hence the microtask. */
-function writeRowIndex(el: HTMLElement) {
-  queueMicrotask(() => {
-    const menu = el.closest('[role="menu"], [role="listbox"]');
-    if (!menu) return;
-    const i = Array.from(menu.querySelectorAll("[data-stagger-row]")).indexOf(el);
-    if (i >= 0) el.style.setProperty("--i", String(i));
-  });
+interface RowOwnProps {
+  disabled?: boolean;
+  /** The work this row's press started is running: it ignores presses and keeps focus, and the menu stays open. */
+  busy?: boolean;
+  closeOnSelect?: boolean;
+  onSelect?: () => void;
 }
 
-export const MenuItemPart: Component<MenuItemProps> = (props) => {
-  const [local, rest] = splitProps(props, [
-    "class",
+/** A menu row's props over the element or component it renders `as`, a link for one. */
+export type MenuRowProps<T extends ValidComponent = "div", Own = RowOwnProps> = Own & {
+  as?: T;
+} & Omit<ComponentProps<T>, "as" | keyof Own>;
+
+type RowKind = "item" | "radio";
+
+const ROLE: Record<RowKind, string> = {
+  item: "menuitem",
+  radio: "menuitemradio",
+};
+
+interface RowState {
+  checked: Accessor<boolean>;
+}
+
+const RowContext = createContext<RowState | null>(null);
+
+type MenuRowPartProps = RowOwnProps &
+  ToneProps & {
+    kind: RowKind;
+    slotName: string;
+    inset?: boolean;
+    as?: ValidComponent;
+    id?: string;
+    ref?: unknown;
+    class?: string;
+    style?: JSX.CSSProperties;
+    children?: JSX.Element;
+    checked?: boolean;
+    choose?: () => void;
+  };
+
+type RowInput = Omit<MenuRowPartProps, "kind">;
+
+function MenuRow(props: MenuRowPartProps): JSX.Element {
+  const here = useMenuLevel();
+  const kind = untrack(() => props.kind);
+  const menu = here.menu;
+  const rest = omit(
+    props,
+    "kind",
+    "slotName",
     "inset",
     "tone",
-    "variant",
-    "slotName",
+    "id",
+    "ref",
+    "class",
     "style",
-  ]);
-  const tone = () => resolveTone(local);
+    "children",
+    "disabled",
+    "busy",
+    "closeOnSelect",
+    "onSelect",
+    "checked",
+    "choose",
+  );
+  const key = untrack(() => props.id) ?? createUniqueId();
+  const disabled = () => props.disabled ?? false;
+  const busy = () => props.busy ?? false;
+  const checked = () => props.checked ?? false;
+  const checkable = kind === "radio";
+  const tone = () => props.tone;
+
+  menu.register(key, {
+    disabled,
+    closeOnSelect: () => !busy() && (props.closeOnSelect ?? kind === "item"),
+    onSelect: () => {
+      if (busy()) return;
+      props.onSelect?.();
+      props.choose?.();
+    },
+  });
+  const [row, setRow] = createSignal<HTMLElement>();
+  const inner = (
+    <RowContext value={{ checked }}>
+      <SelectionHighlight active={menu.highlighted() === key} />
+      {props.children}
+    </RowContext>
+  );
+  const passed = merge(rest, {
+    defaultAs: "div" as ValidComponent,
+    ref: (el: HTMLElement) => {
+      setRow(el);
+      forwardRef(() => props.ref, el);
+    },
+    id: key,
+    "data-key": key,
+    role: ROLE[kind],
+    get tabIndex() {
+      return menu.tabIndex(key);
+    },
+    get "aria-checked"() {
+      if (!checkable) return undefined;
+      return checked() ? "true" : "false";
+    },
+    get "aria-disabled"() {
+      return disabled() || busy() ? "true" : undefined;
+    },
+    get "aria-busy"() {
+      return busy() ? "true" : undefined;
+    },
+    get "data-highlighted"() {
+      return menu.highlighted() === key ? "" : undefined;
+    },
+    get "data-disabled"() {
+      return disabled() ? "" : undefined;
+    },
+    get "data-claim"() {
+      return disabled() ? undefined : rowClaim(menu, row(), false);
+    },
+    get "data-checked"() {
+      return checkable && checked() ? "" : undefined;
+    },
+    get "data-slot"() {
+      return props.slotName;
+    },
+    get "data-inset"() {
+      return props.inset;
+    },
+    get "data-tone"() {
+      return tone() ? "" : undefined;
+    },
+    get class() {
+      return cn(
+        checkable ? cn(MENU_ITEM_BASE, "py-1.5 pr-2 pl-8") : MENU_ITEM,
+        props.inset && "pl-8",
+        props.class,
+      );
+    },
+    get style() {
+      return { ...toneStyle(tone()), ...props.style };
+    },
+    children: inner,
+  });
+  return <Polymorphic {...passed} />;
+}
+
+export interface ItemIndicatorProps {
+  forceMount?: boolean;
+  class?: string;
+  children?: JSX.Element;
+}
+
+/** Shows its children while the row around it is checked. */
+export const MenuItemIndicator: Component<ItemIndicatorProps> = (props) => {
+  const row = useContext(RowContext);
+  const rest = omit(props, "forceMount");
+  const on = () => props.forceMount || row?.checked();
   return (
-    <MenuPrimitive.Item
-      ref={writeRowIndex}
-      data-stagger-row=""
-      data-slot={local.slotName}
-      data-inset={local.inset}
-      data-tone={tone() ? "" : undefined}
-      class={cn(MENU_ITEM, local.inset && "pl-8", local.class)}
-      style={{ ...toneStyle(tone()), ...local.style }}
-      {...rest}
-    />
+    <Show when={on()}>
+      <div {...rest} data-checked={row?.checked() ? "" : undefined} />
+    </Show>
   );
 };
 
-type MenuLabelProps = ComponentProps<typeof MenuPrimitive.GroupLabel> & {
-  inset?: boolean;
-  slotName: string;
+type ItemOwnProps = RowOwnProps & ToneProps & { inset?: boolean };
+
+export type MenuItemProps<T extends ValidComponent = "div"> = MenuRowProps<T, ItemOwnProps>;
+
+export function MenuItemPart(props: MenuItemProps<ValidComponent> & { slotName: string }) {
+  return <MenuRow kind="item" {...(props as RowInput)} />;
+}
+
+type LabelOwnProps = { inset?: boolean; as?: ValidComponent };
+
+export type MenuLabelProps = LabelOwnProps & Omit<ComponentProps<"span">, "as">;
+
+const GroupContext = createContext<((id: string | undefined) => void) | null>(null);
+
+export const MenuLabelPart: Component<MenuLabelProps & { slotName: string }> = (props) => {
+  const register = useContext(GroupContext);
+  const rest = omit(props, "class", "inset", "slotName", "id", "ref");
+  const fallback = createUniqueId();
+  const id = (): string => props.id || fallback;
+  createEffect(id, (value) => {
+    register?.(value);
+    return () => register?.(undefined);
+  });
+  const passed = merge(rest, {
+    defaultAs: "span" as ValidComponent,
+    ref: (el: HTMLElement) => {
+      forwardRef(() => props.ref, el);
+    },
+    get id() {
+      return id();
+    },
+    "aria-hidden": "true",
+    get "data-slot"() {
+      return props.slotName;
+    },
+    get "data-inset"() {
+      return props.inset;
+    },
+    get class() {
+      return cn(MENU_LABEL, props.inset && "pl-8", props.class);
+    },
+  });
+  return <Polymorphic {...passed} />;
 };
 
-export const MenuLabelPart: Component<MenuLabelProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "inset", "slotName"]);
+export type MenuGroupProps = { as?: ValidComponent } & Omit<ComponentProps<"div">, "as">;
+
+export const MenuGroup: Component<MenuGroupProps> = (props) => {
+  const rest = omit(props, "id");
+  const [labelId, setLabelId] = createSignal<string>();
+  const fallback = createUniqueId();
+  const passed = merge(rest, {
+    defaultAs: "div" as ValidComponent,
+    get id() {
+      return props.id || fallback;
+    },
+    role: "group",
+    get "aria-labelledby"() {
+      return labelId();
+    },
+  });
   return (
-    <MenuPrimitive.GroupLabel
-      ref={writeRowIndex}
-      data-stagger-row=""
-      data-slot={local.slotName}
-      data-inset={local.inset}
-      class={cn(MENU_LABEL, local.inset && "pl-8", local.class)}
-      {...rest}
-    />
+    <GroupContext value={setLabelId}>
+      <Polymorphic {...passed} />
+    </GroupContext>
   );
 };
 
-type MenuSeparatorProps = ComponentProps<typeof MenuPrimitive.Separator> & { slotName: string };
+interface RadioState {
+  value: Accessor<string | undefined>;
+  setValue: (value: string) => void;
+  disabled: Accessor<boolean>;
+}
+
+const RadioContext = createContext<RadioState | null>(null);
+
+export type MenuRadioGroupProps = Omit<MenuGroupProps, "onChange"> & {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  disabled?: boolean;
+};
+
+export const MenuRadioGroup: Component<MenuRadioGroupProps> = (props) => {
+  const rest = omit(props, "value", "defaultValue", "onChange", "disabled");
+  const [value, setValue] = createControllableSignal<string | undefined>({
+    value: () => props.value,
+    defaultValue: () => props.defaultValue,
+    onChange: (next) => {
+      if (next !== undefined) props.onChange?.(next);
+    },
+  });
+  const state: RadioState = { value, setValue, disabled: () => props.disabled ?? false };
+  return (
+    <RadioContext value={state}>
+      <MenuGroup {...rest} />
+    </RadioContext>
+  );
+};
+
+type MenuSeparatorProps = ComponentProps<"hr"> & { slotName: string };
 
 export const MenuSeparatorPart: Component<MenuSeparatorProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "slotName"]);
+  const rest = omit(props, "class", "slotName", "ref");
   return (
-    <MenuPrimitive.Separator
-      ref={writeRowIndex}
-      data-stagger-row=""
-      data-slot={local.slotName}
-      class={cn(MENU_SEPARATOR, local.class)}
+    <hr
       {...rest}
+      ref={(el) => {
+        forwardRef(() => props.ref, el);
+      }}
+      data-orientation="horizontal"
+      data-slot={props.slotName}
+      class={cn(MENU_SEPARATOR, props.class)}
     />
   );
 };
 
-type MenuSubTriggerProps = ComponentProps<typeof MenuPrimitive.SubTrigger> & {
-  inset?: boolean;
-  slotName: string;
+type RadioOwnProps = Omit<RowOwnProps, "closeOnSelect"> & {
+  closeOnSelect?: boolean;
+  value: string;
 };
 
-export const MenuSubTriggerPart: ParentComponent<MenuSubTriggerProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "children", "inset", "slotName"]);
+export type MenuRadioItemProps<T extends ValidComponent = "div"> = MenuRowProps<T, RadioOwnProps>;
+
+export function MenuRadioItemPart(
+  props: MenuRadioItemProps<ValidComponent> & { slotName: string },
+) {
+  const group = useContext(RadioContext);
+  const rest = omit(props as RowInput & RadioOwnProps, "children", "value", "disabled");
   return (
-    <MenuPrimitive.SubTrigger
-      ref={writeRowIndex}
-      data-stagger-row=""
-      data-slot={local.slotName}
-      data-inset={local.inset}
-      class={cn(MENU_ITEM, local.inset && "pl-8", local.class)}
+    <MenuRow
+      kind="radio"
       {...rest}
-    >
-      {local.children}
-      <Icon icon="lucide:chevron-right" width={16} height={16} class="ml-auto" />
-    </MenuPrimitive.SubTrigger>
-  );
-};
-
-type MenuSubContentProps = ComponentProps<typeof MenuPrimitive.SubContent> & { slotName: string };
-
-export const MenuSubContentPart: ParentComponent<MenuSubContentProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "children", "slotName"]);
-  return (
-    <MenuPrimitive.SubContent
-      data-slot={local.slotName}
-      class={cn(MENU_CONTENT_CLASS, local.class)}
-      {...rest}
-    >
-      <MenuContentIndicator>{local.children}</MenuContentIndicator>
-    </MenuPrimitive.SubContent>
-  );
-};
-
-type MenuCheckboxItemProps = ComponentProps<typeof MenuPrimitive.CheckboxItem> & {
-  slotName: string;
-};
-
-export const MenuCheckboxItemPart: ParentComponent<MenuCheckboxItemProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "children", "slotName"]);
-  return (
-    <MenuPrimitive.CheckboxItem
-      ref={writeRowIndex}
-      data-stagger-row=""
-      data-slot={local.slotName}
-      class={cn(MENU_ITEM_BASE, "py-1.5 pr-2 pl-8", local.class)}
-      {...rest}
+      disabled={props.disabled || group?.disabled()}
+      checked={group?.value() === props.value}
+      choose={() => group?.setValue(props.value)}
     >
       <span class="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
-        <MenuPrimitive.ItemIndicator>
-          <Icon icon="lucide:check" width={16} height={16} class="size-4" />
-        </MenuPrimitive.ItemIndicator>
-      </span>
-      {local.children}
-    </MenuPrimitive.CheckboxItem>
-  );
-};
-
-type MenuRadioItemProps = ComponentProps<typeof MenuPrimitive.RadioItem> & { slotName: string };
-
-export const MenuRadioItemPart: ParentComponent<MenuRadioItemProps> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "children", "slotName"]);
-  return (
-    <MenuPrimitive.RadioItem
-      ref={writeRowIndex}
-      data-stagger-row=""
-      data-slot={local.slotName}
-      class={cn(MENU_ITEM_BASE, "py-1.5 pr-2 pl-8", local.class)}
-      {...rest}
-    >
-      <span class="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
-        <MenuPrimitive.ItemIndicator>
+        <MenuItemIndicator>
           {/* mdi:circle is filled; lucide:circle is stroke-only and invisible at 8px. */}
           <Icon icon="mdi:circle" width={8} height={8} class="size-2" />
-        </MenuPrimitive.ItemIndicator>
+        </MenuItemIndicator>
       </span>
-      {local.children}
-    </MenuPrimitive.RadioItem>
+      {props.children}
+    </MenuRow>
   );
-};
+}

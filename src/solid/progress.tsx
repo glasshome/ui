@@ -1,30 +1,90 @@
-import { Progress as ProgressPrimitive } from "@kobalte/core/progress";
-import { type Component, type ComponentProps, splitProps } from "solid-js";
+import { type Component, createUniqueId, omit, merge } from "solid-js";
+import { type ComponentProps } from "@solidjs/web";
 import { FIELD_CHROME } from "../lib/input-classes.js";
 import { cn } from "../lib/utils.js";
+import { useUiFormat } from "./locale.js";
 
-const Progress: Component<
-  ComponentProps<typeof ProgressPrimitive> & { value?: number; tone?: string }
-> = (props) => {
-  const [local, rest] = splitProps(props, ["class", "value", "tone"]);
+type ProgressProps = Omit<ComponentProps<"div">, "children"> & {
+  value?: number;
+  min?: number;
+  max?: number;
+  indeterminate?: boolean;
+  getValueLabel?: (params: { value: number; min: number; max: number }) => string;
+  tone?: string;
+};
+
+const Progress: Component<ProgressProps> = (props) => {
+  const fallbackId = `progress-${createUniqueId()}`;
+  const rest = omit(
+    props,
+    "class",
+    "value",
+    "min",
+    "max",
+    "indeterminate",
+    "getValueLabel",
+    "tone",
+  );
+  const min = () => props.min ?? 0;
+  const max = () => props.max ?? 100;
+  const value = () => Math.min(Math.max(props.value ?? 0, min()), max());
+  const share = () => (value() - min()) / (max() - min());
+  const format = useUiFormat();
+  const valueText = () => {
+    if (props.indeterminate) return undefined;
+    if (props.getValueLabel) return props.getValueLabel({ value: value(), min: min(), max: max() });
+    return format.number(share(), { style: "percent" });
+  };
+  const markers = {
+    get "data-progress"() {
+      if (props.indeterminate) return undefined;
+      return share() === 1 ? "complete" : "loading";
+    },
+    get "data-indeterminate"() {
+      return props.indeterminate ? "" : undefined;
+    },
+  };
+
+  const passed = merge(
+    {
+      id: fallbackId,
+      role: "progressbar" as const,
+      get "aria-valuenow"() {
+        return props.indeterminate ? undefined : value();
+      },
+      get "aria-valuemin"() {
+        return min();
+      },
+      get "aria-valuemax"() {
+        return max();
+      },
+      get "aria-valuetext"() {
+        return valueText();
+      },
+    },
+    markers,
+    { "data-slot": "progress" },
+    rest,
+    {
+      get class() {
+        return cn(FIELD_CHROME, "relative h-2 w-full overflow-hidden rounded-full", props.class);
+      },
+    },
+  );
   return (
-    <ProgressPrimitive
-      data-slot="progress"
-      value={local.value}
-      class={cn(FIELD_CHROME, "relative h-2 w-full overflow-hidden rounded-full", local.class)}
-      {...rest}
-    >
-      <ProgressPrimitive.Track class="h-full w-full">
-        <ProgressPrimitive.Fill
+    <div {...passed}>
+      <div {...markers} class="h-full w-full">
+        <div
+          {...markers}
           data-slot="progress-indicator"
           class="glass glass-tint transition-glass h-full w-full flex-1"
           style={{
-            "--glass-tone": local.tone ?? "var(--primary)",
-            transform: `translateX(-${100 - (local.value || 0)}%)`,
+            "--glass-tone": props.tone ?? "var(--primary)",
+            transform: `translateX(-${100 - share() * 100}%)`,
           }}
         />
-      </ProgressPrimitive.Track>
-    </ProgressPrimitive>
+      </div>
+    </div>
   );
 };
 

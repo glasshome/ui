@@ -5,9 +5,11 @@
  *   real pickers instead of downgrading to text inputs,
  * - unknown formType renders a read-only notice, never a broken control,
  * - formType "list" and "variants" branches per sdk-2.md D.3. */
-import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { render } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { press } from "../press.js";
 
 import { type EntityDataAdapter, EntityDataContext } from "../../src/solid/entity-data.js";
 import { dragTargetIndex } from "../../src/solid/list-reorder.js";
@@ -96,10 +98,11 @@ describe("SchemaForm is controlled", () => {
     const input = view.getByLabelText("Name") as HTMLInputElement;
     expect(input.value).toBe("Alpha");
     setData({ name: "Beta" });
+    flush();
     expect(input.value).toBe("Beta");
   });
 
-  it("edits lift through onChange without local state", () => {
+  it("edits lift through onChange without local state", async () => {
     const onChange = vi.fn();
     const view = render(() => (
       <SchemaForm
@@ -108,7 +111,7 @@ describe("SchemaForm is controlled", () => {
         onChange={onChange}
       />
     ));
-    fireEvent.input(view.getByLabelText("Name"), { target: { value: "Gamma" } });
+    await userEvent.fill(view.getByLabelText("Name"), "Gamma");
     expect(onChange).toHaveBeenCalledWith({ name: "Gamma" });
   });
 
@@ -139,11 +142,11 @@ describe("recursive dispatch", () => {
       },
     };
     const { container } = render(() => (
-      <EntityDataContext.Provider value={stubEntityData}>
+      <EntityDataContext value={stubEntityData}>
         <SchemaForm schema={schema} data={{}} onChange={() => {}} />
-      </EntityDataContext.Provider>
+      </EntityDataContext>
     ));
-    expect(container.querySelector('input[id="group.entities"]')).toBeNull();
+    expect(container.querySelector('input[id$="-group.entities"]')).toBeNull();
     const combobox = container.querySelector('[role="combobox"]');
     expect(combobox?.textContent).toContain("Select sensor entities");
   });
@@ -185,14 +188,14 @@ describe("formType list", () => {
     expect(rows[2]?.textContent).toContain("Item 3");
   });
 
-  it("add appends the item defaults and is disabled at maxItems", () => {
+  it("add appends the item defaults and is disabled at maxItems", async () => {
     const onChange = vi.fn();
     const view = render(() => (
       <SchemaForm schema={listSchema} data={{ nodes: twoNodes }} onChange={onChange} />
     ));
     const add = view.getByRole("button", { name: "Add node" }) as HTMLButtonElement;
     expect(add.disabled).toBe(false);
-    fireEvent.click(add);
+    await press(add);
     expect(onChange).toHaveBeenCalledWith({
       nodes: [...twoNodes, { kind: "input", entities: [] }],
     });
@@ -210,13 +213,13 @@ describe("formType list", () => {
     );
   });
 
-  it("remove drops the item but is disabled at minItems", () => {
+  it("remove drops the item but is disabled at minItems", async () => {
     const onChange = vi.fn();
     const three = [...twoNodes, { kind: "input", label: "Grid", entities: [] }];
     const view = render(() => (
       <SchemaForm schema={listSchema} data={{ nodes: three }} onChange={onChange} />
     ));
-    fireEvent.click(view.getByRole("button", { name: "Remove Solar" }));
+    await press(view.getByRole("button", { name: "Remove Solar" }));
     expect(onChange).toHaveBeenCalledWith({ nodes: three.slice(1) });
     view.unmount();
 
@@ -228,17 +231,19 @@ describe("formType list", () => {
     ).toBe(true);
   });
 
-  it("reorders items from the grip handle via arrow keys", () => {
+  it("reorders items from the grip handle via arrow keys", async () => {
     const onChange = vi.fn();
     const view = render(() => (
       <SchemaForm schema={listSchema} data={{ nodes: twoNodes }} onChange={onChange} />
     ));
     const handles = view.getAllByRole("button", { name: /^Reorder / }) as HTMLButtonElement[];
     expect(handles).toHaveLength(2);
-    fireEvent.keyDown(handles[0] as HTMLButtonElement, { key: "ArrowDown" });
+    handles[0]?.focus();
+    await userEvent.keyboard("{ArrowDown}");
     expect(onChange).toHaveBeenCalledWith({ nodes: [twoNodes[1], twoNodes[0]] });
     onChange.mockClear();
-    fireEvent.keyDown(handles[0] as HTMLButtonElement, { key: "ArrowUp" });
+    handles[0]?.focus();
+    await userEvent.keyboard("{ArrowUp}");
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -254,14 +259,14 @@ describe("formType list", () => {
     expect(dragTargetIndex(heights, 3, 999)).toBe(3);
   });
 
-  it("expands a row to the recursive item editor", () => {
+  it("expands a row to the recursive item editor", async () => {
     const view = render(() => (
-      <EntityDataContext.Provider value={stubEntityData}>
+      <EntityDataContext value={stubEntityData}>
         <SchemaForm schema={listSchema} data={{ nodes: twoNodes }} onChange={() => {}} />
-      </EntityDataContext.Provider>
+      </EntityDataContext>
     ));
     expect(view.container.querySelector('[data-slot="schema-form-variants"]')).toBeNull();
-    fireEvent.click(view.getByRole("button", { name: "Solar", expanded: false }));
+    await press(view.getByRole("button", { name: "Solar", expanded: false }));
     expect(view.container.querySelector('[data-slot="schema-form-variants"]')).toBeTruthy();
   });
 
@@ -292,11 +297,11 @@ describe("formType list", () => {
     properties: { pictures: groupPictures },
   };
 
-  it("an item's group root drops its own box and title, a group below it keeps them", () => {
+  it("an item's group root drops its own box and title, a group below it keeps them", async () => {
     const view = render(() => (
       <SchemaForm schema={groupList} data={{ pictures: [{}] }} onChange={() => {}} />
     ));
-    fireEvent.click(view.getByRole("button", { name: "Item 1", expanded: false }));
+    await press(view.getByRole("button", { name: "Item 1", expanded: false }));
     const item = view.container.querySelector('[data-slot="schema-form-list-item"]');
     const groups = Array.from(item?.querySelectorAll('[data-slot="schema-form-object"]') ?? []);
     expect(groups).toHaveLength(2);
@@ -310,13 +315,13 @@ describe("formType variants", () => {
   it("renders the discriminator select and the active branch's fields", () => {
     const schema: ExtendedJSONSchema = { type: "object", properties: { node: nodeItemSchema } };
     const { container } = render(() => (
-      <EntityDataContext.Provider value={stubEntityData}>
+      <EntityDataContext value={stubEntityData}>
         <SchemaForm
           schema={schema}
           data={{ node: { kind: "output", label: "Main", entities: [], remainder: true } }}
           onChange={() => {}}
         />
-      </EntityDataContext.Provider>
+      </EntityDataContext>
     ));
     const variants = container.querySelector('[data-slot="schema-form-variants"]');
     expect(variants).toBeTruthy();
@@ -385,9 +390,9 @@ describe("formType image-picker", () => {
     const artField: ExtendedJSONSchema = { type: "string", formType: "image-picker", title: "Art" };
     const schema: ExtendedJSONSchema = { type: "object", properties: { art: artField } };
     const { container } = render(() => (
-      <MediaStoreContext.Provider value={stubMediaStore}>
+      <MediaStoreContext value={stubMediaStore}>
         <SchemaForm schema={schema} data={{}} onChange={() => {}} />
-      </MediaStoreContext.Provider>
+      </MediaStoreContext>
     ));
     expect(container.querySelector('[data-slot="image-picker"]')).toBeTruthy();
     expect(container.querySelector('[data-slot="schema-form-unknown"]')).toBeNull();
@@ -421,9 +426,9 @@ describe("list rows preview their picture", () => {
 
   const renderList = (schema: ExtendedJSONSchema, data: Record<string, unknown>) =>
     render(() => (
-      <MediaStoreContext.Provider value={store}>
+      <MediaStoreContext value={store}>
         <SchemaForm schema={schema} data={data} onChange={() => {}} />
-      </MediaStoreContext.Provider>
+      </MediaStoreContext>
     ));
 
   const thumb = (container: Element) =>
@@ -466,15 +471,32 @@ describe("list rows preview their picture", () => {
     );
   });
 
-  it("falls back to the broken-image glyph when the file is gone", () => {
+  it("falls back to the broken-image glyph when the file is gone", async () => {
     const { container } = renderList(oneImage, { pictures: [{ image: "gone" }] });
     const img = thumb(container)?.querySelector("img");
     expect(img).toBeTruthy();
-    if (img) fireEvent.error(img);
-    expect(thumb(container)?.querySelector("img")).toBeNull();
+    await expect.poll(() => thumb(container)?.querySelector("img")).toBeNull();
     expect(
       thumb(container)?.querySelector('svg[data-slot="icon"]')?.getAttribute("data-icon"),
     ).toBe("lucide:image-off");
+  });
+
+  it("drops a picture swapped out while its file was still failing", async () => {
+    const [data, setData] = createSignal<Record<string, unknown>>({
+      pictures: [{ image: "slow-gone" }],
+    });
+    const { container } = render(() => (
+      <MediaStoreContext value={store}>
+        <SchemaForm schema={oneImage} data={data()} onChange={() => {}} />
+      </MediaStoreContext>
+    ));
+    const img = thumb(container)?.querySelector("img");
+    expect(img).toBeTruthy();
+    setData({ pictures: [{}] });
+    await new Promise<void>((resolve) => img?.addEventListener("error", () => resolve()));
+    expect(
+      thumb(container)?.querySelector('svg[data-slot="icon"]')?.getAttribute("data-icon"),
+    ).toBe("lucide:image");
   });
 
   it("stays a text row with no image field, and with two of them", () => {
@@ -584,6 +606,29 @@ describe("field stack", () => {
     expect(alert?.textContent).toContain("Name is required.");
   });
 
+  it("draws a field error under its own control and nowhere else", () => {
+    const { container } = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: {
+            name: { title: "Name", type: "string" },
+            size: { title: "Size", type: "number" },
+          },
+        }}
+        data={{}}
+        onChange={() => {}}
+        fieldErrors={{ size: "Size needs a name." }}
+      />
+    ));
+    const errors = [...container.querySelectorAll('[data-slot="field-error"]')];
+    expect(errors.map((e) => e.textContent)).toEqual(["Size needs a name."]);
+    const field = errors[0]?.closest('[data-slot="field"]');
+    expect(field?.textContent).toContain("Size");
+    expect(field?.textContent).not.toContain("Name");
+    expect(container.querySelector('[data-slot="alert"]')).toBeNull();
+  });
+
   it("renders string-list chips as badges", () => {
     const { container } = render(() => (
       <SchemaForm
@@ -610,9 +655,10 @@ describe("field stack", () => {
     const row = container.querySelector<HTMLElement>('[data-slot="schema-form-list-row"]');
     expect(row?.className).toContain("gap-1.5");
     for (const child of Array.from(row?.children ?? [])) {
-      expect(child.className, `${child.getAttribute("data-slot") ?? child.tagName}`).not.toMatch(
-        /(^|\s)-?m[trblxy]?-/,
-      );
+      expect(
+        child.getAttribute("class") ?? "",
+        `${child.getAttribute("data-slot") ?? child.tagName}`,
+      ).not.toMatch(/(^|\s)-?m[trblxy]?-/);
     }
   });
 });
@@ -625,7 +671,7 @@ const WIRING: Record<string, string> = {
   Count: "for",
   Picture: "for",
   Label: "for",
-  Enabled: "labelledby",
+  Enabled: "for",
   Mode: "labelledby",
   Room: "labelledby",
   Glyph: "labelledby",
@@ -636,6 +682,21 @@ const WIRING: Record<string, string> = {
 };
 
 describe("SchemaForm labelling", () => {
+  it("labels each form's own field when two forms share a page", () => {
+    const schema: ExtendedJSONSchema = {
+      type: "object",
+      properties: { name: { type: "string", title: "Name" } },
+    };
+    const first = render(() => (
+      <SchemaForm schema={schema} data={{ name: "First" }} onChange={() => {}} />
+    ));
+    const second = render(() => (
+      <SchemaForm schema={schema} data={{ name: "Second" }} onChange={() => {}} />
+    ));
+    expect((first.getByLabelText("Name") as HTMLInputElement).value).toBe("First");
+    expect((second.getByLabelText("Name") as HTMLInputElement).value).toBe("Second");
+  });
+
   const labelStore: MediaStore = {
     index: async () => ({
       media: [],
@@ -667,11 +728,11 @@ describe("SchemaForm labelling", () => {
 
   const renderEveryKind = () =>
     render(() => (
-      <EntityDataContext.Provider value={stubEntityData}>
-        <MediaStoreContext.Provider value={labelStore}>
+      <EntityDataContext value={stubEntityData}>
+        <MediaStoreContext value={labelStore}>
           <SchemaForm schema={everyKind} data={{}} onChange={() => {}} />
-        </MediaStoreContext.Provider>
-      </EntityDataContext.Provider>
+        </MediaStoreContext>
+      </EntityDataContext>
     ));
 
   it("never points a label's `for` at an element that does not exist", () => {
@@ -715,8 +776,57 @@ describe("SchemaForm labelling", () => {
   });
 });
 
+describe("boolean fields", () => {
+  it("name their switch from the field label at the top, in a group and in a list item", async () => {
+    const view = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: {
+            top: { type: "boolean", title: "Top flag" },
+            group: {
+              type: "object",
+              title: "Group",
+              properties: { inner: { type: "boolean", title: "Inner flag" } },
+            },
+            rows: {
+              type: "array",
+              formType: "list",
+              title: "Rows",
+              items: {
+                type: "object",
+                properties: { on: { type: "boolean", title: "Row flag" } },
+              },
+            },
+          },
+        }}
+        data={{ rows: [{ on: true }] }}
+        onChange={() => {}}
+      />
+    ));
+    await press(view.getByRole("button", { name: "Item 1", expanded: false }));
+    for (const name of ["Top flag", "Inner flag", "Row flag"])
+      expect(view.getByRole("switch", { name }), name).toBeTruthy();
+  });
+
+  it("say Off and On beside their switch", async () => {
+    const [data, setData] = createSignal<Record<string, unknown>>({ on: false });
+    const view = render(() => (
+      <SchemaForm
+        schema={{ type: "object", properties: { on: { type: "boolean", title: "Porch" } } }}
+        data={data()}
+        onChange={setData}
+      />
+    ));
+    const word = () => view.getByRole("switch", { name: "Porch" }).parentElement?.textContent;
+    expect(word()).toBe("Off");
+    await press(view.getByRole("switch", { name: "Porch" }));
+    await expect.poll(word).toBe("On");
+  });
+});
+
 describe("multi-choice arrays", () => {
-  it("renders an array of enum as a multiple toggle group and lifts toggles", () => {
+  it("renders an array of enum as checkboxes and lifts toggles", async () => {
     const onChange = vi.fn();
     const view = render(() => (
       <SchemaForm
@@ -735,10 +845,78 @@ describe("multi-choice arrays", () => {
         onChange={onChange}
       />
     ));
-    const locks = view.getByRole("button", { name: "Locks" });
-    expect(view.getByRole("button", { name: "Lights" }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(locks);
+    const lights = view.getByRole("checkbox", { name: "Lights" }) as HTMLInputElement;
+    expect(lights.checked).toBe(true);
+    await press(view.getByText("Locks"));
     expect(onChange).toHaveBeenCalledWith({ chips: ["lights", "locks"] });
+  });
+});
+
+describe("options without labels", () => {
+  it("reads a bare option value as words", () => {
+    const view = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: { fit: { type: "string", title: "Fit", enum: ["auto", "fill_frame"] } },
+        }}
+        data={{ fit: "auto" }}
+        onChange={() => {}}
+      />
+    ));
+    expect(view.getByText("Auto")).toBeTruthy();
+    expect(view.queryByText("auto")).toBeNull();
+  });
+});
+
+describe("yes or no fields", () => {
+  const forecast: ExtendedJSONSchema = {
+    type: "object",
+    properties: {
+      forecast: { type: "boolean", title: "Show forecast", description: "The next days" },
+    },
+  };
+
+  it("sit on one row: the title names the switch", () => {
+    const view = render(() => (
+      <SchemaForm schema={forecast} data={{ forecast: true }} onChange={() => {}} />
+    ));
+    const toggle = view.getByRole("switch", { name: "Show forecast" });
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    expect(toggle.closest('[data-slot="field"]')?.getAttribute("data-orientation")).toBe(
+      "horizontal",
+    );
+  });
+
+  it("pressing the title flips the switch", async () => {
+    const onChange = vi.fn();
+    const view = render(() => (
+      <SchemaForm schema={forecast} data={{ forecast: true }} onChange={onChange} />
+    ));
+    await press(view.getByText("Show forecast"));
+    expect(onChange).toHaveBeenLastCalledWith({ forecast: false });
+  });
+
+  it("wrap the title in FieldContent only beside a description, so a bare row centres", () => {
+    const bare = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: { seconds: { type: "boolean", title: "Show seconds" } },
+        }}
+        data={{}}
+        onChange={() => {}}
+      />
+    ));
+    expect(
+      bare.container.querySelector('[data-slot="field"] > [data-slot="field-content"]'),
+    ).toBeNull();
+    const described = render(() => (
+      <SchemaForm schema={forecast} data={{ forecast: true }} onChange={() => {}} />
+    ));
+    expect(
+      described.container.querySelector('[data-slot="field"] > [data-slot="field-content"]'),
+    ).not.toBeNull();
   });
 });
 
@@ -794,12 +972,12 @@ describe("choices with icons", () => {
     expect(checked?.textContent).toContain("Floor lamp");
   });
 
-  it("picking a card writes its value", () => {
+  it("picking a card writes its value", async () => {
     const onChange = vi.fn();
     const view = render(() => (
       <SchemaForm schema={lampSchema} data={{ lamp: "floor" }} onChange={onChange} />
     ));
-    fireEvent.click(view.getByText("Table lamp"));
+    await press(view.getByText("Table lamp"));
     expect(onChange).toHaveBeenLastCalledWith({ lamp: "table" });
   });
 

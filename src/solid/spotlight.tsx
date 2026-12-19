@@ -1,13 +1,9 @@
-import {
-  type Component,
-  createEffect,
-  createSignal,
-  type JSX,
-  onCleanup,
-  onMount,
-  Show,
-} from "solid-js";
-import { Portal } from "solid-js/web";
+import { type Component, createEffect, createSignal, onSettled, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { Layer } from "../lib/behavior/layer.js";
+import { usePortalMount } from "./portal-mount.js";
+import { createDismiss } from "../lib/behavior/dismiss.js";
+import { registerLayer } from "../lib/behavior/layer-stack.js";
 import { Z_CLASS } from "../lib/layers.js";
 import { SCRIM_MOTION, TRAVEL_MOTION } from "../lib/motion-classes.js";
 import { OVERLAY_SURFACE_OPAQUE, PANEL_TAIL, SCRIM_CLASS } from "../lib/overlay-classes.js";
@@ -43,17 +39,31 @@ function sameFields<T extends object>(a: T | null, b: T | null): boolean {
 }
 
 const Spotlight: Component<SpotlightProps> = (props) => {
+  const portalMount = usePortalMount();
   const [box, setBox] = createSignal<Box | null>(null, { equals: sameFields });
   const [anchorBox, setAnchorBox] = createSignal<Box | null>(null, { equals: sameFields });
-  const [viewport, setViewport] = createSignal(
+  const [viewport, setViewport] = createSignal<{ width: number; height: number }>(
     { width: window.innerWidth, height: window.innerHeight },
     { equals: sameFields },
   );
-  const [bubbleSize, setBubbleSize] = createSignal(
+  const [bubbleSize, setBubbleSize] = createSignal<{ width: number; height: number }>(
     { width: BUBBLE_DEFAULT_WIDTH, height: 96 },
     { equals: sameFields },
   );
-  let bubble: HTMLDivElement | undefined;
+  const [bubble, setBubble] = createSignal<HTMLDivElement>();
+  const handle = registerLayer({
+    element: bubble,
+    open: () => true,
+    kind: "tour",
+    escape: () => props.onSkip !== undefined,
+    dismiss: () => props.onSkip?.(),
+  });
+  createDismiss({
+    layer: handle,
+    outsidePress: () => false,
+    escapeFrom: "document",
+    onDismiss: () => props.onSkip?.(),
+  });
 
   const anchorEl = () => props.anchor ?? props.target;
 
@@ -62,66 +72,64 @@ const Spotlight: Component<SpotlightProps> = (props) => {
     return r ? { x: r.left, y: r.top, width: r.width, height: r.height } : null;
   };
 
+  let measured: { target?: Element; anchor?: Element; node?: HTMLDivElement } = {};
   const measure = () => {
+    const { target, anchor, node } = measured;
     setViewport({ width: window.innerWidth, height: window.innerHeight });
-    const targetBox = rectToBox(props.target);
+    const targetBox = rectToBox(target);
     setBox(targetBox);
-    const anchor = anchorEl();
     /* Same element as target: reuse its box instead of measuring it twice a tick. */
-    setAnchorBox(anchor === props.target ? targetBox : rectToBox(anchor));
-    if (bubble)
+    setAnchorBox(anchor === target ? targetBox : rectToBox(anchor));
+    if (node)
       setBubbleSize({
-        width: bubble.offsetWidth || BUBBLE_DEFAULT_WIDTH,
-        height: bubble.offsetHeight || 96,
+        width: node.offsetWidth || BUBBLE_DEFAULT_WIDTH,
+        height: node.offsetHeight || 96,
       });
   };
 
-  createEffect(() => {
-    const target = props.target;
-    const anchor = anchorEl();
-    let raf = 0;
-    let start: number | undefined;
+  createEffect(
+    () => [props.target, anchorEl(), bubble()] as const,
+    ([target, anchor, node]) => {
+      measured = { target, anchor, node };
+      let raf = 0;
+      let start: number | undefined;
 
-    /* A transform-animating target never fires ResizeObserver, and its motion may
-     * start a few frames late, so sample the whole window instead of stopping early. */
-    const tick = (time: number) => {
-      start ??= time;
+      /* A transform-animating target never fires ResizeObserver, and its motion may
+       * start a few frames late, so sample the whole window instead of stopping early. */
+      const tick = (time: number) => {
+        start ??= time;
+        measure();
+        if (time - start < 600) raf = requestAnimationFrame(tick);
+      };
+
       measure();
-      if (time - start < 600) raf = requestAnimationFrame(tick);
-    };
+      raf = requestAnimationFrame(tick);
 
-    measure();
-    raf = requestAnimationFrame(tick);
+      const observer = new ResizeObserver(measure);
+      if (target) observer.observe(target);
+      if (anchor && anchor !== target) observer.observe(anchor);
+      if (node) observer.observe(node);
+      return () => {
+        cancelAnimationFrame(raf);
+        observer.disconnect();
+      };
+    },
+  );
 
-    const observer = new ResizeObserver(measure);
-    if (target) observer.observe(target);
-    if (anchor && anchor !== target) observer.observe(anchor);
-    if (bubble) observer.observe(bubble);
-    onCleanup(() => {
-      cancelAnimationFrame(raf);
-      observer.disconnect();
-    });
-  });
-
-  onMount(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") props.onSkip?.();
-    };
+  onSettled(() => {
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure, { capture: true, passive: true });
-    document.addEventListener("keydown", onKey);
-    onCleanup(() => {
+    return () => {
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, { capture: true });
-      document.removeEventListener("keydown", onKey);
-    });
+    };
   });
 
   const place = () =>
     placeBubble(viewport(), anchorBox(), bubbleSize(), BUBBLE_GAP_WITH_TAIL, VIEWPORT_MARGIN);
 
   return (
-    <Portal>
+    <Layer mount={portalMount}>
       <Show when={props.scrim}>
         <div
           data-slot="spotlight-scrim"
@@ -141,7 +149,7 @@ const Spotlight: Component<SpotlightProps> = (props) => {
         />
       </Show>
       <div
-        ref={bubble}
+        ref={setBubble}
         data-slot="spotlight-bubble"
         data-side={place().side}
         class={cn(TRAVEL_MOTION, Z_CLASS.overlay, "fixed top-0 left-0 w-96", props.class)}
@@ -172,7 +180,7 @@ const Spotlight: Component<SpotlightProps> = (props) => {
           {props.children}
         </div>
       </div>
-    </Portal>
+    </Layer>
   );
 };
 

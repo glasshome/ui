@@ -1,0 +1,82 @@
+/* What the scene leaves on each pane: snow on its top edge, and snow piled in its corner for ambientPaneStyle to lay inside its glass. */
+:root {
+  --_snow-pile-0: url("./ambient/snow-pile-light-0.webp");
+  --_snow-pile-1: url("./ambient/snow-pile-light-1.webp");
+  --_snow-pile-2: url("./ambient/snow-pile-light-2.webp");
+}
+
+.dark {
+  --_snow-pile-0: url("./ambient/snow-pile-dark-0.webp");
+  --_snow-pile-1: url("./ambient/snow-pile-dark-1.webp");
+  --_snow-pile-2: url("./ambient/snow-pile-dark-2.webp");
+}
+
+[data-slot="ambient-scene-drift"] {
+  --_drift-top: #fff;
+  --_drift-mid: #f8fbff;
+  --_drift-shade: #d8e4f4;
+  --_drift-deep: #b7cae4;
+  --_drift-shadow: rgb(30 60 105 / 0.32);
+  --_drift-crest: 1;
+  --_drift-glints: 0;
+  --_drift-bulges: 0.4;
+  --_drift-pockets: 0.2;
+  position: absolute;
+  inset: 0 0 auto;
+
+  /* The drift measures the corner from this box's width, so it reads no style. */
+  & > [data-part="corner"] {
+    position: absolute;
+    width: var(--_pane-radius, 0);
+    height: 0;
+    visibility: hidden;
+  }
+  & > svg {
+    position: absolute;
+    left: 0;
+    overflow: visible;
+  }
+  & [data-tone="top"] {
+    stop-color: var(--_drift-top);
+  }
+  & [data-tone="mid"] {
+    stop-color: var(--_drift-mid);
+  }
+  & [data-tone="shade"] {
+    stop-color: var(--_drift-shade);
+  }
+  & [data-tone="deep"] {
+    stop-color: var(--_drift-deep);
+  }
+  & [data-tone="shadow"] {
+    flood-color: var(--_drift-shadow);
+  }
+  & [data-part="crest"] {
+    fill: none;
+    stroke: #fff;
+    stroke-opacity: var(--_drift-crest);
+    stroke-width: 1;
+    stroke-linecap: round;
+  }
+  & [data-part="glints"] {
+    fill: #fff;
+    opacity: var(--_drift-glints);
+  }
+  & [data-part="bulges"] {
+    fill: var(--_drift-top);
+    opacity: var(--_drift-bulges);
+  }
+  & [data-part="pockets"] {
+    fill: var(--_drift-deep);
+    opacity: var(--_drift-pockets);
+  }
+}
+
+.dark [data-slot="ambient-scene-drift"] {
+  --_drift-mid: #eef3fb;
+  --_drift-shade: #c2d2ea;
+  --_drift-deep: #9fb5d6;
+  --_drift-shadow: rgb(4 12 30 / 0.6);
+  --_drift-crest: 0.9;
+  --_drift-glints: 1;
+}

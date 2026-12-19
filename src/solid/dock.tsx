@@ -1,25 +1,29 @@
 import {
+  children,
   type Component,
-  type ComponentProps,
   createEffect,
   createMemo,
   createSignal,
-  Index,
-  type JSX,
-  on,
+  For,
   onCleanup,
-  onMount,
+  onSettled,
+  Repeat,
   Show,
-  splitProps,
+  omit,
+  untrack,
 } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { type ComponentProps, type JSX } from "@solidjs/web";
 import { CARD_SURFACE } from "../lib/card-classes.js";
-import { HOLD_MOTION, PRESS_DIP } from "../lib/motion-classes.js";
+import { DOCK_SLOT_RADIUS, DOCK_SLOT_SHAPE } from "../lib/dock-slot-classes.js";
+import { DOCK_EDIT_MOTION, HOLD_MOTION, PRESS_DIP } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
-import { Badge } from "./badge.js";
-import { pageCount, pageOf, pageOffset, stripWidth } from "./dock-paging.js";
-import { SlidingIndicator } from "./sliding-indicator.js";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.js";
+import { createCompanionHidden } from "./dock-companion.js";
+import { createDockReorder, DockMoveGrip } from "./dock-edit.js";
+import { DockIconButton } from "./dock-item.js";
+import { onceLaidOut, pageOf, pageOffset } from "./dock-paging.js";
+import { Icon } from "./icon.js";
+import { useUiText } from "./locale.js";
+import { SelectionScope } from "./selection.js";
 
 interface DockItem {
   id: string;
@@ -31,258 +35,356 @@ interface DockItem {
   badge?: number;
   /** Something dragged is held over this item and will land here on release. */
   isDropTarget?: boolean;
+  /** Shows the remove badge while editing; false for an item that cannot leave (default true). */
+  removable?: boolean;
 }
 
-interface DockProps extends ComponentProps<"div"> {
+type DockPlacement = "bottom" | "left" | "right";
+
+interface DockProps extends Omit<ComponentProps<"div">, "style"> {
+  style?: JSX.CSSProperties;
   items: DockItem[];
   dockMode?: "floating" | "docked";
+  /** The viewport edge the dock sits on; a side edge pages its strip vertically. */
+  placement?: DockPlacement;
+  /** Items that just landed: each glows once, and the dock turns to the first one's page. */
+  arrivedIds?: string[];
   /** Where a hold started, relative to the surface; `fired` once it has triggered. */
   hold?: { x: number; y: number; fired: boolean } | null;
   /** A rim light that orbits for as long as a mode is on. */
   glow?: boolean;
   /** Where a drag from outside the dock is pointing, in client coordinates. */
   dragPoint?: { x: number; y: number } | null;
+  /** Edit mode: items sway and carry a remove badge, a dashed add slot ends the strip, items drag to reorder. */
+  editing?: boolean;
+  onRemove?: (id: string) => void;
+  onAdd?: () => void;
+  /** The full id order after a drag or an Alt+arrow move. */
+  onReorder?: (ids: string[]) => void;
+  /** While editing, a grip at the dock's start carries the whole dock to a screen edge; fires once on release over one. */
+  onMovePlacement?: (placement: DockPlacement) => void;
+  /** Sits inside the glass before the strip, never pages away; the strip's room shrinks by it. */
+  lead?: JSX.Element;
+  /** A second glass unit that grows out of the dock while `companionOpen`: above a bottom dock, under a side dock, which pages to make room. */
+  companion?: JSX.Element;
+  companionOpen?: boolean;
 }
 
-interface DockIconButtonProps extends ComponentProps<"button"> {
-  icon: Component<{ class?: string }> | JSX.Element;
-  label: string;
-  isActive?: boolean;
-  /** Sits on the sliding pill: the active item, or the one a drag would land on. */
-  lit?: boolean;
-  badge?: number;
-}
-
-const DockIconButton: Component<DockIconButtonProps> = (props) => {
-  // Kobalte's button root narrows `type`; Solid's ComponentProps<"button"> also
-  // admits "menu", so it is split off rather than spread.
-  const [local, rest] = splitProps(props, [
-    "icon",
-    "label",
-    "class",
-    "isActive",
-    "badge",
-    "type",
-    "lit",
-  ]);
-  const isElement = () => typeof local.icon !== "function";
-
-  return (
-    <Tooltip openDelay={150} placement="top">
-      <TooltipTrigger
-        type="button"
-        data-slot="dock-item"
-        class={cn(
-          "group relative flex size-11 touch-manipulation items-center justify-center rounded-lg transition-transform duration-(--duration-micro) sm:size-12",
-          PRESS_DIP,
-          local.class,
-        )}
-        aria-label={local.label}
-        aria-current={local.isActive ? "page" : undefined}
-        {...rest}
-      >
-        <div
-          data-slot="dock-item-icon"
-          class={cn(
-            "flex items-center justify-center transition-colors duration-(--duration-state)",
-            local.lit ? "text-primary" : "text-foreground group-hover:text-primary/80",
-          )}
-        >
-          {isElement() ? (
-            (local.icon as JSX.Element)
-          ) : (
-            <Dynamic
-              component={local.icon as Component<{ class?: string }>}
-              class="h-5 w-5 sm:h-6 sm:w-6"
-            />
-          )}
-        </div>
-        <Show when={typeof local.badge === "number" && local.badge > 0}>
-          {/* Inside the item box: an overhanging badge inflates the bar's
-           * scrollWidth and trips the overflow-to-scroll check below. */}
-          <Badge
-            role="status"
-            tone="var(--primary)"
-            class="absolute top-0 right-0 h-4 min-w-4 justify-center px-1 pt-0.5 pb-0 font-mono text-[9px] leading-none font-medium tabular-nums"
-            aria-label={`${local.badge} pending`}
-          >
-            {local.badge != null && local.badge > 9 ? "9+" : local.badge}
-          </Badge>
-        </Show>
-      </TooltipTrigger>
-      <TooltipContent class="hidden sm:block">{local.label}</TooltipContent>
-    </Tooltip>
-  );
-};
+const DOCK_PAGE_MS = 300;
 
 const Dock: Component<DockProps> = (props) => {
-  const [local, rest] = splitProps(props, [
+  const text = useUiText();
+  const rest = omit(
+    props,
     "items",
     "class",
     "dockMode",
     "hold",
     "glow",
     "dragPoint",
-  ]);
+    "placement",
+    "arrivedIds",
+    "editing",
+    "onRemove",
+    "onAdd",
+    "onReorder",
+    "onMovePlacement",
+    "lead",
+    "companion",
+    "companionOpen",
+    "style",
+  );
+  const placement = () => props.placement ?? "bottom";
+  const vertical = () => placement() !== "bottom";
+  const gripShown = () => Boolean(props.editing && props.onMovePlacement);
   // The drain plays where the fill grew, so the point outlives the hold.
-  const [holdPoint, setHoldPoint] = createSignal({ x: 0, y: 0, r: 0 });
   let surfaceRef: HTMLDivElement | undefined;
-  createEffect(() => {
-    const h = local.hold;
-    if (!h) return;
-    const w = surfaceRef?.clientWidth ?? 0;
-    const ht = surfaceRef?.clientHeight ?? 0;
+  let surfaceSize: ResizeObserverSize | undefined;
+  let dotsRef: HTMLDivElement | undefined;
+  let companionRef: HTMLDivElement | undefined;
+  const [reveal, setReveal] = createSignal<HTMLDivElement>();
+  const lead = children(() => props.lead);
+  const companion = children(() => props.companion);
+  createCompanionHidden(() => Boolean(props.companionOpen), reveal);
+  const holdPoint = createMemo<{ x: number; y: number; r: number }>((drained) => {
+    const h = props.hold;
+    if (!h) return drained ?? { x: 0, y: 0, r: 0 };
+    const w = surfaceSize?.inlineSize ?? 0;
+    const ht = surfaceSize?.blockSize ?? 0;
     // Reaches the farthest corner exactly at full scale, so the fill ends as the hold does.
-    setHoldPoint({
+    return {
       x: h.x,
       y: h.y,
       r: Math.hypot(Math.max(h.x, w - h.x), Math.max(h.y, ht - h.y)),
-    });
+    };
   });
-  const dockMode = () => local.dockMode ?? "floating";
+  const dockMode = () => props.dockMode ?? "floating";
   let containerRef!: HTMLDivElement;
-  const [needsScroll, setNeedsScroll] = createSignal(false);
-  const [pages, setPages] = createSignal(1);
+  const [pages, setPages] = createSignal(1, { ownedWrite: true });
+  const needsScroll = () => pages() > 1;
   const [page, setPage] = createSignal(0);
-  const [viewportWidth, setViewportWidth] = createSignal(0);
+  // The strip's length along the dock's axis: width at the bottom, height on a side edge.
+  const [viewportSpan, setViewportSpan] = createSignal(0);
+  const slots = () => props.items.length + (props.editing && props.onAdd ? 1 : 0);
 
-  // The moving background: the shared SlidingIndicator tracks the active item.
   // A memo: the items list is rebuilt on every hover change, and only a new active item may scroll the strip.
   const activeIndex = createMemo(() => {
-    const i = local.items.findIndex((it) => it.isActive);
+    const i = props.items.findIndex((it) => it.isActive);
     return i < 0 ? null : i;
   });
   // A drag borrows the pill: it slides to where the drop would land and back when the drag leaves.
   const pillIndex = createMemo(() => {
-    const i = local.items.findIndex((it) => it.isDropTarget);
+    const i = props.items.findIndex((it) => it.isDropTarget);
     return i < 0 ? activeIndex() : i;
   });
-
-  const gapWidth = () =>
-    containerRef ? Number.parseFloat(getComputedStyle(containerRef).columnGap) || 0 : 0;
-  const itemWidth = () =>
-    containerRef?.querySelector('[data-slot="dock-item"]')?.getBoundingClientRect().width ?? 0;
-
-  const padX = (el: Element) => {
-    const style = getComputedStyle(el);
-    return (
-      (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0)
-    );
+  const arrivedSet = createMemo(() => new Set(props.arrivedIds ?? []));
+  const reorder = createDockReorder({
+    bar: () => containerRef,
+    vertical,
+    ids: () => props.items.map((it) => it.id),
+    enabled: () => Boolean(props.editing && props.onReorder),
+    onReorder: (ids) => props.onReorder?.(ids),
+  });
+  const cellStyle = (id: string): JSX.CSSProperties => {
+    const slots = reorder.preview();
+    const style: JSX.CSSProperties = {};
+    if (slots) style.order = Math.max(0, slots.indexOf(id));
+    if (reorder.dragId() === id)
+      style.translate = vertical() ? `0 ${reorder.lift()}px` : `${reorder.lift()}px 0`;
+    return style;
+  };
+  const onItemKeyDown = (e: KeyboardEvent, id: string) => {
+    if (!props.editing || !e.altKey) return;
+    const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+    if (step !== -1 && step !== 1) return;
+    e.preventDefault();
+    reorder.nudge(id, step);
   };
 
-  // The width the app gave the dock. Never the surface: it shrink-wraps this strip,
-  // so measuring it asks the strip how wide the strip is.
-  const availableWidth = () => {
-    const box = containerRef?.closest<HTMLElement>('[data-slot="dock"]');
-    if (!box || !surfaceRef) return 0;
-    return box.clientWidth - padX(box) - padX(surfaceRef);
-  };
+  const scrollSize = (el: HTMLElement) => (vertical() ? el.scrollHeight : el.scrollWidth);
+  const scrollPos = (el: HTMLElement) => (vertical() ? el.scrollTop : el.scrollLeft);
+  const edgeStart = (rect: DOMRect) => (vertical() ? rect.top : rect.left);
 
-  const checkOverflow = () => {
-    if (!containerRef) return;
-    const available = availableWidth();
-    const overflowing = available > 0 && containerRef.scrollWidth > available + 1;
-    if (overflowing) {
-      const trimmed = stripWidth(available, itemWidth(), gapWidth());
-      if (trimmed > 0) containerRef.style.width = `${trimmed}px`;
-    } else if (containerRef.style.width) {
-      containerRef.style.width = "";
-    }
-    setNeedsScroll(overflowing);
-    const viewport = containerRef.clientWidth;
-    setViewportWidth(viewport);
-    setPages(pageCount(containerRef.scrollWidth, viewport));
-    setPage(pageOf(containerRef.scrollLeft, viewport));
-  };
+  const along = (size: ResizeObserverSize | undefined) =>
+    (vertical() ? size?.blockSize : size?.inlineSize) ?? 0;
 
   const goToPage = (next: number) => {
     if (!containerRef) return;
-    containerRef.scrollTo({
-      left: pageOffset(next, viewportWidth(), containerRef.scrollWidth),
-      behavior: "smooth",
+    const to = pageOffset(next, viewportSpan(), scrollSize(containerRef));
+    // The strip's scroll-smooth class carries the motion.
+    if (vertical()) containerRef.scrollTop = to;
+    else containerRef.scrollLeft = to;
+  };
+
+  const turnToItem = (index: number): (() => void) | undefined => {
+    const strip = containerRef;
+    if (!strip || !needsScroll() || viewportSpan() <= 0) return;
+    const item = strip.querySelectorAll('[data-slot="dock-item"]')[index];
+    if (!item) return;
+    return onceLaidOut(item, () => {
+      // The strip only: scrollIntoView would also scroll the page and any frame embedding it.
+      const at = (el: Element) => edgeStart(el.getBoundingClientRect());
+      goToPage(Math.floor((at(item) - at(strip) + scrollPos(strip)) / viewportSpan()));
     });
   };
 
   // A drag cannot click a page dot, so resting on the dot row turns to the page under it.
-  createEffect(() => {
-    const point = local.dragPoint;
-    if (!point || pages() < 2 || !surfaceRef || !containerRef) return;
-    const strip = containerRef.getBoundingClientRect();
-    const surface = surfaceRef.getBoundingClientRect();
-    const onDotRow =
-      point.y > strip.bottom &&
-      point.y <= surface.bottom &&
-      point.x >= surface.left &&
-      point.x <= surface.right;
-    if (!onDotRow) return;
-    const target = Math.min(
-      pages() - 1,
-      Math.floor(((point.x - surface.left) / surface.width) * pages()),
-    );
-    if (target === page()) return;
-    const timer = setTimeout(() => goToPage(target), 300);
-    onCleanup(() => clearTimeout(timer));
-  });
+  createEffect(
+    () => ({
+      point: props.dragPoint ?? reorder.point(),
+      count: pages(),
+      at: page(),
+      place: placement(),
+    }),
+    ({ point, count, at, place }) => {
+      if (!point || count < 2 || !surfaceRef || !containerRef) return;
+      const strip = containerRef.getBoundingClientRect();
+      const surface = surfaceRef.getBoundingClientRect();
+      const inSurfaceAlong = vertical()
+        ? point.y >= surface.top && point.y <= surface.bottom
+        : point.x >= surface.left && point.x <= surface.right;
+      const dots = dotsRef?.getBoundingClientRect();
+      const pastStrip =
+        place === "left"
+          ? point.x >= surface.left && point.x <= (dots?.right ?? strip.left)
+          : place === "right"
+            ? point.x <= surface.right && point.x >= (dots?.left ?? strip.right)
+            : point.y > strip.bottom && point.y <= surface.bottom;
+      if (!pastStrip || !inSurfaceAlong) return;
+      const ratio = vertical()
+        ? (point.y - surface.top) / surface.height
+        : (point.x - surface.left) / surface.width;
+      const target = Math.min(count - 1, Math.floor(ratio * count));
+      if (target === at) return;
+      const timer = setTimeout(() => goToPage(target), DOCK_PAGE_MS);
+      return () => clearTimeout(timer);
+    },
+  );
 
   // The active dashboard may sit on another page after a switch elsewhere.
-  createEffect(() => {
-    const i = activeIndex();
-    if (i === null || !containerRef || !needsScroll()) return;
-    const item = containerRef.querySelectorAll('[data-slot="dock-item"]')[i];
-    if (!item || viewportWidth() <= 0) return;
-    // The strip only: scrollIntoView would also scroll the page and any frame embedding it.
-    const left =
-      item.getBoundingClientRect().left -
-      containerRef.getBoundingClientRect().left +
-      containerRef.scrollLeft;
-    goToPage(Math.floor(left / viewportWidth()));
-  });
-
-  // Measured in the next frame's callbacks, which run before it paints: the first
-  // dock anyone sees already has its pages, so the dot row never shifts it later.
-  onMount(() => {
-    let resizeFrame = 0;
-    const onResize = () => {
-      cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(checkOverflow);
-    };
-    window.addEventListener("resize", onResize);
-    onCleanup(() => {
-      cancelAnimationFrame(resizeFrame);
-      window.removeEventListener("resize", onResize);
-    });
-  });
-
-  // The box pads by mode, so switching it changes the room the strip has.
   createEffect(
-    on([() => local.items.length, dockMode], () => {
-      const frame = requestAnimationFrame(checkOverflow);
-      onCleanup(() => cancelAnimationFrame(frame));
-    }),
+    () => ({ i: activeIndex(), paged: needsScroll(), span: viewportSpan(), axis: vertical() }),
+    ({ i }) => {
+      if (i !== null) return untrack(() => turnToItem(i));
+    },
   );
+
+  // A newcomer may land on a page nobody is looking at; turn there once.
+  const firstArrived = createMemo(() => {
+    const arrived = arrivedSet();
+    return arrived.size === 0 ? -1 : props.items.findIndex((it) => arrived.has(it.id));
+  });
+  createEffect(
+    firstArrived,
+    (first) => {
+      if (first >= 0) requestAnimationFrame(() => turnToItem(first));
+    },
+    { defer: true },
+  );
+
+  // CSS draws the paging; the observer only tells the scripts what it drew.
+  let observer: ResizeObserver | undefined;
+  const watched = new Map<Element, ResizeObserverOptions | undefined>();
+  const dotDrawn = new Map<Element, boolean>();
+  let leadEl: Element | undefined;
+  const [leadSize, setLeadSize] = createSignal<ResizeObserverSize | undefined>(undefined, {
+    ownedWrite: true,
+  });
+  const [companionSize, setCompanionSize] = createSignal<ResizeObserverSize>();
+  const countPages = () => setPages(Math.max(1, [...dotDrawn.values()].filter(Boolean).length));
+  const watch = (el: Element, options?: ResizeObserverOptions) => {
+    watched.set(el, options);
+    observer?.observe(el, options);
+  };
+  // A ref cannot register a cleanup; called as the element renders, its owner holds the cleanup.
+  const watchedRef = (
+    options: ResizeObserverOptions | undefined,
+    hooks: { attach?: (el: Element) => void; drop?: (el: Element) => void } = {},
+  ) => {
+    let el: Element | undefined;
+    onCleanup(() => {
+      if (!el) return;
+      watched.delete(el);
+      observer?.unobserve(el);
+      hooks.drop?.(el);
+    });
+    return (node: Element) => {
+      el = node;
+      hooks.attach?.(node);
+      watch(node, options);
+    };
+  };
+  const dotRef = () =>
+    watchedRef(
+      { box: "border-box" },
+      {
+        attach: (el) => dotDrawn.set(el, false),
+        drop: (el) => {
+          dotDrawn.delete(el);
+          countPages();
+        },
+      },
+    );
+  const leadRef = () =>
+    watchedRef(
+      { box: "border-box" },
+      {
+        attach: (el) => (leadEl = el),
+        drop: () => {
+          leadEl = undefined;
+          setLeadSize(undefined);
+        },
+      },
+    );
+  const companionWatchRef = () =>
+    watchedRef(
+      { box: "border-box" },
+      {
+        attach: (el) => (companionRef = el as HTMLDivElement),
+        drop: (el) => {
+          if (companionRef === el) companionRef = undefined;
+        },
+      },
+    );
+
+  onSettled(() => {
+    let frame = 0;
+    let lead: ResizeObserverSize | undefined;
+    let companion: ResizeObserverSize | undefined;
+    observer = new ResizeObserver((entries) => {
+      let dots = false;
+      let room = false;
+      for (const entry of entries) {
+        const [content] = entry.contentBoxSize;
+        const [border] = entry.borderBoxSize;
+        if (!content || !border) continue;
+        if (entry.target === surfaceRef) surfaceSize = border;
+        else if (entry.target === containerRef) setViewportSpan(along(content));
+        else if (dotDrawn.has(entry.target)) {
+          dotDrawn.set(entry.target, border.inlineSize > 0 && border.blockSize > 0);
+          dots = true;
+        } else if (entry.target === leadEl) {
+          lead = border;
+          room = true;
+        } else if (entry.target === companionRef) {
+          companion = border;
+          room = true;
+        }
+      }
+      if (dots) countPages();
+      if (!room) return;
+      // The lead and companion resize the strip, which other observers on the page watch: inside this callback that is a resize loop.
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        setLeadSize(leadEl ? lead : undefined);
+        setCompanionSize(companion);
+      });
+    });
+    for (const [el, options] of watched) observer.observe(el, options);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  });
 
   return (
     <div
       data-slot="dock"
+      data-placement={placement()}
+      data-grip={gripShown() ? "" : undefined}
       class={cn(
         "flex max-w-full items-center justify-center",
+        // A side dock writes vertically (globals.css), so its row runs down the edge. Its room
+        // is its length along the edge, so a bottom dock in a row takes the row's width.
+        vertical() ? "h-full max-h-full" : "grow flex-col-reverse",
         dockMode() === "floating" ? "p-1 sm:p-2" : "",
-        local.class,
+        props.class,
       )}
+      style={{
+        "--dock-slots": slots(),
+        "--dock-lead": `${along(leadSize())}px`,
+        "--dock-companion": `${vertical() && props.companionOpen ? along(companionSize()) : 0}px`,
+        ...props.style,
+      }}
       {...rest}
     >
       <div
-        ref={surfaceRef}
+        ref={(el) => {
+          surfaceRef = el;
+          watch(el, { box: "border-box" });
+        }}
         data-slot="dock-surface"
         class={cn(
           // isolate: the layers behind the icons stay inside the dock even with blur off.
-          "pointer-events-auto relative isolate flex max-w-full items-center justify-center p-1.5 sm:p-2",
-          // Room for the page dots inside the glass; outside it they sit on
-          // the screen edge and get clipped.
-          pages() > 1 && "pb-4 sm:pb-5",
+          "pointer-events-auto relative isolate flex max-w-full items-center justify-center",
+          vertical() && "max-h-full min-h-0 flex-col",
+          // A flush side dock runs the whole edge, less what the companion takes.
+          vertical() && dockMode() === "docked" && "flex-1",
           CARD_SURFACE,
           "[--glass-lift:0.55]",
-          dockMode() === "floating" ? "rounded-xl" : "rounded-t-xl",
+          dockMode() === "floating"
+            ? "rounded-xl"
+            : { bottom: "rounded-t-xl", left: "rounded-r-xl", right: "rounded-l-xl" }[placement()],
         )}
       >
         <div
@@ -291,8 +393,8 @@ const Dock: Component<DockProps> = (props) => {
         >
           <span
             data-slot="dock-flood"
-            data-hold={local.hold && !local.hold.fired ? "" : undefined}
-            data-fired={local.hold?.fired ? "" : undefined}
+            data-hold={props.hold && !props.hold.fired ? "" : undefined}
+            data-fired={props.hold?.fired ? "" : undefined}
             class={cn(
               "bg-primary/45 absolute -translate-x-1/2 -translate-y-1/2 rounded-full",
               HOLD_MOTION,
@@ -305,7 +407,7 @@ const Dock: Component<DockProps> = (props) => {
             }}
           />
         </div>
-        <Show when={local.glow}>
+        <Show when={props.glow}>
           <div
             data-slot="dock-glow"
             aria-hidden="true"
@@ -314,66 +416,183 @@ const Dock: Component<DockProps> = (props) => {
             <div />
           </div>
         </Show>
-        <div
-          ref={containerRef}
-          data-slot="dock-bar"
-          onScroll={() => {
-            if (containerRef) setPage(pageOf(containerRef.scrollLeft, viewportWidth()));
-          }}
-          class={cn(
-            "flex items-center gap-0.5 sm:gap-1",
-            needsScroll()
-              ? "scrollbar-hide snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth"
-              : "overflow-visible",
-            !needsScroll() && "justify-center",
-          )}
-          style={{
-            "min-width": needsScroll() ? "auto" : "fit-content",
-          }}
-        >
-          <SlidingIndicator active={pillIndex()} class="flex items-center gap-0.5 sm:gap-1">
-            <Index each={local.items}>
-              {(item, i) => (
-                <DockIconButton
-                  class={needsScroll() ? "snap-start" : undefined}
-                  icon={item().icon}
-                  label={item().label}
-                  onClick={item().onClick}
-                  isActive={item().isActive}
-                  lit={i === pillIndex()}
-                  badge={item().badge}
-                  data-drop-target={item().isDropTarget ? "" : undefined}
-                  data-dock-id={item().id}
-                />
-              )}
-            </Index>
-          </SlidingIndicator>
-        </div>
-        <Show when={pages() > 1}>
+        <Show when={lead()}>
           <div
-            data-slot="dock-pages"
-            class="pointer-events-auto absolute inset-x-0 bottom-1.5 flex justify-center gap-1.5"
+            ref={leadRef()}
+            data-slot="dock-lead"
+            class={cn(
+              "flex shrink-0 items-center gap-0.5 sm:gap-1",
+              vertical() ? "flex-col pb-1 sm:pb-2" : "pr-1 sm:pr-2",
+            )}
           >
-            <Index each={Array.from({ length: pages() })}>
-              {(_, i) => (
-                <button
-                  type="button"
-                  aria-label={`Page ${i + 1}`}
-                  aria-current={page() === i ? "true" : undefined}
-                  onClick={() => goToPage(i)}
-                  class={cn(
-                    "transition-glass h-1.5 rounded-full",
-                    page() === i ? "bg-foreground/70 w-4" : "bg-foreground/25 w-1.5",
-                  )}
-                />
-              )}
-            </Index>
+            {lead()}
+            <span
+              aria-hidden="true"
+              class={cn("bg-foreground/15 rounded-full", vertical() ? "h-px w-6" : "h-6 w-px")}
+            />
           </div>
         </Show>
+        <div
+          ref={(el) => {
+            containerRef = el;
+            watch(el);
+          }}
+          data-slot="dock-bar"
+          data-paged={needsScroll() ? "" : undefined}
+          data-reordering={reorder.dragId() ? "" : undefined}
+          onScroll={() => {
+            if (containerRef) setPage(pageOf(scrollPos(containerRef), viewportSpan()));
+          }}
+          class={cn(
+            // A carried item moves its snap point, and the strip would chase it.
+            "flex items-center gap-0.5 data-[reordering]:snap-none sm:gap-1",
+            vertical() && "flex-col",
+            needsScroll()
+              ? vertical()
+                ? "scrollbar-hide snap-y snap-mandatory overflow-y-auto overscroll-y-contain scroll-smooth"
+                : "scrollbar-hide snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth"
+              : "overflow-visible",
+          )}
+        >
+          <SelectionScope
+            marker="lit"
+            radius={DOCK_SLOT_RADIUS}
+            class={cn("flex items-center gap-0.5 sm:gap-1", vertical() && "flex-col")}
+          >
+            <For keyed={false} each={props.items}>
+              {(item, i) => (
+                <div
+                  data-slot="dock-cell"
+                  data-editing={props.editing ? "" : undefined}
+                  data-dragging={reorder.dragId() === item().id ? "" : undefined}
+                  class={cn(
+                    "relative",
+                    DOCK_EDIT_MOTION,
+                    props.editing && "touch-none select-none",
+                  )}
+                  style={cellStyle(item().id)}
+                  onPointerDown={(e) => reorder.begin(item().id, e)}
+                  onMouseDown={reorder.onMouseDown}
+                  ref={(el) => el.addEventListener("click", reorder.onClickCapture, true)}
+                >
+                  <DockIconButton
+                    class={needsScroll() ? "snap-start" : undefined}
+                    icon={item().icon}
+                    label={item().label}
+                    onClick={item().onClick}
+                    onKeyDown={(e: KeyboardEvent) => onItemKeyDown(e, item().id)}
+                    isActive={item().isActive}
+                    lit={i === pillIndex()}
+                    badge={item().badge}
+                    arrived={arrivedSet().has(item().id)}
+                    data-drop-target={item().isDropTarget ? "" : undefined}
+                    data-dock-id={item().id}
+                  />
+                  <Show when={props.editing && props.onRemove && item().removable !== false}>
+                    <button
+                      type="button"
+                      data-slot="dock-item-remove"
+                      aria-label={text("ui.dock.remove", { name: item().label })}
+                      onClick={() => props.onRemove?.(item().id)}
+                      class={cn(
+                        "bg-card border-foreground/25 text-destructive absolute top-0 left-0 z-10 flex size-5 items-center justify-center rounded-full border shadow-sm",
+                        "before:absolute before:-top-2 before:right-0 before:bottom-0 before:-left-2",
+                      )}
+                    >
+                      <Icon icon="lucide:minus" width={12} height={12} />
+                    </button>
+                  </Show>
+                </div>
+              )}
+            </For>
+            <Show when={props.editing && props.onAdd}>
+              <button
+                type="button"
+                data-slot="dock-add"
+                aria-label={text("ui.dock.add")}
+                onClick={() => props.onAdd?.()}
+                style={{ order: props.items.length }}
+                class={cn(
+                  "text-muted-foreground border-foreground/30 hover:text-foreground hover:border-foreground/60 shrink-0 border-2 border-dashed transition-colors duration-(--duration-state)",
+                  DOCK_SLOT_SHAPE,
+                  PRESS_DIP,
+                  needsScroll() && "snap-start",
+                )}
+              >
+                <Icon icon="lucide:plus" width={20} height={20} />
+              </button>
+            </Show>
+          </SelectionScope>
+        </div>
+        <Show when={gripShown()}>
+          <DockMoveGrip placement={placement()} onMove={(next) => props.onMovePlacement?.(next)} />
+        </Show>
+        <div
+          ref={dotsRef}
+          data-slot="dock-pages"
+          class={cn(
+            "pointer-events-auto absolute flex justify-center",
+            {
+              bottom: "inset-x-0 bottom-1.5",
+              // 10px from the glass rim, which draws a 1px border.
+              left: "inset-y-0 left-[9px] -z-1 flex-col items-center",
+              right: "inset-y-0 right-[9px] -z-1 flex-col items-center",
+            }[placement()],
+          )}
+        >
+          <Repeat count={slots()}>
+            {(i) => (
+              <button
+                ref={dotRef()}
+                type="button"
+                data-slot="dock-page"
+                aria-label={text("ui.dock.page", { page: i + 1 })}
+                aria-current={page() === i ? "true" : undefined}
+                inert={i >= pages() || pages() < 2}
+                onClick={() => goToPage(i)}
+                style={{ "--dock-page": i }}
+                class={cn(
+                  "transition-glass rounded-full",
+                  page() === i ? "bg-foreground/70" : "bg-foreground/25",
+                )}
+              />
+            )}
+          </Repeat>
+        </div>
       </div>
+      <Show when={companion()}>
+        <div
+          data-slot="dock-companion-reveal"
+          data-open={props.companionOpen ? "" : undefined}
+          ref={setReveal}
+          inert={!props.companionOpen}
+          class={cn(
+            "grid shrink-0 grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-(--duration-micro) ease-(--ease-contract) data-[open]:grid-rows-[1fr] data-[open]:opacity-100 data-[open]:duration-(--duration-expand) data-[open]:ease-(--ease-expand)",
+            // Takes the dock's width instead of widening it.
+            vertical() && "self-stretch [contain:inline-size]",
+          )}
+        >
+          <div class="min-h-0 min-w-0 overflow-hidden">
+            <div ref={companionWatchRef()} class={vertical() ? "pt-2" : "px-2 pt-2 pb-1"}>
+              <div
+                data-slot="dock-companion"
+                data-placement={placement()}
+                class={cn(
+                  "pointer-events-auto flex items-center gap-1 rounded-xl p-1.5",
+                  vertical() ? "w-full flex-col" : "w-max",
+                  CARD_SURFACE,
+                  "[--glass-lift:0.55]",
+                )}
+              >
+                {companion()}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Show>
     </div>
   );
 };
 
-export type { DockIconButtonProps, DockItem, DockProps };
+export type { DockItem, DockPlacement, DockProps };
 export { Dock };

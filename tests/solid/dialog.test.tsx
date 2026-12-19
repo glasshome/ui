@@ -1,13 +1,16 @@
-import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
-import { createSignal, Show } from "solid-js";
-import { afterEach, describe, expect, it } from "vitest";
+import "../real-time-animations";
+import { ModalTrigger } from "../../src/lib/behavior/modal-root.js";
+import { cleanup, render, screen } from "@solidjs/testing-library";
+import { createSignal } from "solid-js";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cdp, commands, page, userEvent } from "vitest/browser";
 import {
   AlertDialog,
   AlertDialogAction,
-  AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogTitle,
+  AlertDialogFooter,
+  AlertDialogHead,
 } from "../../src/solid/alert-dialog.js";
 import {
   BottomSheet,
@@ -15,19 +18,17 @@ import {
   BottomSheetTitle,
 } from "../../src/solid/bottom-sheet/index.js";
 import { Button } from "../../src/solid/button.js";
+import { Dock } from "../../src/solid/dock.js";
 import {
   Dialog,
   DialogBody,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
+  DialogHead,
 } from "../../src/solid/dialog.js";
-import { Sheet, SheetBody, SheetClose, SheetContent, SheetTitle } from "../../src/solid/sheet.js";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../src/solid/tabs.js";
+import { afterTest } from "../harness/leaks";
 
 afterEach(cleanup);
 
@@ -39,35 +40,15 @@ const panel = () => {
 
 const scrollers = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>("*")).filter((el) =>
-    el.className.includes("overflow-y-auto"),
+    (el.getAttribute("class") ?? "").includes("overflow-y-auto"),
   );
-
-const pageLocked = () =>
-  document.body.style.overflow === "hidden" || document.body.style.position === "fixed";
-
-/* happy-dom runs no animations, so kobalte's exit presence never resolves on its
- * own; the browser's animationend is supplied by hand. Both the panel and the
- * scrim have to finish, because kobalte keeps the portal (and everything in it)
- * mounted until the last of the two is gone. */
-function endExitAnimations() {
-  const nodes = Array.from(
-    document.querySelectorAll('[data-slot$="-content"], [data-slot$="-overlay"]'),
-  );
-  for (const el of nodes) {
-    const event = new Event("animationend");
-    Object.defineProperty(event, "animationName", { value: "" });
-    el.dispatchEvent(event);
-  }
-}
 
 describe("Dialog scroll contract", () => {
   it("scrolls in Body only; the panel clips", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
           <DialogBody>body</DialogBody>
           <DialogFooter>footer</DialogFooter>
         </DialogContent>
@@ -88,9 +69,7 @@ describe("Dialog scroll contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
           <DialogBody>body</DialogBody>
           <DialogFooter>footer</DialogFooter>
         </DialogContent>
@@ -129,9 +108,7 @@ describe("Dialog scroll contract", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
           <DialogBody>body</DialogBody>
           <DialogFooter>footer</DialogFooter>
         </DialogContent>
@@ -163,10 +140,12 @@ describe("Dialog header action", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader action={<Button>Reset</Button>}>
-            <DialogTitle>Title</DialogTitle>
-            <DialogDescription>Description</DialogDescription>
-          </DialogHeader>
+          <DialogHead
+            icon="mdi:cog"
+            action={<Button>Reset</Button>}
+            title="Title"
+            line="Description"
+          />
           <DialogBody>body</DialogBody>
         </DialogContent>
       </Dialog>
@@ -178,7 +157,7 @@ describe("Dialog header action", () => {
     // whether or not the header also carries media.
     expect(header.querySelector('[data-slot="dialog-header-text"]')?.className).toContain("grow");
     const parts = Array.from(header.children).map((el) => el.getAttribute("data-slot"));
-    expect(parts).toEqual(["dialog-header-text", "dialog-header-action"]);
+    expect(parts).toEqual(["dialog-header-media", "dialog-header-text", "dialog-header-action"]);
     expect(header.querySelector('[data-slot="dialog-header-action"]')?.textContent).toBe("Reset");
   });
 
@@ -186,9 +165,7 @@ describe("Dialog header action", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Title" />
         </DialogContent>
       </Dialog>
     ));
@@ -235,10 +212,7 @@ describe("Dialog labelling", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Rename dashboard</DialogTitle>
-            <DialogDescription>Pick a new name.</DialogDescription>
-          </DialogHeader>
+          <DialogHead icon="mdi:cog" title="Rename dashboard" line={<>Pick a new name.</>} />
         </DialogContent>
       </Dialog>
     ));
@@ -251,10 +225,30 @@ describe("Dialog labelling", () => {
     expect(document.getElementById(String(describeId))?.textContent).toBe("Pick a new name.");
   });
 
-  it("falls back to ariaLabel when there is no Title", () => {
+  it("names an AlertDialog by its Title", () => {
+    render(() => (
+      <AlertDialog open>
+        <AlertDialogContent>
+          <AlertDialogHead
+            icon="mdi:cog"
+            title="Add clock"
+            line={<>Appears on every screen size.</>}
+          />
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction>Add</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    ));
+
+    expect(screen.getByRole("alertdialog", { name: "Add clock" })).toBeTruthy();
+  });
+
+  it("falls back to aria-label when there is no Title", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="Quick actions">a</DialogContent>
+        <DialogContent aria-label="Quick actions">a</DialogContent>
       </Dialog>
     ));
 
@@ -267,25 +261,15 @@ describe("modal role", () => {
   it("states the role per family, never inheriting the primitive's default", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="a">a</DialogContent>
+        <DialogContent aria-label="a">a</DialogContent>
       </Dialog>
     ));
     expect(panel().getAttribute("role")).toBe("dialog");
     cleanup();
 
     render(() => (
-      <Sheet open>
-        <SheetContent ariaLabel="b">b</SheetContent>
-      </Sheet>
-    ));
-    expect(document.querySelector('[data-slot="sheet-content"]')?.getAttribute("role")).toBe(
-      "dialog",
-    );
-    cleanup();
-
-    render(() => (
       <AlertDialog open>
-        <AlertDialogContent ariaLabel="c">c</AlertDialogContent>
+        <AlertDialogContent aria-label="c">c</AlertDialogContent>
       </AlertDialog>
     ));
     expect(document.querySelector('[data-slot="alert-dialog-content"]')?.getAttribute("role")).toBe(
@@ -295,184 +279,51 @@ describe("modal role", () => {
 });
 
 describe("Dialog trigger", () => {
-  it("renders one button for Trigger as={Button} and opens on click", () => {
+  it("renders one button for Trigger as={Button} and opens on click", async () => {
     render(() => (
       <Dialog>
-        <DialogTrigger as={Button}>Open</DialogTrigger>
+        <ModalTrigger as={Button}>Open</ModalTrigger>
         <DialogContent>
-          <DialogTitle>Opened</DialogTitle>
+          <DialogHead icon="mdi:cog" title="Opened" />
         </DialogContent>
       </Dialog>
     ));
 
     const buttons = document.querySelectorAll("button");
     expect(buttons).toHaveLength(1);
-    fireEvent.click(buttons[0] as HTMLButtonElement);
+    await userEvent.click(buttons[0] as HTMLButtonElement);
     expect(document.querySelector('[data-slot="dialog-content"]')).not.toBeNull();
   });
 });
 
-describe("one page-scroll lock", () => {
-  it("holds the lock until the last nested modal is gone", () => {
-    const [inner, setInner] = createSignal(false);
+describe("page cover", () => {
+  it("holds the dock's mode rim still while a dialog covers the page", async () => {
+    const [open, setOpen] = createSignal(false);
+    const two = ["a", "b"].map((id) => ({ id, icon: <span />, label: id, onClick: () => {} }));
+    const page = document.createElement("div");
+    page.setAttribute("data-page", "");
+    document.body.append(page);
+    afterTest(() => page.remove());
+    const { container } = render(
+      () => (
+        <>
+          <Dock items={two} glow />
+          <Dialog open={open()} onOpenChange={setOpen}>
+            <DialogContent aria-label="Add widget">library</DialogContent>
+          </Dialog>
+        </>
+      ),
+      { container: page },
+    );
+    const orbit = container.querySelector('[data-slot="dock-glow"] > div');
+    if (!orbit) throw new Error("no orbit");
+    const playState = () => orbit.getAnimations().map((a) => a.playState);
 
-    const { unmount } = render(() => (
-      <Dialog open>
-        <DialogContent>
-          <DialogTitle>Outer</DialogTitle>
-          <Show when={inner()}>
-            <AlertDialog open>
-              <AlertDialogContent>
-                <AlertDialogTitle>Inner</AlertDialogTitle>
-                <AlertDialogBody>sure?</AlertDialogBody>
-              </AlertDialogContent>
-            </AlertDialog>
-          </Show>
-        </DialogContent>
-      </Dialog>
-    ));
-
-    expect(pageLocked()).toBe(true);
-
-    setInner(true);
-    expect(document.querySelector('[data-slot="alert-dialog-content"]')).not.toBeNull();
-    expect(pageLocked()).toBe(true);
-
-    setInner(false);
-    expect(document.querySelector('[data-slot="alert-dialog-content"]')).toBeNull();
-    expect(pageLocked()).toBe(true);
-
-    unmount();
-    expect(pageLocked()).toBe(false);
-  });
-
-  it("does not lock the page for a closed kobalte-family modal", () => {
-    const { unmount } = render(() => (
-      <>
-        <Dialog>
-          <DialogContent ariaLabel="d">d</DialogContent>
-        </Dialog>
-        <AlertDialog>
-          <AlertDialogContent ariaLabel="a">a</AlertDialogContent>
-        </AlertDialog>
-        <Sheet>
-          <SheetContent ariaLabel="s">s</SheetContent>
-        </Sheet>
-      </>
-    ));
-
-    expect(pageLocked()).toBe(false);
-    unmount();
-    expect(pageLocked()).toBe(false);
-  });
-
-  it("releases the lock when a Dialog closes", () => {
-    const [open, setOpen] = createSignal(true);
-    render(() => (
-      <Dialog open={open()} onOpenChange={setOpen}>
-        <DialogContent ariaLabel="d">d</DialogContent>
-      </Dialog>
-    ));
-
-    expect(pageLocked()).toBe(true);
+    expect(playState()).toEqual(["running"]);
+    setOpen(true);
+    await expect.poll(() => playState()).toEqual(["paused"]);
     setOpen(false);
-    endExitAnimations();
-    expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull();
-    expect(pageLocked()).toBe(false);
-  });
-
-  it("releases the lock when an AlertDialog closes", () => {
-    const [open, setOpen] = createSignal(true);
-    render(() => (
-      <AlertDialog open={open()} onOpenChange={setOpen}>
-        <AlertDialogContent ariaLabel="a">a</AlertDialogContent>
-      </AlertDialog>
-    ));
-
-    expect(pageLocked()).toBe(true);
-    setOpen(false);
-    endExitAnimations();
-    expect(document.querySelector('[data-slot="alert-dialog-content"]')).toBeNull();
-    expect(pageLocked()).toBe(false);
-  });
-
-  it("releases the lock when a Sheet closes", () => {
-    const [open, setOpen] = createSignal(true);
-    render(() => (
-      <Sheet open={open()} onOpenChange={setOpen}>
-        <SheetContent ariaLabel="s">s</SheetContent>
-      </Sheet>
-    ));
-
-    expect(pageLocked()).toBe(true);
-    setOpen(false);
-    endExitAnimations();
-    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull();
-    expect(pageLocked()).toBe(false);
-  });
-
-  it("does not lock the page for a bottom sheet that is mounted but closed", () => {
-    const { unmount } = render(() => (
-      <BottomSheet>
-        <BottomSheetContent ariaLabel="Filters">rows</BottomSheetContent>
-      </BottomSheet>
-    ));
-
-    expect(pageLocked()).toBe(false);
-    unmount();
-    expect(pageLocked()).toBe(false);
-  });
-});
-
-describe("Sheet", () => {
-  it("gives the side sheet the same Body scroller", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent side="right">
-          <SheetTitle>Settings</SheetTitle>
-          <SheetBody>rows</SheetBody>
-        </SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    if (!content) throw new Error("no sheet content");
-    expect(content.className).toContain("overflow-hidden");
-    const found = scrollers(content);
-    expect(found).toHaveLength(1);
-    expect(found[0]?.getAttribute("data-slot")).toBe("sheet-body");
-  });
-
-  it("keeps the Body's own inset when an `above` node precedes it", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent side="right" above={<span>toolbar</span>}>
-          <SheetBody>rows</SheetBody>
-        </SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    const slots = Array.from(content?.children ?? [])
-      .map((el) => el.getAttribute("data-slot"))
-      .filter(Boolean);
-    expect(slots).toEqual(["sheet-content-above", "sheet-body"]);
-    const body = content?.querySelector<HTMLElement>('[data-slot="sheet-body"]');
-    expect(body?.className).toContain("pt-6");
-    expect(body?.className).toContain("pb-6");
-    expect(body?.className).not.toContain("first-of-type");
-  });
-
-  it("slides from an edge, never from the bottom", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent ariaLabel="s">rows</SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    expect(content?.className).toContain("slide-in-from-right");
-    expect(document.querySelector("[data-sheet-content]")).toBeNull();
+    await expect.poll(() => playState()).toEqual(["running"]);
   });
 });
 
@@ -481,7 +332,11 @@ describe("modal close buttons", () => {
     render(() => (
       <AlertDialog open>
         <AlertDialogContent>
-          <AlertDialogTitle>Delete this widget?</AlertDialogTitle>
+          <AlertDialogHead
+            icon="mdi:cog"
+            title="Delete this widget?"
+            line="This cannot be undone."
+          />
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction>Delete</AlertDialogAction>
         </AlertDialogContent>
@@ -492,31 +347,21 @@ describe("modal close buttons", () => {
     expect(screen.getByRole("button", { name: "Cancel" }).dataset.slot).toBe("alert-dialog-cancel");
   });
 
-  it("lets the visible text name DialogClose and SheetClose", () => {
+  it("lets the visible text name DialogClose", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose>Not now</DialogClose>
         </DialogContent>
       </Dialog>
     ));
     expect(screen.getByRole("button", { name: "Not now" }).dataset.slot).toBe("dialog-close");
-    cleanup();
-
-    render(() => (
-      <Sheet open>
-        <SheetContent ariaLabel="s">
-          <SheetClose>Dismiss panel</SheetClose>
-        </SheetContent>
-      </Sheet>
-    ));
-    expect(screen.getByRole("button", { name: "Dismiss panel" }).dataset.slot).toBe("sheet-close");
   });
 
   it("keeps an explicit aria-label for an icon-only close", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose aria-label="Close settings">
             <span aria-hidden="true">x</span>
           </DialogClose>
@@ -529,11 +374,11 @@ describe("modal close buttons", () => {
     );
   });
 
-  it("runs the bound `[handler, data]` form, then closes", () => {
+  it("runs the bound `[handler, data]` form, then closes", async () => {
     const calls: Array<[string, string]> = [];
     render(() => (
       <Dialog defaultOpen>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose
             onClick={[
               (data: string, event: MouseEvent) => calls.push([data, event.type]),
@@ -546,33 +391,31 @@ describe("modal close buttons", () => {
       </Dialog>
     ));
 
-    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    await userEvent.click(screen.getByRole("button", { name: "Not now" }));
     expect(calls).toEqual([["widget-7", "click"]]);
-    endExitAnimations();
-    expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull();
+    await expect.poll(() => document.querySelector('[data-slot="dialog-content"]')).toBeNull();
   });
 
-  it("still closes the modal it belongs to", () => {
+  it("still closes the modal it belongs to", async () => {
     render(() => (
       <Dialog defaultOpen>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogClose>Not now</DialogClose>
         </DialogContent>
       </Dialog>
     ));
 
-    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
-    endExitAnimations();
-    expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Not now" }));
+    await expect.poll(() => document.querySelector('[data-slot="dialog-content"]')).toBeNull();
   });
 });
 
 describe("modal labelling precedence", () => {
-  it("names a titled Dialog by its Title even when ariaLabel is passed", () => {
+  it("names a titled Dialog by its Title even when aria-label is passed", () => {
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="Quick actions">
-          <DialogTitle>Rename dashboard</DialogTitle>
+        <DialogContent aria-label="Quick actions">
+          <DialogHead icon="mdi:cog" title="Rename dashboard" />
         </DialogContent>
       </Dialog>
     ));
@@ -581,25 +424,15 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("dialog", { name: "Rename dashboard" })).toBe(panel());
   });
 
-  it("names a titled Sheet by its Title even when ariaLabel is passed", () => {
-    render(() => (
-      <Sheet open>
-        <SheetContent ariaLabel="Quick actions">
-          <SheetTitle>Widget settings</SheetTitle>
-        </SheetContent>
-      </Sheet>
-    ));
-
-    const content = document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
-    expect(content?.getAttribute("aria-label")).toBeNull();
-    expect(screen.getByRole("dialog", { name: "Widget settings" })).toBe(content);
-  });
-
-  it("names a titled AlertDialog by its Title even when ariaLabel is passed", () => {
+  it("names a titled AlertDialog by its Title even when aria-label is passed", () => {
     render(() => (
       <AlertDialog open>
-        <AlertDialogContent ariaLabel="Quick actions">
-          <AlertDialogTitle>Delete this widget?</AlertDialogTitle>
+        <AlertDialogContent aria-label="Quick actions">
+          <AlertDialogHead
+            icon="mdi:cog"
+            title="Delete this widget?"
+            line="This cannot be undone."
+          />
         </AlertDialogContent>
       </AlertDialog>
     ));
@@ -610,10 +443,10 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("alertdialog", { name: "Delete this widget?" })).toBe(content);
   });
 
-  it("falls back to ariaLabel on an untitled AlertDialog", () => {
+  it("falls back to aria-label on an untitled AlertDialog", () => {
     render(() => (
       <AlertDialog open>
-        <AlertDialogContent ariaLabel="Quick actions">body</AlertDialogContent>
+        <AlertDialogContent aria-label="Quick actions">body</AlertDialogContent>
       </AlertDialog>
     ));
 
@@ -622,10 +455,10 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("alertdialog", { name: "Quick actions" })).toBe(content);
   });
 
-  it("names a titled bottom sheet by its Title even when ariaLabel is passed", () => {
+  it("names a titled bottom sheet by its Title even when aria-label is passed", () => {
     render(() => (
       <BottomSheet open>
-        <BottomSheetContent ariaLabel="Quick actions">
+        <BottomSheetContent aria-label="Quick actions">
           <BottomSheetTitle>Filters</BottomSheetTitle>
         </BottomSheetContent>
       </BottomSheet>
@@ -636,10 +469,10 @@ describe("modal labelling precedence", () => {
     expect(screen.getByRole("dialog", { name: "Filters" })).toBe(sheet);
   });
 
-  it("falls back to ariaLabel on an untitled bottom sheet", () => {
+  it("falls back to aria-label on an untitled bottom sheet", () => {
     render(() => (
       <BottomSheet open>
-        <BottomSheetContent ariaLabel="Quick actions">rows</BottomSheetContent>
+        <BottomSheetContent aria-label="Quick actions">rows</BottomSheetContent>
       </BottomSheet>
     ));
 
@@ -654,10 +487,12 @@ describe("modal header media", () => {
     render(() => (
       <Dialog open>
         <DialogContent>
-          <DialogHeader media={<span>avatar</span>} action={<Button>Reset</Button>}>
-            <DialogTitle>Ada Lovelace</DialogTitle>
-            <DialogDescription>Home Assistant account</DialogDescription>
-          </DialogHeader>
+          <DialogHead
+            avatar={<span>avatar</span>}
+            action={<Button>Reset</Button>}
+            title="Ada Lovelace"
+            line="Home Assistant account"
+          />
         </DialogContent>
       </Dialog>
     ));
@@ -671,28 +506,14 @@ describe("modal header media", () => {
     ]);
     expect(header.querySelector('[data-slot="dialog-header-media"]')?.textContent).toBe("avatar");
   });
-
-  it("omits the media node when no media is passed", () => {
-    render(() => (
-      <Dialog open>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Title</DialogTitle>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>
-    ));
-
-    expect(document.querySelector('[data-slot="dialog-header-media"]')).toBeNull();
-  });
 });
 
 describe("modal parts as", () => {
-  it("renders the Body as a form that keeps the scroll contract and submits", () => {
+  it("renders the Body as a form that keeps the scroll contract and submits", async () => {
     let submitted = false;
     render(() => (
       <Dialog open>
-        <DialogContent ariaLabel="d">
+        <DialogContent aria-label="d">
           <DialogBody
             as="form"
             id="edit-widget"
@@ -702,6 +523,7 @@ describe("modal parts as", () => {
             }}
           >
             fields
+            <button type="submit">Save</button>
           </DialogBody>
         </DialogContent>
       </Dialog>
@@ -711,14 +533,14 @@ describe("modal parts as", () => {
     expect(body?.tagName).toBe("FORM");
     expect(body?.getAttribute("id")).toBe("edit-widget");
     expect(body?.className).toContain("overflow-y-auto");
-    fireEvent.submit(body as HTMLElement);
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(submitted).toBe(true);
   });
 
   it("renders the Content as a form panel", () => {
     render(() => (
       <Dialog open>
-        <DialogContent as="form" ariaLabel="d">
+        <DialogContent as="form" aria-label="d">
           <DialogBody>fields</DialogBody>
         </DialogContent>
       </Dialog>
@@ -734,7 +556,8 @@ describe("a tab row hosted by the modal Header", () => {
       <Dialog open>
         <DialogContent>
           <Tabs value="a" layout="split">
-            <DialogHeader
+            <DialogHead
+              icon="mdi:cog"
               wrap
               action={
                 <TabsList>
@@ -742,9 +565,8 @@ describe("a tab row hosted by the modal Header", () => {
                   <TabsTrigger value="b">Edit</TabsTrigger>
                 </TabsList>
               }
-            >
-              <DialogTitle>Living room lamp</DialogTitle>
-            </DialogHeader>
+              title="Living room lamp"
+            />
             <DialogBody>
               <TabsContent value="a">controls</TabsContent>
               <TabsContent value="b">edit</TabsContent>
@@ -780,128 +602,270 @@ describe("a tab row hosted by the modal Header", () => {
 describe("an anchored dialog", () => {
   const anchorAt = (left: number, top: number, width: number, height: number) => {
     const el = document.createElement("div");
+    el.style.cssText = `position:fixed;left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
     document.body.appendChild(el);
-    el.getBoundingClientRect = () =>
-      ({
-        left,
-        top,
-        width,
-        height,
-        right: left + width,
-        bottom: top + height,
-        x: left,
-        y: top,
-      }) as DOMRect;
+    afterTest(() => el.remove());
     return el;
   };
 
-  const offsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
-  afterEach(() => {
-    if (offsetHeight) Object.defineProperty(HTMLElement.prototype, "offsetHeight", offsetHeight);
-  });
-  const panelHeight = (height: number) =>
-    Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
-      configurable: true,
-      get() {
-        return this.getAttribute("data-slot") === "dialog-content" ? height : 0;
-      },
-    });
+  beforeEach(() => page.viewport(1440, 900));
+  afterEach(() => page.viewport(1024, 768));
 
-  it("grows out of the middle of the element that opened it", () => {
-    window.innerWidth = 1440;
-    window.innerHeight = 900;
-    panelHeight(400);
+  const landed = async () => {
+    await Promise.all(
+      panel()
+        .getAnimations()
+        .map((a) => a.finished),
+    );
+    const box = panel().getBoundingClientRect();
+    const [x, y] = getComputedStyle(panel()).transformOrigin.split(" ").map(parseFloat);
+    return {
+      left: box.left,
+      top: box.top,
+      width: box.width,
+      height: box.height,
+      growsFrom: { x, y },
+    };
+  };
+
+  it("grows out of the middle of the element that opened it", async () => {
     const tile = anchorAt(500, 300, 200, 150);
     render(() => (
       <Dialog open>
-        <DialogContent size="sm" anchor={tile} ariaLabel="Lights">
+        <DialogContent size="sm" anchor={tile} aria-label="Lights" style={{ height: "400px" }}>
           extras
         </DialogContent>
       </Dialog>
     ));
 
-    expect(panel().style.left).toBe(`${500 + (200 - 384) / 2}px`);
-    expect(panel().style.top).toBe(`${300 + (150 - 400) / 2}px`);
-    expect(panel().style.width).toBe("384px");
-    expect(panel().style.getPropertyValue("--morph-w")).toBe("200px");
-    expect(panel().style.getPropertyValue("--morph-h")).toBe("150px");
+    const left = 500 + (200 - 384) / 2;
+    const top = 300 + (150 - 400) / 2;
+    expect(await landed()).toEqual({
+      left,
+      top,
+      width: 384,
+      height: 400,
+      growsFrom: { x: 600 - left, y: 375 - top },
+    });
     expect(panel().className).not.toContain("top-1/2");
   });
 
-  it("shifts only as far as the screen needs, and starts from where the element is", () => {
-    window.innerWidth = 1440;
-    window.innerHeight = 900;
-    panelHeight(300);
+  it("shifts only as far as the screen needs, and starts from where the element is", async () => {
     const tile = anchorAt(1100, 100, 300, 240);
     render(() => (
       <Dialog open>
-        <DialogContent size="sm" anchor={tile} ariaLabel="Living Room">
+        <DialogContent size="sm" anchor={tile} aria-label="Living Room" style={{ height: "300px" }}>
           extras
         </DialogContent>
       </Dialog>
     ));
 
-    expect(panel().style.left).toBe(`${1440 - 16 - 384}px`);
-    expect(panel().style.getPropertyValue("--morph-x")).toBe(`${1100 - (1440 - 16 - 384)}px`);
+    const box = await landed();
+    expect(box.left).toBe(1440 - 16 - 384);
+    expect(box.growsFrom).toEqual({ x: 1250 - box.left, y: 220 - box.top });
   });
 
-  it("opens upward from an element near the bottom, keeping its full height", () => {
-    window.innerWidth = 1440;
-    window.innerHeight = 900;
-    panelHeight(600);
+  it("opens upward from an element near the bottom, keeping its full height", async () => {
     const tile = anchorAt(300, 760, 200, 120);
     render(() => (
       <Dialog open>
-        <DialogContent size="sm" anchor={tile} ariaLabel="Weather">
+        <DialogContent size="sm" anchor={tile} aria-label="Weather" style={{ height: "600px" }}>
           extras
         </DialogContent>
       </Dialog>
     ));
 
-    expect(panel().style.top).toBe(`${900 - 16 - 600}px`);
+    const box = await landed();
+    expect(box.top).toBe(900 - 16 - 600);
+    expect(box.height).toBe(600);
     expect(panel().style.maxHeight).toBe(`${900 - 32}px`);
-    expect(panel().style.getPropertyValue("--morph-y")).toBe(`${760 - (900 - 16 - 600)}px`);
+    expect(box.growsFrom.y).toBe(820 - box.top);
   });
 });
 
 describe("Dialog body gutter", () => {
-  const measure = (offset: number, client: number) => {
-    const proto = HTMLElement.prototype;
-    const own = (["offsetWidth", "clientWidth"] as const).map(
-      (key) => [key, Object.getOwnPropertyDescriptor(proto, key)] as const,
-    );
-    Object.defineProperty(proto, "offsetWidth", { configurable: true, get: () => offset });
-    Object.defineProperty(proto, "clientWidth", { configurable: true, get: () => client });
-    return () => {
-      for (const [key, descriptor] of own) {
-        if (descriptor) Object.defineProperty(proto, key, descriptor);
-        else Reflect.deleteProperty(proto, key);
-      }
-    };
-  };
-
   const gutter = () =>
     document
       .querySelector<HTMLElement>('[data-slot="dialog-body"]')
       ?.style.getPropertyValue("--scrollbar-gutter");
 
+  /* The platform's scrollbar kind, emulated the way a viewport is: overlay bars take no room. */
+  const overlayScrollbars = (overlay: boolean) =>
+    overlay
+      ? cdp().send("Emulation.setDeviceMetricsOverride", {
+          width: innerWidth,
+          height: innerHeight,
+          deviceScaleFactor: 0,
+          mobile: true,
+        })
+      : cdp()
+          .send("Emulation.clearDeviceMetricsOverride")
+          .then(() => commands.fitWindow());
+
   it.each([
-    ["an overlay scrollbar", 512, 512, "0px"],
-    ["a classic scrollbar", 512, 502, "10px"],
-  ])("subtracts what %s reserves", (_, offset, client, expected) => {
-    const restore = measure(offset, client);
+    ["an overlay scrollbar", true, "0px"],
+    ["a classic scrollbar", false, "10px"],
+  ])("subtracts what %s reserves", async (_, overlay, expected) => {
+    await overlayScrollbars(overlay);
     try {
       render(() => (
         <Dialog open>
           <DialogContent>
-            <DialogTitle>Title</DialogTitle>
+            <DialogHead icon="mdi:cog" title="Title" />
             <DialogBody>Body</DialogBody>
           </DialogContent>
         </Dialog>
       ));
       expect(gutter()).toBe(expected);
     } finally {
-      restore();
+      await overlayScrollbars(false);
     }
+  });
+});
+
+describe("Dialog scrim", () => {
+  it("blurs the page behind it under a mouse", async () => {
+    render(() => (
+      <Dialog open>
+        <DialogContent>
+          <DialogHead icon="mdi:cog" title="Title" />
+        </DialogContent>
+      </Dialog>
+    ));
+    const el = document.querySelector<HTMLElement>('[data-slot="dialog-overlay"]');
+    if (!el) throw new Error("no dialog scrim rendered");
+    expect(getComputedStyle(el).backdropFilter).toContain("blur");
+  });
+});
+
+describe("Page cover", () => {
+  const livePage = () => {
+    const root = document.createElement("div");
+    root.setAttribute("data-page", "");
+    const reader = document.createElement("div");
+    reader.setAttribute("data-motion-reader", "");
+    root.append(reader);
+    document.body.append(root);
+    document.documentElement.dataset.motion = "live";
+    afterTest(() => {
+      root.remove();
+      delete document.documentElement.dataset.motion;
+    });
+    const ambient = () => getComputedStyle(reader).getPropertyValue("--motion-ambient").trim();
+    // What was still animating at the moment each cover was written or lifted.
+    const writes: { covered: boolean; animating: number }[] = [];
+    const observer = new MutationObserver(() =>
+      writes.push({
+        covered: root.hasAttribute("data-covered"),
+        animating: document.getAnimations().filter((a) => a.playState === "running").length,
+      }),
+    );
+    observer.observe(root, { attributes: true, attributeFilter: ["data-covered"] });
+    afterTest(() => observer.disconnect());
+    return { root, ambient, writes };
+  };
+
+  it("an open dialog pauses the page's ambient loops once its open animation ends, and resumes them when it closes", async () => {
+    const { root, ambient, writes } = livePage();
+    const htmlBefore = document.documentElement.getAttributeNames();
+    const [open, setOpen] = createSignal(false);
+    render(() => (
+      <Dialog open={open()} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHead icon="mdi:cog" title="Title" />
+        </DialogContent>
+      </Dialog>
+    ));
+    expect(ambient()).toBe("1");
+    setOpen(true);
+    await expect.poll(() => root.hasAttribute("data-covered")).toBe(true);
+    expect(writes).toEqual([{ covered: true, animating: 0 }]);
+    expect(ambient()).toBe("0");
+    expect(document.documentElement.getAttributeNames()).toEqual(htmlBefore);
+    setOpen(false);
+    await expect.poll(() => root.hasAttribute("data-covered")).toBe(false);
+    expect(writes).toEqual([
+      { covered: true, animating: 0 },
+      { covered: false, animating: 0 },
+    ]);
+    expect(ambient()).toBe("1");
+  });
+
+  it("a dialog closed during its open animation never covers the page", async () => {
+    const { writes } = livePage();
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <Dialog open={open()} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHead icon="mdi:cog" title="Title" />
+        </DialogContent>
+      </Dialog>
+    ));
+    const opening = panel().getAnimations();
+    expect(opening.length).toBeGreaterThan(0);
+    setOpen(false);
+    await expect.poll(() => document.querySelector('[data-slot="dialog-content"]')).toBeNull();
+    expect(writes).toEqual([]);
+  });
+
+  it("a bottom sheet covers the page as it opens, until it closes", async () => {
+    const { root, writes } = livePage();
+    const [open, setOpen] = createSignal(false);
+    render(() => (
+      <BottomSheet open={open()} onOpenChange={setOpen}>
+        <BottomSheetContent aria-label="Filters">rows</BottomSheetContent>
+      </BottomSheet>
+    ));
+    setOpen(true);
+    await expect.poll(() => root.hasAttribute("data-covered")).toBe(true);
+    expect(writes.map((write) => write.covered)).toEqual([true]);
+    setOpen(false);
+    await expect.poll(() => root.hasAttribute("data-covered")).toBe(false);
+    expect(writes.map((write) => write.covered)).toEqual([true, false]);
+    expect(writes[1]?.animating).toBe(0);
+  });
+
+  it("a bottom sheet closed while it opens leaves the page uncovered", async () => {
+    const { writes } = livePage();
+    const [open, setOpen] = createSignal(false);
+    render(() => (
+      <BottomSheet open={open()} onOpenChange={setOpen}>
+        <BottomSheetContent aria-label="Filters">rows</BottomSheetContent>
+      </BottomSheet>
+    ));
+    setOpen(true);
+    await expect.poll(() => document.getAnimations().length).toBeGreaterThan(0);
+    setOpen(false);
+    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+    await expect
+      .poll(() => document.querySelector("[data-sheet-content]")?.getAttribute("data-state"))
+      .toBe("closed");
+    expect(writes.map((write) => write.covered)).toEqual([true, false]);
+  });
+
+  it("two open modals keep the page covered until the last one closes", async () => {
+    const { root } = livePage();
+    const [first, setFirst] = createSignal(true);
+    const [second, setSecond] = createSignal(true);
+    render(() => (
+      <>
+        <Dialog open={first()} onOpenChange={setFirst}>
+          <DialogContent>
+            <DialogHead icon="mdi:cog" title="One" />
+          </DialogContent>
+        </Dialog>
+        <AlertDialog open={second()} onOpenChange={setSecond}>
+          <AlertDialogContent>
+            <AlertDialogHead icon="mdi:cog" title="Two" line="This cannot be undone." />
+          </AlertDialogContent>
+        </AlertDialog>
+      </>
+    ));
+    await expect.poll(() => document.querySelectorAll("[data-covering]").length).toBe(2);
+    setFirst(false);
+    await expect.poll(() => document.querySelectorAll("[data-covering]").length).toBe(1);
+    expect(root.hasAttribute("data-covered")).toBe(true);
+    setSecond(false);
+    await expect.poll(() => root.hasAttribute("data-covered")).toBe(false);
   });
 });
