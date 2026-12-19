@@ -22,6 +22,14 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.4.1](https://github.com/glasshome/ui/compare/v2.4.0...v2.4.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** pin widget-contract 1.1.0 ([1d56f45](https://github.com/glasshome/ui/commit/1d56f456e17b4a420669c3f5395f1fc5f3bfe7b7))
+* **deps:** pin widget-contract 1.1.0 ([5552032](https://github.com/glasshome/ui/commit/5552032c9bb6fb681009d37b9b522a30140d5e9d))
+
 ## [2.4.0](https://github.com/glasshome/ui/compare/v2.3.2...v2.4.0) (2026-12-17)
 
 
