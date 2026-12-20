@@ -1,7 +1,7 @@
 /* GlyphTileGroup: a glyph over a name, picked or cleared by tapping, a row on a phone and a wrap from `sm`. */
 import { cleanup, render, screen } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
-import { afterEach, describe, expect, it, onTestFinished } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { press } from "../press.js";
 import { setViewportWidth } from "../viewport.js";
@@ -85,5 +85,67 @@ describe("GlyphTileGroup", () => {
     const tops = new Set(ROOMS.map((name) => Math.round(tile(name).getBoundingClientRect().top)));
     expect(tops.size).toBeGreaterThan(1);
     expect(group.scrollWidth).toBeLessThanOrEqual(group.clientWidth);
+  });
+
+  it("keeps the pick on a second tap when required", async () => {
+    const onChange = vi.fn();
+    render(() => (
+      <GlyphTileGroup required aria-label="Mode" value="night" onChange={onChange}>
+        <GlyphTile value="day" icon="mdi:weather-sunny" label="Day" />
+        <GlyphTile value="night" icon="mdi:weather-night" label="Night" />
+        <GlyphTile value="auto" icon="mdi:brightness-auto" label="Auto" />
+      </GlyphTileGroup>
+    ));
+    await press(tile("Night"));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(tile("Night").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("gives every tile the same width and no scroll when fill is set", () => {
+    render(() => (
+      <div style={{ width: "400px" }}>
+        <GlyphTileGroup fill aria-label="Style" value={null} onChange={() => {}}>
+          {["One", "Two", "Three", "Four", "Five"].map((name) => (
+            <GlyphTile value={name} icon="mdi:home" label={name} />
+          ))}
+        </GlyphTileGroup>
+      </div>
+    ));
+    const group = screen.getByRole("group", { name: "Style" });
+    const widths = ["One", "Two", "Three", "Four", "Five"].map(
+      (name) => tile(name).getBoundingClientRect().width,
+    );
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+    expect(group.scrollWidth).toBe(group.clientWidth);
+    const rects = ["One", "Two", "Three", "Four", "Five"].map((name) =>
+      tile(name).getBoundingClientRect(),
+    );
+    expect(new Set(rects.map((r) => Math.round(r.top))).size).toBe(1);
+    expect(rects.at(-1)?.right).toBeCloseTo(group.getBoundingClientRect().right, 0);
+    expect(rects[0]?.height).toBeCloseTo(12.5 * 0.27 * 16, 0);
+  });
+
+  it("shows the reason under the group, keeps tiles focusable and still reports a pick", async () => {
+    const onChange = vi.fn();
+    render(() => (
+      <GlyphTileGroup
+        aria-label="Edge"
+        value="day"
+        onChange={onChange}
+        reason={<span>Widgets show up without moving.</span>}
+      >
+        <GlyphTile value="day" icon="mdi:weather-sunny" label="Day" />
+        <GlyphTile value="night" icon="mdi:weather-night" label="Night" />
+      </GlyphTileGroup>
+    ));
+    const group = screen.getByRole("group", { name: "Edge" });
+    const line = screen.getByText("Widgets show up without moving.").parentElement as HTMLElement;
+    expect(group.getAttribute("aria-describedby")).toBe(line.id);
+    expect(group.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(Number(getComputedStyle(group).opacity)).toBeLessThan(1);
+    tile("Night").focus();
+    expect(document.activeElement).toBe(tile("Night"));
+    await press(tile("Night"));
+    expect(onChange).toHaveBeenCalledWith("night");
   });
 });

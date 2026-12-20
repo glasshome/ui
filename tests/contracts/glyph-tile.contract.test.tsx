@@ -118,4 +118,36 @@ describe("GlyphTile contract", () => {
     await run(press("Office"));
     expect(pressed(), "tiles picked in the shadow root").toEqual(["Office"]);
   });
+
+  it("GT9 required keeps the pick on a second press, another tile still moves it", async () => {
+    const { run, pressed } = await mount("required");
+    await run(press("Night"));
+    expect(pressed()).toEqual(["Night"]);
+    await run(press("Auto"));
+    expect(pressed()).toEqual(["Auto"]);
+  });
+
+  it("GT10 fill puts the tiles in one row of equal width without scroll", async () => {
+    const { tile } = await mount("fill-five");
+    const names = ["Garage", "Kitchen", "Bedroom", "Office", "Hallway"];
+    const rects = names.map((name) => tile(name).getBoundingClientRect());
+    const widths = rects.map((r) => r.width);
+    expect(new Set(rects.map((r) => Math.round(r.top))).size).toBe(1);
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+    const group = findTarget(scenarioScope(), { role: "group", name: "Room" });
+    expect(group.scrollWidth).toBe(group.clientWidth);
+  });
+
+  it("GT11 reason describes the group, keeps tiles focusable and still reports a pick", async () => {
+    const { tile, run, pressed } = await mount("reason");
+    const group = findTarget(scenarioScope(), { role: "group", name: "Edge" });
+    const lineId = group.getAttribute("aria-describedby") ?? "";
+    expect(lineId).not.toBe("");
+    const line = group.parentElement?.querySelector(`[id="${lineId}"]`);
+    expect(line?.textContent).toBe("Widgets show up without moving.");
+    await run({ key: "Tab" });
+    expect(focusedElement()).toBe(tile("Day"));
+    await run(press("Auto"));
+    expect(pressed()).toEqual(["Auto"]);
+  });
 });

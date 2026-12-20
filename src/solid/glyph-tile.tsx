@@ -1,4 +1,4 @@
-import { createContext, createSignal, Show } from "solid-js";
+import { children, createContext, createSignal, Show } from "solid-js";
 import { useRequired } from "../lib/context.js";
 import { type JSX } from "@solidjs/web";
 import { FIELD_CHROME } from "../lib/input-classes.js";
@@ -9,11 +9,17 @@ import { Icon } from "./icon.js";
 
 const GlyphContext = createContext<ToggleSet>();
 
-/** Tiles that scroll sideways below `sm` and wrap from `sm` up. Tapping the picked tile again clears the pick. */
+/**
+ * Tiles that scroll sideways below `sm` and wrap from `sm` up. Tapping the picked tile again clears the pick, unless `required`.
+ * `fill` makes one row of equal tiles that share the width. `reason` greys the group and says why under it; tiles stay pickable.
+ */
 export function GlyphTileGroup(props: {
   value: string | null;
   onChange: (value: string | null) => void;
   "aria-label": string;
+  required?: boolean;
+  fill?: boolean;
+  reason?: JSX.Element;
   class?: string;
   children: JSX.Element;
 }) {
@@ -24,7 +30,10 @@ export function GlyphTileGroup(props: {
     values: () => (props.value === null ? [] : [props.value]),
     setValues: (next) => props.onChange(next[0] ?? null),
     multiple: () => false,
+    required: () => props.required ?? false,
   });
+  const reason = children(() => props.reason);
+  const reasonId = () => `${set.id()}-reason`;
   trackScroll(root, "[data-pressed]", () => props.value);
   return (
     <GlyphContext value={set}>
@@ -34,15 +43,32 @@ export function GlyphTileGroup(props: {
         id={set.id()}
         data-orientation={set.orientation()}
         data-slot="glyph-tile-group"
+        data-fill={props.fill ? "" : undefined}
+        data-dimmed={reason() ? "" : undefined}
         aria-label={props["aria-label"]}
+        aria-describedby={reason() ? reasonId() : undefined}
         class={cn(
-          `flex snap-x snap-proximity [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain py-0.5 [&::-webkit-scrollbar]:hidden ${SCROLL_TRACK_FADE} sm:flex-wrap sm:overflow-visible`,
+          "gap-2 py-0.5 transition-opacity duration-(--duration-expand) data-[dimmed]:opacity-50",
+          props.fill
+            ? "grid auto-cols-[minmax(0,1fr)] grid-flow-col **:data-[slot=glyph-tile]:h-12.5 **:data-[slot=glyph-tile]:w-auto"
+            : `flex snap-x snap-proximity [scrollbar-width:none] overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden ${SCROLL_TRACK_FADE} sm:flex-wrap sm:overflow-visible`,
           props.class,
         )}
         onKeyDown={(event) => set.collection.onKeyDown(event)}
       >
         {props.children}
       </div>
+      <Show when={reason()}>
+        {(line) => (
+          <p
+            id={reasonId()}
+            data-slot="glyph-tile-reason"
+            class="text-muted-foreground mt-1.5 text-xs"
+          >
+            {line()}
+          </p>
+        )}
+      </Show>
     </GlyphContext>
   );
 }
