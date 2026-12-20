@@ -252,6 +252,7 @@ export {
 } from "./sonner.js";
 export { FaceToggle, FaceToggleGroup } from "./face-toggle.js";
 export { GlyphTile, GlyphTileGroup } from "./glyph-tile.js";
+export { GroupCard } from "./group-card.js";
 export { Spinner } from "./spinner.js";
 export { Spotlight } from "./spotlight.js";
 export { StaleVeil } from "./stale-veil.js";

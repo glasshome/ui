@@ -1,0 +1,80 @@
+/* GroupCard: one link over a picture, with interactive parts that keep their own taps. */
+import { cleanup, render, screen } from "@solidjs/testing-library";
+import { afterEach, describe, expect, it } from "vitest";
+import { press } from "../press.js";
+import { GroupCard } from "../../src/solid/group-card.js";
+
+afterEach(() => {
+  cleanup();
+  window.location.hash = "";
+});
+
+const picture = () => <div data-testid="picture" />;
+
+describe("GroupCard", () => {
+  it("the card is one link named by its label", () => {
+    render(() => <GroupCard href="#look" label="Look" picture={picture()} meta={<span>3</span>} />);
+    const link = screen.getByRole("link", { name: "Look" });
+    expect(link.getAttribute("href")).toBe("#look");
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("current sets aria-current and the ring", () => {
+    render(() => (
+      <>
+        <GroupCard href="#a" label="Home" picture={picture()} current />
+        <GroupCard href="#b" label="Look" picture={picture()} />
+      </>
+    ));
+    const ring = (name: string) => {
+      const card = screen.getByRole("link", { name }).closest('[data-slot="group-card"]');
+      return getComputedStyle(card as Element, "::after").boxShadow;
+    };
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Look" }).hasAttribute("aria-current")).toBe(false);
+    expect(ring("Home")).not.toBe(ring("Look"));
+  });
+
+  it("a button inside children receives its own click and does not navigate", async () => {
+    let taps = 0;
+    render(() => (
+      <GroupCard href="#look" label="Look" picture={picture()}>
+        <button type="button" onClick={() => (taps += 1)}>
+          Sun
+        </button>
+      </GroupCard>
+    ));
+    await press(screen.getByRole("button", { name: "Sun" }));
+    expect(taps).toBe(1);
+    expect(window.location.hash).toBe("");
+    await press(screen.getByRole("link", { name: "Look" }));
+    expect(window.location.hash).toBe("#look");
+  });
+
+  it("half is 128px tall and wide reserves a 16 by 10 picture", () => {
+    render(() => (
+      <>
+        <GroupCard href="#a" label="Half" picture={picture()} />
+        <div style={{ width: "320px" }}>
+          <GroupCard href="#b" label="Wide" size="wide" picture={picture()} />
+        </div>
+      </>
+    ));
+    const card = (name: string) =>
+      screen.getByRole("link", { name }).closest('[data-slot="group-card"]') as HTMLElement;
+    expect(card("Half").getBoundingClientRect().height).toBe(128);
+    const slot = card("Wide").querySelector('[data-slot="group-card-picture"]') as Element;
+    const { width, height } = slot.getBoundingClientRect();
+    expect(width / height).toBeCloseTo(1.6, 2);
+  });
+
+  it("the meta sits right of the label on the label's line", () => {
+    render(() => <GroupCard href="#a" label="Look" picture={picture()} meta={<span>Dark</span>} />);
+    const label = screen.getByText("Look", { selector: '[data-slot="group-card-label"]' });
+    const meta = screen.getByText("Dark").getBoundingClientRect();
+    expect(meta.left).toBeGreaterThan(label.getBoundingClientRect().right);
+    const text = label.getBoundingClientRect();
+    expect(meta.bottom).toBeLessThanOrEqual(text.bottom);
+    expect(meta.top).toBeGreaterThanOrEqual(text.top);
+  });
+});

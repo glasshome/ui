@@ -8,6 +8,7 @@ import {
   CarouselDots,
   CarouselItem,
   FactRow,
+  GroupCard,
   ListRow,
   Overlay,
   ScrollArea,
@@ -41,6 +42,31 @@ function LetItSnow() {
 export function LayoutCatalog() {
   return (
     <CatalogGroup id="cat-layout" title="Layout, cards & media">
+      <Specimen name="GroupCard" span={2}>
+        <div class="grid w-full max-w-md grid-cols-2 gap-3">
+          <GroupCard
+            href="#cat-layout"
+            label="Look"
+            picture={<div class="bg-primary/25" />}
+            meta={<span>Dark</span>}
+          />
+          <GroupCard
+            href="#cat-layout"
+            label="Home"
+            current
+            picture={<div class="bg-primary/25" />}
+          />
+          <GroupCard
+            href="#cat-layout"
+            label="Widgets"
+            size="wide"
+            class="col-span-2"
+            picture={<div class="bg-primary/25" />}
+            meta={<span>12</span>}
+          />
+        </div>
+      </Specimen>
+
       <Specimen name="SectionRow" span={3}>
         <SectionCard
           icon="lucide:activity"
