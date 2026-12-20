@@ -218,6 +218,24 @@ const FIXTURES: Record<string, Fixture> = {
   PreviewTileAction: { props: { label: "More", icon: "lucide:plus" } },
   SlotButton: { props: { "aria-label": "Slot" } },
   FaceToggle: { wrap: inFaceGroup, props: { id: "a", name: "A", kind: "person" } },
+  Face: {
+    props: { name: "A" },
+    notSlots: {
+      name: "text",
+      initial: "text",
+      color: "a colour",
+      icon: "an icon name",
+      size: "a number",
+    },
+  },
+  DeviceTile: {
+    props: { name: "A", shape: "phone" },
+    notSlots: { name: "text", shape: "a shape name", picture: "an image URL" },
+  },
+  IconTile: {
+    props: { icon: "lucide:eye", label: "A" },
+    notSlots: { icon: "an icon name", label: "text", mark: "a mark name" },
+  },
   FaceToggleGroup: { props: { value: [], onChange: noop, "aria-label": "Faces" } },
   GlyphTile: { wrap: inGlyphGroup, props: { value: "a", icon: "lucide:plus", label: "A" } },
   GlyphTileGroup: { props: { value: null, onChange: noop, "aria-label": "Tiles" } },

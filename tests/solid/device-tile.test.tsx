@@ -1,0 +1,53 @@
+/* DeviceTile: a device drawn as its shape; a waiting one offers let in and refuse. */
+import { cleanup, render, screen } from "@solidjs/testing-library";
+import { afterEach, describe, expect, it } from "vitest";
+import { press } from "../press.js";
+import { DeviceTile } from "../../src/solid/device-tile.js";
+
+afterEach(cleanup);
+
+describe("DeviceTile", () => {
+  it("shows the name, the caption and a shape", () => {
+    const { container } = render(() => (
+      <DeviceTile name="Kitchen" shape="tablet" caption={<span>This device</span>} />
+    ));
+    expect(screen.getByText("Kitchen")).toBeTruthy();
+    expect(screen.getByText("This device")).toBeTruthy();
+    expect(
+      container.querySelector('[data-slot="device-tile-shape"]')?.getAttribute("data-shape"),
+    ).toBe("tablet");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("current is marked", () => {
+    const { container } = render(() => <DeviceTile name="Hall" shape="phone" current />);
+    expect(container.querySelector('[data-slot="device-tile"]')?.hasAttribute("data-current")).toBe(
+      true,
+    );
+  });
+
+  it("waiting device offers allow and refuse by name", async () => {
+    let allowed = 0;
+    let refused = 0;
+    render(() => (
+      <DeviceTile
+        name="Guest phone"
+        shape="phone"
+        waiting={{
+          onAllow: () => (allowed += 1),
+          onRefuse: () => (refused += 1),
+          allowLabel: "Let in",
+          refuseLabel: "Refuse",
+        }}
+      />
+    ));
+    await press(screen.getByRole("button", { name: "Let in" }));
+    await press(screen.getByRole("button", { name: "Refuse" }));
+    expect([allowed, refused]).toEqual([1, 1]);
+  });
+
+  it("a device with no waiting offer has no buttons", () => {
+    render(() => <DeviceTile name="Desk" shape="desk" />);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+});

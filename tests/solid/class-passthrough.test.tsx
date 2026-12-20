@@ -341,6 +341,9 @@ const CASES: Record<string, () => JSX.Element> = {
     </solid.PreviewTileGroup>
   ),
   SlotButton: () => <solid.SlotButton class="probe" aria-label="Slot" />,
+  Face: () => <solid.Face class="probe" name="A" />,
+  DeviceTile: () => <solid.DeviceTile class="probe" name="A" shape="phone" />,
+  IconTile: () => <solid.IconTile class="probe" icon="lucide:eye" label="A" />,
   FaceToggleGroup: () => (
     <solid.FaceToggleGroup class="probe" aria-label="Faces" value={[]} onChange={noop}>
       <solid.FaceToggle id="a" name="A" kind="person" />

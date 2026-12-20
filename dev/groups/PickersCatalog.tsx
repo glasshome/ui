@@ -6,8 +6,11 @@ import {
   ColorDisc,
   DashboardPreview,
   EntitySelector,
+  DeviceTile,
+  Face,
   FaceToggle,
   FaceToggleGroup,
+  IconTile,
   GlyphTile,
   GlyphTileGroup,
   Icon,
@@ -109,6 +112,42 @@ export function PickersCatalog() {
             <FaceToggle id="leo" name="Leo" kind="person" />
             <FaceToggle id="tablet" name="Kitchen tablet" kind="screen" />
           </FaceToggleGroup>
+        </Specimen>
+
+        <Specimen name="Face" span={2}>
+          <Face name="Maya" color="oklch(0.8 0.1 150)" mark="crown" caption={<span>Owner</span>} />
+          <Face
+            name="Leo"
+            color="oklch(0.8 0.1 40)"
+            mark="waiting"
+            caption={<span>Waiting</span>}
+          />
+          <Face name="Ines" onPress={() => {}} caption={<span>Pressable</span>} />
+          <Face name="Add" dashed />
+        </Specimen>
+
+        <Specimen name="DeviceTile" span={2}>
+          <DeviceTile name="Phone" shape="phone" />
+          <DeviceTile name="Kitchen" shape="tablet" current caption={<span>This device</span>} />
+          <DeviceTile name="Study" shape="desk" />
+          <DeviceTile
+            name="Guest"
+            shape="phone"
+            waiting={{
+              onAllow: () => {},
+              onRefuse: () => {},
+              allowLabel: "Let in",
+              refuseLabel: "Refuse",
+            }}
+          />
+        </Specimen>
+
+        <Specimen name="IconTile" span={2}>
+          <div class="grid w-72 grid-cols-3 gap-2">
+            <IconTile icon="lucide:eye" label="See" on onPress={() => {}} />
+            <IconTile icon="lucide:sliders-horizontal" label="Control" onPress={() => {}} />
+            <IconTile icon="lucide:book-open" label="Guides" mark="play" onPress={() => {}} />
+          </div>
         </Specimen>
 
         <Specimen name="AreaPicker" try="Choose a room..." span={2}>

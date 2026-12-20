@@ -3,7 +3,7 @@ import { useRequired } from "../lib/context.js";
 import { type JSX } from "@solidjs/web";
 import { createToggleItem, createToggleSet, type ToggleSet } from "../lib/toggle-set.js";
 import { cn } from "../lib/utils.js";
-import { Avatar, AvatarFallback } from "./avatar.js";
+import { Face } from "./face.js";
 import { Icon } from "./icon.js";
 import { useUiText } from "./locale.js";
 
@@ -82,13 +82,12 @@ export function FaceToggle(props: {
       )}
     >
       <span aria-hidden="true" class="relative">
-        <Avatar class="group-data-[pressed]/face-toggle:ring-primary group-data-[pressed]/face-toggle:ring-offset-background size-11 opacity-50 transition-opacity duration-(--duration-expand) group-active/face-toggle:scale-[0.97] group-data-[pressed]/face-toggle:opacity-100 group-data-[pressed]/face-toggle:ring-2 group-data-[pressed]/face-toggle:ring-offset-2">
-          <AvatarFallback>
-            <Show when={props.kind === "screen"} fallback={props.name.slice(0, 1)}>
-              <Icon icon="lucide:monitor-smartphone" width={18} height={18} />
-            </Show>
-          </AvatarFallback>
-        </Avatar>
+        <Face
+          name={props.name}
+          size={44}
+          icon={props.kind === "screen" ? "lucide:monitor-smartphone" : undefined}
+          class="group-data-[pressed]/face-toggle:ring-primary group-data-[pressed]/face-toggle:ring-offset-background rounded-full opacity-50 transition-opacity duration-(--duration-expand) group-active/face-toggle:scale-[0.97] group-data-[pressed]/face-toggle:opacity-100 group-data-[pressed]/face-toggle:ring-2 group-data-[pressed]/face-toggle:ring-offset-2"
+        />
         <Show
           when={isLocked()}
           fallback={
