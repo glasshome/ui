@@ -18,7 +18,7 @@ type GroupCardProps = {
   children?: JSX.Element;
 };
 
-/** One navigation card of a settings home: a picture, the group's name bottom left, a quiet fact bottom right. */
+/** One navigation card of a settings home: a picture, interactive parts, the group's name bottom left, a quiet fact bottom right. */
 export function GroupCard(props: GroupCardProps) {
   const wide = () => props.size === "wide";
   const meta = children(() => props.meta);
@@ -32,7 +32,7 @@ export function GroupCard(props: GroupCardProps) {
         CARD_INTERACTIVE,
         PRESS_DIP,
         SECTION_OUTER_RADIUS,
-        "has-[a:focus-visible]:after:ring-ring/50 relative isolate overflow-hidden [contain:layout_style_paint] after:pointer-events-none after:absolute after:inset-0 after:z-40 after:rounded-[inherit] after:ring-[3px] after:ring-transparent after:ring-inset",
+        "has-[a:focus-visible]:after:ring-ring/50 relative isolate flex flex-col gap-1.5 overflow-hidden p-3 [contain:layout_style_paint] after:pointer-events-none after:absolute after:inset-0 after:z-40 after:rounded-[inherit] after:ring-[3px] after:ring-transparent after:ring-inset",
         wide() ? "w-full" : "h-[128px]",
         props.current && "[--glass-edge:var(--material-accent)] after:ring-(--material-accent)",
         props.class,
@@ -41,8 +41,8 @@ export function GroupCard(props: GroupCardProps) {
       <div
         data-slot="group-card-picture"
         class={cn(
-          "[&>*]:size-full [&>img]:object-cover",
-          wide() ? "relative aspect-[16/10] w-full" : "absolute inset-0",
+          "relative overflow-hidden rounded-[inherit] [&>*]:size-full [&>img]:object-cover",
+          wide() ? "aspect-[16/10] w-full flex-none" : "min-h-0 flex-1",
         )}
       >
         {props.picture}
@@ -55,14 +55,22 @@ export function GroupCard(props: GroupCardProps) {
       >
         <span class="sr-only">{props.label}</span>
       </a>
+      <Show when={controls()}>
+        <div
+          data-slot="group-card-controls"
+          class="pointer-events-none relative z-30 flex flex-none items-center justify-between gap-2 [&>*]:pointer-events-auto"
+        >
+          {controls()}
+        </div>
+      </Show>
       <div
         data-slot="group-card-footer"
-        class="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-baseline justify-between gap-2 p-3"
+        class="pointer-events-none relative z-20 flex min-h-[22px] flex-none items-center justify-between gap-2"
       >
         <span
           data-slot="group-card-label"
           aria-hidden="true"
-          class="text-foreground min-w-0 truncate text-lg font-bold tracking-tight sm:text-xl"
+          class="text-foreground min-w-0 truncate text-[15px] font-semibold"
         >
           {props.label}
         </span>
@@ -75,14 +83,6 @@ export function GroupCard(props: GroupCardProps) {
           </span>
         </Show>
       </div>
-      <Show when={controls()}>
-        <div
-          data-slot="group-card-controls"
-          class="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3 [&>*]:pointer-events-auto"
-        >
-          {controls()}
-        </div>
-      </Show>
     </div>
   );
 }

@@ -77,4 +77,23 @@ describe("GroupCard", () => {
     expect(meta.bottom).toBeLessThanOrEqual(text.bottom);
     expect(meta.top).toBeGreaterThanOrEqual(text.top);
   });
+
+  it("the picture and controls stack above the label row without overlap", () => {
+    render(() => (
+      <GroupCard href="#a" label="Look" picture={picture()} meta={<span>Dark</span>}>
+        <button type="button">Sun</button>
+      </GroupCard>
+    ));
+    const rect = (el: Element) => el.getBoundingClientRect();
+    const slot = (name: string) =>
+      rect(
+        screen.getByRole("link", { name: "Look" }).parentElement?.querySelector(name) as Element,
+      );
+    const picture_ = slot('[data-slot="group-card-picture"]');
+    const controls = rect(screen.getByRole("button", { name: "Sun" }));
+    const label = rect(screen.getByText("Look", { selector: '[data-slot="group-card-label"]' }));
+    expect(picture_.bottom).toBeLessThanOrEqual(controls.top);
+    expect(controls.bottom).toBeLessThanOrEqual(label.top);
+    expect(picture_.height).toBeGreaterThan(0);
+  });
 });
