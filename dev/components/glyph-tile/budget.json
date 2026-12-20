@@ -183,6 +183,12 @@
           "reason": "new scenario 2026-12-20: measured on three runs"
         }
       }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1133,
+        "reason": "polls 2026-12-20: new scenario, measured 1117 (highest of three runs) +16"
+      }
     }
   },
   "required": {
@@ -235,7 +241,13 @@
       "borderLeftColor",
       "borderRightColor",
       "borderTopColor"
-    ]
+    ],
+    "guest": {
+      "workPolls": {
+        "max": 1148,
+        "reason": "polls 2026-12-20: new scenario, measured 1132 (highest of three runs) +16"
+      }
+    }
   },
   "reason": {
     "steps": {
@@ -273,7 +285,13 @@
       "borderLeftColor",
       "borderRightColor",
       "borderTopColor"
-    ]
+    ],
+    "guest": {
+      "workPolls": {
+        "max": 1129,
+        "reason": "polls 2026-12-20: new scenario, measured 1113 (highest of three runs) +16"
+      }
+    }
   },
   "in-shadow-root": {
     "steps": {
