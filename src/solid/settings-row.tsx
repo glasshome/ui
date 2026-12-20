@@ -1,5 +1,6 @@
-import { createUniqueId, Show } from "solid-js";
+import { children, createUniqueId, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
+import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "./field.js";
 import { Icon } from "./icon.js";
@@ -62,21 +63,52 @@ export function LabeledInput(props: {
   );
 }
 
+/**
+ * `badge` is a plate after the label. `reason` greys the row and says why under the label; the switch stays operable.
+ * `busy` marks a write in flight and keeps focus on the switch.
+ */
 export function SwitchRow(props: {
   label: string;
   description?: string;
   /** Iconify id shown before the label (sensitive-device rows, platform toggles). */
   icon?: string;
+  badge?: JSX.Element;
+  reason?: JSX.Element;
   checked: boolean;
   disabled?: boolean;
+  busy?: boolean;
   onChange: (value: boolean) => void;
 }) {
   const id = createUniqueId();
+  const reasonId = `${id}-reason`;
+  const reason = children(() => props.reason);
+  const dimmed =
+    "transition-opacity duration-(--duration-expand) group-data-[dimmed]/field:opacity-50";
+  const label = (
+    <Show
+      when={props.badge}
+      fallback={
+        <FieldLabel for={id} class={cn("cursor-pointer", dimmed)}>
+          {props.label}
+        </FieldLabel>
+      }
+    >
+      {(badge) => (
+        <div class="flex min-w-0 flex-auto items-center gap-2">
+          <FieldLabel for={id} class={cn("cursor-pointer", dimmed)}>
+            {props.label}
+          </FieldLabel>
+          {badge()}
+        </div>
+      )}
+    </Show>
+  );
   return (
     <Field
       orientation="horizontal"
       class="py-2"
       data-disabled={props.disabled ? "true" : undefined}
+      data-dimmed={reason() ? "" : undefined}
     >
       <Show when={props.icon}>
         {(icon) => (
@@ -85,33 +117,36 @@ export function SwitchRow(props: {
             width={16}
             height={16}
             aria-hidden="true"
-            class="text-muted-foreground shrink-0"
+            class={cn("text-muted-foreground shrink-0", dimmed)}
           />
         )}
       </Show>
-      <Show
-        when={props.description}
-        fallback={
-          <FieldLabel for={id} class="cursor-pointer">
-            {props.label}
-          </FieldLabel>
-        }
-      >
-        {(description) => (
-          <FieldContent>
-            <FieldLabel for={id} class="cursor-pointer">
-              {props.label}
-            </FieldLabel>
-            <FieldDescription class="text-xs">{description()}</FieldDescription>
-          </FieldContent>
-        )}
+      <Show when={props.description || reason()} fallback={label}>
+        <FieldContent>
+          {label}
+          <Show when={props.description}>
+            {(description) => (
+              <FieldDescription class={cn("text-xs", dimmed)}>{description()}</FieldDescription>
+            )}
+          </Show>
+          <Show when={reason()}>
+            {(line) => (
+              <p id={reasonId} data-slot="switch-row-reason" class="text-muted-foreground text-xs">
+                {line()}
+              </p>
+            )}
+          </Show>
+        </FieldContent>
       </Show>
       <Switch
         id={id}
         checked={props.checked}
         disabled={props.disabled}
+        busy={props.busy}
         onChange={props.onChange}
         aria-label={props.label}
+        aria-describedby={reason() ? reasonId : undefined}
+        class={dimmed}
       />
     </Field>
   );

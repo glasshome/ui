@@ -14,6 +14,7 @@ import {
   TableSearchInput,
   TableSkeleton,
   TableSortHeader,
+  TierBadge,
 } from "../../src/solid";
 import { Icon } from "../../src/solid/icon.js";
 import { Axis, CatalogGroup, Specimen } from "../CatalogKit";
@@ -54,6 +55,27 @@ export function AppKitCatalog() {
               checked={digest()}
               onChange={setDigest}
             />
+          </div>
+        </Axis>
+        <Axis of="badge, reason, busy">
+          <div class="w-full">
+            <SwitchRow
+              label="Cloud backup"
+              badge={
+                <TierBadge hi="#f5d58a" lo="#c9a24a" text="#2a2208">
+                  Pro
+                </TierBadge>
+              }
+              checked={false}
+              onChange={() => {}}
+            />
+            <SwitchRow
+              label="Remote access"
+              reason="Needs a Pro plan."
+              checked={false}
+              onChange={() => {}}
+            />
+            <SwitchRow label="Night mode" busy checked onChange={() => {}} />
           </div>
         </Axis>
         <Axis of="disabled">
