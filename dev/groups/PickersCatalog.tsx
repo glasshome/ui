@@ -9,6 +9,8 @@ import {
   type DashboardPreviewDock,
   EntitySelector,
   DeviceTile,
+  Chip,
+  ChipAdd,
   Face,
   FaceToggle,
   FaceToggleGroup,
@@ -53,6 +55,7 @@ export function PickersCatalog() {
   const [layout, setLayout] = createSignal<string | null>("empty");
   const [room, setRoom] = createSignal<string | null>("Kitchen");
   const [faces, setFaces] = createSignal<string[]>(["leo"]);
+  const [chips, setChips] = createSignal<string[]>(["home.example.net", "192.168.1.20:8123"]);
   const [swatch, setSwatch] = createSignal<string | null>("var(--primary)");
   const [presetId, setPresetId] = createSignal("preset:coast");
   const [disc, setDisc] = createSignal({ h: 330, s: 60 });
@@ -127,6 +130,32 @@ export function PickersCatalog() {
           />
           <Face name="Ines" onPress={() => {}} caption={<span>Pressable</span>} />
           <Face name="Add" dashed />
+        </Specimen>
+
+        <Specimen name="Chip" span={2}>
+          <div class="flex flex-wrap gap-2">
+            <For each={chips()}>
+              {(chip) => (
+                <Chip
+                  icon="lucide:link"
+                  onRemove={() => setChips(chips().filter((c) => c !== chip))}
+                  removeLabel={`Remove ${chip}`}
+                >
+                  {chip}
+                </Chip>
+              )}
+            </For>
+            <Chip icon="lucide:house">Read only</Chip>
+            <ChipAdd
+              label="Add"
+              aria-label="New address"
+              type="url"
+              onAdd={(next) => {
+                setChips([...chips(), next]);
+                return true;
+              }}
+            />
+          </div>
         </Specimen>
 
         <Specimen name="DeviceTile" span={2}>
