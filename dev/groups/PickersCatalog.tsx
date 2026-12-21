@@ -3,8 +3,10 @@ import { PickerRow } from "../../src/solid/picker-row";
 import { createSignal, For } from "solid-js";
 import {
   AreaPicker,
+  Button,
   ColorDisc,
   DashboardPreview,
+  type DashboardPreviewDock,
   EntitySelector,
   DeviceTile,
   Face,
@@ -358,6 +360,7 @@ export function PickersCatalog() {
         </Specimen>
 
         <Specimen name="DashboardPreview" span={2}>
+          <LiveCopy />
           <DashboardPreview
             stage
             columns={12}
@@ -411,5 +414,68 @@ export function PickersCatalog() {
         </Specimen>
       </CatalogGroup>
     </DemoHost>
+  );
+}
+
+const COPY_TILES = [
+  { key: "clock", x: 0, y: 0, w: 4, h: 2, icon: "lucide:clock", label: "Clock" },
+  { key: "weather", x: 4, y: 0, w: 2, h: 2, icon: "lucide:cloud-sun", label: "Weather" },
+  { key: "light", x: 6, y: 0, w: 2, h: 2, icon: "lucide:lightbulb", label: "Light" },
+  { key: "media", x: 0, y: 2, w: 4, h: 2, icon: "lucide:music", label: "Media" },
+  { key: "lock", x: 4, y: 2, w: 2, h: 2, icon: "lucide:lock", label: "Lock" },
+  { key: "thermo", x: 6, y: 2, w: 2, h: 2, icon: "lucide:thermometer", label: "Thermostat" },
+];
+const NEXT_DOCK_STYLE = { floating: "fixed", fixed: "hidden", hidden: "floating" } as const;
+
+/** The live copy: tap the dock for its style, drag it or use arrow keys for its edge, Replay plays motion. */
+function LiveCopy() {
+  const [dock, setDock] = createSignal<DashboardPreviewDock>({ edge: "bottom", style: "floating" });
+  const [night, setNight] = createSignal(true);
+  const [chip, setChip] = createSignal("");
+  const [token, setToken] = createSignal(0);
+  return (
+    <div class="flex w-full max-w-md flex-col gap-2">
+      <DashboardPreview
+        columns={8}
+        tiles={COPY_TILES}
+        class="from-primary/40 to-accent/30 rounded-2xl bg-gradient-to-br"
+        material={{ v: 1, preset: "frost" }}
+        mode={night() ? "night" : "day"}
+        dock={dock()}
+        dockLabel="Dock"
+        onDockStyle={() => {
+          setDock({ ...dock(), style: NEXT_DOCK_STYLE[dock().style] });
+          setChip(dock().style);
+        }}
+        onDockEdge={(edge) => {
+          setDock({ ...dock(), edge });
+          setChip(edge);
+        }}
+        chip={chip()}
+        sun={
+          <Button
+            size="icon"
+            variant="outline"
+            aria-label="Night"
+            aria-pressed={night() ? "true" : "false"}
+            onClick={() => {
+              setNight(!night());
+              setChip(night() ? "Night" : "Day");
+            }}
+          >
+            <Icon icon={night() ? "lucide:moon" : "lucide:sun"} width="18" height="18" />
+          </Button>
+        }
+        play={{
+          appear: { transform: "translateY(24px)", duration: 300, easing: "ease-out" },
+          leave: { transform: "scale(0)", duration: 250, easing: "ease-in" },
+          marker: "glass",
+          token: token(),
+        }}
+      />
+      <Button variant="outline" size="sm" class="self-start" onClick={() => setToken(token() + 1)}>
+        Replay
+      </Button>
+    </div>
   );
 }

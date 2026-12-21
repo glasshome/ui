@@ -1,8 +1,14 @@
-import { cleanup, render } from "@solidjs/testing-library";
+import { cleanup, render, screen } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import { afterEach, expect, it } from "vitest";
+import { commands, userEvent } from "vitest/browser";
 import { DashboardPreview, type DashboardPreviewTile } from "../../src/solid/dashboard-preview.js";
+import { input } from "../harness/input";
 
-afterEach(cleanup);
+afterEach(async () => {
+  cleanup();
+  await commands.emulateMedia({ reducedMotion: "no-preference" });
+});
 
 const tile = (over: Partial<DashboardPreviewTile>): DashboardPreviewTile => ({
   key: "t",
@@ -113,4 +119,234 @@ it("takes the viewport as the board's width when none is given", () => {
     />
   ));
   expect(container.querySelector("img")?.getAttribute("sizes")).toBe("calc(100vw * 1.0000)");
+});
+
+it("existing props render as before", () => {
+  const { container } = render(() => (
+    <DashboardPreview
+      stage
+      columns={12}
+      maxRows={3}
+      class="max-w-xl"
+      tiles={[
+        tile({ key: "a", w: 4, h: 3, src: "/a.png", srcset: "/a.png 816w" }),
+        tile({ key: "b", x: 4, w: 2, h: 1, label: "Lock", icon: "lucide:lock" }),
+      ]}
+    />
+  ));
+  expect(container.innerHTML).toMatchInlineSnapshot(
+    `"<div data-slot="dashboard-preview-stage" class="glass glass-sink [--glass-base:var(--input)] [--glass-light:0.04] flex justify-center rounded-xl p-3"><div data-slot="dashboard-preview" class="@container relative w-full overflow-hidden max-w-xl" style="aspect-ratio: 1256 / 242;"><div class="absolute inset-0" style="--dp-unit: calc(100cqw / 1256);"><div data-slot="dashboard-preview-tile" class="absolute" style="left: 0%; top: 0%; width: 32.4841%; height: 100%;"><img loading="lazy" decoding="async" class="block h-full w-full" src="/a.png" srcset="/a.png 816w" sizes="calc(100vw * 0.3248)" alt="Clock"></div><div data-slot="dashboard-preview-tile" class="absolute" style="left: 33.758%; top: 0%; width: 15.6051%; height: 28.9256%;"><div data-slot="dashboard-preview-icon-tile" class="glass [--glass-rim:0.3] [--glass-base:color-mix(in_srgb,var(--card)_var(--material-clarity),transparent)] text-muted-foreground flex h-full w-full items-center overflow-hidden justify-center" style="border-radius: calc(var(--dp-unit) * 20); gap: calc(var(--dp-unit) * 10); padding: calc(var(--dp-unit) * 12); --dp-glyph: calc(var(--dp-unit) * 22); --dp-glyph-fit: calc(var(--dp-unit) * 29.4);"><svg data-slot="icon" data-icon="lucide:lock" aria-hidden="true" fill="currentColor" viewBox="0 0 16 16" width="1em" height="1em" class="text-foreground/80 shrink-0 text-[length:var(--dp-glyph)] @max-[520px]:text-[length:var(--dp-glyph-fit)]"></svg><div data-slot="dashboard-preview-icon-tile-label" class="flex min-w-0 flex-col @max-[520px]:hidden" style="gap: calc(var(--dp-unit) * 4);"><span class="text-foreground/90 truncate font-medium" style="font-size: calc(var(--dp-unit) * 13);">Lock</span></div></div></div></div></div></div>"`,
+  );
+});
+
+const DOCK = { edge: "bottom", style: "floating" } as const;
+const wide = (child: () => ReturnType<typeof DashboardPreview>) => (
+  <div style={{ width: "600px" }}>{child()}</div>
+);
+const board = () => document.querySelector<HTMLElement>('[data-slot="dashboard-preview"]');
+const dockControl = () => screen.getByRole("button", { name: "Dock" });
+
+it("chip text is announced in a live region", () => {
+  const [chip, setChip] = createSignal("Slide up");
+  render(() => <DashboardPreview columns={12} tiles={[tile({})]} chip={chip()} />);
+  const region = screen.getByRole("status");
+  expect(region.textContent).toBe("Slide up");
+  setChip("Left");
+  flush();
+  expect(screen.getByRole("status")).toBe(region);
+  expect(region.textContent).toBe("Left");
+});
+
+it('dragging the dock past the left third calls onDockEdge("left")', async () => {
+  const edges: string[] = [];
+  let styled = 0;
+  render(() =>
+    wide(() => (
+      <DashboardPreview
+        columns={12}
+        tiles={[tile({ w: 12, h: 4 })]}
+        dock={DOCK}
+        dockLabel="Dock"
+        onDockEdge={(edge) => edges.push(edge)}
+        onDockStyle={() => styled++}
+      />
+    )),
+  );
+  const frame = board()?.getBoundingClientRect() as DOMRect;
+  const dock = dockControl().getBoundingClientRect();
+  const x = frame.left + frame.width * 0.15 - (dock.left + dock.width / 2);
+  await input.drag(dockControl(), { x, y: -frame.height / 3 }, 16);
+  expect(edges).toEqual(["left"]);
+  expect(styled).toBe(0);
+});
+
+it.each([
+  { edge: "left", style: "floating" },
+  { edge: "right", style: "fixed" },
+  { edge: "bottom", style: "hidden" },
+] as const)("a drag from the $style $edge dock lands on the third it ends over", async (start) => {
+  const edges: string[] = [];
+  render(() =>
+    wide(() => (
+      <DashboardPreview
+        columns={12}
+        tiles={[tile({ w: 12, h: 4 })]}
+        dock={start}
+        dockLabel="Dock"
+        onDockEdge={(edge) => edges.push(edge)}
+      />
+    )),
+  );
+  for (const at of [0.15, 0.5, 0.85]) {
+    const frame = board()?.getBoundingClientRect() as DOMRect;
+    const dock = dockControl().getBoundingClientRect();
+    const x = frame.left + frame.width * at - (dock.left + dock.width / 2);
+    await input.drag(dockControl(), { x, y: -20 }, 16);
+  }
+  expect(edges).toEqual(["left", "bottom", "right"]);
+});
+
+it("a tap on the dock calls onDockStyle and moves no edge", async () => {
+  const edges: string[] = [];
+  let styled = 0;
+  render(() =>
+    wide(() => (
+      <DashboardPreview
+        columns={12}
+        tiles={[tile({ w: 12, h: 4 })]}
+        dock={DOCK}
+        dockLabel="Dock"
+        onDockEdge={(edge) => edges.push(edge)}
+        onDockStyle={() => styled++}
+      />
+    )),
+  );
+  await input.press(dockControl());
+  expect(styled).toBe(1);
+  expect(edges).toEqual([]);
+});
+
+it("arrow keys on the focused dock move it to an edge, Enter and Space change its style", async () => {
+  const edges: string[] = [];
+  let styled = 0;
+  render(() =>
+    wide(() => (
+      <DashboardPreview
+        columns={12}
+        tiles={[tile({ w: 12, h: 4 })]}
+        dock={DOCK}
+        dockLabel="Dock"
+        onDockEdge={(edge) => edges.push(edge)}
+        onDockStyle={() => styled++}
+      />
+    )),
+  );
+  await userEvent.keyboard("{Tab}");
+  expect(document.activeElement).toBe(dockControl());
+  await userEvent.keyboard("{ArrowLeft}{ArrowRight}{ArrowDown}{ArrowUp}");
+  expect(edges).toEqual(["left", "right", "bottom"]);
+  await userEvent.keyboard("{Enter} ");
+  expect(styled).toBe(2);
+});
+
+it("a dock with no handler is decoration", () => {
+  const { container } = render(() => (
+    <DashboardPreview columns={12} tiles={[tile({})]} dock={DOCK} dockLabel="Dock" />
+  ));
+  const dock = container.querySelector('[data-slot="dashboard-preview-dock"]');
+  expect(dock?.getAttribute("aria-hidden")).toBe("true");
+  expect(dock?.hasAttribute("tabindex")).toBe(false);
+  expect(screen.queryByRole("button")).toBeNull();
+});
+
+const MOTION = {
+  appear: { transform: "translateY(24px)", duration: 300, easing: "ease-out" },
+  leave: { transform: "scale(0)", duration: 250, easing: "ease-in" },
+  marker: "glass" as const,
+};
+const animated = () =>
+  [
+    ...document.querySelectorAll(
+      '[data-slot="dashboard-preview-tile"], [data-slot="dashboard-preview-marker"]',
+    ),
+  ].flatMap((el) => el.getAnimations());
+
+function playable(still = false) {
+  const [token, setToken] = createSignal(0);
+  render(() => (
+    <DashboardPreview
+      columns={12}
+      still={still}
+      tiles={[tile({ key: "a" }), tile({ key: "b", x: 2 })]}
+      play={{ ...MOTION, token: token() }}
+    />
+  ));
+  flush();
+  return () => {
+    setToken(token() + 1);
+    flush();
+  };
+}
+
+it("a token change plays the motion once, and mount does not", () => {
+  const replay = playable();
+  expect(animated()).toEqual([]);
+  replay();
+  const running = animated();
+  expect(running).toHaveLength(3);
+  expect(running.every((a) => a.playState === "running")).toBe(true);
+  cleanup();
+  expect(running.every((a) => a.playState === "idle")).toBe(true);
+});
+
+it("a still copy and reduced motion play nothing", async () => {
+  playable(true)();
+  expect(animated()).toEqual([]);
+  cleanup();
+  await commands.emulateMedia({ reducedMotion: "reduce" });
+  playable()();
+  expect(animated()).toEqual([]);
+});
+
+it("still renders no animation class", () => {
+  const props = {
+    columns: 12,
+    tiles: [tile({})],
+    chip: "Left",
+    dock: { edge: "left", style: "hidden" } as const,
+    dockLabel: "Dock",
+    onDockEdge: () => {},
+    play: { ...MOTION, token: 0 },
+  };
+  const moving = () => document.querySelectorAll('[class*="animate-"], [class*="transition"]');
+  render(() => <DashboardPreview {...props} />);
+  expect(moving().length).toBeGreaterThan(0);
+  cleanup();
+  render(() => <DashboardPreview {...props} still />);
+  expect(moving()).toHaveLength(0);
+  expect(screen.getByRole("status").textContent).toBe("Left");
+});
+
+it("scopes material, night and wallpaper on its own wrapper", () => {
+  render(() => (
+    <DashboardPreview
+      columns={12}
+      tiles={[tile({})]}
+      material={{ v: 1, preset: "frost" }}
+      blurMode="none"
+      mode="night"
+      wallpaper={'/wall "a".jpg'}
+    />
+  ));
+  const wrapper = board() as HTMLElement;
+  expect(wrapper.classList.contains("dark")).toBe(true);
+  expect(wrapper.style.getPropertyValue("--material-blur")).toBe("0px");
+  expect(wrapper.style.backgroundImage).toContain("wall");
+});
+
+it("draws the sun slot over the boxes", () => {
+  render(() => (
+    <DashboardPreview columns={12} tiles={[tile({})]} sun={<button type="button">Sun</button>} />
+  ));
+  expect(board()?.querySelector('[data-slot="dashboard-preview-sun"]')?.textContent).toBe("Sun");
 });

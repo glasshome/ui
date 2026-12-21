@@ -45,7 +45,13 @@ export {
 export { CopyButton } from "./copy-button.js";
 export { type CopyState, useCopyText } from "./use-copy-text.js";
 export { CountPill } from "./count-pill.js";
-export { DashboardPreview, type DashboardPreviewTile } from "./dashboard-preview.js";
+export {
+  DashboardPreview,
+  type DashboardPreviewDock,
+  type DashboardPreviewPlay,
+  type DashboardPreviewTile,
+  type PreviewMotion,
+} from "./dashboard-preview.js";
 export {
   DataTableHead,
   DataTableRow,

@@ -1337,3 +1337,18 @@ html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
     transform: translateX(340%);
   }
 }
+
+@keyframes dashboard-preview-chip {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  12%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}

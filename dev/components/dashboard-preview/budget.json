@@ -1,0 +1,249 @@
+{
+  "dock-tap": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 18,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 25,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 5,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1752,
+        "reason": "polls 2026-12-21: measured 1736 (highest of three runs) +16; new harness"
+      }
+    }
+  },
+  "dock-drag": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 37,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 10,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1712,
+        "reason": "polls 2026-12-21: measured 1696 (highest of three runs) +16; new harness"
+      }
+    }
+  },
+  "dock-keys": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 18,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "3": {
+        "elementsRestyled": {
+          "max": 10,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "4": {
+        "elementsRestyled": {
+          "max": 10,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "5": {
+        "elementsRestyled": {
+          "max": 10,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1583,
+        "reason": "polls 2026-12-21: measured 1567 (highest of three runs) +16; new harness"
+      }
+    }
+  },
+  "replay": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 72,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 10,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "mainThreadMotion": ["--glass-light"],
+    "guest": {
+      "workPolls": {
+        "max": 1622,
+        "reason": "polls 2026-12-21: measured 1606 (highest of three runs) +16; new harness"
+      }
+    }
+  },
+  "still": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 17,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 5,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1467,
+        "reason": "polls 2026-12-21: measured 1451 (highest of three runs) +16; new harness"
+      }
+    }
+  }
+}
