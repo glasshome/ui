@@ -71,8 +71,8 @@
     "mainThreadMotion": ["color"],
     "guest": {
       "workPolls": {
-        "max": 1431,
-        "reason": "polls 2026-12-21: measured 1415 filtered to the ui scenarios of Face and its neighbours (1337 in the full lane) +16; was 1391; Face's draw path lets the icon load land in step 2 there"
+        "max": 1391,
+        "reason": "polls 2026-12-08: measured 1375 (highest of five runs, steps settled on the engine going quiet) +16; was 1505"
       }
     }
   },

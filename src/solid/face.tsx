@@ -49,27 +49,27 @@ function FaceContent(props: FaceProps) {
 
 /** A person as a round initial, with an optional crown or waiting mark and a caption under it. */
 export function Face(props: FaceProps) {
-  const lean = () => glassOf(props) && !props.mark && !props.onPress && !("caption" in props);
-  return (
-    <Show when={lean()} fallback={<FramedFace {...props} />}>
-      <Avatar
-        role={props.decorative ? undefined : "img"}
-        aria-label={props.decorative ? undefined : props.name}
-        class={cn(props.discClass, props.class)}
-        style={
-          props.discClass
-            ? undefined
-            : {
-                width: `${props.size ?? DEFAULT_SIZE}px`,
-                height: `${props.size ?? DEFAULT_SIZE}px`,
-              }
-        }
-      >
-        <AvatarFallback style={{ "font-size": `${fontSizeOf(props)}px` }}>
-          <FaceContent {...props} />
-        </AvatarFallback>
-      </Avatar>
-    </Show>
+  const initialCaption = props.caption;
+  const plain = glassOf(props) && !props.mark && !props.onPress && initialCaption === undefined;
+  const initialLook = cn(props.discClass, props.class);
+  const initialSize = `${props.size ?? DEFAULT_SIZE}px`;
+  const initialIcon = iconSizeOf(props);
+  const initialFont = `${fontSizeOf(props)}px`;
+  return plain ? (
+    <Avatar
+      role={props.decorative ? undefined : "img"}
+      aria-label={props.decorative ? undefined : props.name}
+      class={initialLook}
+      style={props.discClass ? undefined : { width: initialSize, height: initialSize }}
+    >
+      <AvatarFallback style={{ "font-size": initialFont }}>
+        <Show when={props.icon} fallback={props.initial ?? props.name.slice(0, 1)}>
+          <Icon icon={props.icon ?? ""} width={initialIcon} height={initialIcon} />
+        </Show>
+      </AvatarFallback>
+    </Avatar>
+  ) : (
+    <FramedFace {...props} caption={initialCaption} />
   );
 }
 
