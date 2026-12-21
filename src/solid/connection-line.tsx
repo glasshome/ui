@@ -22,15 +22,19 @@ function Node(props: { end: ConnectionEnd; size: "sm" | "md"; ringed?: boolean }
   );
 }
 
+// Classes sit on each part: an ancestor [data-slot] or [data-state] selector restyles other components' subtrees.
 function Parts(props: {
-  state: string;
+  state: "connected" | "connecting" | "broken";
   start: ConnectionEnd;
   end: ConnectionEnd;
   size: "sm" | "md";
+  paused: boolean;
 }) {
-  const half = cn(
-    "group-data-[state=broken]/connection-line:bg-destructive h-full flex-1 rounded-xs bg-(--material-accent) transition-[transform,background-color] duration-[450ms] ease-(--ease-expand) group-data-[state=broken]/connection-line:scale-x-[.72]",
-  );
+  const half = () =>
+    cn(
+      "h-full flex-1 rounded-xs transition-[transform,background-color] duration-[450ms] ease-(--ease-expand)",
+      props.state === "broken" ? "bg-destructive scale-x-[.72]" : "bg-(--material-accent)",
+    );
   return (
     <>
       <Node end={props.start} size={props.size} />
@@ -39,10 +43,19 @@ function Parts(props: {
         data-slot="connection-line-wire"
         class="relative mx-1.5 flex h-[3px] flex-1 overflow-x-clip"
       >
-        <span data-slot="connection-line-half" class={cn(half, "origin-left")} />
-        <span data-slot="connection-line-half" class={cn(half, "origin-right")} />
+        <span data-slot="connection-line-half" class={cn(half(), "origin-left")} />
+        <span data-slot="connection-line-half" class={cn(half(), "origin-right")} />
         <Show when={props.state !== "broken"}>
-          <span data-slot="connection-line-glint" />
+          <span
+            data-slot="connection-line-glint"
+            class={cn(
+              "absolute -top-[3px] -bottom-[3px] left-0 w-[30%] rounded-sm bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--foreground)_85%,transparent),transparent)] motion-reduce:animate-none",
+              props.state === "connecting"
+                ? "animate-[connection-line-glint_0.8s_linear_infinite]"
+                : "animate-[connection-line-glint_2.4s_linear_infinite]",
+              props.paused && "[animation-play-state:paused]",
+            )}
+          />
         </Show>
       </span>
       <Node end={props.end} size={props.size} ringed={props.state === "broken"} />
@@ -75,10 +88,7 @@ export function ConnectionLine(props: {
   );
   const size = () => props.size ?? "md";
   const chrome = () =>
-    cn(
-      "group/connection-line flex w-full items-center rounded-lg text-left outline-none",
-      props.class,
-    );
+    cn("flex w-full items-center rounded-lg text-left outline-none", props.class);
   return (
     <Show
       when={props.onPress}
@@ -91,7 +101,13 @@ export function ConnectionLine(props: {
           data-paused={hidden() ? "" : undefined}
           class={chrome()}
         >
-          <Parts state={props.state} start={props.start} end={props.end} size={size()} />
+          <Parts
+            state={props.state}
+            start={props.start}
+            end={props.end}
+            size={size()}
+            paused={hidden()}
+          />
         </div>
       }
     >
@@ -108,7 +124,13 @@ export function ConnectionLine(props: {
           )}
           onClick={() => onPress()()}
         >
-          <Parts state={props.state} start={props.start} end={props.end} size={size()} />
+          <Parts
+            state={props.state}
+            start={props.start}
+            end={props.end}
+            size={size()}
+            paused={hidden()}
+          />
         </button>
       )}
     </Show>
