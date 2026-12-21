@@ -1,6 +1,7 @@
 import { Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { cn } from "../lib/utils.js";
+import { Avatar, AvatarFallback } from "./avatar.js";
 import { Icon } from "./icon.js";
 
 type FaceProps = {
@@ -12,6 +13,12 @@ type FaceProps = {
   color?: string;
   /** Disc diameter in px. */
   size?: number;
+  /** Sizes the disc by class, in place of `size`. */
+  discClass?: string;
+  /** Initial font size in px; defaults to 0.4 of `size`. */
+  initialSize?: number;
+  /** Icon size in px; defaults to 0.45 of `size`. */
+  iconSize?: number;
   mark?: "crown" | "waiting";
   dashed?: boolean;
   /** An icon drawn in place of the initial. */
@@ -26,32 +33,45 @@ const DEFAULT_SIZE = 40;
 /** A person as a round initial, with an optional crown or waiting mark and a caption under it. */
 export function Face(props: FaceProps) {
   const size = () => props.size ?? DEFAULT_SIZE;
+  const glass = () => !props.color && !props.dashed;
+  const fontSize = () => props.initialSize ?? size() * 0.4;
+  const iconSize = () => props.iconSize ?? size() * 0.45;
+  const content = () => (
+    <Show
+      when={props.icon}
+      fallback={<Show when={!props.dashed}>{props.initial ?? props.name.slice(0, 1)}</Show>}
+    >
+      {(icon) => <Icon icon={icon()} width={iconSize()} height={iconSize()} />}
+    </Show>
+  );
   const disc = () => (
     <span
       data-slot="face-disc"
       role={props.dashed ? undefined : "img"}
       aria-label={props.dashed ? undefined : props.name}
       aria-hidden={props.dashed ? "true" : undefined}
-      class={cn(
-        "relative grid flex-none place-items-center rounded-full font-semibold",
-        props.dashed
-          ? "text-muted-foreground shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--foreground)_35%,transparent)]"
-          : props.color
-            ? "text-neutral-950"
-            : "bg-muted text-foreground",
-      )}
-      style={{
-        width: `${size()}px`,
-        height: `${size()}px`,
-        "font-size": `${size() * 0.4}px`,
-        "background-color": props.dashed ? undefined : props.color,
-      }}
+      class={cn("relative flex-none rounded-full", props.discClass)}
+      style={props.discClass ? undefined : { width: `${size()}px`, height: `${size()}px` }}
     >
       <Show
-        when={props.icon}
-        fallback={<Show when={!props.dashed}>{props.initial ?? props.name.slice(0, 1)}</Show>}
+        when={glass()}
+        fallback={
+          <span
+            class={cn(
+              "grid size-full place-items-center rounded-full font-semibold",
+              props.dashed
+                ? "text-muted-foreground shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--foreground)_35%,transparent)]"
+                : "text-neutral-950",
+            )}
+            style={{ "font-size": `${fontSize()}px`, "background-color": props.color }}
+          >
+            {content()}
+          </span>
+        }
       >
-        {(icon) => <Icon icon={icon()} width={size() * 0.45} height={size() * 0.45} />}
+        <Avatar class="size-full">
+          <AvatarFallback style={{ "font-size": `${fontSize()}px` }}>{content()}</AvatarFallback>
+        </Avatar>
       </Show>
       <Show when={props.mark}>
         {(mark) => (

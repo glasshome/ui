@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
 import { press } from "../press.js";
+import { Avatar, AvatarFallback } from "../../src/solid/avatar.js";
 import { Face } from "../../src/solid/face.js";
 
 afterEach(cleanup);
@@ -52,5 +53,35 @@ describe("Face", () => {
     const { container } = render(() => <Face name="Maya" size={60} />);
     const disc = container.querySelector('[data-slot="face-disc"]') as HTMLElement;
     expect(disc.getBoundingClientRect().width).toBe(60);
+  });
+
+  it("a face with no color is drawn exactly as the avatar fallback it replaced", () => {
+    render(() => (
+      <>
+        <Face name="Maya" discClass="size-11" initialSize={12} />
+        <Avatar class="size-11" data-testid="avatar">
+          <AvatarFallback style={{ "font-size": "12px" }}>M</AvatarFallback>
+        </Avatar>
+      </>
+    ));
+    const face = document.querySelector('[data-slot="face-disc"] [data-slot="avatar-fallback"]');
+    const avatar = screen.getByTestId("avatar").querySelector('[data-slot="avatar-fallback"]');
+    const read = (el: Element | null) => {
+      const style = getComputedStyle(el as Element);
+      const box = (el as Element).getBoundingClientRect();
+      return [
+        style.backgroundColor,
+        style.backgroundImage,
+        style.boxShadow,
+        style.backdropFilter,
+        style.borderRadius,
+        style.fontSize,
+        style.fontWeight,
+        style.color,
+        box.width,
+        box.height,
+      ];
+    };
+    expect(read(face)).toEqual(read(avatar));
   });
 });

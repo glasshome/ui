@@ -84,7 +84,9 @@ export function FaceToggle(props: {
       <span aria-hidden="true" class="relative">
         <Face
           name={props.name}
-          size={44}
+          discClass="size-11"
+          initialSize={12}
+          iconSize={18}
           icon={props.kind === "screen" ? "lucide:monitor-smartphone" : undefined}
           class="group-data-[pressed]/face-toggle:ring-primary group-data-[pressed]/face-toggle:ring-offset-background rounded-full opacity-50 transition-opacity duration-(--duration-expand) group-active/face-toggle:scale-[0.97] group-data-[pressed]/face-toggle:opacity-100 group-data-[pressed]/face-toggle:ring-2 group-data-[pressed]/face-toggle:ring-offset-2"
         />
