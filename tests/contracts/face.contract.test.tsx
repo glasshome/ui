@@ -35,4 +35,11 @@ describe("Face contract", () => {
     expect(document.querySelector('[data-slot="avatar-image"]')).not.toBeNull();
     expect(document.querySelector('[data-slot="face-mark"][data-mark="crown"]')).not.toBeNull();
   });
+
+  it("F4 a dashed face with onPress is one button named by name", async () => {
+    const { run, out } = await mount("add");
+    expect(document.querySelectorAll("button")).toHaveLength(1);
+    await run({ press: { role: "button", name: "Add person" } });
+    expect(out()).toBe("1");
+  });
 });
