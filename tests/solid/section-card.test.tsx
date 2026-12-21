@@ -147,6 +147,19 @@ describe("section kit material", () => {
     expect(rows[0]?.className).toContain("glass");
   });
 
+  it("heights draw one skeleton per height, and win over count", () => {
+    const { container } = render(() => <SectionRowSkeletons count={5} heights={[56, 72, 40]} />);
+    const rows = [...container.querySelectorAll<HTMLElement>('[data-slot="section-row-skeleton"]')];
+    expect(rows.map((row) => row.style.height)).toEqual(["56px", "72px", "40px"]);
+  });
+
+  it("without heights the skeletons keep the default row height", () => {
+    const { container } = render(() => <SectionRowSkeletons count={2} />);
+    const rows = [...container.querySelectorAll<HTMLElement>('[data-slot="section-row-skeleton"]')];
+    expect(rows.map((row) => row.getAttribute("style"))).toEqual([null, null]);
+    expect(rows[0]?.className).toMatch(/\bh-14 animate-pulse \[--glass-rim:0\.15\]/);
+  });
+
   it("SectionIcon defaults to the neutral glass well", () => {
     const { container } = render(() => <SectionIcon icon="lucide:cloud" />);
     const icon = slot(container, "section-icon");

@@ -1,4 +1,4 @@
-import { children, Repeat, Show, omit } from "solid-js";
+import { children, For, Repeat, Show, omit } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import {
   CARD_BLUR,
@@ -337,7 +337,7 @@ export function SectionMeta(props: { children: JSX.Element; class?: string }) {
   );
 }
 
-function SectionRowSkeleton(props: { class?: string }) {
+function SectionRowSkeleton(props: { class?: string; height?: number }) {
   return (
     <div
       data-slot="section-row-skeleton"
@@ -345,17 +345,26 @@ function SectionRowSkeleton(props: { class?: string }) {
       class={cn(
         SECTION_ROW_SURFACE,
         SECTION_INNER_RADIUS,
-        "h-14 animate-pulse [--glass-rim:0.15]",
+        props.height === undefined && "h-14",
+        "animate-pulse [--glass-rim:0.15]",
         props.class,
       )}
+      style={props.height === undefined ? undefined : { height: `${props.height}px` }}
     />
   );
 }
 
-export function SectionRowSkeletons(props: { count?: number }) {
+export function SectionRowSkeletons(props: { count?: number; heights?: number[] }) {
   return (
     <div data-slot="section-row-skeletons" class="flex flex-col gap-2" aria-busy="true">
-      <Repeat count={props.count ?? 3}>{() => <SectionRowSkeleton />}</Repeat>
+      <Show
+        when={props.heights}
+        fallback={<Repeat count={props.count ?? 3}>{() => <SectionRowSkeleton />}</Repeat>}
+      >
+        {(heights) => (
+          <For each={heights()}>{(height) => <SectionRowSkeleton height={height} />}</For>
+        )}
+      </Show>
     </div>
   );
 }

@@ -29,6 +29,7 @@ import {
   Icon,
   Input,
   ListRow,
+  ListTriad,
   PageHeader,
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -181,7 +182,7 @@ export function ModalForm(props: {
 
 /** One list, three states. The header is authored once, so the loaded, empty
  *  and loading columns are the same list and not three lists. */
-export function ListTriad(props: { entities: EntityViewLike[]; onOpen?: (id: string) => void }) {
+export function EntityList(props: { entities: EntityViewLike[]; onOpen?: (id: string) => void }) {
   return (
     <div class="grid items-start gap-4 lg:grid-cols-3">
       <For each={LIST_STATES}>
@@ -193,23 +194,10 @@ export function ListTriad(props: { entities: EntityViewLike[]; onOpen?: (id: str
             count={state === "loaded" ? props.entities.length : undefined}
             action={<Badge tone="var(--muted-foreground)">{STATE_CHIP[state]}</Badge>}
           >
-            <SwitchFlow>
-              <Match when={state === "loaded"}>
-                <div class="flex flex-col gap-2">
-                  <For each={props.entities}>
-                    {(entity) => (
-                      <ListRow
-                        leading={<SectionIcon icon={entity.icon ?? "mdi:help-circle"} size="sm" />}
-                        title={entity.name}
-                        meta={<StateMeta entity={entity} />}
-                        openLabel={`Open ${entity.name}`}
-                        onOpen={() => props.onOpen?.(entity.id)}
-                      />
-                    )}
-                  </For>
-                </div>
-              </Match>
-              <Match when={state === "empty"}>
+            <ListTriad
+              state={state}
+              skeleton={<SectionRowSkeletons count={props.entities.length} />}
+              empty={
                 <Empty>
                   <EmptyHeader>
                     <EmptyMedia media="icon">
@@ -227,11 +215,22 @@ export function ListTriad(props: { entities: EntityViewLike[]; onOpen?: (id: str
                     </Button>
                   </EmptyContent>
                 </Empty>
-              </Match>
-              <Match when={state === "loading"}>
-                <SectionRowSkeletons count={props.entities.length} />
-              </Match>
-            </SwitchFlow>
+              }
+            >
+              <div class="flex flex-col gap-2">
+                <For each={props.entities}>
+                  {(entity) => (
+                    <ListRow
+                      leading={<SectionIcon icon={entity.icon ?? "mdi:help-circle"} size="sm" />}
+                      title={entity.name}
+                      meta={<StateMeta entity={entity} />}
+                      openLabel={`Open ${entity.name}`}
+                      onOpen={() => props.onOpen?.(entity.id)}
+                    />
+                  )}
+                </For>
+              </div>
+            </ListTriad>
           </SectionCard>
         )}
       </For>
@@ -265,7 +264,7 @@ export default function EntityModalShape() {
             </Button>
           }
         />
-        <ListTriad entities={LIVING_ROOM_ENTITIES} onOpen={setOpenId} />
+        <EntityList entities={LIVING_ROOM_ENTITIES} onOpen={setOpenId} />
         <SwitchFlow>
           <Match when={entity()}>
             {(open) => (

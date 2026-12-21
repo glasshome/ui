@@ -62,6 +62,7 @@ const NOT_PROBED: Record<string, string> = {
   MediaStoreError: "error class, not a component: no class prop to pass through",
   OptionChoice: "row of an OptionCard; the card owns the class",
   Toaster: "toast outlet, no class contract of its own",
+  ListTriad: "a state switch, renders the part its state names and no DOM element of its own",
   EntityDataContext: "a context provider, renders its children and no DOM element of its own",
   MediaStoreContext: "a context provider, renders its children and no DOM element of its own",
   MediaUrlsContext: "a context provider, renders its children and no DOM element of its own",

@@ -101,7 +101,7 @@ headings already carry `id` and `scroll-mt-24`.
   form, plus the list triad (loaded, `Empty`, `Skeleton`, `SectionRowSkeletons`)
 
 Each screen exports named sub-blocks, one per composition worth copying:
-`FieldGroup`, `DangerZone`, `ModalForm`, `ChoiceStep`, `ListTriad`.
+`FieldGroup`, `DangerZone`, `ModalForm`, `ChoiceStep`, `EntityList`.
 
 A screen documents the package. It will drift from dash's real settings page,
 so it is named for the shape, and the skill says a screen is not dash's spec.

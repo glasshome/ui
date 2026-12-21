@@ -10,6 +10,7 @@ import {
   FactRow,
   GroupCard,
   ListRow,
+  ListTriad,
   Overlay,
   ScrollArea,
   SectionCard,
@@ -152,6 +153,29 @@ export function LayoutCatalog() {
         <Axis of="count">
           <div class="w-full">
             <SectionRowSkeletons count={3} />
+          </div>
+        </Axis>
+        <Axis of="heights">
+          <div class="w-full">
+            <SectionRowSkeletons count={3} heights={[56, 88, 40]} />
+          </div>
+        </Axis>
+      </Specimen>
+
+      <Specimen name="ListTriad" span={2}>
+        <Axis of="state">
+          <div class="grid w-full gap-4 sm:grid-cols-3">
+            <For each={["loading", "empty", "loaded"] as const}>
+              {(state) => (
+                <ListTriad
+                  state={state}
+                  skeleton={<SectionRowSkeletons count={2} />}
+                  empty={<SectionMeta>Nothing here yet</SectionMeta>}
+                >
+                  <ListRow title="Lamp" />
+                </ListTriad>
+              )}
+            </For>
           </div>
         </Axis>
       </Specimen>

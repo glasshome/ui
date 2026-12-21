@@ -264,6 +264,7 @@ const FIXTURES: Record<string, Fixture> = {
       pressLabel: "text",
     },
   },
+  ListTriad: { props: { state: "loaded" } },
   GlyphTile: { wrap: inGlyphGroup, props: { value: "a", icon: "lucide:plus", label: "A" } },
   GlyphTileGroup: { props: { value: null, onChange: noop, "aria-label": "Tiles" } },
   RadioGroupItem: { wrap: inRadioGroup, props: { value: "a" } },
