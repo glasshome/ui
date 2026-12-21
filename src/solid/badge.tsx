@@ -17,17 +17,22 @@ type BadgeProps = ComponentProps<"span"> &
     as?: ValidComponent;
     /** Any CSS color (semantic token or arbitrary hue). Defaults to var(--primary). */
     tone?: string;
+    /** The tone fills the chip and the text goes dark: a count that has to catch the eye. */
+    fill?: boolean;
   };
 
+const FILL =
+  "inline-flex h-[22px] min-w-[22px] w-fit shrink-0 select-none items-center justify-center whitespace-nowrap rounded-full bg-(--glass-tone) px-[7px] font-bold text-neutral-950 text-xs tabular-nums";
+
 const Badge: Component<BadgeProps> = (props) => {
-  const others = omit(props, "class", "as", "tone", "children", "style");
+  const others = omit(props, "class", "as", "tone", "fill", "children", "style");
   const c = () => props.tone ?? BADGE_DEFAULT_TONE;
   return (
     <Polymorphic
       defaultAs="span"
       as={props.as}
       data-slot="badge"
-      class={cn(CHIP, isNeutralTone(c()) && BADGE_NEUTRAL_KNOBS, props.class)}
+      class={cn(props.fill ? FILL : [CHIP, isNeutralTone(c()) && BADGE_NEUTRAL_KNOBS], props.class)}
       style={{ "--glass-tone": c(), ...(props.style as Record<string, string>) }}
       {...others}
     >

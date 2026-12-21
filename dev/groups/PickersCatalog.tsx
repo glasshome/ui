@@ -136,6 +136,11 @@ export function PickersCatalog() {
             onPress={() => {}}
             caption={<span>Add</span>}
           />
+          <div class="flex">
+            <Face name="Maya" size={34} overlap decorative />
+            <Face name="Leo" size={34} overlap decorative />
+            <Face name="Ines" size={34} overlap decorative />
+          </div>
         </Specimen>
 
         <Specimen name="Chip" span={2}>

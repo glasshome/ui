@@ -42,6 +42,14 @@ const Add = () => {
   );
 };
 
+const Stack = () => (
+  <div class="flex" data-stack="">
+    <Face name="Maya" size={34} overlap decorative />
+    <Face name="Leo" size={34} overlap decorative />
+    <Face name="Ines" size={34} overlap decorative />
+  </div>
+);
+
 export default defineScenarios({
   component: "Face",
   scenarios: [
@@ -61,5 +69,6 @@ export default defineScenarios({
       steps: [{ press: { role: "button", name: "Add person" } }],
       keyboard: [{ key: "Tab" }, { key: "Enter" }],
     },
+    { id: "stack", title: "Faces in a stack each pull over the one before", render: Stack },
   ],
 });

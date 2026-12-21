@@ -29,10 +29,14 @@ type FaceProps = {
   onPress?: () => void;
   /** A parent already names or hides this face: the disc carries no image role or label. */
   decorative?: boolean;
+  /** One of a stack: it pulls over the face before it, ringed in the page colour so each edge reads. Read once. */
+  overlap?: boolean;
   class?: string;
 };
 
 const DEFAULT_SIZE = 40;
+const OVERLAP = "-ml-2 first:ml-0";
+const OVERLAP_RING = "ring-background ring-2";
 
 const glassOf = (props: FaceProps) => !props.color && !props.dashed;
 const fontSizeOf = (props: FaceProps) => props.initialSize ?? (props.size ?? DEFAULT_SIZE) * 0.4;
@@ -54,11 +58,12 @@ export function Face(props: FaceProps) {
   const initialPlain = untrack(
     () => glassOf(props) && !props.mark && !props.onPress && !("caption" in props),
   );
+  const overlap = untrack(() => props.overlap) ? [OVERLAP, OVERLAP_RING] : undefined;
   return initialPlain ? (
     <Avatar
       role={props.decorative ? undefined : "img"}
       aria-label={props.decorative ? undefined : props.name}
-      class={cn(props.discClass, props.class)}
+      class={cn(props.discClass, overlap, props.class)}
       style={
         props.discClass
           ? undefined
@@ -78,6 +83,7 @@ export function Face(props: FaceProps) {
 }
 
 function FramedFace(props: FaceProps) {
+  const overlap = untrack(() => props.overlap);
   const size = () => props.size ?? DEFAULT_SIZE;
   const captionId = createUniqueId();
   const caption = createMemo(() => props.caption);
@@ -87,7 +93,7 @@ function FramedFace(props: FaceProps) {
       role={props.dashed || props.decorative ? undefined : "img"}
       aria-label={props.dashed || props.decorative ? undefined : props.name}
       aria-hidden={props.dashed ? "true" : undefined}
-      class={cn("relative flex-none rounded-full", props.discClass)}
+      class={cn("relative flex-none rounded-full", overlap && OVERLAP_RING, props.discClass)}
       style={props.discClass ? undefined : { width: `${size()}px`, height: `${size()}px` }}
     >
       <Show
@@ -160,7 +166,7 @@ function FramedFace(props: FaceProps) {
         <span
           data-slot="face"
           aria-hidden={props.dashed ? "true" : undefined}
-          class={cn(frame, props.class)}
+          class={cn(frame, overlap && OVERLAP, props.class)}
         >
           {body()}
         </span>
@@ -175,6 +181,7 @@ function FramedFace(props: FaceProps) {
         class={cn(
           frame,
           "focus-visible:ring-ring/50 rounded-lg outline-none focus-visible:ring-[3px] active:scale-[0.97]",
+          overlap && OVERLAP,
           props.class,
         )}
       >

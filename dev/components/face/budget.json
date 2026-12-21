@@ -56,8 +56,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 944,
-        "reason": "polls 2026-12-21: new scenario, measured 928 (highest of three runs) +16"
+        "max": 965,
+        "reason": "polls 2026-12-21: measured 949 on three runs, 947 before overlap with the scenario unchanged, so the run drifted since 928; +16"
       }
     }
   },
@@ -120,6 +120,30 @@
       "workPolls": {
         "max": 972,
         "reason": "polls 2026-12-21: new scenario, measured 956 (highest of three runs) +16"
+      }
+    }
+  },
+  "stack": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 18,
+          "reason": "new scenario 2026-12-21: measured 14 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 14,
+          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-21: measured layouts on three runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 946,
+        "reason": "polls 2026-12-21: new scenario, measured 930 (highest of three runs) +16"
       }
     }
   }

@@ -190,6 +190,8 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | a form inside a modal | `<Body as="form" id="…">` + a footer button with `form="…"` | a `display: contents` form wrapper inside the Body |
 | a glyph | `<Icon icon="lucide:plus" width={16}>` (inline svg from the host's `provideIcons` source) | `<iconify-icon>`, `@iconify-icon/solid` |
 | a status chip | `<Badge tone="var(--success)">` | `rounded-lg bg-green-500/10` |
+| a count that has to catch the eye (devices waiting, on a group card) | `<Badge tone="var(--material-accent)" fill>` | a tinted `Badge` that fades into the card, a solid pill drawn by hand |
+| a few faces in a stack (the people of a home on a card) | `<Face overlap decorative>` per face, in a flex row | a ring and a negative margin set on each face by hand |
 | a callout | `<Alert tone="warning">` | `border-amber-500/30 bg-amber-500/10` |
 | a button while the work its press started runs | `<Button busy={saving()}>`: keeps focus, so the popover or dialog around it stays open | `disabled={saving()}`, which drops focus to the page |
 | a button that is the choice already in effect (a worn theme's "In use") | `<Button current={worn()}>`: sets `aria-current`, keeps focus, ignores the press, dims without a progress cursor | `busy={worn()}`, which claims work is running, or `disabled={worn()}` |
