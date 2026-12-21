@@ -93,7 +93,7 @@ export function ChipAdd(props: ChipAddProps) {
         type={props.type ?? "text"}
         placeholder={props.label}
         aria-label={props["aria-label"]}
-        spellcheck={false}
+        spellcheck="false"
         onKeyDown={(event) => {
           const field = event.currentTarget;
           if (event.key === "Escape") {
