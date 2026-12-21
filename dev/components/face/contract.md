@@ -7,3 +7,4 @@ Each line is one browser test in `tests/contracts/face.contract.test.tsx`, named
 | F1 | no `onPress` | no button; a dashed face is `aria-hidden` |
 | F2 | `onPress` | one `button` named by `name`; pressing it, by pointer or by Enter, runs `onPress` |
 | F3 | `image` | the picture fills the disc once it loads, and the mark stays over it |
+| F4 | `dashed` + `onPress` | one `button` named by `name`; pressing it runs `onPress` |

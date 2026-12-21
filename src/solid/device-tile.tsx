@@ -1,4 +1,4 @@
-import { children, Show } from "solid-js";
+import { children, createEffect, createSignal, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { cssUrl } from "../lib/css-url.js";
 import { cn } from "../lib/utils.js";
@@ -11,6 +11,8 @@ type Waiting = {
   onRefuse: () => void;
   allowLabel: string;
   refuseLabel: string;
+  /** A write for this device is in flight: both presses read busy and do nothing. */
+  busy?: boolean;
 };
 
 type DeviceTileProps = {
@@ -19,6 +21,8 @@ type DeviceTileProps = {
   /** Image URL drawn inside the shape. */
   picture?: string;
   current?: boolean;
+  /** An empty dashed shape with a plus, the press that adds a device. */
+  dashed?: boolean;
   caption?: JSX.Element;
   class?: string;
 } & (
@@ -42,11 +46,68 @@ const SHAPE_SIZE: Record<DeviceShape, string> = {
   desk: "mb-2 h-11 w-[70px] rounded-t-md rounded-b-[2px] after:absolute after:inset-x-[-8px] after:bottom-[-8px] after:h-1 after:rounded-b-[4px] after:bg-[color-mix(in_oklab,var(--foreground)_70%,transparent)]",
 };
 
+const PULSE_SIZE: Record<DeviceShape, string> = {
+  phone: "h-[52px] w-[30px] rounded-[7px]",
+  tablet: "h-[52px] w-[74px] rounded-[10px]",
+  desk: "mb-2 h-11 w-[70px] rounded-t-md rounded-b-[2px]",
+};
+
+const DASHED = "shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--foreground)_35%,transparent)]";
 const RING = "shadow-[0_0_0_2.5px_color-mix(in_oklab,var(--foreground)_70%,transparent)]";
 const RING_ACCENT =
   "shadow-[0_0_0_2.5px_var(--material-accent),0_0_0_6px_color-mix(in_oklab,var(--material-accent)_25%,transparent)]";
 
-/** A device drawn as a phone, tablet or desk; a waiting one carries let in and refuse over its shape. */
+function Pulse(props: { shape: DeviceShape }) {
+  const [hidden, setHidden] = createSignal(false);
+  createEffect(
+    () => null,
+    () => {
+      const sync = () => setHidden(document.hidden);
+      sync();
+      document.addEventListener("visibilitychange", sync);
+      return () => document.removeEventListener("visibilitychange", sync);
+    },
+  );
+  return (
+    <span
+      data-slot="device-tile-pulse"
+      aria-hidden="true"
+      class={cn(
+        "absolute top-0 shadow-[0_0_0_3px_var(--material-accent)] motion-safe:animate-[device-tile-pulse_1.8s_ease-out_infinite] motion-reduce:opacity-0",
+        PULSE_SIZE[props.shape],
+        hidden() && "[animation-play-state:paused]",
+      )}
+    />
+  );
+}
+
+const OFFER =
+  "focus-visible:ring-ring/50 grid size-11 touch-manipulation place-items-center rounded-full shadow-md outline-none focus-visible:ring-[3px] active:scale-[0.97] aria-busy:cursor-progress aria-busy:opacity-60";
+
+function OfferPress(props: {
+  label: string;
+  icon: string;
+  busy?: boolean;
+  onPress: () => void;
+  class: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={props.label}
+      aria-busy={props.busy ? "true" : undefined}
+      aria-disabled={props.busy ? "true" : undefined}
+      onClick={() => {
+        if (!props.busy) props.onPress();
+      }}
+      class={cn(OFFER, props.class)}
+    >
+      <Icon icon={props.icon} width={18} height={18} />
+    </button>
+  );
+}
+
+/** A device drawn as a phone, tablet or desk; a waiting one pulses and carries let in and refuse over its shape. */
 export function DeviceTile(props: DeviceTileProps) {
   const caption = children(() => props.caption);
   return (
@@ -72,44 +133,52 @@ export function DeviceTile(props: DeviceTileProps) {
         )}
       </Show>
       <span class="relative grid place-items-center">
+        <Show when={props.waiting}>
+          <Pulse shape={props.shape} />
+        </Show>
         <span
           data-slot="device-tile-shape"
           data-shape={props.shape}
+          data-dashed={props.dashed ? "" : undefined}
           aria-hidden="true"
           class={cn(
-            "relative bg-cover bg-center",
+            "text-muted-foreground relative grid place-items-center bg-cover bg-center",
             SHAPE_SIZE[props.shape],
-            props.current || props.waiting ? RING_ACCENT : RING,
+            props.dashed ? DASHED : props.current || props.waiting ? RING_ACCENT : RING,
           )}
-          style={{ "background-image": props.picture ? cssUrl(props.picture) : undefined }}
-        />
+          style={{
+            "background-image": props.picture && !props.dashed ? cssUrl(props.picture) : undefined,
+          }}
+        >
+          <Show when={props.dashed}>
+            <Icon icon="lucide:plus" width={20} height={20} />
+          </Show>
+        </span>
         <Show when={props.waiting}>
           {(waiting) => (
             <span
               data-slot="device-tile-offer"
-              class="pointer-events-none absolute -bottom-[18px] flex gap-1.5 [&>*]:pointer-events-auto"
+              class="pointer-events-none absolute -bottom-[22px] flex gap-1.5 [&>*]:pointer-events-auto"
             >
-              <button
-                type="button"
-                aria-label={waiting().allowLabel}
-                onClick={() => waiting().onAllow()}
-                class="focus-visible:ring-ring/50 grid size-9 place-items-center rounded-full bg-(--material-accent) text-neutral-950 shadow-md outline-none focus-visible:ring-[3px] active:scale-[0.97]"
-              >
-                <Icon icon="lucide:check" width={16} height={16} />
-              </button>
-              <button
-                type="button"
-                aria-label={waiting().refuseLabel}
-                onClick={() => waiting().onRefuse()}
-                class="bg-popover text-foreground focus-visible:ring-ring/50 grid size-9 place-items-center rounded-full shadow-md outline-none focus-visible:ring-[3px] active:scale-[0.97]"
-              >
-                <Icon icon="lucide:x" width={16} height={16} />
-              </button>
+              <OfferPress
+                label={waiting().allowLabel}
+                icon="lucide:check"
+                busy={waiting().busy}
+                onPress={() => waiting().onAllow()}
+                class="bg-(--material-accent) text-neutral-950"
+              />
+              <OfferPress
+                label={waiting().refuseLabel}
+                icon="lucide:x"
+                busy={waiting().busy}
+                onPress={() => waiting().onRefuse()}
+                class="bg-popover text-foreground"
+              />
             </span>
           )}
         </Show>
       </span>
-      <span data-slot="device-tile-name" class={cn("max-w-full truncate", props.waiting && "mt-4")}>
+      <span data-slot="device-tile-name" class={cn("max-w-full truncate", props.waiting && "mt-5")}>
         {props.name}
       </span>
       <Show when={caption()}>

@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./avatar.js";
 import { Icon } from "./icon.js";
 
 type FaceProps = {
-  /** Names the button when the face is pressable; a dashed placeholder is hidden from assistive tech. */
+  /** Names the button when the face is pressable; a dashed face that does not press is hidden from assistive tech. */
   name: string;
   /** Defaults to the first letter of `name`. */
   initial?: string;
@@ -155,7 +155,7 @@ function FramedFace(props: FaceProps) {
   const frame = "flex touch-manipulation flex-col items-center gap-1.5 text-xs";
   return (
     <Show
-      when={props.onPress && !props.dashed}
+      when={props.onPress}
       fallback={
         <span
           data-slot="face"
@@ -169,6 +169,7 @@ function FramedFace(props: FaceProps) {
       <button
         type="button"
         data-slot="face"
+        aria-label={props.dashed ? props.name : undefined}
         aria-describedby={caption() ? captionId : undefined}
         onClick={() => props.onPress?.()}
         class={cn(

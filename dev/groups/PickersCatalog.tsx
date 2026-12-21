@@ -129,7 +129,13 @@ export function PickersCatalog() {
             caption={<span>Waiting</span>}
           />
           <Face name="Ines" onPress={() => {}} caption={<span>Pressable</span>} />
-          <Face name="Add" dashed />
+          <Face
+            name="Add person"
+            dashed
+            icon="lucide:plus"
+            onPress={() => {}}
+            caption={<span>Add</span>}
+          />
         </Specimen>
 
         <Specimen name="Chip" span={2}>
@@ -171,6 +177,13 @@ export function PickersCatalog() {
               allowLabel: "Let in",
               refuseLabel: "Refuse",
             }}
+          />
+          <DeviceTile
+            name="Add"
+            shape="tablet"
+            dashed
+            pressLabel="Connect a device"
+            onPress={() => {}}
           />
         </Specimen>
 

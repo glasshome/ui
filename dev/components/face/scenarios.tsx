@@ -25,6 +25,23 @@ const Pressable = () => {
   );
 };
 
+const Add = () => {
+  const [taps, setTaps] = createSignal(0);
+  return (
+    <div class="flex items-start gap-4">
+      <Face
+        name="Add person"
+        dashed
+        icon="lucide:plus"
+        size={56}
+        caption={<span>Add</span>}
+        onPress={() => setTaps(taps() + 1)}
+      />
+      <span data-out="">{taps()}</span>
+    </div>
+  );
+};
+
 export default defineScenarios({
   component: "Face",
   scenarios: [
@@ -35,6 +52,13 @@ export default defineScenarios({
       title: "A face with onPress is one button",
       render: Pressable,
       steps: [{ press: { role: "button", name: "Maya" } }],
+      keyboard: [{ key: "Tab" }, { key: "Enter" }],
+    },
+    {
+      id: "add",
+      title: "A dashed face with onPress is the button that adds",
+      render: Add,
+      steps: [{ press: { role: "button", name: "Add person" } }],
       keyboard: [{ key: "Tab" }, { key: "Enter" }],
     },
   ],

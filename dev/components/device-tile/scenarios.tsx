@@ -46,6 +46,22 @@ const Pressable = () => {
   );
 };
 
+const Add = () => {
+  const [presses, setPresses] = createSignal(0);
+  return (
+    <div class="flex items-start gap-3">
+      <DeviceTile
+        name="Add"
+        shape="tablet"
+        dashed
+        pressLabel="Connect a device"
+        onPress={() => setPresses(presses() + 1)}
+      />
+      <span data-out="">{presses()}</span>
+    </div>
+  );
+};
+
 export default defineScenarios({
   component: "DeviceTile",
   scenarios: [
@@ -62,6 +78,13 @@ export default defineScenarios({
       title: "A pressable device is one button",
       render: Pressable,
       steps: [{ press: { role: "button", name: "Sign out Desk" } }],
+      keyboard: [{ key: "Tab" }, { key: "Enter" }],
+    },
+    {
+      id: "add",
+      title: "A dashed tile is the press that adds a device",
+      render: Add,
+      steps: [{ press: { role: "button", name: "Connect a device" } }],
       keyboard: [{ key: "Tab" }, { key: "Enter" }],
     },
   ],
