@@ -27,12 +27,12 @@
     "steps": {
       "0": {
         "elementsRestyled": {
-          "max": 18,
-          "reason": "new scenario 2026-12-21: measured 14 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 23,
+          "reason": "2026-12-21: each waiting press draws a 32px face inside its 44px target, two elements more, measured 19 on three runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 15,
-          "reason": "2026-12-21: the waiting shape gains its pulse, one element more, measured 15 on three runs"
+          "max": 17,
+          "reason": "2026-12-21: the waiting shape gains its pulse and each press its 32px face, measured 17 on three runs"
         },
         "layouts": {
           "max": 1,

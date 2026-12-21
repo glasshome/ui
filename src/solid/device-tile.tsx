@@ -82,7 +82,8 @@ function Pulse(props: { shape: DeviceShape }) {
 }
 
 const OFFER =
-  "focus-visible:ring-ring/50 grid size-11 touch-manipulation place-items-center rounded-full shadow-md outline-none focus-visible:ring-[3px] active:scale-[0.97] aria-busy:cursor-progress aria-busy:opacity-60";
+  "focus-visible:ring-ring/50 grid size-11 touch-manipulation place-items-center rounded-full outline-none focus-visible:ring-[3px] active:scale-[0.97] aria-busy:cursor-progress aria-busy:opacity-60";
+const OFFER_FACE = "grid size-8 place-items-center rounded-full shadow-md";
 
 function OfferPress(props: {
   label: string;
@@ -100,9 +101,11 @@ function OfferPress(props: {
       onClick={() => {
         if (!props.busy) props.onPress();
       }}
-      class={cn(OFFER, props.class)}
+      class={OFFER}
     >
-      <Icon icon={props.icon} width={18} height={18} />
+      <span class={cn(OFFER_FACE, props.class)}>
+        <Icon icon={props.icon} width={16} height={16} />
+      </span>
     </button>
   );
 }
@@ -158,7 +161,7 @@ export function DeviceTile(props: DeviceTileProps) {
           {(waiting) => (
             <span
               data-slot="device-tile-offer"
-              class="pointer-events-none absolute -bottom-[22px] flex gap-1.5 [&>*]:pointer-events-auto"
+              class="pointer-events-none absolute -bottom-5 flex [&>*]:pointer-events-auto"
             >
               <OfferPress
                 label={waiting().allowLabel}
@@ -178,7 +181,10 @@ export function DeviceTile(props: DeviceTileProps) {
           )}
         </Show>
       </span>
-      <span data-slot="device-tile-name" class={cn("max-w-full truncate", props.waiting && "mt-5")}>
+      <span
+        data-slot="device-tile-name"
+        class={cn("max-w-full truncate", props.waiting && "mt-3.5")}
+      >
         {props.name}
       </span>
       <Show when={caption()}>
