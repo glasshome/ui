@@ -1,4 +1,5 @@
-import { Show } from "solid-js";
+import { children, Show } from "solid-js";
+import { type JSX } from "@solidjs/web";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 
@@ -7,6 +8,8 @@ type IconTileProps = {
   label: string;
   /** A small sign in the top right corner: a play button for a guide, a star for Pro. */
   mark?: "play" | "pro";
+  /** A small plate on the word's line, such as a tier badge. */
+  plate?: JSX.Element;
   /** Draws the tile as chosen. */
   on?: boolean;
   onPress?: () => void;
@@ -20,10 +23,16 @@ const TILE =
 
 /** A small picture-and-word choice. With `onPress` the whole tile is one button named by its label. */
 export function IconTile(props: IconTileProps) {
+  const plate = children(() => props.plate);
   const body = () => (
     <>
       <Icon icon={props.icon} width={26} height={26} aria-hidden="true" />
-      <span data-slot="icon-tile-label">{props.label}</span>
+      <Show when={plate()} fallback={<span data-slot="icon-tile-label">{props.label}</span>}>
+        <span class="inline-flex items-center gap-1">
+          <span data-slot="icon-tile-label">{props.label}</span>
+          {plate()}
+        </span>
+      </Show>
       <Show when={props.mark}>
         {(mark) => (
           <span

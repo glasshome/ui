@@ -135,7 +135,7 @@ it("existing props render as before", () => {
     />
   ));
   expect(container.innerHTML).toMatchInlineSnapshot(
-    `"<div data-slot="dashboard-preview-stage" class="glass glass-sink [--glass-base:var(--input)] [--glass-light:0.04] flex justify-center rounded-xl p-3"><div data-slot="dashboard-preview" class="@container relative w-full overflow-hidden max-w-xl" style="aspect-ratio: 1256 / 242;"><div class="absolute inset-0" style="--dp-unit: calc(100cqw / 1256);"><div data-slot="dashboard-preview-tile" class="absolute" style="left: 0%; top: 0%; width: 32.4841%; height: 100%;"><img loading="lazy" decoding="async" class="block h-full w-full" src="/a.png" srcset="/a.png 816w" sizes="calc(100vw * 0.3248)" alt="Clock"></div><div data-slot="dashboard-preview-tile" class="absolute" style="left: 33.758%; top: 0%; width: 15.6051%; height: 28.9256%;"><div data-slot="dashboard-preview-icon-tile" class="glass [--glass-rim:0.3] [--glass-base:color-mix(in_srgb,var(--card)_var(--material-clarity),transparent)] text-muted-foreground flex h-full w-full items-center overflow-hidden justify-center" style="border-radius: calc(var(--dp-unit) * 20); gap: calc(var(--dp-unit) * 10); padding: calc(var(--dp-unit) * 12); --dp-glyph: calc(var(--dp-unit) * 22); --dp-glyph-fit: calc(var(--dp-unit) * 29.4);"><svg data-slot="icon" data-icon="lucide:lock" aria-hidden="true" fill="currentColor" viewBox="0 0 16 16" width="1em" height="1em" class="text-foreground/80 shrink-0 text-[length:var(--dp-glyph)] @max-[520px]:text-[length:var(--dp-glyph-fit)]"></svg><div data-slot="dashboard-preview-icon-tile-label" class="flex min-w-0 flex-col @max-[520px]:hidden" style="gap: calc(var(--dp-unit) * 4);"><span class="text-foreground/90 truncate font-medium" style="font-size: calc(var(--dp-unit) * 13);">Lock</span></div></div></div></div></div></div>"`,
+    `"<div data-slot="dashboard-preview-stage" class="glass glass-sink [--glass-base:var(--input)] [--glass-light:0.04] flex justify-center rounded-xl p-3"><div data-slot="dashboard-preview" class="@container relative w-full overflow-hidden max-w-xl" style="aspect-ratio: 1256 / 242;"><div class="absolute inset-0" style="--dp-unit: calc(100cqw / 1256);"><div data-slot="dashboard-preview-tile" class="absolute" style="left: 0%; top: 0%; width: 32.4841%; height: 100%;"><img loading="lazy" decoding="async" class="block h-full w-full" src="/a.png" srcset="/a.png 816w" sizes="calc(100vw * 0.3248)" alt="Clock"></div><div data-slot="dashboard-preview-tile" class="absolute" style="left: 33.758%; top: 0%; width: 15.6051%; height: 28.9256%;"><div data-slot="dashboard-preview-icon-tile" class="glass [--glass-rim:0.3] [--glass-base:color-mix(in_srgb,var(--card)_var(--material-clarity),transparent)] text-muted-foreground flex h-full w-full items-center overflow-hidden justify-center" style="border-radius: calc(var(--dp-unit) * 20); gap: calc(var(--dp-unit) * 10); padding: calc(var(--dp-unit) * 12); --dp-glyph: calc(var(--dp-unit) * 22); --dp-glyph-fit: calc(var(--dp-unit) * 29.4);"><svg data-slot="icon" data-icon="lucide:lock" aria-hidden="true" fill="currentColor" viewBox="0 0 16 16" width="1em" height="1em" class="text-foreground/80 shrink-0 text-[length:var(--dp-glyph)] @max-[520px]:text-[length:var(--dp-glyph-fit)]"></svg><div data-slot="dashboard-preview-icon-tile-label" class="flex min-w-0 flex-col @max-[520px]:hidden" style="gap: calc(var(--dp-unit) * 4);"><span class="text-foreground/90 truncate font-medium" style="font-size: calc(var(--dp-unit) * 13);">Lock</span></div></div></div></div><!----></div></div>"`,
   );
 });
 
@@ -484,4 +484,25 @@ it("draws the sun slot over the boxes", () => {
     <DashboardPreview columns={12} tiles={[tile({})]} sun={<button type="button">Sun</button>} />
   ));
   expect(board()?.querySelector('[data-slot="dashboard-preview-sun"]')?.textContent).toBe("Sun");
+});
+
+it("rows fixes the board's height whatever the boxes use", () => {
+  render(() => (
+    <DashboardPreview columns={12} rows={4} tiles={[tile({ h: 1 }), tile({ key: "b", y: 6 })]} />
+  ));
+  expect(board()?.style.aspectRatio).toBe("1256 / 328");
+});
+
+it("a backdrop sits behind the boxes and frames them like a wallpaper", () => {
+  render(() => (
+    <DashboardPreview columns={12} tiles={[tile({})]} backdrop={<div data-testid="wall" />} />
+  ));
+  const wall = screen.getByTestId("wall");
+  const root = board() as HTMLElement;
+  const layer = wall.parentElement as HTMLElement;
+  expect(layer.getAttribute("data-slot")).toBe("dashboard-preview-backdrop");
+  expect(layer.getBoundingClientRect().width).toBeCloseTo(root.getBoundingClientRect().width, 0);
+  expect(root.firstElementChild).toBe(layer);
+  const box = root.querySelector('[data-slot="dashboard-preview-tile"]') as HTMLElement;
+  expect(box.getBoundingClientRect().left).toBeGreaterThan(root.getBoundingClientRect().left);
 });

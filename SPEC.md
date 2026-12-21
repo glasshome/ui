@@ -216,6 +216,10 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | position inside a multi-step flow | `<StepIndicator count index>` | a hand-rolled row of dots |
 | tinted text alone | `glassToneText(tone)` | ad-hoc color-mix |
 | a metallic tier chip | `<TierBadge>` | gradients by hand |
+| a tier plate beside a tile's word (Make, Pro) | `<IconTile plate={<TierBadge …>}>` | a badge placed over the tile by hand |
+| a row's trailing value, whatever it is (a 0, a `Show`, a `Loading`) | `<ListRow meta>`: any JSX, and an empty meta takes no room | a `meta` guarded by hand so a 0 vanishes |
+| a settings card whose picture is itself a control, or one control over its picture's corner | `<GroupCard live corner>`: both stack above the card's link and take their own taps | a button positioned over the card by hand, a second link |
+| a copy of a dashboard that keeps one shape whatever it holds, over a drawn wallpaper | `<DashboardPreview rows backdrop>`: `backdrop` frames the boxes like `wallpaper` | an aspect ratio set by hand, a wallpaper element under the preview |
 | the ambient motion window | `startMotionWindow()` | an app-local timer writing `data-motion` |
 | weather drifting behind content (snow) | `<AmbientScene scene intensity>` from `AMBIENT_SCENE_IDS`, mounted last in a positioned parent, above the backdrop layers and below the content; the snow is white, so it needs a dark or photo backdrop: it moves inside the motion window and rests still under reduced motion, `.reduce-blur` and a still preview | a falling-flake keyframe loop or a canvas in the app |
 | a press-and-hold | `createHold({ onHold, onArm, onDisarm })`, its `down`, `move`, `up`, `cancel` on the pointer handlers (it spends the press and its release) | a `setTimeout` beside a `pointerdown`; `HOLD_MS` or `spendLongPress` by hand |

@@ -100,12 +100,16 @@ export function DashboardPreview(props: {
   tiles: DashboardPreviewTile[];
   /** Rows shown at most; the rest is cut at the bottom edge. */
   maxRows?: number;
+  /** Rows drawn exactly, so the board keeps one shape whatever it holds; boxes past it are cut. */
+  rows?: number;
   /** The widest the board draws, as a CSS length; tiles with a srcset ask for their share of it. */
   boardWidth?: string;
   /** Sit the dashboard in a recessed well, the ground it would stand on. */
   stage?: boolean;
   /** An image URL drawn as the wallpaper behind the boxes. */
   wallpaper?: string;
+  /** Drawn behind the boxes in place of a wallpaper image, framing them the same way. */
+  backdrop?: JSX.Element;
   material?: Material;
   blurMode?: BlurMode;
   mode?: "day" | "night";
@@ -127,7 +131,10 @@ export function DashboardPreview(props: {
   let boardEl: HTMLDivElement | undefined;
   let marker: HTMLDivElement | undefined;
   const sun = children(() => props.sun);
+  const backdrop = children(() => props.backdrop);
+  const walled = () => props.wallpaper !== undefined || backdrop() !== undefined;
   const rows = () => {
+    if (props.rows) return props.rows;
     const used = Math.max(1, ...props.tiles.map((t) => t.y + t.h));
     return props.maxRows ? Math.min(used, props.maxRows) : used;
   };
@@ -135,9 +142,9 @@ export function DashboardPreview(props: {
   const height = () => span(rows(), CELL.h);
   const pct = (value: number, of: number) => `${(value / of) * 100}%`;
   const unit = () => `calc(100cqw / ${width()})`;
-  const framed = () => props.dock !== undefined || props.wallpaper !== undefined;
+  const framed = () => props.dock !== undefined || walled();
   const fit = () => {
-    const margin = props.wallpaper ? FRAME : 0;
+    const margin = walled() ? FRAME : 0;
     const band = props.dock ? Math.max(margin, dockBand(props.dock)) : margin;
     const side = (edge: DockEdge) => (props.dock?.edge === edge ? band : margin);
     const roomW = width() - side("left") - side("right");
@@ -193,6 +200,11 @@ export function DashboardPreview(props: {
         ...props.style,
       }}
     >
+      <Show when={backdrop()}>
+        <div data-slot="dashboard-preview-backdrop" class="absolute inset-0 [&>*]:size-full">
+          {backdrop()}
+        </div>
+      </Show>
       <div
         ref={boardEl}
         class={cn(

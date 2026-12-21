@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { IconTile } from "../../../src/solid";
+import { IconTile, TierBadge } from "../../../src/solid";
 import { defineScenarios } from "../../harness/types";
 
 const Choices = () => {
@@ -33,6 +33,17 @@ const Guide = () => {
   );
 };
 
+const Plated = () => (
+  <div class="w-28">
+    <IconTile
+      icon="lucide:palette"
+      label="Make"
+      plate={<TierBadge tier="pro">Pro</TierBadge>}
+      onPress={() => {}}
+    />
+  </div>
+);
+
 export default defineScenarios({
   component: "IconTile",
   scenarios: [
@@ -50,5 +61,6 @@ export default defineScenarios({
       steps: [{ press: { role: "button", name: "Guides" } }],
       keyboard: [{ key: "Tab" }, { key: "Enter" }],
     },
+    { id: "plate", title: "A tier plate on the word's line", render: Plated },
   ],
 });

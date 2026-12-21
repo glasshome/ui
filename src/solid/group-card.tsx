@@ -16,6 +16,10 @@ type GroupCardProps = {
   class?: string;
   /** Interactive parts, stacked above the link so each takes its own tap. */
   children?: JSX.Element;
+  /** One control over the picture's top inline-end corner, above the link. */
+  corner?: JSX.Element;
+  /** The picture is itself a control: it stacks above the link and takes its own taps. */
+  live?: boolean;
 };
 
 /** One navigation card of a settings home: a picture, interactive parts, the group's name bottom left, a quiet fact bottom right. */
@@ -23,6 +27,7 @@ export function GroupCard(props: GroupCardProps) {
   const wide = () => props.size === "wide";
   const meta = children(() => props.meta);
   const controls = children(() => props.children);
+  const corner = children(() => props.corner);
   return (
     <div
       data-slot="group-card"
@@ -43,10 +48,16 @@ export function GroupCard(props: GroupCardProps) {
         class={cn(
           "relative overflow-hidden rounded-[inherit] [&>*]:size-full [&>img]:object-cover",
           wide() ? "aspect-[16/10] w-full flex-none" : "min-h-0 flex-1",
+          props.live && "z-30",
         )}
       >
         {props.picture}
       </div>
+      <Show when={corner()}>
+        <div data-slot="group-card-corner" class="absolute end-5 top-5 z-30">
+          {corner()}
+        </div>
+      </Show>
       <a
         data-slot="group-card-link"
         href={props.href}

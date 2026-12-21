@@ -96,4 +96,51 @@ describe("GroupCard", () => {
     expect(controls.bottom).toBeLessThanOrEqual(label.top);
     expect(picture_.height).toBeGreaterThan(0);
   });
+
+  it("a corner control over the picture takes its own tap", async () => {
+    let taps = 0;
+    render(() => (
+      <GroupCard
+        href="#look"
+        label="Look"
+        size="wide"
+        picture={picture()}
+        corner={
+          <button type="button" onClick={() => (taps += 1)}>
+            Sun
+          </button>
+        }
+      />
+    ));
+    const sun = screen.getByRole("button", { name: "Sun" }).getBoundingClientRect();
+    const slot = document.querySelector('[data-slot="group-card-picture"]') as Element;
+    const pic = slot.getBoundingClientRect();
+    expect(sun.top).toBeGreaterThanOrEqual(pic.top);
+    expect(sun.right).toBeLessThanOrEqual(pic.right);
+    expect(sun.top - pic.top).toBeLessThan(pic.height / 2);
+    await press(screen.getByRole("button", { name: "Sun" }));
+    expect(taps).toBe(1);
+    expect(window.location.hash).toBe("");
+  });
+
+  it("a live picture takes its own taps; a still one is part of the link", async () => {
+    let taps = 0;
+    const live = () => (
+      <button type="button" class="size-full" onClick={() => (taps += 1)}>
+        Copy
+      </button>
+    );
+    const { unmount } = render(() => (
+      <GroupCard href="#look" label="Look" size="wide" live picture={live()} />
+    ));
+    await press(screen.getByRole("button", { name: "Copy" }));
+    expect(taps).toBe(1);
+    expect(window.location.hash).toBe("");
+    unmount();
+    render(() => <GroupCard href="#look" label="Look" size="wide" picture={live()} />);
+    const slot = document.querySelector('[data-slot="group-card-picture"]') as Element;
+    const at = slot.getBoundingClientRect();
+    const hit = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2);
+    expect(hit?.getAttribute("data-slot")).toBe("group-card-link");
+  });
 });

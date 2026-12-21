@@ -33,6 +33,35 @@ const WithControls = () => {
   );
 };
 
+const Live = () => {
+  const [sun, setSun] = createSignal(false);
+  const [copy, setCopy] = createSignal(0);
+  return (
+    <div class="w-96">
+      <GroupCard
+        href="#look"
+        label="Look"
+        size="wide"
+        live
+        picture={
+          <button type="button" class="bg-primary/25" onClick={() => setCopy(copy() + 1)}>
+            Copy {copy()}
+          </button>
+        }
+        corner={
+          <button
+            type="button"
+            aria-pressed={sun() ? "true" : "false"}
+            onClick={() => setSun(!sun())}
+          >
+            Sun
+          </button>
+        }
+      />
+    </div>
+  );
+};
+
 export default defineScenarios({
   component: "GroupCard",
   scenarios: [
@@ -44,6 +73,15 @@ export default defineScenarios({
       render: WithControls,
       steps: [{ press: { role: "button", name: "Sun" } }],
       keyboard: [{ key: "Tab" }, { key: "Tab" }, { key: "Enter" }],
+    },
+    {
+      id: "live-corner",
+      title: "A live picture and a corner control each take their own press",
+      render: Live,
+      steps: [
+        { press: { role: "button", name: "Sun" } },
+        { press: { role: "button", name: "Copy 0" } },
+      ],
     },
   ],
 });

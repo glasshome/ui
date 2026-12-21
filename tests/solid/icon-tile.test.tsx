@@ -31,4 +31,20 @@ describe("IconTile", () => {
     render(() => <IconTile icon="lucide:eye" label="See" on onPress={() => {}} />);
     expect(screen.getByRole("button", { name: "See" }).getAttribute("aria-pressed")).toBe("true");
   });
+
+  it("a plate sits on the word's line and joins the tile's name", () => {
+    render(() => (
+      <IconTile
+        icon="lucide:palette"
+        label="Make"
+        plate={<span data-testid="plate">Pro</span>}
+        onPress={() => {}}
+      />
+    ));
+    const plate = screen.getByTestId("plate").getBoundingClientRect();
+    const word = screen.getByText("Make").getBoundingClientRect();
+    expect(plate.left).toBeGreaterThanOrEqual(word.right);
+    expect(Math.abs(plate.top + plate.height / 2 - (word.top + word.height / 2))).toBeLessThan(4);
+    expect(screen.getByRole("button", { name: "Make Pro" })).toBeTruthy();
+  });
 });

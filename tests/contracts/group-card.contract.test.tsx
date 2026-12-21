@@ -53,4 +53,20 @@ describe("GroupCard contract", () => {
     await run({ key: "Tab" });
     expect(focusedElement()?.textContent).toBe("Sun");
   });
+
+  it("GC6 the corner control takes its own press without navigating", async () => {
+    const { run, scope } = await mount("live-corner");
+    await run({ press: { role: "button", name: "Sun" } });
+    expect(findTarget(scope(), { role: "button", name: "Sun" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    expect(window.location.hash).toBe("");
+  });
+
+  it("GC7 a live picture's control takes its own press without navigating", async () => {
+    const { run, scope } = await mount("live-corner");
+    await run({ press: { role: "button", name: "Copy 0" } });
+    expect(findTarget(scope(), { role: "button", name: "Copy 1" })).toBeTruthy();
+    expect(window.location.hash).toBe("");
+  });
 });

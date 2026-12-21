@@ -231,9 +231,9 @@ export function ListRow(props: ListRowProps) {
 			    a squeeze-driven wrap fires off whichever meta happens to be widest
 			    while the flex-1 identity column still holds unused slack. Meta that
 			    wants to reflow reads @container/list-row and says so itself. */}
-      <Show when={meta()}>
-        <div class="text-muted-foreground shrink-0 text-xs">{meta()}</div>
-      </Show>
+      <div data-slot="list-row-meta" class="text-muted-foreground shrink-0 text-xs empty:hidden">
+        {meta()}
+      </div>
       <Show when={actions()}>
         <div class="relative flex shrink-0 items-center gap-1">{actions()}</div>
       </Show>

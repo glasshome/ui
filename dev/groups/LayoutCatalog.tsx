@@ -1,4 +1,4 @@
-import { For, onCleanup } from "solid-js";
+import { createMemo, For, Loading, onCleanup } from "solid-js";
 import { startMotionWindow } from "../../src/index.js";
 import {
   Badge,
@@ -19,6 +19,7 @@ import {
   SectionRow,
   SectionRowSkeletons,
   SectionTitle,
+  Spinner,
 } from "../../src/solid";
 import { Axis, CatalogGroup, Specimen } from "../CatalogKit";
 import { SnowyWall } from "../components/ambient-scene/scenarios";
@@ -41,6 +42,7 @@ function LetItSnow() {
 }
 
 export function LayoutCatalog() {
+  const never = createMemo(() => new Promise<string>(() => {}));
   return (
     <CatalogGroup id="cat-layout" title="Layout, cards & media">
       <Specimen name="GroupCard" span={2}>
@@ -128,6 +130,15 @@ export function LayoutCatalog() {
               leading={<SectionIcon icon="lucide:key-round" size="sm" />}
               title="Front door code"
               subtitle="Shared with 3 people"
+            />
+          </div>
+        </Axis>
+        <Axis of="meta">
+          <div class="flex w-full flex-col gap-2">
+            <ListRow title="Unread" meta={0} />
+            <ListRow
+              title="Hub account"
+              meta={<Loading fallback={<Spinner class="size-3" />}>{never()}</Loading>}
             />
           </div>
         </Axis>

@@ -139,5 +139,22 @@ export default defineScenarios({
         </div>
       ),
     },
+    {
+      id: "backdrop",
+      title: "A fixed shape over a drawn backdrop, framed like a wallpaper",
+      render: () => (
+        <div class="w-full max-w-[480px] p-4">
+          <DashboardPreview
+            still
+            columns={8}
+            rows={5}
+            tiles={TILES}
+            class="rounded-2xl"
+            backdrop={<div class="from-primary/40 to-accent/40 bg-linear-to-br" />}
+            dock={{ edge: "bottom", style: "floating" }}
+          />
+        </div>
+      ),
+    },
   ],
 });

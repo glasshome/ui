@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@solidjs/testing-library";
-import { Show } from "solid-js";
+import { createMemo, createSignal, Loading, Show } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { press } from "../press.js";
 
@@ -12,6 +12,11 @@ function row(container: HTMLElement) {
   const found = container.querySelector<HTMLElement>('[data-slot="section-row"]');
   if (!found) throw new Error("ListRow rendered no section row");
   return found;
+}
+
+function metaOf(title: string) {
+  const host = screen.getByText(title).closest<HTMLElement>('[data-slot="section-row"]');
+  return host?.querySelector("[data-slot=list-row-meta]")?.textContent ?? null;
 }
 
 const INTERACTIVE_MARKER = SECTION_ROW_INTERACTIVE.split(" ")[0];
@@ -117,5 +122,44 @@ describe("ListRow", () => {
     expect(screen.getByRole("link", { name: "You" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "Look" }).getAttribute("aria-current")).toBeNull();
     expect(container.querySelectorAll("[data-current]")).toHaveLength(1);
+  });
+
+  it("meta takes any JSX: a zero, a Show and a Loading each draw in the meta slot", async () => {
+    const [ready, setReady] = createSignal(false);
+    const later = createMemo(async () =>
+      ready() ? "Linked" : await new Promise<string>(() => {}),
+    );
+    render(() => (
+      <>
+        <ListRow title="Count" meta={0} />
+        <ListRow
+          title="Shown"
+          meta={
+            <Show when={ready()} fallback="Off">
+              On
+            </Show>
+          }
+        />
+        <ListRow title="Waiting" meta={<Loading fallback="Checking">{later()}</Loading>} />
+      </>
+    ));
+    expect(metaOf("Count")).toBe("0");
+    expect(metaOf("Shown")).toBe("Off");
+    expect(metaOf("Waiting")).toBe("Checking");
+    setReady(true);
+    await screen.findByText("Linked");
+    expect(metaOf("Shown")).toBe("On");
+    expect(metaOf("Waiting")).toBe("Linked");
+  });
+
+  it("an empty meta takes no room", () => {
+    render(() => <ListRow title="Bare" meta={<Show when={false}>x</Show>} />);
+    const slot = screen
+      .getByText("Bare")
+      .closest('[data-slot="section-row"]')
+      ?.querySelector("[data-slot=list-row-meta]");
+    expect(slot === null || slot === undefined || getComputedStyle(slot).display === "none").toBe(
+      true,
+    );
   });
 });
