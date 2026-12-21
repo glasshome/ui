@@ -237,6 +237,20 @@ const FIXTURES: Record<string, Fixture> = {
     notSlots: { icon: "an icon name", label: "text", mark: "a mark name" },
   },
   FaceToggleGroup: { props: { value: [], onChange: noop, "aria-label": "Faces" } },
+  ConnectionLine: {
+    props: {
+      state: "connected",
+      start: { icon: "lucide:house", label: "A" },
+      end: { icon: "lucide:house", label: "B" },
+      pressLabel: "Link",
+    },
+    notSlots: {
+      state: "a state name",
+      start: "an icon and label",
+      end: "an icon and label",
+      pressLabel: "text",
+    },
+  },
   GlyphTile: { wrap: inGlyphGroup, props: { value: "a", icon: "lucide:plus", label: "A" } },
   GlyphTileGroup: { props: { value: null, onChange: noop, "aria-label": "Tiles" } },
   RadioGroupItem: { wrap: inRadioGroup, props: { value: "a" } },

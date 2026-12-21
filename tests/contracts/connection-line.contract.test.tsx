@@ -1,0 +1,75 @@
+import "../real-time-animations";
+import { cleanup } from "@solidjs/testing-library";
+import { afterEach, describe, expect, it } from "vitest";
+import { commands } from "vitest/browser";
+import { findAll, findTarget } from "../../dev/harness/steps";
+import { input } from "../harness/input";
+import { focusedElement, mountScenario } from "../harness/mount";
+
+afterEach(async () => {
+  cleanup();
+  await commands.emulateMedia({ reducedMotion: "no-preference" });
+});
+
+const NAME = "Connection to Home Assistant";
+const glint = (root: Element) => root.querySelector('[data-slot="connection-line-glint"]');
+const rootOf = (scope: () => ParentNode[]) => findTarget(scope(), { role: "button", name: NAME });
+
+describe("ConnectionLine contract", () => {
+  it("CL1 each state sets data-state and the accessible name", async () => {
+    for (const state of ["connected", "connecting", "broken"] as const) {
+      const { scope } = await mountScenario("ConnectionLine", state);
+      const line = rootOf(scope);
+      expect(line.getAttribute("data-slot")).toBe("connection-line");
+      expect(line.getAttribute("data-state")).toBe(state);
+      cleanup();
+    }
+  });
+
+  it("CL2 a press reports once and the line keeps focus", async () => {
+    const { scope } = await mountScenario("ConnectionLine", "connected");
+    const line = rootOf(scope);
+    await input.press(line);
+    expect(line.parentElement?.getAttribute("data-presses")).toBe("1");
+    expect(focusedElement()).toBe(line);
+  });
+
+  it("CL3 without onPress it is one named image, not a button", async () => {
+    const { scope } = await mountScenario("ConnectionLine", "display-only");
+    expect(findAll(scope(), { role: "button" })).toHaveLength(0);
+    const line = findTarget(scope(), { role: "img", name: NAME });
+    expect(line.getAttribute("data-state")).toBe("connected");
+  });
+
+  it("CL4 connected and connecting run one infinite glint on transform alone, connecting faster", async () => {
+    const timings: Record<string, number> = {};
+    for (const state of ["connected", "connecting"] as const) {
+      const { scope } = await mountScenario("ConnectionLine", state);
+      const animations = (glint(rootOf(scope)) as Element).getAnimations();
+      expect(animations, state).toHaveLength(1);
+      const effect = animations[0]?.effect as KeyframeEffect;
+      expect(effect.getComputedTiming().iterations).toBe(Infinity);
+      expect(animations[0]?.playState).toBe("running");
+      const props = new Set(effect.getKeyframes().flatMap((k) => Object.keys(k)));
+      for (const key of ["offset", "computedOffset", "easing", "composite"]) props.delete(key);
+      expect([...props]).toEqual(["transform"]);
+      timings[state] = Number(effect.getComputedTiming().duration);
+      cleanup();
+    }
+    expect(timings.connecting).toBeLessThan(timings.connected ?? 0);
+  });
+
+  it("CL5 broken has no glint", async () => {
+    const { scope } = await mountScenario("ConnectionLine", "broken");
+    const el = glint(rootOf(scope));
+    expect(el === null || getComputedStyle(el).display === "none").toBe(true);
+    expect(el?.getAnimations() ?? []).toHaveLength(0);
+  });
+
+  it("CL6 reduced motion stops the glint", async () => {
+    await commands.emulateMedia({ reducedMotion: "reduce" });
+    const { scope } = await mountScenario("ConnectionLine", "connected");
+    const el = glint(rootOf(scope)) as Element;
+    expect(el.getAnimations()).toHaveLength(0);
+  });
+});

@@ -1,0 +1,12 @@
+# ConnectionLine: behaviour contract
+
+Each line is one browser test in `tests/contracts/connection-line.contract.test.tsx`, named by its id. Tests read roles, names, `data-*` markers and animations, never classes.
+
+| id | when | then |
+|---|---|---|
+| CL1 | each of `connected`, `connecting`, `broken` | the line (`data-slot="connection-line"`) carries that `data-state` and is a `button` named by `pressLabel` |
+| CL2 | pressed | `onPress` is called once and the line keeps focus |
+| CL3 | no `onPress` | no `button`; one `img` named by `pressLabel` carrying the same `data-state` |
+| CL4 | `connected` or `connecting` | one infinite running animation moves the glint, keyframing `transform` alone; `connecting` runs it faster |
+| CL5 | `broken` | the glint is absent |
+| CL6 | under `prefers-reduced-motion` | the glint has no animation |

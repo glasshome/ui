@@ -3,6 +3,7 @@ import {
   AlertDescription,
   AlertTitle,
   Button,
+  ConnectionLine,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -70,6 +71,27 @@ export function FeedbackCatalog() {
             </div>
           </div>
           <Skeleton class="h-16 w-full" />
+        </div>
+      </Specimen>
+
+      <Specimen name="ConnectionLine" span={2}>
+        <div class="flex w-full max-w-sm flex-col gap-4">
+          {(["connected", "connecting", "broken"] as const).map((state) => (
+            <ConnectionLine
+              state={state}
+              start={{ icon: "lucide:house", label: "GlassHome" }}
+              end={{ icon: "mdi:home-assistant", label: "Home Assistant" }}
+              pressLabel={`Home Assistant, ${state}`}
+              onPress={() => {}}
+            />
+          ))}
+          <ConnectionLine
+            size="sm"
+            state="connected"
+            start={{ icon: "lucide:house", label: "GlassHome" }}
+            end={{ icon: "mdi:home-assistant", label: "Home Assistant" }}
+            pressLabel="Home Assistant, connected"
+          />
         </div>
       </Specimen>
 

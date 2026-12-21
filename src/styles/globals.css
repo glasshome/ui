@@ -1328,3 +1328,38 @@ html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
 :where(.glass-control):not(:where(.glass)):not(:where(.surface, .glasshome-widget) *) {
   background-color: var(--card);
 }
+
+[data-slot="connection-line-glint"] {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 0;
+  width: 30%;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--foreground) 85%, transparent),
+    transparent
+  );
+  animation: connection-line-glint 2.4s linear infinite;
+}
+[data-slot="connection-line"][data-state="connecting"] [data-slot="connection-line-glint"] {
+  animation-duration: 0.8s;
+}
+[data-slot="connection-line"][data-paused] [data-slot="connection-line-glint"] {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="connection-line-glint"] {
+    animation: none;
+  }
+}
+@keyframes connection-line-glint {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}

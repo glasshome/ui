@@ -252,6 +252,7 @@ export {
 } from "./sonner.js";
 export { Face } from "./face.js";
 export { FaceToggle, FaceToggleGroup } from "./face-toggle.js";
+export { ConnectionLine } from "./connection-line.js";
 export { GlyphTile, GlyphTileGroup } from "./glyph-tile.js";
 export { GroupCard } from "./group-card.js";
 export { DeviceTile } from "./device-tile.js";

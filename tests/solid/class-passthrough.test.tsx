@@ -354,6 +354,15 @@ const CASES: Record<string, () => JSX.Element> = {
       <solid.FaceToggle class="probe" id="a" name="A" kind="person" />
     </solid.FaceToggleGroup>
   ),
+  ConnectionLine: () => (
+    <solid.ConnectionLine
+      class="probe"
+      state="connected"
+      start={{ icon: "lucide:house", label: "A" }}
+      end={{ icon: "lucide:house", label: "B" }}
+      pressLabel="Link"
+    />
+  ),
   GlyphTile: () => (
     <solid.GlyphTileGroup aria-label="Tiles" value={null} onChange={noop}>
       <solid.GlyphTile class="probe" value="a" icon="lucide:plus" label="A" />
