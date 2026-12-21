@@ -350,7 +350,8 @@ gets any motion of its own; a motion need none of them covers is added to
   `Alert.tone` is the one semantic enum (`info|warning|success|destructive`);
   it keys the `ALERT_TONES` table.
 - `size` — one scale: `sm`, `md`, `lg`. `md` is the middle step and the
-  default on every sized control (`Button` adds `icon`, `icon-lg` (a 44px
+  default on every sized control (`Button` adds `touch` (a 44px word button for a
+  page's own action, such as a group's footer), `icon`, `icon-lg` (a 44px
   touch target for a page's own control, such as a group's back), `xl`, `none`;
   `Alert` has `sm` and `md`). `CONTROL_H` keys are `sm`, `md`, `lg`.
 - `value` + `onChange` — every value control (`InputOTP`, `PickerSearch`,

@@ -15,7 +15,8 @@ import { Toggle } from "../../src/solid/toggle.js";
 import { ToggleGroup, ToggleGroupItem } from "../../src/solid/toggle-group.js";
 
 type Variant = "default" | "destructive" | "secondary" | "outline" | "ghost" | "link" | undefined;
-type Size = "sm" | "md" | "lg" | "icon" | "icon-lg" | "xl" | "none" | undefined;
+// test-change-ok Button gains the touch size
+type Size = "sm" | "md" | "lg" | "touch" | "icon" | "icon-lg" | "xl" | "none" | undefined;
 
 it("Button states its axes without null", () => {
   expectTypeOf<ComponentProps<typeof Button>["variant"]>().toEqualTypeOf<Variant>();

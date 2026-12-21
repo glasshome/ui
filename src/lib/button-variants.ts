@@ -13,7 +13,7 @@ export const OUTLINE_SURFACE = `glass ${CONTROL_GLASS} [--glass-edge:var(--borde
 /* Controls take the theme's corner (rounded-lg is --radius): a capsule at the
  * roundness every preset but the sharp one ships, square at zero. */
 export type ButtonVariant = "default" | "destructive" | "secondary" | "outline" | "ghost" | "link";
-export type ButtonSize = "sm" | "md" | "lg" | "icon" | "icon-lg" | "xl" | "none";
+export type ButtonSize = "sm" | "md" | "lg" | "touch" | "icon" | "icon-lg" | "xl" | "none";
 
 export const buttonVariants: (props?: {
   variant?: ButtonVariant;
@@ -37,6 +37,8 @@ export const buttonVariants: (props?: {
       md: "h-9 px-4 py-2 has-[>svg]:px-3",
       sm: "h-8 gap-1.5 px-3 has-[>svg]:px-2.5",
       lg: "h-10 px-6 has-[>svg]:px-4",
+      // A full touch target for a page's own word button, such as a group's footer action.
+      touch: "h-11 px-5 has-[>svg]:px-4",
       icon: "size-9 p-2",
       // A full touch target for a page's own control, such as a group's back.
       "icon-lg": "size-11 p-2.5 [&_svg:not([class*='size-'])]:size-5",
