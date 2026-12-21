@@ -106,4 +106,16 @@ describe("ListRow", () => {
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(onOpen).not.toHaveBeenCalled();
   });
+
+  it("a current row marks its link as the open page", () => {
+    const { container } = render(() => (
+      <>
+        <ListRow title="You" href="/settings/you" openLabel="You" current />
+        <ListRow title="Look" href="/settings/look" openLabel="Look" />
+      </>
+    ));
+    expect(screen.getByRole("link", { name: "You" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Look" }).getAttribute("aria-current")).toBeNull();
+    expect(container.querySelectorAll("[data-current]")).toHaveLength(1);
+  });
 });

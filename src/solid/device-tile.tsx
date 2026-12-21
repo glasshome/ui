@@ -1,4 +1,4 @@
-import { children, Show, untrack } from "solid-js";
+import { children, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { cssUrl } from "../lib/css-url.js";
 import { cn } from "../lib/utils.js";
@@ -6,20 +6,35 @@ import { Icon } from "./icon.js";
 
 type DeviceShape = "phone" | "tablet" | "desk";
 
+type Waiting = {
+  onAllow: () => void;
+  onRefuse: () => void;
+  allowLabel: string;
+  refuseLabel: string;
+};
+
 type DeviceTileProps = {
   name: string;
   shape: DeviceShape;
   /** Image URL drawn inside the shape. */
   picture?: string;
   current?: boolean;
-  /** A device asking to join: shown with let in and refuse, named by the labels given. */
-  waiting?: { onAllow: () => void; onRefuse: () => void; allowLabel: string; refuseLabel: string };
   caption?: JSX.Element;
-  /** Makes the whole tile one button, named by `pressLabel`; read once at mount, not with `waiting`. */
-  onPress?: () => void;
-  pressLabel?: string;
   class?: string;
-};
+} & (
+  | {
+      /** A device asking to join: shown with let in and refuse, named by the labels given. */
+      waiting?: Waiting;
+      onPress?: never;
+      pressLabel?: never;
+    }
+  | {
+      waiting?: never;
+      /** The whole tile presses as one button, named by `pressLabel`. */
+      onPress: () => void;
+      pressLabel: string;
+    }
+);
 
 const SHAPE_SIZE: Record<DeviceShape, string> = {
   phone: "h-[52px] w-[30px] rounded-[7px]",
@@ -34,14 +49,28 @@ const RING_ACCENT =
 /** A device drawn as a phone, tablet or desk; a waiting one carries let in and refuse over its shape. */
 export function DeviceTile(props: DeviceTileProps) {
   const caption = children(() => props.caption);
-  const paint = () =>
-    cn(
-      "text-muted-foreground flex w-[82px] flex-col items-center gap-[7px] text-xs",
-      props.current && "text-foreground font-semibold",
-      props.class,
-    );
-  const body = () => (
-    <>
+  return (
+    <div
+      data-slot="device-tile"
+      data-current={props.current ? "" : undefined}
+      data-waiting={props.waiting ? "" : undefined}
+      class={cn(
+        "text-muted-foreground relative flex w-[82px] flex-col items-center gap-[7px] text-xs",
+        props.current && "text-foreground font-semibold",
+        props.class,
+      )}
+    >
+      <Show when={props.onPress}>
+        {(press) => (
+          <button
+            type="button"
+            data-slot="device-tile-press"
+            aria-label={props.pressLabel}
+            onClick={() => press()()}
+            class="focus-visible:ring-ring/50 absolute inset-0 z-10 touch-manipulation rounded-lg outline-none focus-visible:ring-[3px] active:scale-[0.97]"
+          />
+        )}
+      </Show>
       <span class="relative grid place-items-center">
         <span
           data-slot="device-tile-shape"
@@ -88,31 +117,6 @@ export function DeviceTile(props: DeviceTileProps) {
           {caption()}
         </span>
       </Show>
-    </>
-  );
-  const pressable = untrack(() => props.onPress !== undefined);
-  return pressable ? (
-    <button
-      type="button"
-      data-slot="device-tile"
-      data-current={props.current ? "" : undefined}
-      aria-label={props.pressLabel}
-      onClick={() => props.onPress?.()}
-      class={cn(
-        paint(),
-        "focus-visible:ring-ring/50 touch-manipulation rounded-lg outline-none focus-visible:ring-[3px] active:scale-[0.97]",
-      )}
-    >
-      {body()}
-    </button>
-  ) : (
-    <div
-      data-slot="device-tile"
-      data-current={props.current ? "" : undefined}
-      data-waiting={props.waiting ? "" : undefined}
-      class={paint()}
-    >
-      {body()}
     </div>
   );
 }

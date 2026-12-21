@@ -51,7 +51,8 @@ describe("DeviceTile", () => {
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 
-  it("a pressable device is one button named by its press label, caption outside the name", async () => {
+  // test-change-ok the press is a button over the whole tile, so the caption sits beside it in the tile
+  it("a pressable device is one button over the tile, named by its press label", async () => {
     let pressed = 0;
     render(() => (
       <DeviceTile
@@ -63,7 +64,8 @@ describe("DeviceTile", () => {
       />
     ));
     const tile = screen.getByRole("button", { name: "Sign out Desk" });
-    expect(tile.textContent).toContain("Last week");
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(tile.closest("[data-slot=device-tile]")?.textContent).toContain("Last week");
     await press(tile);
     expect(pressed).toBe(1);
   });
@@ -74,5 +76,19 @@ describe("DeviceTile", () => {
     ));
     const shape = container.querySelector('[data-slot="device-tile-shape"]') as HTMLElement;
     expect(shape.style.backgroundImage).toBe('url("/p/a\\"b\\\\c.png")');
+  });
+
+  it("a tile takes a press or a waiting offer, never both", () => {
+    const offer = {
+      onAllow: () => {},
+      onRefuse: () => {},
+      allowLabel: "Let in",
+      refuseLabel: "Refuse",
+    };
+    const both = () => (
+      // @ts-expect-error onPress and waiting never meet: a press inside the offer would nest buttons
+      <DeviceTile name="Desk" shape="desk" onPress={() => {}} pressLabel="Desk" waiting={offer} />
+    );
+    expect(both).toBeTypeOf("function");
   });
 });

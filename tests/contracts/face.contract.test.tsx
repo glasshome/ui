@@ -29,4 +29,10 @@ describe("Face contract", () => {
     await run({ key: "Enter" });
     expect(out()).toBe("2");
   });
+
+  it("F3 an image fills the disc once it loads and the mark stays over it", async () => {
+    await mount("picture");
+    expect(document.querySelector('[data-slot="avatar-image"]')).not.toBeNull();
+    expect(document.querySelector('[data-slot="face-mark"][data-mark="crown"]')).not.toBeNull();
+  });
 });

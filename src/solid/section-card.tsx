@@ -138,6 +138,8 @@ type ListRowProps = {
   openLabel?: string;
   /** Title and subtitle wrap to show a whole sentence instead of truncating. */
   wrap?: boolean;
+  /** The page the row links to is open: a ring, and `aria-current` on its link. */
+  current?: boolean;
   class?: string;
 };
 
@@ -158,6 +160,9 @@ export function FactRow(props: { label: JSX.Element; children: JSX.Element; clas
   );
 }
 
+const LIST_ROW_CURRENT =
+  "[--glass-edge:var(--material-accent)] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-2 after:ring-(--material-accent) after:ring-inset";
+
 /**
  * One item in a settings list. Fixed slots so every list reads the same
  * whatever it holds; the row itself, not a nested button, is what you press.
@@ -171,11 +176,20 @@ export function ListRow(props: ListRowProps) {
   return (
     <SectionRow
       interactive={opens()}
-      class={cn("@container/list-row relative flex items-center gap-3", props.class)}
+      data-current={props.current ? "" : undefined}
+      class={cn(
+        "@container/list-row relative flex items-center gap-3",
+        props.current && LIST_ROW_CURRENT,
+        props.class,
+      )}
     >
       <Show when={props.href}>
         {(href) => (
-          <a href={href()} class="absolute inset-0 rounded-[inherit] outline-none">
+          <a
+            href={href()}
+            aria-current={props.current ? "page" : undefined}
+            class="absolute inset-0 rounded-[inherit] outline-none"
+          >
             <span class="sr-only">{props.openLabel}</span>
           </a>
         )}

@@ -194,6 +194,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | a button while the work its press started runs | `<Button busy={saving()}>`: keeps focus, so the popover or dialog around it stays open | `disabled={saving()}`, which drops focus to the page |
 | a button that is the choice already in effect (a worn theme's "In use") | `<Button current={worn()}>`: sets `aria-current`, keeps focus, ignores the press, dims without a progress cursor | `busy={worn()}`, which claims work is running, or `disabled={worn()}` |
 | a switch, select or text field while the work its change started runs | `<Switch busy={saving()}>` / `<Select busy={saving()}>` / `<Input busy={saving()}>`: keeps focus, ignores the press or edit | `disabled={saving()}` |
+| text edited where it stands (a person's name, a home's name) | `<InlineText value onCommit aria-label>`: a 44px field in the text's own type; Enter or blur keeps it, Escape or an emptied field puts it back | an `<input>` styled by hand, an Edit button opening a dialog for one word |
 | a switch's name | `<Switch aria-label="…">`, or `aria-labelledby` naming its visible label: tsc refuses a Switch with neither | an unnamed `<Switch>` |
 | a menu row while the work its press started runs | `<DropdownMenuRadioItem busy={saving()}>` (any menu row): keeps focus, ignores the press, keeps the menu open | `disabled={saving()}` |
 | a labelled group inside a card | `<SectionGroup icon label count action>` | a hand-rolled `SectionIcon` + heading header row |
@@ -360,7 +361,9 @@ gets any motion of its own; a motion need none of them covers is added to
   that holds several takes `multiple` and a `value` array, never a second prop name.
 - `as` — polymorphic element/component. Never `component`.
 - `variant` — cva **style** axis only. Layout choices get their own prop
-  (`Tabs.layout = "stack" | "split"`).
+  (`Tabs.layout = "stack" | "split"`). `Button`'s `outline-destructive` is the
+  outline glass in red words, for a press that removes or leaves (a group's
+  Sign out, a title's Remove); the filled `destructive` is a dialog's confirm.
 - Every rendered part carries `data-slot="<component>-<part>"`
   (bottom-sheet's `data-sheet-*` attributes are functional drag hooks, not
   slots).

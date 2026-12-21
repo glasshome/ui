@@ -1,7 +1,7 @@
 import { createMemo, createUniqueId, Show, untrack } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { cn } from "../lib/utils.js";
-import { Avatar, AvatarFallback } from "./avatar.js";
+import { Avatar, AvatarFallback, AvatarImage } from "./avatar.js";
 import { Icon } from "./icon.js";
 
 type FaceProps = {
@@ -23,6 +23,8 @@ type FaceProps = {
   dashed?: boolean;
   /** An icon drawn in place of the initial. */
   icon?: string;
+  /** A picture over a glass disc, once it loads; the initial stays until then. */
+  image?: string | null;
   caption?: JSX.Element;
   onPress?: () => void;
   /** A parent already names or hides this face: the disc carries no image role or label. */
@@ -63,6 +65,7 @@ export function Face(props: FaceProps) {
           : { width: `${props.size ?? DEFAULT_SIZE}px`, height: `${props.size ?? DEFAULT_SIZE}px` }
       }
     >
+      <Show when={props.image}>{(src) => <AvatarImage src={src()} alt="" />}</Show>
       <AvatarFallback style={{ "font-size": `${fontSizeOf(props)}px` }}>
         <Show when={props.icon} fallback={props.initial ?? props.name.slice(0, 1)}>
           <Icon icon={props.icon ?? ""} width={iconSizeOf(props)} height={iconSizeOf(props)} />
@@ -104,6 +107,7 @@ function FramedFace(props: FaceProps) {
         }
       >
         <Avatar class="size-full">
+          <Show when={props.image}>{(src) => <AvatarImage src={src()} alt="" />}</Show>
           <AvatarFallback style={{ "font-size": `${fontSizeOf(props)}px` }}>
             <FaceContent {...props} />
           </AvatarFallback>

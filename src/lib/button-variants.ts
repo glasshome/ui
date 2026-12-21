@@ -12,7 +12,14 @@ export const OUTLINE_SURFACE = `glass ${CONTROL_GLASS} [--glass-edge:var(--borde
  * callers that own height/padding. */
 /* Controls take the theme's corner (rounded-lg is --radius): a capsule at the
  * roundness every preset but the sharp one ships, square at zero. */
-export type ButtonVariant = "default" | "destructive" | "secondary" | "outline" | "ghost" | "link";
+export type ButtonVariant =
+  | "default"
+  | "destructive"
+  | "secondary"
+  | "outline"
+  | "outline-destructive"
+  | "ghost"
+  | "link";
 export type ButtonSize = "sm" | "md" | "lg" | "touch" | "icon" | "icon-lg" | "xl" | "none";
 
 export const buttonVariants: (props?: {
@@ -30,6 +37,8 @@ export const buttonVariants: (props?: {
       destructive: `glass glass-tint ${CONTROL_GLASS} focus-visible:ring-destructive/30 dark:text-destructive-foreground dark:color-calc:[color:oklch(from_var(--glass-tone)_calc((0.74_-_l)*100)_0_0)] dark:color-calc:[--glass-tone:oklch(from_var(--destructive)_calc(l_+_clamp(0,(l_-_0.74)*10,0.1))_c_h)] [--glass-text:0%] [--glass-tone:var(--destructive)] [--glass-wash:55%] hover:[--glass-edge:color-mix(in_srgb,var(--destructive)_60%,transparent)] hover:[--glass-wash:65%] dark:[--glass-wash:62%] dark:hover:[--glass-wash:70%]`,
       secondary: `glass glass-tint ${CONTROL_GLASS} dark:text-accent-foreground dark:color-calc:[color:oklch(from_var(--glass-tone)_calc((0.74_-_l)*100)_0_0)] dark:color-calc:[--glass-tone:oklch(from_var(--accent)_calc(l_+_clamp(0,(l_-_0.74)*10,0.1))_c_h)] [--glass-text:0%] [--glass-tone:var(--accent)] [--glass-wash:55%] hover:[--glass-edge:color-mix(in_srgb,var(--accent)_60%,transparent)] hover:[--glass-wash:65%] dark:[--glass-wash:62%] dark:hover:[--glass-wash:70%]`,
       outline: OUTLINE_SURFACE,
+      // The outline glass in red words, for a press that removes or leaves.
+      "outline-destructive": `${OUTLINE_SURFACE} text-destructive focus-visible:ring-destructive/30`,
       ghost: "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50",
       link: "text-primary-tint-foreground underline-offset-4 hover:underline",
     },

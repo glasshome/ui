@@ -28,6 +28,7 @@ export function ActionsCatalog() {
           <Button variant="default">Default</Button>
           <Button variant="destructive">Destructive</Button>
           <Button variant="outline">Outline</Button>
+          <Button variant="outline-destructive">Outline destructive</Button>
           <Button variant="secondary">Secondary</Button>
           <Button variant="ghost">Ghost</Button>
           <Button variant="link">Link</Button>

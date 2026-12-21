@@ -18,8 +18,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 951,
-        "reason": "polls 2026-12-21: onPress picks the tile's element at mount, measured 935 (highest of three runs) +16"
+        "max": 945,
+        "reason": "polls 2026-12-21: the press overlay's Show costs each tile about 5 polls with no press, measured 929 (highest of three runs) +16"
       }
     }
   },
@@ -56,8 +56,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 976,
-        "reason": "polls 2026-12-21: onPress picks the tile's element at mount, measured 960 (highest of three runs) +16"
+        "max": 970,
+        "reason": "polls 2026-12-21: the press overlay's Show costs each tile about 5 polls with no press, measured 954 (highest of three runs) +16"
       }
     }
   },
@@ -69,8 +69,8 @@
           "reason": "new scenario 2026-12-21: measured 8 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 8,
-          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+          "max": 9,
+          "reason": "2026-12-21: the press is a button over the tile, one element more, measured 9 on three runs"
         },
         "layouts": {
           "max": 1,
@@ -94,8 +94,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 915,
-        "reason": "polls 2026-12-21: new scenario, measured 899 (highest of three runs) +16"
+        "max": 914,
+        "reason": "polls 2026-12-21: new scenario, measured 898 (highest of three runs) +16"
       }
     }
   }
