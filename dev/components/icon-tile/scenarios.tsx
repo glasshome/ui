@@ -61,6 +61,12 @@ export default defineScenarios({
       steps: [{ press: { role: "button", name: "Guides" } }],
       keyboard: [{ key: "Tab" }, { key: "Enter" }],
     },
-    { id: "plate", title: "A tier plate on the word's line", render: Plated },
+    {
+      id: "plate",
+      title: "A tier plate on the word's line, named with the word",
+      render: Plated,
+      steps: [{ press: { role: "button", name: "Make Pro" } }],
+      keyboard: [{ key: "Tab" }, { key: "Enter" }],
+    },
   ],
 });

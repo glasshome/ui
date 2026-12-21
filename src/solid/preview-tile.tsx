@@ -147,6 +147,8 @@ export function PreviewTile(props: {
       }
       class={cn(
         "group/preview-tile min-w-0 [&_[data-slot=radio-group-item-content]]:flex [&_[data-slot=radio-group-item-content]]:flex-col [&_[data-slot=radio-group-item-content]]:gap-1.5",
+        props.shape === "dot" &&
+          "[&_[data-slot=radio-group-item-label]]:min-h-11 [&_[data-slot=radio-group-item-label]]:p-1",
         props.class,
       )}
     >

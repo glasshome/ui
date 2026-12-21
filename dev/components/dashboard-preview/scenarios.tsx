@@ -75,6 +75,30 @@ const Copy = () => {
   );
 };
 
+const Backdrop = () => {
+  const [style, setStyle] = createSignal<DashboardPreviewDock["style"]>("floating");
+  const [chip, setChip] = createSignal("");
+  return (
+    <div class="w-full max-w-[480px] p-4">
+      <DashboardPreview
+        columns={8}
+        rows={5}
+        tiles={TILES}
+        class="rounded-2xl"
+        backdrop={<div class="from-primary/40 to-accent/40 bg-linear-to-br" />}
+        dock={{ edge: "bottom", style: style() }}
+        dockLabel="Dock"
+        onDockStyle={() => {
+          const next = NEXT_STYLE[style()];
+          setStyle(next);
+          setChip(WORD[next]);
+        }}
+        chip={chip()}
+      />
+    </div>
+  );
+};
+
 const dockButton = { role: "button", name: "Dock" };
 const tap = { ...dockButton, by: { x: 3, y: 0 }, stepMs: 16 };
 
@@ -141,20 +165,9 @@ export default defineScenarios({
     },
     {
       id: "backdrop",
-      title: "A fixed shape over a drawn backdrop, framed like a wallpaper",
-      render: () => (
-        <div class="w-full max-w-[480px] p-4">
-          <DashboardPreview
-            still
-            columns={8}
-            rows={5}
-            tiles={TILES}
-            class="rounded-2xl"
-            backdrop={<div class="from-primary/40 to-accent/40 bg-linear-to-br" />}
-            dock={{ edge: "bottom", style: "floating" }}
-          />
-        </div>
-      ),
+      title: "A fixed shape over a drawn backdrop, framed like a wallpaper; its dock takes a tap",
+      render: () => <Backdrop />,
+      steps: [{ drag: tap }],
     },
   ],
 });

@@ -158,8 +158,7 @@ describe("ListRow", () => {
       .getByText("Bare")
       .closest('[data-slot="section-row"]')
       ?.querySelector("[data-slot=list-row-meta]");
-    expect(slot === null || slot === undefined || getComputedStyle(slot).display === "none").toBe(
-      true,
-    );
+    if (!(slot instanceof HTMLElement)) throw new Error("the meta slot is drawn");
+    expect(getComputedStyle(slot).display).toBe("none");
   });
 });
