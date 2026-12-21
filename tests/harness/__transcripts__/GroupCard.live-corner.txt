@@ -1,0 +1,3 @@
+document
+button, Sun, not pressed
+button, Copy 0
