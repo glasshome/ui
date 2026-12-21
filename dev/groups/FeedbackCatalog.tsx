@@ -4,6 +4,7 @@ import {
   AlertTitle,
   Button,
   ConnectionLine,
+  JarMeter,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -91,6 +92,31 @@ export function FeedbackCatalog() {
             start={{ icon: "lucide:house", label: "GlassHome" }}
             end={{ icon: "mdi:home-assistant", label: "Home Assistant" }}
             pressLabel="Home Assistant, connected"
+          />
+        </div>
+      </Specimen>
+
+      <Specimen name="JarMeter" span={2}>
+        <div class="flex gap-10 p-4">
+          <JarMeter
+            label="Space"
+            icon="lucide:hard-drive"
+            used={35}
+            limit={60}
+            max={100}
+            step={5}
+            format={(n) => `${n} GB`}
+            onLimit={() => {}}
+          />
+          <JarMeter
+            label="Files"
+            icon="lucide:folder"
+            used={80}
+            limit={50}
+            max={100}
+            step={5}
+            format={(n) => `${n} GB`}
+            onLimit={() => {}}
           />
         </div>
       </Specimen>

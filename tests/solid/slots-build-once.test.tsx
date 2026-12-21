@@ -237,6 +237,19 @@ const FIXTURES: Record<string, Fixture> = {
     notSlots: { icon: "an icon name", label: "text", mark: "a mark name" },
   },
   FaceToggleGroup: { props: { value: [], onChange: noop, "aria-label": "Faces" } },
+  JarMeter: {
+    props: { label: "Files", used: 1, limit: 2, max: 4, step: 1, format: String, onLimit: noop },
+    notSlots: {
+      label: "text",
+      icon: "an icon name",
+      used: "a number",
+      limit: "a number",
+      max: "a number",
+      step: "a number",
+      format: "a function",
+      onLimit: "a callback",
+    },
+  },
   ConnectionLine: {
     props: {
       state: "connected",

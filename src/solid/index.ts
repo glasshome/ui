@@ -255,6 +255,7 @@ export { FaceToggle, FaceToggleGroup } from "./face-toggle.js";
 export { ConnectionLine } from "./connection-line.js";
 export { GlyphTile, GlyphTileGroup } from "./glyph-tile.js";
 export { GroupCard } from "./group-card.js";
+export { JarMeter } from "./jar-meter.js";
 export { DeviceTile } from "./device-tile.js";
 export { IconTile } from "./icon-tile.js";
 export { Spinner } from "./spinner.js";

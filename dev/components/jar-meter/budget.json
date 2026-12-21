@@ -1,0 +1,196 @@
+{
+  "under-limit": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 16,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 9,
+          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 4,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1027,
+        "reason": "polls 2026-12-21: new component; highest of three runs (1011) +16"
+      }
+    }
+  },
+  "over-limit": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 16,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1018,
+        "reason": "polls 2026-12-21: new component; highest of three runs (1002) +16"
+      }
+    }
+  },
+  "keyboard-step": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 16,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 3,
+          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 8,
+          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        }
+      },
+      "3": {
+        "elementsRestyled": {
+          "max": 7,
+          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        }
+      },
+      "4": {
+        "elementsRestyled": {
+          "max": 7,
+          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1077,
+        "reason": "polls 2026-12-21: new component; highest of three runs (1061) +16"
+      }
+    }
+  },
+  "escape-revert": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 16,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 3,
+          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 2,
+          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 1,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "2026-12-21 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1035,
+        "reason": "polls 2026-12-21: new component; highest of three runs (1019) +16"
+      }
+    }
+  }
+}

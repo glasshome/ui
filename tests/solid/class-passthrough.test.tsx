@@ -363,6 +363,18 @@ const CASES: Record<string, () => JSX.Element> = {
       pressLabel="Link"
     />
   ),
+  JarMeter: () => (
+    <solid.JarMeter
+      class="probe"
+      label="Files"
+      used={1}
+      limit={2}
+      max={4}
+      step={1}
+      format={String}
+      onLimit={noop}
+    />
+  ),
   GlyphTile: () => (
     <solid.GlyphTileGroup aria-label="Tiles" value={null} onChange={noop}>
       <solid.GlyphTile class="probe" value="a" icon="lucide:plus" label="A" />
