@@ -5,9 +5,20 @@ import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 import { isItemActivation, RadioGroup, RadioGroupItem } from "./radio-group.js";
 
-const COLUMNS = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" } as const;
+const COLUMNS = {
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-4",
+  6: "grid-cols-6",
+} as const;
 
-const SHAPE = { film: "aspect-video", wide: "aspect-[16/10]", tile: "aspect-[5/4]" } as const;
+const SHAPE = {
+  film: "aspect-video",
+  wide: "aspect-[16/10]",
+  tile: "aspect-[5/4]",
+  /* A small picture in a grid that never clips: its rings sit outside it, as on a swatch. */
+  dot: "aspect-square max-w-9 self-center rounded-full after:hidden ring-offset-2 ring-offset-transparent group-data-[checked]/preview-tile:ring-2 group-data-[checked]/preview-tile:ring-foreground group-has-[:focus-visible]/preview-tile:ring-[3px] group-has-[:focus-visible]/preview-tile:ring-ring/50",
+} as const;
 
 /* The face is the affordance: the radio control is suppressed and a ring on
  * the face carries the picked state, the focus ring rides the same edge.
@@ -15,7 +26,12 @@ const SHAPE = { film: "aspect-video", wide: "aspect-[16/10]", tile: "aspect-[5/4
 const TILE_FACE =
   "relative w-full overflow-hidden rounded-lg border border-border/60 transition-glass duration-200 group-active/preview-tile:scale-[0.97] group-data-[checked]/preview-tile:border-transparent after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-inset after:transition-glass group-data-[checked]/preview-tile:after:ring-2 group-data-[checked]/preview-tile:after:ring-primary group-has-[:focus-visible]/preview-tile:after:ring-[3px] group-has-[:focus-visible]/preview-tile:after:ring-ring/50";
 
-const SM_COLUMNS = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4" } as const;
+const SM_COLUMNS = {
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-3",
+  4: "sm:grid-cols-4",
+  6: "sm:grid-cols-6",
+} as const;
 
 /* A row of fixed-width tiles below `sm`, faded where it is clipped; a grid from `sm` up.
  * The caller bleeds the row to its container's edge with a negative margin and matching padding. */

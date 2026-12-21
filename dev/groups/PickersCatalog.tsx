@@ -49,6 +49,7 @@ export function PickersCatalog() {
   const [lightIds, setLightIds] = createSignal<string[]>([]);
   const [imageId, setImageId] = createSignal("");
   const [tile, setTile] = createSignal<string | null>("soft");
+  const [dot, setDot] = createSignal<string | null>("dusk");
   const [layout, setLayout] = createSignal<string | null>("empty");
   const [room, setRoom] = createSignal<string | null>("Kitchen");
   const [faces, setFaces] = createSignal<string[]>(["leo"]);
@@ -330,6 +331,36 @@ export function PickersCatalog() {
                     class="border-foreground/20 bg-card/80 absolute inset-x-2 top-1/3 bottom-2 border"
                     style={{ "border-radius": radius }}
                   />
+                </PreviewTile>
+              )}
+            </For>
+          </PreviewTileGroup>
+        </Specimen>
+
+        <Specimen name="PreviewTile dot" state={`value: ${dot() ?? "none"}`} span={2}>
+          <PreviewTileGroup
+            aria-label="Pictures"
+            columns={6}
+            value={dot()}
+            onChange={setDot}
+            class="w-full max-w-xs"
+          >
+            <For
+              each={
+                [
+                  ["dawn", "Dawn", "from-primary/30 to-accent/60"],
+                  ["dusk", "Dusk", "from-primary to-accent"],
+                  ["sea", "Sea", "from-accent/40 to-primary/80"],
+                  ["moss", "Moss", "from-muted to-primary/60"],
+                  ["ash", "Ash", "from-muted to-foreground/40"],
+                  ["ember", "Ember", "from-accent to-primary/40"],
+                  ["night", "Night", "from-foreground/70 to-primary/50"],
+                ] as const
+              }
+            >
+              {([value, label, tint]) => (
+                <PreviewTile value={value} label={label} shape="dot" caption={false}>
+                  <div class={`absolute inset-0 bg-gradient-to-br ${tint}`} />
                 </PreviewTile>
               )}
             </For>
