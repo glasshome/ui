@@ -46,8 +46,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1835,
-        "reason": "polls 2026-12-21: measured 1819 (highest of three runs) +16; was 1752; the hidden dock's handle became its own pressable part and a drag draws three drop-zone bars"
+        "max": 1850,
+        "reason": "polls 2026-12-21: measured 1834 (highest of five runs), 1821 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
       }
     }
   },
@@ -84,8 +84,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1797,
-        "reason": "polls 2026-12-21: measured 1781 (highest of three runs) +16; was 1712; the hidden dock's handle became its own pressable part and a drag draws three drop-zone bars"
+        "max": 1814,
+        "reason": "polls 2026-12-21: measured 1798 (highest of five runs), 1784 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
       }
     }
   },
@@ -178,8 +178,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1646,
-        "reason": "polls 2026-12-21: measured 1630 (highest of three runs) +16; was 1583; the hidden dock's handle became its own pressable part and a drag draws three drop-zone bars"
+        "max": 1824,
+        "reason": "polls 2026-12-21: measured 1808 (highest of five runs, one in the whole file), 1774 with a2514b5's DashboardPreview and scenarios once keys land; was 1646 from lone runs whose keys never reached the frame (steps 0), and the lane now focuses the frame before a key step; the backdrop scenario's code adds 9 to each mount of this module and the backdrop and rows props 4 to 9; +16"
       }
     }
   },
@@ -217,8 +217,8 @@
     "mainThreadMotion": ["--glass-light"],
     "guest": {
       "workPolls": {
-        "max": 1685,
-        "reason": "polls 2026-12-21: measured 1669 (highest of three runs) +16; was 1622; the hidden dock's handle became its own pressable part and a drag draws three drop-zone bars"
+        "max": 1702,
+        "reason": "polls 2026-12-21: measured 1686 (highest of five runs), 1665 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
       }
     }
   },
@@ -241,8 +241,46 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1494,
-        "reason": "polls 2026-12-21: 1494 is 1478 (bf90985, highest of three runs) +16; was 1467. The still copy's DOM is the same at f2dba2e and bf90985 (no handle, no zones, 14 elements). The rise is the guest bundle: mount polls include evaluating ui, and the dock's handle and zone code took this row from 1463 (f2dba2e) to 1478, three identical runs each, as f2dba2e's JarMeter-only change took it from 1451 to 1463; 1482 after the 44 px handle"
+        "max": 1510,
+        "reason": "polls 2026-12-21: measured 1494 (highest of five runs), 1482 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
+      }
+    }
+  },
+  "backdrop": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 4,
+          "reason": "new scenario 2026-12-21: measured 3 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 3,
+          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-21: measured layouts on three runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 18,
+          "reason": "new scenario 2026-12-21: measured 14 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-21: measured layouts on three runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1554,
+        "reason": "polls 2026-12-21: new scenario, measured 1538 (highest of three runs) +16"
       }
     }
   }

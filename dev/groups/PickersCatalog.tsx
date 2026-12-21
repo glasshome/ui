@@ -384,7 +384,7 @@ export function PickersCatalog() {
           </PreviewTileGroup>
         </Specimen>
 
-        <Specimen name="PreviewTile dot" state={`value: ${dot() ?? "none"}`} span={2}>
+        <Specimen name="PreviewTileGroup" state={`dots, value: ${dot() ?? "none"}`} span={2}>
           <PreviewTileGroup
             aria-label="Pictures"
             columns={6}

@@ -47,4 +47,11 @@ describe("IconTile", () => {
     expect(Math.abs(plate.top + plate.height / 2 - (word.top + word.height / 2))).toBeLessThan(4);
     expect(screen.getByRole("button", { name: "Make Pro" })).toBeTruthy();
   });
+
+  it("an undefined plate leaves the name the label alone", () => {
+    render(() => (
+      <IconTile icon="lucide:palette" label="Make" plate={undefined} onPress={() => {}} />
+    ));
+    expect(screen.getByRole("button", { name: "Make" })).toBeTruthy();
+  });
 });

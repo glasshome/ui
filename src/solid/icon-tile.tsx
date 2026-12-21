@@ -1,4 +1,4 @@
-import { children, Show } from "solid-js";
+import { Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
@@ -23,16 +23,17 @@ const TILE =
 
 /** A small picture-and-word choice. With `onPress` the whole tile is one button named by its label. */
 export function IconTile(props: IconTileProps) {
-  const plate = children(() => props.plate);
   const body = () => (
     <>
       <Icon icon={props.icon} width={26} height={26} aria-hidden="true" />
-      <Show when={plate()} fallback={<span data-slot="icon-tile-label">{props.label}</span>}>
+      {"plate" in props ? (
         <span class="inline-flex items-center gap-1">
-          <span data-slot="icon-tile-label">{props.label}</span>
-          {plate()}
+          {/* The space keeps the words apart in the name where no flex layout splits them. */}
+          <span data-slot="icon-tile-label">{props.label}</span> {props.plate}
         </span>
-      </Show>
+      ) : (
+        <span data-slot="icon-tile-label">{props.label}</span>
+      )}
       <Show when={props.mark}>
         {(mark) => (
           <span
