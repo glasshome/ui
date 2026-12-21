@@ -332,6 +332,8 @@ Motion is one system, not per-component flair. The rules are held by
 
 `TRAVEL_MOTION`: a mounted surface that follows its subject from place to place, transitioning translate and clip-path (the spotlight's hole and bubble as the target changes).
 
+`DRILL_MOTION`: a page that drills in from the inline end (right in LTR, left in RTL) on translate and opacity, and leaves the same path faster; closed is a resting style, reduced motion zeroes it through the duration tokens.
+
 A new component with an open, pick or reveal state uses these doors before it
 gets any motion of its own; a motion need none of them covers is added to
 `motion-classes.ts`, not written inline.

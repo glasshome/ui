@@ -50,6 +50,7 @@ export {
 } from "./lib/input-classes.js";
 export { Z, Z_CLASS } from "./lib/layers.js";
 export {
+  DRILL_MOTION,
   FIELD_MOTION,
   MODAL_MOTION,
   MORPH_MOTION,

@@ -82,10 +82,15 @@ export const RISE_MOTION =
 export const TRAVEL_MOTION =
   "transition-[translate,clip-path] duration-(--duration-morph) ease-(--ease-expand)";
 
+/* A page that drills in from the inline end (a settings group on a phone) and
+ * leaves the same path faster; the closed state is a resting style. */
+export const DRILL_MOTION =
+  "transition-[opacity,translate] data-[expanded]:duration-(--duration-expand) data-[expanded]:ease-(--ease-expand) data-[closed]:duration-(--duration-micro) data-[closed]:ease-(--ease-contract) data-[closed]:pointer-events-none data-[closed]:translate-x-full rtl:data-[closed]:-translate-x-full data-[closed]:opacity-0";
+
 /* The longest exit (delay plus duration) each door's data-[closed] classes run;
  * tests/lib/motion-exit.test.tsx holds these to the computed styles. */
 export const MOTION_EXIT_MS: Record<
-  "overlay" | "modal" | "anchored" | "scrim" | "field" | "sheet" | "disclosure",
+  "overlay" | "modal" | "anchored" | "scrim" | "field" | "sheet" | "disclosure" | "drill",
   number
 > = {
   overlay: 120,
@@ -95,4 +100,5 @@ export const MOTION_EXIT_MS: Record<
   field: 120,
   sheet: 500,
   disclosure: 200,
+  drill: 120,
 };
