@@ -1,10 +1,11 @@
 import "../real-time-animations";
-import { cleanup } from "@solidjs/testing-library";
+import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { contrastRatio } from "../../src/tokens";
 import { findTarget } from "../../dev/harness/steps";
 import { input } from "../harness/input";
+import { JarMeter } from "../../src/solid";
 import { mountScenario, settle } from "../harness/mount";
 
 afterEach(async () => {
@@ -178,5 +179,40 @@ describe("JarMeter contract", () => {
     await settle();
     expect(document.activeElement).toBe(pointer.line());
     expect(pointer.part("jar-meter-grip").hasAttribute("data-ring")).toBe(false);
+  });
+
+  it("JM12 a shallow fill leaves the used value on the empty glass, legible in both themes", async () => {
+    render(() => (
+      <div class="p-6">
+        <JarMeter
+          label="Files"
+          used={2}
+          limit={60}
+          max={100}
+          step={5}
+          format={(n) => `${n} GB`}
+          onLimit={() => {}}
+        />
+      </div>
+    ));
+    await settle();
+    const used = document.querySelector('[data-slot="jar-meter-used"]') as HTMLElement;
+    const liquid = document.querySelector('[data-slot="jar-meter-liquid"]') as HTMLElement;
+    expect(used.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      liquid.getBoundingClientRect().top,
+    );
+    for (const theme of ["light", "dark"]) {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      const probe = used.parentElement?.appendChild(document.createElement("i")) as HTMLElement;
+      const ink = getComputedStyle(used).color;
+      for (const base of ["--background", "--card"]) {
+        probe.style.background = `color-mix(in oklch, var(--foreground) 6%, var(${base}))`;
+        const ground = getComputedStyle(probe).backgroundColor;
+        expect(contrastRatio(ink, ground), `${theme}: ${ink} on ${ground}`).toBeGreaterThanOrEqual(
+          4.5,
+        );
+      }
+      probe.remove();
+    }
   });
 });

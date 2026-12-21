@@ -22,6 +22,8 @@ const INSET = 4;
 const ESCAPE_CLAIM = keepKeys(["Escape"]);
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 const JAR_REM = 11;
+// The used value is about 1.25rem tall at 0.75rem from the floor: the fill covers it from 1.75rem up.
+const COVERS_VALUE = 1.75;
 const rise = (fraction: number) => `calc(${fraction} * (${JAR_REM}rem - ${INSET * 2}px))`;
 
 const JarMeter: Component<JarMeterProps> = (props) => {
@@ -36,6 +38,8 @@ const JarMeter: Component<JarMeterProps> = (props) => {
   const limit = () => clamp(draft() ?? props.limit, props.step, props.max);
   const share = (n: number) => (props.max > 0 ? clamp(n / props.max, 0, 1) : 0);
   const over = () => props.used > limit();
+  const fillRem = () => share(props.used) * (JAR_REM - (INSET * 2) / 16);
+  const covered = () => fillRem() >= COVERS_VALUE;
 
   const commit = () => {
     const next = draft();
@@ -135,9 +139,12 @@ const JarMeter: Component<JarMeterProps> = (props) => {
         <span
           data-slot="jar-meter-used"
           class={cn(
-            "pointer-events-none absolute inset-x-0 bottom-3 text-center text-[13px] font-bold",
-            over() ? "text-destructive-foreground dark:text-background" : "text-primary-foreground",
+            "pointer-events-none absolute inset-x-0 text-center text-[13px] font-bold",
+            !covered() && "text-foreground",
+            covered() && over() && "text-destructive-foreground dark:text-background",
+            covered() && !over() && "text-primary-foreground",
           )}
+          style={{ bottom: covered() ? "0.75rem" : `calc(${fillRem()}rem + ${INSET * 2}px)` }}
         >
           {props.format(props.used)}
         </span>

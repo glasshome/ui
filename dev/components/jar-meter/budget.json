@@ -80,7 +80,7 @@
       "1": {
         "elementsRestyled": {
           "max": 4,
-          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+          "reason": "2026-12-21 new component; the used span's class changes when over() flips, so one more element restyles; max of 3 drive runs plus 25%"
         },
         "largestRecalc": {
           "max": 1,
@@ -160,7 +160,7 @@
       "1": {
         "elementsRestyled": {
           "max": 4,
-          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
+          "reason": "2026-12-21 new component; the used span's class changes when over() flips, so one more element restyles; max of 3 drive runs plus 25%"
         },
         "largestRecalc": {
           "max": 1,
