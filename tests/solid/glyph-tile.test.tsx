@@ -148,4 +148,31 @@ describe("GlyphTileGroup", () => {
     await press(tile("Night"));
     expect(onChange).toHaveBeenCalledWith("night");
   });
+
+  it("names a tile by name while its word stays short", () => {
+    render(() => (
+      <GlyphTileGroup aria-label="Appear" value="up" onChange={() => {}}>
+        <GlyphTile value="up" icon="mdi:arrow-up" label="Up" name="Slide up" />
+        <GlyphTile value="none" icon="mdi:cancel" label="None" />
+      </GlyphTileGroup>
+    ));
+    const named = screen.getByRole("button", { name: "Slide up" });
+    expect(named.textContent).toBe("Up");
+    expect(screen.getByRole("button", { name: "None" })).toBeTruthy();
+  });
+
+  it("dims and points at a line elsewhere without drawing one", () => {
+    render(() => (
+      <div>
+        <GlyphTileGroup dimmed describedBy="why" aria-label="Leave" value="a" onChange={() => {}}>
+          <GlyphTile value="a" icon="mdi:home" label="A" />
+        </GlyphTileGroup>
+        <p id="why">Widgets show up without moving.</p>
+      </div>
+    ));
+    const group = screen.getByRole("group", { name: "Leave" });
+    expect(group.getAttribute("aria-describedby")).toBe("why");
+    expect(Number(getComputedStyle(group).opacity)).toBeLessThan(1);
+    expect(group.parentElement?.querySelector('[data-slot="glyph-tile-reason"]')).toBeNull();
+  });
 });

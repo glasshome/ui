@@ -12,6 +12,7 @@ const GlyphContext = createContext<ToggleSet>();
 /**
  * Tiles that scroll sideways below `sm` and wrap from `sm` up. Tapping the picked tile again clears the pick, unless `required`.
  * `fill` makes one row of equal tiles that share the width. `reason` greys the group and says why under it; tiles stay pickable.
+ * `dimmed` greys the group and `describedBy` names a line elsewhere that says why, for several groups under one line.
  */
 export function GlyphTileGroup(props: {
   value: string | null;
@@ -20,6 +21,8 @@ export function GlyphTileGroup(props: {
   required?: boolean;
   fill?: boolean;
   reason?: JSX.Element;
+  dimmed?: boolean;
+  describedBy?: string;
   class?: string;
   children: JSX.Element;
 }) {
@@ -34,6 +37,8 @@ export function GlyphTileGroup(props: {
   });
   const reason = children(() => props.reason);
   const reasonId = () => `${set.id()}-reason`;
+  const describedBy = () =>
+    [reason() ? reasonId() : undefined, props.describedBy].filter(Boolean).join(" ") || undefined;
   trackScroll(root, "[data-pressed]", () => props.value);
   return (
     <GlyphContext value={set}>
@@ -44,9 +49,9 @@ export function GlyphTileGroup(props: {
         data-orientation={set.orientation()}
         data-slot="glyph-tile-group"
         data-fill={props.fill ? "" : undefined}
-        data-dimmed={reason() ? "" : undefined}
+        data-dimmed={reason() || props.dimmed ? "" : undefined}
         aria-label={props["aria-label"]}
-        aria-describedby={reason() ? reasonId() : undefined}
+        aria-describedby={describedBy()}
         class={cn(
           "gap-2 py-0.5 transition-opacity duration-(--duration-expand) data-[dimmed]:opacity-50",
           props.fill
@@ -78,6 +83,8 @@ export function GlyphTile(props: {
   value: string;
   icon: string;
   label: string;
+  /** The accessible name when the visible word is shorter than the full one. */
+  name?: string;
   /** Shown in the corner only while this tile is picked. */
   badge?: string;
   class?: string;
@@ -90,6 +97,7 @@ export function GlyphTile(props: {
       ref={item.ref}
       type="button"
       {...itemProps}
+      aria-label={props.name}
       data-slot="glyph-tile"
       class={cn(
         FIELD_CHROME,

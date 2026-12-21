@@ -150,4 +150,31 @@ describe("GlyphTile contract", () => {
     await run(press("Auto"));
     expect(pressed()).toEqual(["Auto"]);
   });
+
+  it("GT12 name is the tile's accessible name while the label stays its visible word", async () => {
+    render(() => (
+      <GlyphTileGroup aria-label="Appear" value="up" onChange={() => {}}>
+        <GlyphTile value="up" icon="lucide:arrow-up" label="Up" name="Slide up" />
+      </GlyphTileGroup>
+    ));
+    await settle();
+    const named = findTarget(scenarioScope(), { role: "button", name: "Slide up" });
+    expect(named.textContent).toBe("Up");
+  });
+
+  it("GT13 dimmed with describedBy points the group at another line and draws none", async () => {
+    render(() => (
+      <div>
+        <GlyphTileGroup dimmed describedBy="why" aria-label="Leave" value="a" onChange={() => {}}>
+          <GlyphTile value="a" icon="lucide:home" label="A" />
+        </GlyphTileGroup>
+        <p id="why">Widgets show up without moving.</p>
+      </div>
+    ));
+    await settle();
+    const group = findTarget(scenarioScope(), { role: "group", name: "Leave" });
+    expect(group.getAttribute("aria-describedby")).toBe("why");
+    expect(group.hasAttribute("data-dimmed")).toBe(true);
+    expect(group.parentElement?.querySelector('[data-slot="glyph-tile-reason"]')).toBeNull();
+  });
 });
