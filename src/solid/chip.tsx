@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { OUTLINE_SURFACE } from "../lib/button-variants.js";
 import { FOCUS_RING, INPUT_SURFACE } from "../lib/input-classes.js";
@@ -9,6 +9,8 @@ type ChipProps = {
   icon?: string;
   children: JSX.Element;
   class?: string;
+  /** A write about this value is in flight: the remove press keeps focus and does nothing. */
+  busy?: boolean;
 } & (
   | { onRemove?: undefined; removeLabel?: undefined }
   | { onRemove: () => void; removeLabel: string }
@@ -45,10 +47,14 @@ export function Chip(props: ChipProps) {
             type="button"
             data-slot="chip-remove"
             aria-label={props.removeLabel}
-            onClick={() => remove()()}
+            aria-busy={props.busy ? "true" : undefined}
+            aria-disabled={props.busy ? "true" : undefined}
+            onClick={() => {
+              if (!props.busy) remove()();
+            }}
             class={cn(
               FOCUS_RING,
-              "text-muted-foreground hover:text-destructive flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors",
+              "text-muted-foreground hover:text-destructive flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors aria-busy:cursor-progress aria-busy:opacity-50",
             )}
           >
             <Icon icon="lucide:x" width={16} height={16} class="size-4" />
@@ -65,13 +71,25 @@ type ChipAddProps = {
   /** The field's accessible name. */
   "aria-label": string;
   type?: "text" | "url";
-  /** Runs on Enter with the trimmed text; return true to empty the field for the next one. */
-  onAdd: (value: string) => boolean;
+  /** Runs on Enter with the trimmed text; true, or a promise of true, empties the field for the next one. */
+  onAdd: (value: string) => boolean | Promise<boolean>;
+  /** A write is in flight elsewhere: Enter waits and the text stays. */
+  busy?: boolean;
   class?: string;
 };
 
 /** A dashed chip that is the field for one more value: Enter adds it, Escape empties it. */
 export function ChipAdd(props: ChipAddProps) {
+  const [adding, setAdding] = createSignal(false);
+  const busy = () => adding() || props.busy === true;
+  const add = async (field: HTMLInputElement, next: string) => {
+    setAdding(true);
+    try {
+      if (await props.onAdd(next)) field.value = "";
+    } finally {
+      setAdding(false);
+    }
+  };
   return (
     <label
       data-slot="chip-add"
@@ -93,17 +111,19 @@ export function ChipAdd(props: ChipAddProps) {
         type={props.type ?? "text"}
         placeholder={props.label}
         aria-label={props["aria-label"]}
+        aria-busy={busy() ? "true" : undefined}
+        readonly={busy()}
         onKeyDown={(event) => {
           const field = event.currentTarget;
           if (event.key === "Escape") {
             field.value = "";
             field.blur();
           }
-          if (event.key !== "Enter") return;
+          if (event.key !== "Enter" || busy()) return;
           const next = field.value.trim();
-          if (next !== "" && props.onAdd(next)) field.value = "";
+          if (next !== "") void add(field, next);
         }}
-        class="text-foreground placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent pr-3.5 outline-none"
+        class="text-foreground placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent pr-3.5 outline-none aria-busy:cursor-progress aria-busy:opacity-50"
       />
     </label>
   );
