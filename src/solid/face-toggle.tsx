@@ -84,6 +84,7 @@ export function FaceToggle(props: {
       <span aria-hidden="true" class="relative">
         <Face
           name={props.name}
+          decorative
           discClass="size-11"
           initialSize={12}
           iconSize={18}

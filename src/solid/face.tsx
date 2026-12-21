@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { createMemo, createUniqueId, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { cn } from "../lib/utils.js";
 import { Avatar, AvatarFallback } from "./avatar.js";
@@ -25,36 +25,69 @@ type FaceProps = {
   icon?: string;
   caption?: JSX.Element;
   onPress?: () => void;
+  /** A parent already names or hides this face: the disc carries no image role or label. */
+  decorative?: boolean;
   class?: string;
 };
 
 const DEFAULT_SIZE = 40;
 
-/** A person as a round initial, with an optional crown or waiting mark and a caption under it. */
-export function Face(props: FaceProps) {
-  const size = () => props.size ?? DEFAULT_SIZE;
-  const glass = () => !props.color && !props.dashed;
-  const fontSize = () => props.initialSize ?? size() * 0.4;
-  const iconSize = () => props.iconSize ?? size() * 0.45;
-  const content = () => (
+const glassOf = (props: FaceProps) => !props.color && !props.dashed;
+const fontSizeOf = (props: FaceProps) => props.initialSize ?? (props.size ?? DEFAULT_SIZE) * 0.4;
+const iconSizeOf = (props: FaceProps) => props.iconSize ?? (props.size ?? DEFAULT_SIZE) * 0.45;
+
+function FaceContent(props: FaceProps) {
+  return (
     <Show
       when={props.icon}
       fallback={<Show when={!props.dashed}>{props.initial ?? props.name.slice(0, 1)}</Show>}
     >
-      {(icon) => <Icon icon={icon()} width={iconSize()} height={iconSize()} />}
+      {(icon) => <Icon icon={icon()} width={iconSizeOf(props)} height={iconSizeOf(props)} />}
     </Show>
   );
+}
+
+/** A person as a round initial, with an optional crown or waiting mark and a caption under it. */
+export function Face(props: FaceProps) {
+  const lean = () => glassOf(props) && !props.mark && !props.onPress && !("caption" in props);
+  return (
+    <Show when={lean()} fallback={<FramedFace {...props} />}>
+      <Avatar
+        role={props.decorative ? undefined : "img"}
+        aria-label={props.decorative ? undefined : props.name}
+        class={cn(props.discClass, props.class)}
+        style={
+          props.discClass
+            ? undefined
+            : {
+                width: `${props.size ?? DEFAULT_SIZE}px`,
+                height: `${props.size ?? DEFAULT_SIZE}px`,
+              }
+        }
+      >
+        <AvatarFallback style={{ "font-size": `${fontSizeOf(props)}px` }}>
+          <FaceContent {...props} />
+        </AvatarFallback>
+      </Avatar>
+    </Show>
+  );
+}
+
+function FramedFace(props: FaceProps) {
+  const size = () => props.size ?? DEFAULT_SIZE;
+  const captionId = createUniqueId();
+  const caption = createMemo(() => props.caption);
   const disc = () => (
     <span
       data-slot="face-disc"
-      role={props.dashed ? undefined : "img"}
-      aria-label={props.dashed ? undefined : props.name}
+      role={props.dashed || props.decorative ? undefined : "img"}
+      aria-label={props.dashed || props.decorative ? undefined : props.name}
       aria-hidden={props.dashed ? "true" : undefined}
       class={cn("relative flex-none rounded-full", props.discClass)}
       style={props.discClass ? undefined : { width: `${size()}px`, height: `${size()}px` }}
     >
       <Show
-        when={glass()}
+        when={glassOf(props)}
         fallback={
           <span
             class={cn(
@@ -63,14 +96,16 @@ export function Face(props: FaceProps) {
                 ? "text-muted-foreground shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--foreground)_35%,transparent)]"
                 : "text-neutral-950",
             )}
-            style={{ "font-size": `${fontSize()}px`, "background-color": props.color }}
+            style={{ "font-size": `${fontSizeOf(props)}px`, "background-color": props.color }}
           >
-            {content()}
+            <FaceContent {...props} />
           </span>
         }
       >
         <Avatar class="size-full">
-          <AvatarFallback style={{ "font-size": `${fontSize()}px` }}>{content()}</AvatarFallback>
+          <AvatarFallback style={{ "font-size": `${fontSizeOf(props)}px` }}>
+            <FaceContent {...props} />
+          </AvatarFallback>
         </Avatar>
       </Show>
       <Show when={props.mark}>
@@ -98,10 +133,15 @@ export function Face(props: FaceProps) {
   const body = () => (
     <>
       {disc()}
-      <Show when={props.caption}>
-        {(caption) => (
-          <span data-slot="face-caption" class="text-muted-foreground text-xs">
-            {caption()}
+      <Show when={caption()}>
+        {(text) => (
+          <span
+            id={captionId}
+            data-slot="face-caption"
+            aria-hidden={props.onPress ? "true" : undefined}
+            class="text-muted-foreground text-xs"
+          >
+            {text()}
           </span>
         )}
       </Show>
@@ -124,6 +164,7 @@ export function Face(props: FaceProps) {
       <button
         type="button"
         data-slot="face"
+        aria-describedby={caption() ? captionId : undefined}
         onClick={() => props.onPress?.()}
         class={cn(
           frame,

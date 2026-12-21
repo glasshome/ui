@@ -50,4 +50,12 @@ describe("DeviceTile", () => {
     render(() => <DeviceTile name="Desk" shape="desk" />);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
+
+  it("a quote or backslash in the picture path stays inside the url", () => {
+    const { container } = render(() => (
+      <DeviceTile name="Hall" shape="tablet" picture={'/p/a"b\\c.png'} />
+    ));
+    const shape = container.querySelector('[data-slot="device-tile-shape"]') as HTMLElement;
+    expect(shape.style.backgroundImage).toBe('url("/p/a\\"b\\\\c.png")');
+  });
 });

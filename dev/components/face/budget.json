@@ -18,8 +18,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1017,
-        "reason": "polls 2026-12-21: new scenario, measured 1001 (highest of three runs, filtered 1001, full lane 1001) +16"
+        "max": 1034,
+        "reason": "polls 2026-12-21: new scenario, measured 1018 (highest of three runs) +16"
       }
     }
   },
@@ -56,8 +56,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 933,
-        "reason": "polls 2026-12-21: new scenario, measured 917 (highest of three runs, filtered 917, full lane 917) +16"
+        "max": 944,
+        "reason": "polls 2026-12-21: new scenario, measured 928 (highest of three runs) +16"
       }
     }
   }

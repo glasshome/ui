@@ -31,12 +31,25 @@ describe("Face", () => {
     expect(root?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("a face with onPress is one button named by its name and caption", async () => {
+  it("a pressable face is named by its name alone and described by its caption", () => {
+    render(() => <Face name="Maya" caption={<span>See the home look</span>} onPress={() => {}} />);
+    const button = screen.getByRole("button", { name: "Maya" });
+    expect(button.getAttribute("aria-describedby")).toBe(
+      screen.getByText("See the home look").parentElement?.id,
+    );
+  });
+
+  it("a decorative face carries no image role", () => {
+    const { container } = render(() => <Face name="Maya" decorative />);
+    expect(container.querySelector("[role]")).toBeNull();
+  });
+
+  it("a face with onPress is one button named by its name", async () => {
     let taps = 0;
     render(() => (
       <Face name="Maya" mark="crown" caption={<span>Owner</span>} onPress={() => (taps += 1)} />
     ));
-    const button = screen.getByRole("button", { name: /^Maya/ });
+    const button = screen.getByRole("button", { name: "Maya" });
     expect(screen.getAllByRole("button")).toHaveLength(1);
     await press(button);
     expect(taps).toBe(1);
@@ -51,7 +64,7 @@ describe("Face", () => {
 
   it("size scales the disc", () => {
     const { container } = render(() => <Face name="Maya" size={60} />);
-    const disc = container.querySelector('[data-slot="face-disc"]') as HTMLElement;
+    const disc = container.querySelector('[data-slot="avatar"]') as HTMLElement;
     expect(disc.getBoundingClientRect().width).toBe(60);
   });
 
@@ -64,7 +77,7 @@ describe("Face", () => {
         </Avatar>
       </>
     ));
-    const face = document.querySelector('[data-slot="face-disc"] [data-slot="avatar-fallback"]');
+    const face = document.querySelector('[data-slot="avatar-fallback"]');
     const avatar = screen.getByTestId("avatar").querySelector('[data-slot="avatar-fallback"]');
     const read = (el: Element | null) => {
       const style = getComputedStyle(el as Element);

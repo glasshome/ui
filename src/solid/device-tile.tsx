@@ -1,5 +1,6 @@
 import { children, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
+import { cssUrl } from "../lib/css-url.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 
@@ -51,7 +52,7 @@ export function DeviceTile(props: DeviceTileProps) {
             SHAPE_SIZE[props.shape],
             props.current || props.waiting ? RING_ACCENT : RING,
           )}
-          style={{ "background-image": props.picture ? `url("${props.picture}")` : undefined }}
+          style={{ "background-image": props.picture ? cssUrl(props.picture) : undefined }}
         />
         <Show when={props.waiting}>
           {(waiting) => (
