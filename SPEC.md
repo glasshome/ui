@@ -334,6 +334,10 @@ Motion is one system, not per-component flair. The rules are held by
 
 `DRILL_MOTION`: a page that drills in from the inline end (right in LTR, left in RTL) on translate and opacity. It enters on mount (`starting:`), unlike `RISE_MOTION`, which needs an element already mounted. It leaves the same path faster; closed is a resting style, reduced motion zeroes it through the duration tokens.
 
+`VEIL_MOTION`: a cover, or a page swapped in place, fades in once on opacity over `--duration-state` and rests; nothing runs after, and reduced motion turns it off.
+
+`createPresence({ present, element, exitMs })` is the mount door for a surface the app itself mounts and unmounts: `mounted()` stays true while `phase()` is `closing`, so the surface can carry `data-closed` and leave on its door's path before it unmounts. The exit ends on the surface's own transition or animation end, or after `exitMs` (pass the door's `MOTION_EXIT_MS` entry, such as `MOTION_EXIT_MS.drill`), so under reduced motion the zeroed duration hides it at once and the timeout unmounts it.
+
 A new component with an open, pick or reveal state uses these doors before it
 gets any motion of its own; a motion need none of them covers is added to
 `motion-classes.ts`, not written inline.
@@ -344,7 +348,8 @@ gets any motion of its own; a motion need none of them covers is added to
   `Alert.tone` is the one semantic enum (`info|warning|success|destructive`);
   it keys the `ALERT_TONES` table.
 - `size` — one scale: `sm`, `md`, `lg`. `md` is the middle step and the
-  default on every sized control (`Button` adds `icon`, `xl`, `none`;
+  default on every sized control (`Button` adds `icon`, `icon-lg` (a 44px
+  touch target for a page's own control, such as a group's back), `xl`, `none`;
   `Alert` has `sm` and `md`). `CONTROL_H` keys are `sm`, `md`, `lg`.
 - `value` + `onChange` — every value control (`InputOTP`, `PickerSearch`,
   `AreaPicker`, `EntitySelector`, `Select`, `Tabs`, `Slider`, ...) takes the

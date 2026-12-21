@@ -13,7 +13,7 @@ export const OUTLINE_SURFACE = `glass ${CONTROL_GLASS} [--glass-edge:var(--borde
 /* Controls take the theme's corner (rounded-lg is --radius): a capsule at the
  * roundness every preset but the sharp one ships, square at zero. */
 export type ButtonVariant = "default" | "destructive" | "secondary" | "outline" | "ghost" | "link";
-export type ButtonSize = "sm" | "md" | "lg" | "icon" | "xl" | "none";
+export type ButtonSize = "sm" | "md" | "lg" | "icon" | "icon-lg" | "xl" | "none";
 
 export const buttonVariants: (props?: {
   variant?: ButtonVariant;
@@ -38,6 +38,8 @@ export const buttonVariants: (props?: {
       sm: "h-8 gap-1.5 px-3 has-[>svg]:px-2.5",
       lg: "h-10 px-6 has-[>svg]:px-4",
       icon: "size-9 p-2",
+      // A full touch target for a page's own control, such as a group's back.
+      "icon-lg": "size-11 p-2.5 [&_svg:not([class*='size-'])]:size-5",
       // The one size that wraps: a long label breaks into balanced lines and the pill grows.
       xl: "min-h-[72px] max-w-full gap-3.5 rounded-full py-2 pr-7 pl-3 text-left text-[17px] font-semibold text-balance whitespace-normal [--glass-lift:0.25] hover:-translate-y-0.5 hover:[--glass-lift:0.7] hover:[--glass-light:0.24] active:translate-y-0 [&_svg:not([class*='size-'])]:size-5",
       none: "",

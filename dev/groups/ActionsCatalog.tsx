@@ -39,6 +39,9 @@ export function ActionsCatalog() {
           <Button size="icon" aria-label="settings">
             <Icon icon="lucide:settings" width={16} height={16} />
           </Button>
+          <Button size="icon-lg" variant="outline" aria-label="back">
+            <Icon icon="lucide:chevron-left" />
+          </Button>
           <Button size="xl">
             <ButtonWell icon="lucide:download" />
             <span class="grid">

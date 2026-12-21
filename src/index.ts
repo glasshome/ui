@@ -54,10 +54,12 @@ export {
   FIELD_MOTION,
   MODAL_MOTION,
   MORPH_MOTION,
+  MOTION_EXIT_MS,
   PRESS_DIP,
   RISE_MOTION,
   SETTLE_MOTION,
   STALE_CONTENT,
+  VEIL_MOTION,
 } from "./lib/motion-classes.js";
 export { HOLD_GRACE_MS, HOLD_MS } from "./lib/hold-timing.js";
 export { MOTION_WINDOW_MS, openAmbientWindow, startMotionWindow } from "./lib/motion-window.js";

@@ -82,6 +82,12 @@ export {
 } from "./dialog.js";
 export { useRequired } from "../lib/context.js";
 export { Layer, type LayerProps } from "../lib/behavior/layer.js";
+export {
+  createPresence,
+  type Presence,
+  type PresenceOptions,
+  type PresencePhase,
+} from "../lib/behavior/presence.js";
 export { ConfirmDialog, type ConfirmDialogProps } from "./confirm-dialog.js";
 export type { ModalHeadProps, ModalMedia, ModalSize } from "./dialog-parts.js";
 export type { DockIconButtonProps } from "./dock-item.js";
