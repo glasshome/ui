@@ -71,7 +71,7 @@ type ChipAddProps = {
   /** The field's accessible name. */
   "aria-label": string;
   type?: "text" | "url";
-  /** Runs on Enter with the trimmed text; true, or a promise of true, empties the field for the next one. */
+  /** Runs on Enter with the trimmed text; true, or a promise of true, empties the field for the next one. A rejected promise counts as false. */
   onAdd: (value: string) => boolean | Promise<boolean>;
   /** A write is in flight elsewhere: Enter waits and the text stays. */
   busy?: boolean;
@@ -86,6 +86,8 @@ export function ChipAdd(props: ChipAddProps) {
     setAdding(true);
     try {
       if (await props.onAdd(next)) field.value = "";
+    } catch {
+      // A refused add keeps the text, as false does.
     } finally {
       setAdding(false);
     }
@@ -115,7 +117,7 @@ export function ChipAdd(props: ChipAddProps) {
         readonly={busy()}
         onKeyDown={(event) => {
           const field = event.currentTarget;
-          if (event.key === "Escape") {
+          if (event.key === "Escape" && !busy()) {
             field.value = "";
             field.blur();
           }

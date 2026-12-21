@@ -137,4 +137,52 @@ describe("Chip contract", () => {
     await run({ press: { role: "textbox", name: "New address" } }, { key: "Enter" });
     expect(added).toEqual(["cabin"]);
   });
+
+  it("C8 a rejected answer keeps the text, as no does", async () => {
+    const refusals: ((reason: Error) => void)[] = [];
+    render(() => (
+      <ChipAdd
+        label="Add"
+        aria-label="New address"
+        onAdd={() => new Promise<boolean>((_, refuse) => refusals.push(refuse))}
+      />
+    ));
+    const run = (...steps: Step[]) => runSteps(scenarioScope, steps, input, settle);
+    const field = () =>
+      findTarget(scenarioScope(), { role: "textbox", name: "New address" }) as HTMLInputElement;
+    await run(
+      { press: { role: "textbox", name: "New address" } },
+      { type: "cabin" },
+      { key: "Enter" },
+    );
+    refusals[0]?.(new Error("refused"));
+    await settle();
+    expect(field().value).toBe("cabin");
+    expect(field().getAttribute("aria-busy")).toBeNull();
+  });
+
+  it("C9 Escape while an answer is on its way keeps the text and the focus", async () => {
+    const answers: ((ok: boolean) => void)[] = [];
+    render(() => (
+      <ChipAdd
+        label="Add"
+        aria-label="New address"
+        onAdd={() => new Promise<boolean>((answer) => answers.push(answer))}
+      />
+    ));
+    const run = (...steps: Step[]) => runSteps(scenarioScope, steps, input, settle);
+    const field = () =>
+      findTarget(scenarioScope(), { role: "textbox", name: "New address" }) as HTMLInputElement;
+    await run(
+      { press: { role: "textbox", name: "New address" } },
+      { type: "cabin" },
+      { key: "Enter" },
+      { key: "Escape" },
+    );
+    expect(field().value).toBe("cabin");
+    expect(focusedElement()).toBe(field());
+    answers[0]?.(false);
+    await settle();
+    expect(field().value).toBe("cabin");
+  });
 });
