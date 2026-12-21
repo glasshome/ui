@@ -46,8 +46,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1752,
-        "reason": "polls 2026-12-21: measured 1736 (highest of three runs) +16; new harness"
+        "max": 1835,
+        "reason": "polls 2026-12-21: measured 1819 (highest of three runs) +16; was 1752; the hidden dock's handle became its own pressable part and a drag draws three drop-zone bars"
       }
     }
   },
@@ -69,12 +69,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 37,
-          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+          "max": 44,
+          "reason": "2026-12-21 max of 3 drive runs plus 25%; was 37; a drag fades in the three drop-zone bars"
         },
         "largestRecalc": {
-          "max": 10,
-          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+          "max": 13,
+          "reason": "2026-12-21 max of 3 drive runs, exact; was 10; a drag fades in the three drop-zone bars"
         },
         "layouts": {
           "max": 1,
@@ -84,8 +84,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1712,
-        "reason": "polls 2026-12-21: measured 1696 (highest of three runs) +16; new harness"
+        "max": 1797,
+        "reason": "polls 2026-12-21: measured 1781 (highest of three runs) +16; was 1712; the hidden dock's handle became its own pressable part and a drag draws three drop-zone bars"
       }
     }
   },
@@ -178,8 +178,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1583,
-        "reason": "polls 2026-12-21: measured 1567 (highest of three runs) +16; new harness"
+        "max": 1646,
+        "reason": "polls 2026-12-21: measured 1630 (highest of three runs) +16; was 1583; the hidden dock's handle became its own pressable part and a drag draws three drop-zone bars"
       }
     }
   },
@@ -217,8 +217,8 @@
     "mainThreadMotion": ["--glass-light"],
     "guest": {
       "workPolls": {
-        "max": 1622,
-        "reason": "polls 2026-12-21: measured 1606 (highest of three runs) +16; new harness"
+        "max": 1685,
+        "reason": "polls 2026-12-21: measured 1669 (highest of three runs) +16; was 1622; the hidden dock's handle became its own pressable part and a drag draws three drop-zone bars"
       }
     }
   },
@@ -241,8 +241,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1467,
-        "reason": "polls 2026-12-21: measured 1451 (highest of three runs) +16; new harness"
+        "max": 1494,
+        "reason": "polls 2026-12-21: measured 1478 (highest of three runs) +16; was 1467; the hidden dock's handle became its own pressable part and a drag draws three drop-zone bars"
       }
     }
   }

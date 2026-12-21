@@ -59,7 +59,6 @@ const MARKER_LOOK = {
   glass: "bg-primary/35 ring-2 ring-primary ring-inset",
   outline: "border-2 border-dashed border-primary",
 } as const;
-/** Lattice px of wallpaper left around the boxes. */
 const FRAME = 24;
 
 const quiet = (el: Element) =>
@@ -137,7 +136,6 @@ export function DashboardPreview(props: {
   const pct = (value: number, of: number) => `${(value / of) * 100}%`;
   const unit = () => `calc(100cqw / ${width()})`;
   const framed = () => props.dock !== undefined || props.wallpaper !== undefined;
-  /** Shrinks the board into the wallpaper's margin and off the dock's side, centred in what is left. */
   const fit = () => {
     const margin = props.wallpaper ? FRAME : 0;
     const band = props.dock ? Math.max(margin, dockBand(props.dock)) : margin;

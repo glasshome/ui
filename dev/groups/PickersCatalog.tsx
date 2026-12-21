@@ -427,7 +427,6 @@ const COPY_TILES = [
 ];
 const NEXT_DOCK_STYLE = { floating: "fixed", fixed: "hidden", hidden: "floating" } as const;
 
-/** The live copy: tap the dock for its style, drag it or use arrow keys for its edge, Replay plays motion. */
 function LiveCopy() {
   const [dock, setDock] = createSignal<DashboardPreviewDock>({ edge: "bottom", style: "floating" });
   const [night, setNight] = createSignal(true);

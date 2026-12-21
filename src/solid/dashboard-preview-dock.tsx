@@ -19,8 +19,11 @@ const INSET = 12;
 const THICK = SQUARE + PAD * 2;
 const SQUARES = [0, 1, 2, 3];
 const TAP_SLOP = 6;
+const HANDLE_LONG = 120;
+const HANDLE_THIN = 8;
+/** Screen px around the handle bar, so a finger finds it on a small copy. */
+const HANDLE_HIT = 18;
 
-/** Lattice px the board gives up on the dock's side, so no box sits under it. */
 export const dockBand = (dock: DashboardPreviewDock): number =>
   dock.style === "hidden" ? 0 : THICK + INSET * (dock.style === "floating" ? 2 : 1);
 
@@ -60,15 +63,31 @@ const HANDLE: Record<DockEdge, string> = {
   right: "right-0 top-1/2 -translate-y-1/2",
 };
 
-/** The preview's left and width in px, from the dock's own box and where it sits on its edge. */
+const ZONE: Record<DockEdge, string> = {
+  bottom: "inset-x-1/4 bottom-1.5 h-1.5",
+  left: "inset-y-1/4 left-1.5 w-1.5",
+  right: "inset-y-1/4 right-1.5 w-1.5",
+};
+const EDGES: DockEdge[] = ["bottom", "left", "right"];
+
+const scaleOf = (rect: DOMRect, dock: DashboardPreviewDock) => {
+  const bottom = dock.edge === "bottom";
+  if (dock.style === "hidden") {
+    const along = bottom ? rect.width : rect.height;
+    return { px: (along - 2 * HANDLE_HIT) / HANDLE_LONG, inset: 0 };
+  }
+  const across = bottom ? rect.height : rect.width;
+  return { px: across / THICK, inset: dock.style === "fixed" ? 0 : INSET };
+};
+
+// From the pressed part's own rect: a second layout read would trip sync-layout-reads.
 const frameOf = (rect: DOMRect, dock: DashboardPreviewDock, latticeWidth: number) => {
-  const px = (dock.edge === "bottom" ? rect.height : rect.width) / THICK;
+  const { px, inset } = scaleOf(rect, dock);
   const width = latticeWidth * px;
-  const inset = dock.style === "fixed" ? 0 : INSET * px;
   const left: Record<DockEdge, number> = {
     bottom: rect.left + rect.width / 2 - width / 2,
-    left: rect.left - inset,
-    right: rect.right + inset - width,
+    left: rect.left - inset * px,
+    right: rect.right + inset * px - width,
   };
   return { left: left[dock.edge], width };
 };
@@ -85,7 +104,6 @@ interface Gesture {
   style: () => (() => void) | undefined;
 }
 
-/** A tap reshapes the dock; a drag past the slop drops it on the third it ends over. */
 function createDockGesture(gesture: Gesture) {
   const [offset, setOffset] = createSignal<{ x: number; y: number }>();
   let origin = { x: 0, y: 0 };
@@ -107,7 +125,7 @@ function createDockGesture(gesture: Gesture) {
       last = { x: e.clientX, y: e.clientY };
       const by = { x: last.x - origin.x, y: last.y - origin.y };
       moved ||= Math.hypot(by.x, by.y) > TAP_SLOP;
-      if (moved) setOffset(by);
+      if (moved && gesture.edge()) setOffset(by);
     },
     end: () => {
       setOffset(undefined);
@@ -202,18 +220,66 @@ function DockPill(props: { dock: DashboardPreviewDock; still?: boolean }) {
   );
 }
 
-function DockHandle(props: { edge: DockEdge }) {
-  const along = () => (props.edge === "bottom" ? { w: 120, h: 8 } : { w: 8, h: 120 });
+function DockHandle(props: {
+  edge: DockEdge;
+  unit: string;
+  offset: { x: number; y: number } | undefined;
+  label?: string;
+  handlers: ReturnType<typeof createDockGesture>["handlers"];
+}) {
+  const bottom = () => props.edge === "bottom";
   return (
-    <span
+    <div
       data-slot="dashboard-preview-dock-handle"
-      class={cn("bg-foreground/55 absolute rounded-full", HANDLE[props.edge])}
-      style={{ width: u(along().w), height: u(along().h) }}
+      role="button"
+      tabindex="0"
+      aria-label={props.label}
+      data-claim={KEY_CLAIM}
+      class={cn(
+        "bg-foreground/55 absolute box-content rounded-full bg-clip-content",
+        HANDLE[props.edge],
+        INTERACTIVE_LOOK,
+      )}
+      style={{
+        "--dp-unit": props.unit,
+        width: u(bottom() ? HANDLE_LONG : HANDLE_THIN),
+        height: u(bottom() ? HANDLE_THIN : HANDLE_LONG),
+        padding: `${HANDLE_HIT}px`,
+        transform: props.offset ? `translate(${props.offset.x}px, ${props.offset.y}px)` : undefined,
+      }}
+      onPointerDown={props.handlers.onPointerDown}
+      onPointerMove={props.handlers.onPointerMove}
+      onPointerUp={props.handlers.onPointerUp}
+      onPointerCancel={props.handlers.onPointerCancel}
+      onKeyDown={props.handlers.onKeyDown}
     />
   );
 }
 
-/** The live copy's dock: a glass pill on its edge; with a handler, a tap or drag reshapes it. */
+function DropZones(props: { live: boolean; still?: boolean }) {
+  return (
+    <div
+      data-slot="dashboard-preview-dock-zones"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0"
+    >
+      <For each={EDGES}>
+        {(edge) => (
+          <span
+            data-zone={edge}
+            class={cn(
+              "bg-primary/45 absolute rounded-full",
+              ZONE[edge],
+              props.live ? "opacity-100" : "opacity-0",
+              !props.still && "transition-opacity duration-(--duration-expand)",
+            )}
+          />
+        )}
+      </For>
+    </div>
+  );
+}
+
 export function PreviewDock(props: {
   dock: DashboardPreviewDock;
   /** `--dp-unit` for the dock, against the whole preview's width. */
@@ -226,7 +292,9 @@ export function PreviewDock(props: {
   onStyle?: () => void;
 }) {
   const interactive = () => Boolean(props.onEdge || props.onStyle);
-  const access = createMemo(() => accessOf(interactive(), props.label));
+  const hidden = () => props.dock.style === "hidden";
+  const pressable = () => interactive() && !hidden();
+  const access = createMemo(() => accessOf(pressable(), props.label));
   const gesture = createDockGesture({
     dock: () => props.dock,
     latticeWidth: () => props.latticeWidth,
@@ -236,7 +304,7 @@ export function PreviewDock(props: {
   const handlers = gesture.handlers;
   const offset = gesture.offset;
 
-  return (
+  return [
     <div
       data-slot="dashboard-preview-dock"
       data-edge={props.dock.edge}
@@ -244,7 +312,7 @@ export function PreviewDock(props: {
       role={access().role}
       tabindex={access().tabindex}
       aria-label={access().label}
-      aria-hidden={interactive() ? undefined : "true"}
+      aria-hidden={pressable() ? undefined : "true"}
       data-claim={access().claim}
       class={cn(
         "absolute flex",
@@ -260,9 +328,18 @@ export function PreviewDock(props: {
       onKeyDown={handlers.onKeyDown}
     >
       <DockPill dock={props.dock} still={props.still} />
-      <Show when={props.dock.style === "hidden" && interactive()}>
-        <DockHandle edge={props.dock.edge} />
-      </Show>
-    </div>
-  );
+    </div>,
+    <Show when={hidden() && interactive()}>
+      <DockHandle
+        edge={props.dock.edge}
+        unit={props.unit}
+        offset={offset()}
+        label={props.label}
+        handlers={handlers}
+      />
+    </Show>,
+    <Show when={props.onEdge}>
+      <DropZones live={offset() !== undefined} still={props.still} />
+    </Show>,
+  ];
 }

@@ -249,6 +249,99 @@ it("arrow keys on the focused dock move it to an edge, Enter and Space change it
   expect(styled).toBe(2);
 });
 
+const positioner = () =>
+  document.querySelector<HTMLElement>('[data-slot="dashboard-preview-dock"]') as HTMLElement;
+const centreOf = (el: Element) => {
+  const box = el.getBoundingClientRect();
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+it("a hidden dock leaves only its handle to press, a finger wide", async () => {
+  let styled = 0;
+  render(() =>
+    wide(() => (
+      <DashboardPreview
+        columns={12}
+        tiles={[tile({ w: 12, h: 4 })]}
+        dock={{ edge: "bottom", style: "hidden" }}
+        dockLabel="Dock"
+        onDockEdge={() => {}}
+        onDockStyle={() => styled++}
+      />
+    )),
+  );
+  const dock = positioner();
+  expect(dock.getAttribute("aria-hidden")).toBe("true");
+  expect(dock.hasAttribute("tabindex")).toBe(false);
+  const at = centreOf(dock);
+  expect(dock.contains(document.elementFromPoint(at.x, at.y))).toBe(false);
+  const handle = dockControl();
+  expect(handle.dataset.slot).toBe("dashboard-preview-dock-handle");
+  expect(handle.getBoundingClientRect().height).toBeGreaterThanOrEqual(36);
+  await input.press(handle);
+  expect(styled).toBe(1);
+});
+
+async function midDrag(by: { x: number; y: number }, look: () => void) {
+  const from = centreOf(dockControl());
+  await commands.mouse("move", from.x, from.y);
+  await commands.mouse("down", from.x, from.y);
+  await commands.mouse("move", from.x + by.x / 2, from.y + by.y / 2);
+  await commands.mouse("move", from.x + by.x, from.y + by.y);
+  look();
+  await commands.mouse("up", from.x + by.x, from.y + by.y);
+}
+
+const zoneOpacity = () =>
+  [...document.querySelectorAll('[data-slot="dashboard-preview-dock-zones"] > span')].map((zone) =>
+    zone.classList.contains("opacity-100"),
+  );
+
+it("the three edge targets show only while a drag is live", async () => {
+  render(() =>
+    wide(() => (
+      <DashboardPreview
+        columns={12}
+        tiles={[tile({ w: 12, h: 4 })]}
+        dock={DOCK}
+        dockLabel="Dock"
+        onDockEdge={() => {}}
+      />
+    )),
+  );
+  const zones = document.querySelector('[data-slot="dashboard-preview-dock-zones"]');
+  expect(zones?.getAttribute("aria-hidden")).toBe("true");
+  expect(zoneOpacity()).toEqual([false, false, false]);
+  let during: boolean[] = [];
+  await midDrag({ x: -80, y: -40 }, () => {
+    during = zoneOpacity();
+  });
+  expect(during).toEqual([true, true, true]);
+  expect(zoneOpacity()).toEqual([false, false, false]);
+});
+
+it("with only onDockStyle, a drag leaves the pill in place and draws no targets", async () => {
+  let styled = 0;
+  render(() =>
+    wide(() => (
+      <DashboardPreview
+        columns={12}
+        tiles={[tile({ w: 12, h: 4 })]}
+        dock={DOCK}
+        dockLabel="Dock"
+        onDockStyle={() => styled++}
+      />
+    )),
+  );
+  let transform = "unread";
+  await midDrag({ x: -80, y: -40 }, () => {
+    transform = positioner().style.transform;
+  });
+  expect(transform).toBe("");
+  expect(document.querySelector('[data-slot="dashboard-preview-dock-zones"]')).toBeNull();
+  expect(styled).toBe(0);
+});
+
 it("a dock with no handler is decoration", () => {
   const { container } = render(() => (
     <DashboardPreview columns={12} tiles={[tile({})]} dock={DOCK} dockLabel="Dock" />
@@ -297,6 +390,18 @@ it("a token change plays the motion once, and mount does not", () => {
   expect(running.every((a) => a.playState === "running")).toBe(true);
   cleanup();
   expect(running.every((a) => a.playState === "idle")).toBe(true);
+});
+
+it("a token change mid-play cancels the first run and starts the next", () => {
+  const replay = playable();
+  replay();
+  const first = animated();
+  expect(first).toHaveLength(3);
+  replay();
+  expect(first.every((a) => a.playState === "idle")).toBe(true);
+  const second = animated();
+  expect(second).toHaveLength(3);
+  expect(second.every((a) => a.playState === "running")).toBe(true);
 });
 
 it("a still copy and reduced motion play nothing", async () => {
