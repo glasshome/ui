@@ -29,6 +29,7 @@ const JarMeter: Component<JarMeterProps> = (props) => {
   const [dragging, setDragging] = createSignal(false);
   const [ringed, setRinged] = createSignal(false);
   let cancelled = false;
+  let pressing = false;
   let grab = 0;
   let line: HTMLDivElement | undefined;
 
@@ -75,6 +76,7 @@ const JarMeter: Component<JarMeterProps> = (props) => {
     },
     end: () => {
       setDragging(false);
+      pressing = false;
       if (cancelled) cancelled = false;
       else commit();
     },
@@ -103,7 +105,10 @@ const JarMeter: Component<JarMeterProps> = (props) => {
         class="bg-foreground/6 ring-border relative w-16 touch-none rounded-t-2xl rounded-b-[26px] ring-[1.5px] select-none ring-inset"
         style={{ height: `${JAR_REM}rem` }}
         data-claim={DRAG_CLAIM}
-        onPointerDown={drag.onPointerDown}
+        onPointerDown={(e) => {
+          pressing = e.button === 0;
+          drag.onPointerDown(e);
+        }}
         onPointerMove={drag.onPointerMove}
         onPointerUp={drag.onPointerUp}
         onPointerCancel={drag.onPointerCancel}
@@ -129,7 +134,10 @@ const JarMeter: Component<JarMeterProps> = (props) => {
         </span>
         <span
           data-slot="jar-meter-used"
-          class="text-foreground pointer-events-none absolute inset-x-0 bottom-3 text-center text-[13px] font-bold"
+          class={cn(
+            "pointer-events-none absolute inset-x-0 bottom-3 text-center text-[13px] font-bold",
+            over() ? "text-destructive-foreground dark:text-background" : "text-primary-foreground",
+          )}
         >
           {props.format(props.used)}
         </span>
@@ -153,6 +161,10 @@ const JarMeter: Component<JarMeterProps> = (props) => {
           )}
           style={{ translate: `0 calc(-1 * ${rise(share(limit()))})` }}
           onKeyDown={keyDown}
+          onFocus={() => {
+            setRinged(!pressing);
+            pressing = false;
+          }}
           onKeyUp={commit}
           onBlur={() => {
             setRinged(false);
@@ -162,6 +174,7 @@ const JarMeter: Component<JarMeterProps> = (props) => {
           <span data-slot="jar-meter-band" class="absolute -top-[22px] -right-12 left-0 h-11" />
           <span
             data-slot="jar-meter-grip"
+            data-ring={ringed() ? "" : undefined}
             class={cn(
               "bg-foreground absolute -top-[13px] -right-3.5 grid size-6 place-items-center rounded-full shadow-md",
               ringed() && "ring-ring/50 ring-[3px]",

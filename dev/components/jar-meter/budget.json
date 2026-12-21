@@ -79,7 +79,7 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 3,
+          "max": 4,
           "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
         },
         "largestRecalc": {
@@ -159,7 +159,7 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 3,
+          "max": 4,
           "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
         },
         "largestRecalc": {

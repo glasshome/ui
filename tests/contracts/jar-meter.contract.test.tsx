@@ -2,6 +2,7 @@ import "../real-time-animations";
 import { cleanup } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
 import { commands, userEvent } from "vitest/browser";
+import { contrastRatio } from "../../src/tokens";
 import { findTarget } from "../../dev/harness/steps";
 import { input } from "../harness/input";
 import { mountScenario, settle } from "../harness/mount";
@@ -142,5 +143,40 @@ describe("JarMeter contract", () => {
     await commands.emulateMedia({ reducedMotion: "reduce" });
     await settle();
     expect(glide()).toEqual(["0s", "0s"]);
+  });
+
+  it.each([
+    ["under-limit", "--material-accent"],
+    ["over-limit", "--destructive"],
+  ])("JM10 the used value reads at 4.5:1 on the %s fill in both themes", async (id, fill) => {
+    const { part } = await mount(id);
+    for (const theme of ["light", "dark"]) {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      const probe = part("jar-meter-liquid").appendChild(document.createElement("i"));
+      probe.style.background = `var(${fill})`;
+      const ink = getComputedStyle(part("jar-meter-used")).color;
+      const ground = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      expect(contrastRatio(ink, ground), `${theme}: ${ink} on ${ground}`).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+  });
+
+  it("JM11 tabbing onto the limit shows the focus ring, a pointer press does not", async () => {
+    const { line, part } = await mount("keyboard-step");
+    const ringed = () => part("jar-meter-grip").hasAttribute("data-ring");
+    expect(ringed()).toBe(false);
+    await focusLine(line);
+    expect(ringed()).toBe(true);
+    await userEvent.keyboard("{Tab}");
+    await settle();
+    expect(ringed()).toBe(false);
+    cleanup();
+    const pointer = await mount("keyboard-step");
+    await input.press(pointer.line());
+    await settle();
+    expect(document.activeElement).toBe(pointer.line());
+    expect(pointer.part("jar-meter-grip").hasAttribute("data-ring")).toBe(false);
   });
 });
