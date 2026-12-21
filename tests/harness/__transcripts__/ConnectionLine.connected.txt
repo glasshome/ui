@@ -1,2 +1,2 @@
 document
-button, Connection to Home Assistant
+button, Connection to Home Assistant, GlassHome, Home Assistant

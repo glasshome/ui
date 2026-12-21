@@ -72,4 +72,30 @@ describe("ConnectionLine contract", () => {
     const el = glint(rootOf(scope)) as Element;
     expect(el.getAnimations()).toHaveLength(0);
   });
+
+  it("CL7 both end labels describe the line and no title attribute exists", async () => {
+    for (const id of ["connected", "display-only"]) {
+      const { scope } = await mountScenario("ConnectionLine", id);
+      const line =
+        id === "connected" ? rootOf(scope) : findTarget(scope(), { role: "img", name: NAME });
+      const description = line.ownerDocument.getElementById(
+        line.getAttribute("aria-describedby") ?? "",
+      );
+      expect(description?.textContent, id).toBe("GlassHome, Home Assistant");
+      expect(line.querySelectorAll("[title]"), id).toHaveLength(0);
+      expect(line.hasAttribute("title"), id).toBe(false);
+      cleanup();
+    }
+  });
+
+  it("CL8 the halves transition scale and background colour, so the broken pull-back glides", async () => {
+    const { scope } = await mountScenario("ConnectionLine", "broken");
+    const half = rootOf(scope).querySelector('[data-slot="connection-line-half"]') as Element;
+    const properties = getComputedStyle(half)
+      .transitionProperty.split(",")
+      .map((p) => p.trim());
+    expect(properties).toContain("scale");
+    expect(properties).toContain("background-color");
+    expect(getComputedStyle(half).scale).not.toBe("none");
+  });
 });

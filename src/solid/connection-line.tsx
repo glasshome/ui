@@ -1,4 +1,4 @@
-import { createEffect, createSignal, Show } from "solid-js";
+import { createEffect, createSignal, createUniqueId, Show } from "solid-js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 
@@ -10,9 +10,8 @@ function Node(props: { end: ConnectionEnd; size: "sm" | "md"; ringed?: boolean }
   return (
     <span
       data-slot="connection-line-node"
-      title={props.end.label}
       class={cn(
-        "bg-foreground/10 text-foreground ring-border grid shrink-0 place-items-center rounded-[30%] ring-1 transition-shadow duration-300 ring-inset",
+        "bg-foreground/10 text-foreground ring-border grid shrink-0 place-items-center rounded-[30%] ring-1 transition-shadow duration-(--duration-morph) ring-inset",
         NODE_SIZE[props.size],
         props.ringed && "ring-destructive ring-[1.5px]",
       )}
@@ -32,7 +31,7 @@ function Parts(props: {
 }) {
   const half = () =>
     cn(
-      "h-full flex-1 rounded-xs transition-[transform,background-color] duration-[450ms] ease-(--ease-expand)",
+      "h-full flex-1 rounded-xs transition-[scale,background-color] duration-(--duration-morph) ease-(--ease-morph)",
       props.state === "broken" ? "bg-destructive scale-x-[.72]" : "bg-(--material-accent)",
     );
   return (
@@ -86,6 +85,7 @@ export function ConnectionLine(props: {
       return () => document.removeEventListener("visibilitychange", sync);
     },
   );
+  const descriptionId = `connection-line-${createUniqueId()}`;
   const size = () => props.size ?? "md";
   const chrome = () =>
     cn("flex w-full items-center rounded-lg text-left outline-none", props.class);
@@ -96,11 +96,14 @@ export function ConnectionLine(props: {
         <div
           role="img"
           aria-label={props.pressLabel}
+          aria-describedby={descriptionId}
           data-slot="connection-line"
           data-state={props.state}
-          data-paused={hidden() ? "" : undefined}
           class={chrome()}
         >
+          <span id={descriptionId} data-slot="connection-line-description" class="sr-only">
+            {props.start.label}, {props.end.label}
+          </span>
           <Parts
             state={props.state}
             start={props.start}
@@ -115,15 +118,18 @@ export function ConnectionLine(props: {
         <button
           type="button"
           aria-label={props.pressLabel}
+          aria-describedby={descriptionId}
           data-slot="connection-line"
           data-state={props.state}
-          data-paused={hidden() ? "" : undefined}
           class={cn(
             chrome(),
             "focus-visible:ring-ring/50 cursor-pointer touch-manipulation focus-visible:ring-[3px]",
           )}
           onClick={() => onPress()()}
         >
+          <span id={descriptionId} data-slot="connection-line-description" class="sr-only">
+            {props.start.label}, {props.end.label}
+          </span>
           <Parts
             state={props.state}
             start={props.start}

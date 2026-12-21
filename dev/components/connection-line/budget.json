@@ -7,8 +7,8 @@
           "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 15,
-          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled, exact"
+          "max": 16,
+          "reason": "2026-12-21 new component; one more element since the sr-only description joined the root (exact)"
         },
         "layouts": {
           "max": 1,
@@ -32,8 +32,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 976,
-        "reason": "polls 2026-12-21: new component; highest of three runs (960) +16"
+        "max": 985,
+        "reason": "polls 2026-12-21: highest of three runs (969) +16; was 976; the sr-only description joined the root"
       }
     }
   },
@@ -45,8 +45,8 @@
           "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 15,
-          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled, exact"
+          "max": 16,
+          "reason": "2026-12-21 new component; one more element since the sr-only description joined the root (exact)"
         },
         "layouts": {
           "max": 1,
@@ -56,8 +56,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 941,
-        "reason": "polls 2026-12-21: new component; highest of three runs (925) +16"
+        "max": 958,
+        "reason": "polls 2026-12-21: highest of three runs (942) +16; was 941; the sr-only description joined the root"
       }
     }
   },
@@ -69,8 +69,8 @@
           "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 14,
-          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled, exact"
+          "max": 15,
+          "reason": "2026-12-21 new component; one more element since the sr-only description joined the root (exact)"
         },
         "layouts": {
           "max": 1,
@@ -80,8 +80,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 941,
-        "reason": "polls 2026-12-21: new component; highest of three runs (925) +16"
+        "max": 950,
+        "reason": "polls 2026-12-21: highest of three runs (934) +16; was 941; the sr-only description joined the root"
       }
     }
   },
@@ -93,8 +93,8 @@
           "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 15,
-          "reason": "2026-12-21 new component; max of 3 drive runs plus 25% on elements restyled, exact"
+          "max": 16,
+          "reason": "2026-12-21 new component; one more element since the sr-only description joined the root (exact)"
         },
         "layouts": {
           "max": 1,
@@ -104,8 +104,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 935,
-        "reason": "polls 2026-12-21: new component; highest of three runs (919) +16"
+        "max": 953,
+        "reason": "polls 2026-12-21: highest of three runs (937) +16; was 935; the sr-only description joined the root"
       }
     }
   }
