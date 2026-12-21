@@ -42,4 +42,15 @@ describe("Face contract", () => {
     await run({ press: { role: "button", name: "Add person" } });
     expect(out()).toBe("1");
   });
+
+  it("F5 faces with overlap each start inside the one before, the first at the row's edge", async () => {
+    await mount("stack");
+    const stack = document.querySelector<HTMLElement>("[data-stack]");
+    const faces = [...(stack?.children ?? [])].map((el) => el.getBoundingClientRect());
+    const [first, second, third] = faces;
+    if (!first || !second || !third) throw new Error("expected three faces in the stack");
+    expect(first.left).toBe(stack?.getBoundingClientRect().left);
+    expect(second.left).toBeLessThan(first.right);
+    expect(third.left).toBeLessThan(second.right);
+  });
 });
