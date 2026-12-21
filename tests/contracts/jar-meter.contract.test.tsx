@@ -10,12 +10,17 @@ import { mountScenario, settle } from "../harness/mount";
 
 afterEach(async () => {
   cleanup();
+  document.documentElement.classList.remove("dark");
   await commands.emulateMedia({ reducedMotion: "no-preference" });
 });
 
 async function mount(id: string) {
   const { scope } = await mountScenario("JarMeter", id);
-  const line = () => findTarget(scope(), { role: "slider", name: "Files" });
+  const line = () => {
+    const found = findTarget(scope(), { role: "slider", name: "Files" });
+    if (!(found instanceof HTMLElement)) throw new Error("the limit line is not an HTMLElement");
+    return found;
+  };
   const part = (slot: string) => {
     const found = scope()
       .map((s) => s.querySelector(`[data-slot="${slot}"]`))
