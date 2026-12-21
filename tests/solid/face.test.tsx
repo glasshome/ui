@@ -1,5 +1,6 @@
 /* Face: a person as a round initial with an optional mark and caption. */
 import { cleanup, render, screen } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { press } from "../press.js";
 import { Avatar, AvatarFallback } from "../../src/solid/avatar.js";
@@ -96,5 +97,30 @@ describe("Face", () => {
       ];
     };
     expect(read(face)).toEqual(read(avatar));
+  });
+
+  it("a framed face shows a caption that changes and one that arrives after mount", async () => {
+    const [caption, setCaption] = createSignal<string | undefined>(undefined);
+    render(() => <Face name="Maya" onPress={() => {}} caption={caption()} />);
+    expect(screen.queryByText("Owner")).toBeNull();
+    setCaption("Owner");
+    expect(await screen.findByText("Owner")).toBeTruthy();
+    setCaption("Guest");
+    expect(await screen.findByText("Guest")).toBeTruthy();
+    expect(screen.queryByText("Owner")).toBeNull();
+  });
+
+  it("a plain face updates its class and size when the props change", () => {
+    const [cls, setCls] = createSignal("one");
+    const [size, setSize] = createSignal(40);
+    const { container } = render(() => <Face name="Maya" class={cls()} size={size()} />);
+    const disc = container.querySelector('[data-slot="avatar"]') as HTMLElement;
+    expect(disc.classList.contains("one")).toBe(true);
+    setCls("two");
+    setSize(60);
+    flush();
+    expect(disc.classList.contains("two")).toBe(true);
+    expect(disc.classList.contains("one")).toBe(false);
+    expect(disc.getBoundingClientRect().width).toBe(60);
   });
 });

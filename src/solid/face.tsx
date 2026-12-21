@@ -1,4 +1,4 @@
-import { createMemo, createUniqueId, Show } from "solid-js";
+import { createMemo, createUniqueId, Show, untrack } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { cn } from "../lib/utils.js";
 import { Avatar, AvatarFallback } from "./avatar.js";
@@ -49,27 +49,28 @@ function FaceContent(props: FaceProps) {
 
 /** A person as a round initial, with an optional crown or waiting mark and a caption under it. */
 export function Face(props: FaceProps) {
-  const initialCaption = props.caption;
-  const plain = glassOf(props) && !props.mark && !props.onPress && initialCaption === undefined;
-  const initialLook = cn(props.discClass, props.class);
-  const initialSize = `${props.size ?? DEFAULT_SIZE}px`;
-  const initialIcon = iconSizeOf(props);
-  const initialFont = `${fontSizeOf(props)}px`;
-  return plain ? (
+  const initialPlain = untrack(
+    () => glassOf(props) && !props.mark && !props.onPress && !("caption" in props),
+  );
+  return initialPlain ? (
     <Avatar
       role={props.decorative ? undefined : "img"}
       aria-label={props.decorative ? undefined : props.name}
-      class={initialLook}
-      style={props.discClass ? undefined : { width: initialSize, height: initialSize }}
+      class={cn(props.discClass, props.class)}
+      style={
+        props.discClass
+          ? undefined
+          : { width: `${props.size ?? DEFAULT_SIZE}px`, height: `${props.size ?? DEFAULT_SIZE}px` }
+      }
     >
-      <AvatarFallback style={{ "font-size": initialFont }}>
+      <AvatarFallback style={{ "font-size": `${fontSizeOf(props)}px` }}>
         <Show when={props.icon} fallback={props.initial ?? props.name.slice(0, 1)}>
-          <Icon icon={props.icon ?? ""} width={initialIcon} height={initialIcon} />
+          <Icon icon={props.icon ?? ""} width={iconSizeOf(props)} height={iconSizeOf(props)} />
         </Show>
       </AvatarFallback>
     </Avatar>
   ) : (
-    <FramedFace {...props} caption={initialCaption} />
+    <FramedFace {...props} />
   );
 }
 
