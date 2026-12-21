@@ -277,10 +277,29 @@ it("a hidden dock leaves only its handle to press, a finger wide", async () => {
   expect(dock.contains(document.elementFromPoint(at.x, at.y))).toBe(false);
   const handle = dockControl();
   expect(handle.dataset.slot).toBe("dashboard-preview-dock-handle");
-  expect(handle.getBoundingClientRect().height).toBeGreaterThanOrEqual(36);
+  expect(handle.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   await input.press(handle);
   expect(styled).toBe(1);
 });
+
+it.each(["bottom", "left", "right"] as const)(
+  "the %s handle is 44 px across on a small copy",
+  (edge) => {
+    render(() => (
+      <div style={{ width: "200px" }}>
+        <DashboardPreview
+          columns={12}
+          tiles={[tile({ w: 12, h: 4 })]}
+          dock={{ edge, style: "hidden" }}
+          dockLabel="Dock"
+          onDockStyle={() => {}}
+        />
+      </div>
+    ));
+    const box = dockControl().getBoundingClientRect();
+    expect(edge === "bottom" ? box.height : box.width).toBeGreaterThanOrEqual(44);
+  },
+);
 
 async function midDrag(by: { x: number; y: number }, look: () => void) {
   const from = centreOf(dockControl());
@@ -341,6 +360,17 @@ it("with only onDockStyle, a drag leaves the pill in place and draws no targets"
   expect(document.querySelector('[data-slot="dashboard-preview-dock-zones"]')).toBeNull();
   expect(styled).toBe(0);
 });
+
+it.each(["floating", "hidden"] as const)(
+  "a %s dock with no handler draws no handle and no drop zones",
+  (style) => {
+    const { container } = render(() => (
+      <DashboardPreview columns={12} tiles={[tile({})]} dock={{ edge: "bottom", style }} />
+    ));
+    expect(container.querySelector('[data-slot="dashboard-preview-dock-handle"]')).toBeNull();
+    expect(container.querySelector('[data-slot="dashboard-preview-dock-zones"]')).toBeNull();
+  },
+);
 
 it("a dock with no handler is decoration", () => {
   const { container } = render(() => (

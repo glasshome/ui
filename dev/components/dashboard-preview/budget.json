@@ -242,7 +242,7 @@
     "guest": {
       "workPolls": {
         "max": 1494,
-        "reason": "polls 2026-12-21: measured 1478 (highest of three runs) +16; was 1467; the hidden dock's handle became its own pressable part and a drag draws three drop-zone bars"
+        "reason": "polls 2026-12-21: 1494 is 1478 (bf90985, highest of three runs) +16; was 1467. The still copy's DOM is the same at f2dba2e and bf90985 (no handle, no zones, 14 elements). The rise is the guest bundle: mount polls include evaluating ui, and the dock's handle and zone code took this row from 1463 (f2dba2e) to 1478, three identical runs each, as f2dba2e's JarMeter-only change took it from 1451 to 1463; 1482 after the 44 px handle"
       }
     }
   }

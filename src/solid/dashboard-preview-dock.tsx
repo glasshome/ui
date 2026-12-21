@@ -21,13 +21,18 @@ const SQUARES = [0, 1, 2, 3];
 const TAP_SLOP = 6;
 const HANDLE_LONG = 120;
 const HANDLE_THIN = 8;
-/** Screen px around the handle bar, so a finger finds it on a small copy. */
-const HANDLE_HIT = 18;
+/** Screen px around the handle bar along its length, so a finger finds its ends. */
+const HANDLE_PAD = 18;
+const TOUCH = 44;
+const SMALLEST_SCALE = 0.01;
 
 export const dockBand = (dock: DashboardPreviewDock): number =>
   dock.style === "hidden" ? 0 : THICK + INSET * (dock.style === "floating" ? 2 : 1);
 
 const u = (n: number) => `calc(var(--dp-unit) * ${n})`;
+const HANDLE_ACROSS = `max(${TOUCH}px, calc(${u(HANDLE_THIN)} + ${HANDLE_PAD * 2}px))`;
+const HANDLE_ALONG = `calc(${u(HANDLE_LONG)} + ${HANDLE_PAD * 2}px)`;
+const THIN_PAD = `calc((${HANDLE_ACROSS} - ${u(HANDLE_THIN)}) / 2)`;
 
 const KEY_EDGE: Record<string, DockEdge> = {
   ArrowLeft: "left",
@@ -74,7 +79,7 @@ const scaleOf = (rect: DOMRect, dock: DashboardPreviewDock) => {
   const bottom = dock.edge === "bottom";
   if (dock.style === "hidden") {
     const along = bottom ? rect.width : rect.height;
-    return { px: (along - 2 * HANDLE_HIT) / HANDLE_LONG, inset: 0 };
+    return { px: (along - 2 * HANDLE_PAD) / HANDLE_LONG, inset: 0 };
   }
   const across = bottom ? rect.height : rect.width;
   return { px: across / THICK, inset: dock.style === "fixed" ? 0 : INSET };
@@ -82,7 +87,9 @@ const scaleOf = (rect: DOMRect, dock: DashboardPreviewDock) => {
 
 // From the pressed part's own rect: a second layout read would trip sync-layout-reads.
 const frameOf = (rect: DOMRect, dock: DashboardPreviewDock, latticeWidth: number) => {
-  const { px, inset } = scaleOf(rect, dock);
+  const scale = scaleOf(rect, dock);
+  const px = Math.max(SMALLEST_SCALE, scale.px);
+  const inset = scale.inset;
   const width = latticeWidth * px;
   const left: Record<DockEdge, number> = {
     bottom: rect.left + rect.width / 2 - width / 2,
@@ -236,15 +243,15 @@ function DockHandle(props: {
       aria-label={props.label}
       data-claim={KEY_CLAIM}
       class={cn(
-        "bg-foreground/55 absolute box-content rounded-full bg-clip-content",
+        "bg-foreground/55 absolute box-border rounded-full bg-clip-content",
         HANDLE[props.edge],
         INTERACTIVE_LOOK,
       )}
       style={{
         "--dp-unit": props.unit,
-        width: u(bottom() ? HANDLE_LONG : HANDLE_THIN),
-        height: u(bottom() ? HANDLE_THIN : HANDLE_LONG),
-        padding: `${HANDLE_HIT}px`,
+        width: bottom() ? HANDLE_ALONG : HANDLE_ACROSS,
+        height: bottom() ? HANDLE_ACROSS : HANDLE_ALONG,
+        padding: bottom() ? `${THIN_PAD} ${HANDLE_PAD}px` : `${HANDLE_PAD}px ${THIN_PAD}`,
         transform: props.offset ? `translate(${props.offset.x}px, ${props.offset.y}px)` : undefined,
       }}
       onPointerDown={props.handlers.onPointerDown}
