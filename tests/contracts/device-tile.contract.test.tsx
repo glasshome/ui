@@ -32,4 +32,14 @@ describe("DeviceTile contract", () => {
     await again.run({ key: "Tab" }, { key: "Enter" });
     expect(again.out()).toBe("allowed");
   });
+
+  it("D3 a pressable device is one button named by its press label, by pointer and by Enter", async () => {
+    const { run, out } = await mount("pressable");
+    await run({ press: { role: "button", name: "Sign out Desk" } });
+    expect(out()).toBe("1");
+    cleanup();
+    const again = await mount("pressable");
+    await again.run({ key: "Tab" }, { key: "Enter" });
+    expect(again.out()).toBe("1");
+  });
 });

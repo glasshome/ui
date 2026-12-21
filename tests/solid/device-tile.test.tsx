@@ -51,6 +51,23 @@ describe("DeviceTile", () => {
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 
+  it("a pressable device is one button named by its press label, caption outside the name", async () => {
+    let pressed = 0;
+    render(() => (
+      <DeviceTile
+        name="Desk"
+        shape="desk"
+        caption={<span>Last week</span>}
+        pressLabel="Sign out Desk"
+        onPress={() => (pressed += 1)}
+      />
+    ));
+    const tile = screen.getByRole("button", { name: "Sign out Desk" });
+    expect(tile.textContent).toContain("Last week");
+    await press(tile);
+    expect(pressed).toBe(1);
+  });
+
   it("a quote or backslash in the picture path stays inside the url", () => {
     const { container } = render(() => (
       <DeviceTile name="Hall" shape="tablet" picture={'/p/a"b\\c.png'} />

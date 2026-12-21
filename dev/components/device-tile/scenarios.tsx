@@ -31,6 +31,21 @@ const Waiting = () => {
   );
 };
 
+const Pressable = () => {
+  const [presses, setPresses] = createSignal(0);
+  return (
+    <div class="flex items-start gap-3">
+      <DeviceTile
+        name="Desk"
+        shape="desk"
+        pressLabel="Sign out Desk"
+        onPress={() => setPresses(presses() + 1)}
+      />
+      <span data-out="">{presses()}</span>
+    </div>
+  );
+};
+
 export default defineScenarios({
   component: "DeviceTile",
   scenarios: [
@@ -40,6 +55,13 @@ export default defineScenarios({
       title: "A waiting device offers let in and refuse",
       render: Waiting,
       steps: [{ press: { role: "button", name: "Let in" } }],
+      keyboard: [{ key: "Tab" }, { key: "Enter" }],
+    },
+    {
+      id: "pressable",
+      title: "A pressable device is one button",
+      render: Pressable,
+      steps: [{ press: { role: "button", name: "Sign out Desk" } }],
       keyboard: [{ key: "Tab" }, { key: "Enter" }],
     },
   ],

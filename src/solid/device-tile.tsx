@@ -1,4 +1,4 @@
-import { children, Show } from "solid-js";
+import { children, Show, untrack } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { cssUrl } from "../lib/css-url.js";
 import { cn } from "../lib/utils.js";
@@ -15,6 +15,9 @@ type DeviceTileProps = {
   /** A device asking to join: shown with let in and refuse, named by the labels given. */
   waiting?: { onAllow: () => void; onRefuse: () => void; allowLabel: string; refuseLabel: string };
   caption?: JSX.Element;
+  /** Makes the whole tile one button, named by `pressLabel`; read once at mount, not with `waiting`. */
+  onPress?: () => void;
+  pressLabel?: string;
   class?: string;
 };
 
@@ -31,17 +34,14 @@ const RING_ACCENT =
 /** A device drawn as a phone, tablet or desk; a waiting one carries let in and refuse over its shape. */
 export function DeviceTile(props: DeviceTileProps) {
   const caption = children(() => props.caption);
-  return (
-    <div
-      data-slot="device-tile"
-      data-current={props.current ? "" : undefined}
-      data-waiting={props.waiting ? "" : undefined}
-      class={cn(
-        "text-muted-foreground flex w-[82px] flex-col items-center gap-[7px] text-xs",
-        props.current && "text-foreground font-semibold",
-        props.class,
-      )}
-    >
+  const paint = () =>
+    cn(
+      "text-muted-foreground flex w-[82px] flex-col items-center gap-[7px] text-xs",
+      props.current && "text-foreground font-semibold",
+      props.class,
+    );
+  const body = () => (
+    <>
       <span class="relative grid place-items-center">
         <span
           data-slot="device-tile-shape"
@@ -88,6 +88,31 @@ export function DeviceTile(props: DeviceTileProps) {
           {caption()}
         </span>
       </Show>
+    </>
+  );
+  const pressable = untrack(() => props.onPress !== undefined);
+  return pressable ? (
+    <button
+      type="button"
+      data-slot="device-tile"
+      data-current={props.current ? "" : undefined}
+      aria-label={props.pressLabel}
+      onClick={() => props.onPress?.()}
+      class={cn(
+        paint(),
+        "focus-visible:ring-ring/50 touch-manipulation rounded-lg outline-none focus-visible:ring-[3px] active:scale-[0.97]",
+      )}
+    >
+      {body()}
+    </button>
+  ) : (
+    <div
+      data-slot="device-tile"
+      data-current={props.current ? "" : undefined}
+      data-waiting={props.waiting ? "" : undefined}
+      class={paint()}
+    >
+      {body()}
     </div>
   );
 }
