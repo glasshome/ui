@@ -336,6 +336,8 @@ Motion is one system, not per-component flair. The rules are held by
 
 `VEIL_MOTION`: a cover, or a page swapped in place, fades in once on opacity over `--duration-state` and rests; nothing runs after, and reduced motion turns it off.
 
+`WASH_MOTION`: a row the person was sent to takes a short tone wash on `--duration-state` that ends clear; nothing runs after, and reduced motion turns it off.
+
 `createPresence({ present, element, exitMs })` is the mount door for a surface the app itself mounts and unmounts: `mounted()` stays true while `phase()` is `closing`, so the surface can carry `data-closed` and leave on its door's path before it unmounts. The exit ends on the surface's own transition or animation end, or after `exitMs` (pass the door's `MOTION_EXIT_MS` entry, such as `MOTION_EXIT_MS.drill`), so under reduced motion the zeroed duration hides it at once and the timeout unmounts it.
 
 A new component with an open, pick or reveal state uses these doors before it

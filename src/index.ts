@@ -60,6 +60,7 @@ export {
   SETTLE_MOTION,
   STALE_CONTENT,
   VEIL_MOTION,
+  WASH_MOTION,
 } from "./lib/motion-classes.js";
 export { HOLD_GRACE_MS, HOLD_MS } from "./lib/hold-timing.js";
 export { MOTION_WINDOW_MS, openAmbientWindow, startMotionWindow } from "./lib/motion-window.js";

@@ -77,6 +77,8 @@
 
   /* A newcomer's glow: shown at once, gone by the end, nothing left behind. */
   --animate-dock-arrive: dock-arrive var(--duration-arrive) var(--ease-emphasis) both;
+  /* A row a search result opened: a tone that is gone by the end. */
+  --animate-wash: wash var(--duration-state) var(--ease-emphasis) both;
   /* Edit mode's sway: a loop that lasts exactly as long as the mode. */
   --animate-dock-jiggle: dock-jiggle var(--duration-jiggle) ease-in-out infinite alternate;
 }
@@ -87,6 +89,15 @@
   }
   to {
     rotate: 1.4deg;
+  }
+}
+
+@keyframes wash {
+  from {
+    background-color: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+  to {
+    background-color: transparent;
   }
 }
 

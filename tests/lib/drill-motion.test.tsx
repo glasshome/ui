@@ -1,6 +1,6 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
-import { DRILL_MOTION, MOTION_EXIT_MS } from "../../src/lib/motion-classes";
+import { DRILL_MOTION, MOTION_EXIT_MS, WASH_MOTION } from "../../src/lib/motion-classes";
 
 afterEach(() => {
   cleanup();
@@ -48,5 +48,13 @@ describe("DRILL_MOTION", () => {
     expect(DRILL_MOTION).toContain("data-[expanded]:duration-(--duration-expand)");
     expect(DRILL_MOTION).toContain("data-[closed]:duration-(--duration-micro)");
     expect(MOTION_EXIT_MS.drill).toBe(120);
+  });
+});
+
+describe("WASH_MOTION", () => {
+  it("washes once on the state duration and rests clear", () => {
+    expect(WASH_MOTION).toContain("animate-wash");
+    expect(WASH_MOTION).toContain("motion-reduce:animate-none");
+    expect(WASH_MOTION).toContain("in-[.reduce-motion]:animate-none");
   });
 });
