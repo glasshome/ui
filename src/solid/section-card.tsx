@@ -376,7 +376,9 @@ export function SectionRowSkeletons(props: { count?: number; heights?: number[] 
         fallback={<Repeat count={props.count ?? 3}>{() => <SectionRowSkeleton />}</Repeat>}
       >
         {(heights) => (
-          <For each={heights()}>{(height) => <SectionRowSkeleton height={height} />}</For>
+          <For each={heights().filter((height) => height > 0)}>
+            {(height) => <SectionRowSkeleton height={height} />}
+          </For>
         )}
       </Show>
     </div>

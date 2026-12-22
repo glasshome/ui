@@ -153,6 +153,12 @@ describe("section kit material", () => {
     expect(rows.map((row) => row.style.height)).toEqual(["56px", "72px", "40px"]);
   });
 
+  it("a zero height draws no skeleton, so it leaves no sliver or gap", () => {
+    const { container } = render(() => <SectionRowSkeletons heights={[0, 56, 0, 40]} />);
+    const rows = [...container.querySelectorAll<HTMLElement>('[data-slot="section-row-skeleton"]')];
+    expect(rows.map((row) => row.style.height)).toEqual(["56px", "40px"]);
+  });
+
   it("without heights the skeletons keep the default row height", () => {
     const { container } = render(() => <SectionRowSkeletons count={2} />);
     const rows = [...container.querySelectorAll<HTMLElement>('[data-slot="section-row-skeleton"]')];
