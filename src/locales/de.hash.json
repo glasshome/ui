@@ -1,534 +1,534 @@
 {
   "ui.area-picker.clear-many": {
-    "source": "219c05702b8ff33d",
+    "source": "385689b221ba8863",
     "value": "b515f0fe37c200ad"
   },
   "ui.area-picker.clear-one": {
-    "source": "4458d78ff8a1f188",
+    "source": "517bd08a07259dad",
     "value": "d159ea7f7f3ca904"
   },
   "ui.area-picker.missing": {
-    "source": "a106b4e95d482e28",
+    "source": "eb88aa7fd6689128",
     "value": "2e79eec348fb9d50"
   },
   "ui.area-picker.none": {
-    "source": "cf7e4de63eca2724",
+    "source": "7b9b4ee880eaf698",
     "value": "e3b1ab9d53cd6a4b"
   },
   "ui.area-picker.rooms": {
-    "source": "38bf24c3bd0dbb7f",
+    "source": "9e937990a5c804b0",
     "value": "657771b4241f651d"
   },
   "ui.area-picker.search": {
-    "source": "8ade76a329602b41",
+    "source": "ce38651abfcdf711",
     "value": "cccb20e0d680cc42"
   },
   "ui.area-picker.search-placeholder": {
-    "source": "1a63da85b6d83de1",
+    "source": "b03cf60818db9013",
     "value": "016c8e4f762706f6"
   },
   "ui.area-picker.select-many": {
-    "source": "25ae4dd94086d640",
+    "source": "d78b0c26f061b66a",
     "value": "0e19160fd1375d61"
   },
   "ui.area-picker.select-one": {
-    "source": "65d44c14ad1680f4",
+    "source": "95ebee27621d56a5",
     "value": "11706b0d4bad1a90"
   },
   "ui.carousel.go-to-slide": {
-    "source": "675c2b4165b5aaea",
+    "source": "405196f607996b1a",
     "value": "cae750d0b11e460f"
   },
   "ui.carousel.role": {
-    "source": "cc48ab522b3216e2",
+    "source": "604db6ec33cea734",
     "value": "84c4560bdafe059f"
   },
   "ui.carousel.slide-role": {
-    "source": "4907f015bdb16189",
+    "source": "ad15d6ba9b4d6ea8",
     "value": "50a80e57d960d978"
   },
   "ui.chart.no-data": {
-    "source": "8153a693dac8ab85",
+    "source": "1180c31c9dc514b3",
     "value": "62bff4c6be8e5918"
   },
   "ui.chart.not-enough-data": {
-    "source": "75ccabd60cb812b6",
+    "source": "c41ac2be1f16ff16",
     "value": "28dd99efd204c131"
   },
   "ui.chart.peak": {
-    "source": "ea25d5385590bc73",
+    "source": "3e2fb14ee8039473",
     "value": "62f0736f0c04d02c"
   },
   "ui.color-disc.label": {
-    "source": "086dd90f71a846d6",
+    "source": "df71b12b735014c4",
     "value": "a952c8f76f58ad58"
   },
   "ui.color-disc.value": {
-    "source": "f5022559977a96c8",
+    "source": "19ada02ee7d1aacc",
     "value": "3594797561b4a286"
   },
   "ui.copy-button.copied": {
-    "source": "c6a34f3f02631845",
+    "source": "22a275096b04efa8",
     "value": "7cdc64f2ce152d01"
   },
   "ui.copy-button.copied-toast": {
-    "source": "9bf3bc657766540b",
+    "source": "43c84bacce20d3e9",
     "value": "4bfc61401e3371ba"
   },
   "ui.copy-button.copy": {
-    "source": "ba2cf677e7c1855a",
+    "source": "c45b2a8543382050",
     "value": "2070a68a7d9da7ca"
   },
   "ui.copy-button.failed-hint": {
-    "source": "d61b6aaac162894c",
+    "source": "2dea5b6f7b17f6c8",
     "value": "4d4ee03ec9864ff7"
   },
   "ui.copy-button.failed-toast": {
-    "source": "cfaa93f4737bd072",
+    "source": "a693da493e69aee9",
     "value": "a5862fd140c13777"
   },
   "ui.data-table.clear-search": {
-    "source": "8a57e0b838bb26e0",
+    "source": "bab2d5b38235827e",
     "value": "ceacc8ec9f60f15e"
   },
   "ui.data-table.loading": {
-    "source": "f9cb31df3d9d1f9e",
+    "source": "57e7bc009999984e",
     "value": "9767238939207ab7"
   },
   "ui.data-table.retry": {
-    "source": "5a03b078648a230d",
+    "source": "90c3d3a76b9ccd0a",
     "value": "948643cb59e8274f"
   },
   "ui.data-table.show-more": {
-    "source": "6c711aadd03a7bfe",
+    "source": "42fbb2fd333b943a",
     "value": "e66f3aea318ad8b9"
   },
   "ui.data-table.sort-by": {
-    "source": "b9703f9e9afa075e",
+    "source": "d2af3da5b02c4d8e",
     "value": "d9a2d8403a1358c5"
   },
   "ui.dialog.cancel": {
-    "source": "f776556b28d45179",
+    "source": "925844c511f2fa89",
     "value": "f7ff1178af202f6f"
   },
   "ui.dialog.close": {
-    "source": "63c7e1afe8fb90f0",
+    "source": "10e6a5bd49bdf147",
     "value": "b808f6e97075772f"
   },
   "ui.dock.add": {
-    "source": "1b055836f9b7a7db",
+    "source": "c5179197290073db",
     "value": "5efc0dfc780d76f7"
   },
   "ui.dock.page": {
-    "source": "ac514bb828576ac5",
+    "source": "29b4de59f518bb64",
     "value": "9cdca64787da0a19"
   },
   "ui.dock.pending": {
-    "source": "7cbb5b466e8c904d",
+    "source": "824bec21c4b9b0e8",
     "value": "bf3b1b462cfb618d"
   },
   "ui.dock.remove": {
-    "source": "a21fdea3316a8c48",
+    "source": "7adcfe5a269c147a",
     "value": "a906c4fafc65ceb6"
   },
   "ui.docked-panel.hide": {
-    "source": "3ae76efba82e0fde",
+    "source": "53879453c85dd4e9",
     "value": "fe5f563cfb0044af"
   },
   "ui.docked-panel.show": {
-    "source": "1a59757a6d0672f6",
+    "source": "e7bf16bf9d1617a7",
     "value": "873a6e5bfebdf429"
   },
   "ui.entity-selector.class-excluded": {
-    "source": "54d98c3eb33c0766",
+    "source": "4b386e4251ff328b",
     "value": "d3a190ef11ad32b0"
   },
   "ui.entity-selector.class-only": {
-    "source": "c2875390c32c6fc9",
+    "source": "f225d941cf6b0a3d",
     "value": "84641c911fe05e23"
   },
   "ui.entity-selector.clear-search": {
-    "source": "8a57e0b838bb26e0",
+    "source": "bab2d5b38235827e",
     "value": "ceacc8ec9f60f15e"
   },
   "ui.entity-selector.hide-diagnostic": {
-    "source": "d410320f782531e2",
+    "source": "0e234f7a7d0de19c",
     "value": "f27a7ffab7c578bf"
   },
   "ui.entity-selector.list": {
-    "source": "de7335486a7107f2",
+    "source": "92e4c4513e79e924",
     "value": "f6739bd6c6b3962b"
   },
   "ui.entity-selector.no-matches": {
-    "source": "3b4c43abd4f3639e",
+    "source": "c8dee4caf76288a8",
     "value": "51d3eb153b15736c"
   },
   "ui.entity-selector.none": {
-    "source": "1fe49444e972b805",
+    "source": "deec4287b6d30421",
     "value": "6a8278ed707eac93"
   },
   "ui.entity-selector.only-diagnostic": {
-    "source": "44b1eba02b95fb80",
+    "source": "60a8f62b1a79f35d",
     "value": "8d32b23f23e4f40f"
   },
   "ui.entity-selector.other": {
-    "source": "5009a1456c6d8647",
+    "source": "eee6a2c216512099",
     "value": "e7aa6f052cee4664"
   },
   "ui.entity-selector.remove": {
-    "source": "a21fdea3316a8c48",
+    "source": "7adcfe5a269c147a",
     "value": "a906c4fafc65ceb6"
   },
   "ui.entity-selector.search": {
-    "source": "e970bdededf39771",
+    "source": "32fee179cec795e5",
     "value": "dfa92608a26f2fca"
   },
   "ui.entity-selector.search-placeholder": {
-    "source": "7b078175c7edc06f",
+    "source": "02fb4e66091a119a",
     "value": "3197129360d82535"
   },
   "ui.entity-selector.select-many": {
-    "source": "744ed3c26d747124",
+    "source": "40976fbd8229fa2f",
     "value": "80f9315087e49953"
   },
   "ui.entity-selector.select-one": {
-    "source": "021a3951ea84581c",
+    "source": "e6a0d24b749c5ed1",
     "value": "60b00ec90cbfb712"
   },
   "ui.entity-selector.sheet": {
-    "source": "9e5381c07dadc3d4",
+    "source": "ce50e23295fc71a9",
     "value": "fef069177bae0748"
   },
   "ui.entity-selector.show-diagnostic": {
-    "source": "76bc4fa670ff1637",
+    "source": "12ecce52f167c8bb",
     "value": "45be201e7008e2b7"
   },
   "ui.entity-selector.show-diagnostic-entities": {
-    "source": "af077919ee0303c8",
+    "source": "382762a12d491451",
     "value": "4e904b8aa706736c"
   },
   "ui.entity-selector.unavailable": {
-    "source": "13c32c656e14af44",
+    "source": "56bc8d1b037356c9",
     "value": "5db96a2a9332950f"
   },
   "ui.face-toggle.always-sees": {
-    "source": "83c9b39a062cd051",
+    "source": "19424e4af7d5a6da",
     "value": "bc91cff859484a2a"
   },
   "ui.icon-picker.all": {
-    "source": "fb7730c5ee1c42fd",
+    "source": "11419df3a4a53611",
     "value": "3801a35c51822839"
   },
   "ui.icon-picker.clear": {
-    "source": "492c7f554c9dbd7f",
+    "source": "04dfdc05420d8da4",
     "value": "1e8e652d98a86378"
   },
   "ui.icon-picker.label": {
-    "source": "1666f9e6d9c4ac95",
+    "source": "b334c1762d590608",
     "value": "ba0e4afa93400b80"
   },
   "ui.icon-picker.none": {
-    "source": "e6f5e8e6b3c7cd00",
+    "source": "e5ee6f96c2a21036",
     "value": "439c824720a7090a"
   },
   "ui.icon-picker.search": {
-    "source": "9727dc33214e943e",
+    "source": "72f11f4096e7ac10",
     "value": "2faf7737a0253b15"
   },
   "ui.icon-picker.search-placeholder": {
-    "source": "1c398959fd84d6bc",
+    "source": "1c60014afa32b046",
     "value": "efce0e4adf31359c"
   },
   "ui.icon-picker.searching": {
-    "source": "c32913d1e059d510",
+    "source": "76b16e58c5aecc22",
     "value": "a4960fa2df6aba16"
   },
   "ui.image-picker.broken": {
-    "source": "a4374018cd447ac0",
+    "source": "cd447949bde960a0",
     "value": "85d8f9538965db14"
   },
   "ui.image-picker.built-in": {
-    "source": "b954f60cca4e7816",
+    "source": "e2fc35d19bc00789",
     "value": "ce026ee43c69538a"
   },
   "ui.image-picker.choose": {
-    "source": "fd166c2ed4270143",
+    "source": "2f4072154da5dd6f",
     "value": "a37b4f364434148d"
   },
   "ui.image-picker.clear": {
-    "source": "fe81c101402cd640",
+    "source": "db75b84d1da963c5",
     "value": "bc37fdf66e429450"
   },
   "ui.image-picker.delete": {
-    "source": "9b3d949c5147d3c3",
+    "source": "08a4ab4c0e255782",
     "value": "6c2d352161df5809"
   },
   "ui.image-picker.delete-line": {
-    "source": "9a76d0e734621f41",
+    "source": "52c97e9110820748",
     "value": "6983322ba062ab45"
   },
   "ui.image-picker.delete-title": {
-    "source": "97b7eba01b803508",
+    "source": "d02cc3ba903696e8",
     "value": "d82a3aa8b5c260ee"
   },
   "ui.image-picker.empty": {
-    "source": "4dac8e2e7133d067",
+    "source": "fdb140cecb4d4b36",
     "value": "de6e2d9a6d32c09c"
   },
   "ui.image-picker.empty-hint": {
-    "source": "a25b57296d644369",
+    "source": "5bb1cd70553ca3db",
     "value": "8eff149cc8351976"
   },
   "ui.image-picker.index-failed": {
-    "source": "e23de483decd9a6c",
+    "source": "a256cf94267c37e9",
     "value": "52fd2d9afd3790e2"
   },
   "ui.image-picker.page": {
-    "source": "e91535d8a60c83f2",
+    "source": "fae42f36dda0b5b3",
     "value": "7593c8b5f7c61e5a"
   },
   "ui.image-picker.retry": {
-    "source": "5baf2e09a3ef2725",
+    "source": "f4a53e095c4be663",
     "value": "948643cb59e8274f"
   },
   "ui.image-picker.selected": {
-    "source": "9a8dde6314aace16",
+    "source": "84be1aec1f16517f",
     "value": "30dc254c2fbf7508"
   },
   "ui.image-picker.unavailable": {
-    "source": "7287ab42b7001042",
+    "source": "d4717456f55f4c82",
     "value": "90ef33697989e213"
   },
   "ui.image-picker.upload": {
-    "source": "6d7e933eef957d5a",
+    "source": "50184733c2c80801",
     "value": "6638ef84fb9e2240"
   },
   "ui.image-picker.uploading": {
-    "source": "5bd6ff7f5d4740af",
+    "source": "bd4859bc772d52a4",
     "value": "c048f160255a36e2"
   },
   "ui.image-picker.usage": {
-    "source": "be33990baf3bf5c1",
+    "source": "5493f043b3fb8248",
     "value": "e0e0692d204b7bda"
   },
   "ui.image-picker.use": {
-    "source": "d728e2023eab6541",
+    "source": "1227f897ba292cef",
     "value": "f6f673d9d6355aec"
   },
   "ui.media-tile.delete": {
-    "source": "c74d7c5f606b3091",
+    "source": "74b3c880d118c36e",
     "value": "8188f624c10593e8"
   },
   "ui.media-tile.stored": {
-    "source": "b9b9354e4fd374c5",
+    "source": "db72d6e13ad4e478",
     "value": "b2701d39aaf7c79f"
   },
   "ui.media-tile.unused": {
-    "source": "bea3d54700d04c06",
+    "source": "b4934985cd76a80b",
     "value": "bb565c41de411cac"
   },
   "ui.media.file-too-large": {
-    "source": "2d191c5674778087",
+    "source": "0c1b687deda08ac9",
     "value": "539123cd79884f1b"
   },
   "ui.media.image-too-large": {
-    "source": "04c877ceae250960",
+    "source": "8a6b2716e4676947",
     "value": "540c09ac301e8591"
   },
   "ui.media.index-failed": {
-    "source": "347e1ad3aafa1b65",
+    "source": "63ae7d21250fcdb6",
     "value": "708e312f653fb9ee"
   },
   "ui.media.index-no-household": {
-    "source": "d38a659f85c7f899",
+    "source": "f74dc504b938cf95",
     "value": "3cf017817fb38350"
   },
   "ui.media.no-household": {
-    "source": "aee457ab7d4bbcab",
+    "source": "95daae31bce6b129",
     "value": "e97966d0820eaeca"
   },
   "ui.media.not-an-image": {
-    "source": "8fa654994faa9cd0",
+    "source": "eb67ad97ff19c8b4",
     "value": "d6c061721ad1fe58"
   },
   "ui.media.quota-bytes": {
-    "source": "4c86355f76898ed3",
+    "source": "0b784b5ba5c100da",
     "value": "95a6f2326cf66cbc"
   },
   "ui.media.quota-bytes-used": {
-    "source": "036da0cd7991b8a0",
+    "source": "723beccfc948d606",
     "value": "fb0135dc0fe4cb65"
   },
   "ui.media.quota-files": {
-    "source": "2789fce2b999181e",
+    "source": "29962b389e4443b8",
     "value": "0928ce8625a0ef93"
   },
   "ui.media.quota-files-used": {
-    "source": "614d28d9a21256e7",
+    "source": "d3ebb83ce68b9221",
     "value": "7cd38442e829d764"
   },
   "ui.media.server-full": {
-    "source": "5ff124f241550b08",
+    "source": "fc5ed82100c4e7a8",
     "value": "63e933b81144d083"
   },
   "ui.media.upload-failed": {
-    "source": "39be77d927bd39e3",
+    "source": "9de17863640108b0",
     "value": "3db47022be233af5"
   },
   "ui.media.upload-rate": {
-    "source": "3d96c5483b139f92",
+    "source": "168211b3d5a5a7a9",
     "value": "ed69e7f8b3ed4c2a"
   },
   "ui.number-field.decrement": {
-    "source": "ec4ba8e0e2ed1c80",
+    "source": "3070627b49c281e6",
     "value": "0b22a37326ba191d"
   },
   "ui.number-field.increment": {
-    "source": "f75b4fec04e6f301",
+    "source": "d000349867b3e682",
     "value": "212a2dfd9e29191a"
   },
   "ui.option-card.options": {
-    "source": "29c851c1bcd0ac93",
+    "source": "28c700f2bd8557bc",
     "value": "5dbf0f317615e6aa"
   },
   "ui.pagination.next": {
-    "source": "e5ad2c650944f976",
+    "source": "25fb7857dc402422",
     "value": "1e14bdf34c3bdead"
   },
   "ui.pagination.next-label": {
-    "source": "53ae0c3d6c160364",
+    "source": "22b8c0629bb225f8",
     "value": "f83829a66f6e4152"
   },
   "ui.pagination.previous": {
-    "source": "8a825cac7f3742c7",
+    "source": "d02840eebe5c0e12",
     "value": "548611ce58f71a17"
   },
   "ui.pagination.previous-label": {
-    "source": "eb9af3a5ad44a366",
+    "source": "1227d72ed776283b",
     "value": "4c489c332bf45f34"
   },
   "ui.password-input.hide": {
-    "source": "b012c8d7263d39ec",
+    "source": "f60cc7e362df49fa",
     "value": "680d43e0eca76247"
   },
   "ui.password-input.show": {
-    "source": "3131bec055213324",
+    "source": "03bc90f896d0aade",
     "value": "dccd381767f2664e"
   },
   "ui.picker-trigger.clear": {
-    "source": "50ba3e4f1de31ed8",
+    "source": "4b747ee4cbb9b88d",
     "value": "61f1caee40f2d75a"
   },
   "ui.schema-form.add-item": {
-    "source": "d6ba95769c1fc624",
+    "source": "db8d585c335dde4b",
     "value": "54aa839ca6ec5f1c"
   },
   "ui.schema-form.disabled": {
-    "source": "597ea32f8215307d",
+    "source": "e242206e4ec56fa0",
     "value": "f0ce94502ed90ac3"
   },
   "ui.schema-form.enabled": {
-    "source": "875016a04e20fb98",
+    "source": "18d2e805febe7f16",
     "value": "9f98b7c7f0717145"
   },
   "ui.schema-form.errors": {
-    "source": "f5da31fb67a6face",
+    "source": "e8587c73ce971067",
     "value": "0c103ae18af163be"
   },
   "ui.schema-form.item": {
-    "source": "7bab346bd425e926",
+    "source": "470c877dc898d845",
     "value": "b094d6e01724342c"
   },
   "ui.schema-form.min-items": {
-    "source": "2144a6859332c163",
+    "source": "4386e01a8b38f672",
     "value": "c0dc8ee292dba841"
   },
   "ui.schema-form.more": {
-    "source": "5ea844a5695645d7",
+    "source": "c1dccd1074b87a40",
     "value": "d20696aefe1191f4"
   },
   "ui.schema-form.remove": {
-    "source": "a21fdea3316a8c48",
+    "source": "7adcfe5a269c147a",
     "value": "a906c4fafc65ceb6"
   },
   "ui.schema-form.reorder": {
-    "source": "cc6e29da856474fe",
+    "source": "8dc63407aad9f817",
     "value": "65bbe8e56b4b5384"
   },
   "ui.schema-form.string-list-placeholder": {
-    "source": "c9fd6e6c01ac6590",
+    "source": "a3d80fba83ebdca8",
     "value": "e94967dcde2210db"
   },
   "ui.schema-form.unknown": {
-    "source": "cce92c49aef3c39e",
+    "source": "ebf33f3e9d9bf42e",
     "value": "6de0b52d8bef35e0"
   },
   "ui.settings-row.add": {
-    "source": "eada026f1b4f7106",
+    "source": "46c7ca3f23fcb3d1",
     "value": "cbb95cf02b7d0216"
   },
   "ui.source-marks.built-in": {
-    "source": "b954f60cca4e7816",
+    "source": "e2fc35d19bc00789",
     "value": "ce026ee43c69538a"
   },
   "ui.spinner.label": {
-    "source": "8a9d1a0ba788809c",
+    "source": "3195f7cb6fd959b3",
     "value": "d0e1f091f141fc9a"
   },
   "ui.step-indicator.position": {
-    "source": "8ae77c986c3142f9",
+    "source": "f1c55772c6191ca8",
     "value": "e95720c82dc4f343"
   },
   "ui.swatch-picker.colour": {
-    "source": "18a25ddda5ac34ac",
+    "source": "eeda8a90b13b1efd",
     "value": "1dbbe992a718b4c3"
   },
   "ui.temperature-bar.label": {
-    "source": "3e5bdf9edfe7e8f0",
+    "source": "8027ba7773b7bcd4",
     "value": "0afe9e60c4786444"
   },
   "ui.temperature-bar.value": {
-    "source": "4b71d32f3a031783",
+    "source": "a47a07c13e5a861a",
     "value": "eaae5df294e9ebb2"
   },
   "ui.term.learn-more": {
-    "source": "008a86d73dec3b7b",
+    "source": "ef382f0caf0d93b9",
     "value": "a85e18d1411ad31c"
   },
   "ui.toast.close": {
-    "source": "dc42c79ba64492fd",
+    "source": "be2c48aa0d9d31c0",
     "value": "f6a105289ccbcb52"
   },
   "ui.widget-identity.unlisted": {
-    "source": "0a8ae06601f2447e",
+    "source": "6c2b6561a769fd0f",
     "value": "be0d3e1097a5011d"
   },
   "ui.widget-identity.unpublished": {
-    "source": "9a24e058ac0c6082",
+    "source": "7a378f95684acdc4",
     "value": "e1ba437d76238b5f"
   },
   "ui.widget-identity.version": {
-    "source": "9bac2719f03d46b0",
+    "source": "3d0ecadbfb69d778",
     "value": "da95c46219783c6a"
   },
   "ui.widget-identity.versions": {
-    "source": "a9b3a04eaf6fee18",
+    "source": "98c001d19054453e",
     "value": "1fe85f9ea04b00b3"
   },
   "ui.widget-trust-badge.community": {
-    "source": "577aeb4436ae8b02",
+    "source": "0bf245da89ceb6f6",
     "value": "bb501d7877eb7ddb"
   },
   "ui.widget-trust-badge.community-title": {
-    "source": "535c55ca3195c29b",
+    "source": "93b91dcab8c69438",
     "value": "4f7b1972e5c478e6"
   },
   "ui.widget-trust-badge.official": {
-    "source": "43acc70faf44c87a",
+    "source": "939f4450898d8713",
     "value": "789bc87a5d01e680"
   },
   "ui.widget-trust-badge.official-title": {
-    "source": "990f205a55e215e4",
+    "source": "aee76f00a8eda4c7",
     "value": "20f0b33ffe9fecf4"
   }
 }
