@@ -183,4 +183,20 @@ describe("MediaTile", () => {
     ));
     expect(screen.getByTestId("media-tile").hasAttribute("aria-pressed")).toBe(false);
   });
+
+  it("names the delete control with deleteLabel when given", () => {
+    render(() => (
+      <MediaTile
+        item={{ ...image(), usedBy: 1 }}
+        thumbUrl="/t"
+        label="Picture 1"
+        broken={false}
+        deleteLabel="Delete picture 1"
+        onSelect={noop}
+        onBroken={noop}
+        onDelete={noop}
+      />
+    ));
+    expect(screen.getByRole("button", { name: "Delete picture 1" })).toBeTruthy();
+  });
 });

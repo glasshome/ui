@@ -4,6 +4,7 @@ import { createDrag, createRange, DRAG_CLAIM, RANGE_CLAIM } from "../lib/behavio
 import { focusWithoutTracking } from "../lib/behavior/focus-scope.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
+import { Spinner } from "./spinner.js";
 
 interface JarMeterProps {
   label: string;
@@ -189,11 +190,14 @@ const JarMeter: Component<JarMeterProps> = (props) => {
             class={cn(
               "bg-foreground absolute -top-[13px] -right-3.5 grid size-6 place-items-center rounded-full shadow-md",
               ringed() && "ring-ring/50 ring-[3px]",
-              props.busy &&
-                "animate-pulse in-[.reduce-motion]:animate-none motion-reduce:animate-none",
             )}
           >
-            <span class="border-background h-1.5 w-2.5 border-y-2" />
+            <Show
+              when={props.busy}
+              fallback={<span class="border-background h-1.5 w-2.5 border-y-2" />}
+            >
+              <Spinner class="text-background size-4 in-[.reduce-motion]:animate-none motion-reduce:animate-none" />
+            </Show>
           </span>
           <span
             data-slot="jar-meter-value"

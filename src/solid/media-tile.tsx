@@ -18,6 +18,8 @@ export interface MediaTileProps {
   onSelect: () => void;
   onBroken: () => void;
   onDelete?: () => void;
+  /** Names the delete control for this tile; without it the control carries the picture id. */
+  deleteLabel?: string;
   /** An image no widget uses is dimmed and carries a word, so the cue is not color alone. */
   markUnused?: boolean;
   selected?: boolean;
@@ -100,7 +102,7 @@ export function MediaTile(props: MediaTileProps) {
             "after:absolute after:-inset-1.5 after:content-['']",
             SCRIM_CLASS,
           )}
-          aria-label={text("ui.media-tile.delete", { id: props.item.id })}
+          aria-label={props.deleteLabel ?? text("ui.media-tile.delete", { id: props.item.id })}
           onClick={() => props.onDelete?.()}
         >
           <Icon icon="lucide:trash-2" width={16} height={16} />
