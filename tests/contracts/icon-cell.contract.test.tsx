@@ -89,10 +89,27 @@ describe("IconCell contract", () => {
     expect(view.container.textContent).toContain("Camera paused");
   });
 
-  it("C5 a dashed cell is the press that adds, named by its label", async () => {
+  it("C7 a picture takes the icon's place", async () => {
+    const box = (picture: boolean) => {
+      const view = render(() => (
+        <IconCell
+          icon="lucide:clock"
+          name="Clock"
+          picture={picture ? <img alt="" data-testid="picture" /> : undefined}
+        />
+      ));
+      return view.container.querySelector("[data-slot=icon-cell-picture]");
+    };
+    expect(box(true)?.querySelector("img")).not.toBeNull();
+    expect(box(true)?.querySelector("[data-slot=icon]")).toBeNull();
+    expect(box(false)?.querySelector("[data-slot=icon]")).not.toBeNull();
+  });
+
+  it("C5 a cell with a press and no ring is the press that adds, named by its label", async () => {
     const { run, out, scope } = await mount("update");
     const add = findTarget(scope(), { role: "button", name: "Add widget" });
-    expect(add.closest("[data-slot=icon-cell]")?.hasAttribute("data-dashed")).toBe(true);
+    const cell = add.closest("[data-slot=icon-cell]");
+    expect(cell?.querySelector("[data-slot=icon-cell-ring]")).toBeNull();
     await run({ press: { role: "button", name: "Add widget" } });
     expect(out()).toBe("10");
   });

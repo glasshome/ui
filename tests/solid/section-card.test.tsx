@@ -2,11 +2,18 @@ import { cleanup, render } from "@solidjs/testing-library";
 import { Show } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { CARD_BLUR, CARD_INTERACTIVE, CARD_SURFACE_BASE } from "../../src/lib/card-classes.js";
+import {
+  CARD_BLUR,
+  CARD_INTERACTIVE,
+  CARD_SURFACE_BASE,
+  SECTION_SURFACE,
+} from "../../src/lib/card-classes.js";
+import { SECTION_OUTER_RADIUS } from "../../src/lib/section-tokens.js";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../../src/solid/empty.js";
 import { PageHeader } from "../../src/solid/page-header.js";
 import {
   FactRow,
+  ListRow,
   SectionCard,
   SectionGroup,
   SectionIcon,
@@ -28,6 +35,22 @@ describe("SectionCard surface", () => {
   it("a page header wears the card surface with no injection", () => {
     const { container } = render(() => <PageHeader title="Home" />);
     expect(slot(container, "page-header").className).toContain(CARD_BLUR);
+  });
+});
+
+describe("SectionCard steady", () => {
+  it("a steady card and a row that stands alone wear one surface", () => {
+    const { container } = render(() => (
+      <>
+        <SectionCard steady title="Rooms">
+          x
+        </SectionCard>
+        <ListRow alone title="Language" />
+      </>
+    ));
+    for (const name of ["section-card", "section-row"])
+      for (const part of `${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`.split(" "))
+        expect(slot(container, name).classList.contains(part), `${name} ${part}`).toBe(true);
   });
 });
 
