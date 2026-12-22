@@ -14,6 +14,7 @@ import {
   Face,
   FaceToggle,
   FaceToggleGroup,
+  IconCell,
   IconTile,
   GlyphTile,
   GlyphTileGroup,
@@ -190,6 +191,22 @@ export function PickersCatalog() {
             pressLabel="Connect a device"
             onPress={() => {}}
           />
+        </Specimen>
+
+        <Specimen name="IconCell" span={2}>
+          <div class="grid w-72 grid-cols-4 gap-2.5">
+            <IconCell icon="lucide:clock" name="Clock" />
+            <IconCell
+              icon="lucide:cloud-sun"
+              name="Weather"
+              ring
+              pressLabel="Update Weather"
+              onPress={() => {}}
+            />
+            <IconCell icon="lucide:camera" name="Camera" mark="people" />
+            <IconCell icon="lucide:leaf" name="Plants" mark="people" paused />
+            <IconCell icon="lucide:plus" name="Add" dashed pressLabel="Add" onPress={() => {}} />
+          </div>
         </Specimen>
 
         <Specimen name="IconTile" span={2}>

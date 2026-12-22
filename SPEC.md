@@ -220,6 +220,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | position inside a multi-step flow | `<StepIndicator count index>` | a hand-rolled row of dots |
 | tinted text alone | `glassToneText(tone)` | ad-hoc color-mix |
 | a metallic tier chip | `<TierBadge>` | gradients by hand |
+| a grid of things, each with its name under its icon, a ring when one waits to be updated, paused and marked when a rule holds it | `<IconCell icon name ring pressLabel onPress mark paused busy>`, `dashed` last to add | a button, a ring and a caption laid out by hand |
 | a tier plate beside a tile's word (Make, Pro) | `<IconTile plate={<TierBadge …>}>` | a badge placed over the tile by hand |
 | a row's trailing value, whatever it is (a 0, a `Show`, a `Loading`) | `<ListRow meta>`: any JSX, and an empty meta takes no room | a `meta` guarded by hand so a 0 vanishes |
 | a settings card whose picture is itself a control, or one control over its picture's corner | `<GroupCard live corner>`: both stack above the card's link and take their own taps | a button positioned over the card by hand, a second link |
