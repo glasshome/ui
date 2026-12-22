@@ -1,5 +1,6 @@
 import { createEffect, Show } from "solid-js";
 import { cn } from "../lib/utils.js";
+import { focusedIn } from "../lib/behavior/focused.js";
 import { focusWithoutTracking } from "../lib/behavior/focus-scope.js";
 import { Icon } from "./icon.js";
 
@@ -40,9 +41,7 @@ export function IconCell(props: IconCellProps) {
     // The press that clears its own ring drops the button; keep focus in the cell.
     const dropped = before === true && !now && pressed;
     pressed = false;
-    if (dropped && (!document.activeElement || document.activeElement === document.body)) {
-      focusWithoutTracking(root);
-    }
+    if (dropped && root && !focusedIn(root)) focusWithoutTracking(root);
   });
   const body = () => (
     <>
