@@ -1,5 +1,6 @@
-import { Show } from "solid-js";
+import { createEffect, Show } from "solid-js";
 import { cn } from "../lib/utils.js";
+import { focusWithoutTracking } from "../lib/behavior/focus-scope.js";
 import { Icon } from "./icon.js";
 
 type IconCellProps = {
@@ -16,7 +17,7 @@ type IconCellProps = {
   dashed?: boolean;
   /** Greys the icon and lays a pause over it. */
   paused?: boolean;
-  /** The ring's press is running: the ring turns, and pressing does nothing. */
+  /** The ring's press is running: the ring fills once, and pressing does nothing. */
   busy?: boolean;
   /** Names the press; with `onPress` the whole icon is the button. */
   pressLabel?: string;
@@ -32,6 +33,17 @@ const DASHED =
 
 /** A thing in a grid: its icon, its name under it, and a ring when it can be updated or otherwise acted on. */
 export function IconCell(props: IconCellProps) {
+  let root: HTMLDivElement | undefined;
+  let pressed = false;
+  const pressable = () => Boolean(props.onPress && props.pressLabel);
+  createEffect(pressable, (now, before) => {
+    // The press that clears its own ring drops the button; keep focus in the cell.
+    const dropped = before === true && !now && pressed;
+    pressed = false;
+    if (dropped && (!document.activeElement || document.activeElement === document.body)) {
+      focusWithoutTracking(root);
+    }
+  });
   const body = () => (
     <>
       <Icon icon={props.icon} width={26} height={26} aria-hidden="true" />
@@ -41,7 +53,7 @@ export function IconCell(props: IconCellProps) {
           aria-hidden="true"
           class="pointer-events-none absolute -inset-0.5 rounded-[20px] shadow-[inset_0_0_0_2px_var(--material-accent)]"
         >
-          <span class="absolute -top-[5px] -right-[5px] grid size-[18px] place-items-center rounded-full bg-(--material-accent) text-neutral-950">
+          <span class="text-primary-foreground absolute -top-[5px] -right-[5px] grid size-[18px] place-items-center rounded-full bg-(--material-accent)">
             <Icon icon="lucide:arrow-up" width={12} height={12} />
           </span>
         </span>
@@ -50,7 +62,7 @@ export function IconCell(props: IconCellProps) {
         <span
           data-slot="icon-cell-turn"
           aria-hidden="true"
-          class="pointer-events-none absolute -inset-1.5 rounded-full border-[3px] border-(--material-accent) border-t-transparent motion-safe:animate-spin"
+          class="pointer-events-none absolute -inset-1.5 animate-[icon-cell-fill_1.3s_ease-in-out_both] rounded-full border-[3px] border-(--material-accent) in-[.reduce-motion]:animate-none motion-reduce:animate-none"
         />
       </Show>
       <Show when={props.mark}>
@@ -66,7 +78,7 @@ export function IconCell(props: IconCellProps) {
         <span
           data-slot="icon-cell-pause"
           aria-hidden="true"
-          class="absolute inset-0 grid place-items-center rounded-[18px] bg-black/45 text-white"
+          class="bg-scrim text-primary-foreground absolute inset-0 grid place-items-center rounded-[18px]"
         >
           <Icon icon="lucide:pause" width={22} height={22} />
         </span>
@@ -76,13 +88,15 @@ export function IconCell(props: IconCellProps) {
   const paint = () => cn(BOX, props.dashed ? DASHED : FILLED, props.paused && "grayscale");
   return (
     <div
+      ref={(el) => (root = el)}
+      tabindex="-1"
       data-slot="icon-cell"
       data-paused={props.paused ? "" : undefined}
       data-dashed={props.dashed ? "" : undefined}
-      class={cn("flex min-w-0 flex-col gap-[5px]", props.class)}
+      class={cn("flex min-w-0 flex-col gap-[5px] outline-none", props.class)}
     >
       <Show
-        when={props.onPress && props.pressLabel}
+        when={pressable()}
         fallback={
           <span data-slot="icon-cell-icon" aria-hidden="true" class={paint()}>
             {body()}
@@ -95,6 +109,7 @@ export function IconCell(props: IconCellProps) {
           aria-label={props.pressLabel}
           aria-busy={props.busy ? "true" : undefined}
           onClick={() => {
+            pressed = true;
             if (!props.busy) props.onPress?.();
           }}
           class={cn(

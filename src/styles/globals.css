@@ -1338,6 +1338,13 @@ html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
   }
 }
 
+@keyframes icon-cell-fill {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.8);
+  }
+}
+
 @keyframes device-tile-pulse {
   from {
     opacity: 0.6;

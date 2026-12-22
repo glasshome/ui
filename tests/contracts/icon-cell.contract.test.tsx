@@ -36,7 +36,7 @@ describe("IconCell contract", () => {
     expect(out()).toBe("2");
   });
 
-  it("C3 a busy cell turns its ring and ignores the press until busy clears", async () => {
+  it("C3 a busy cell fills its ring and ignores the press until busy clears", async () => {
     const [busy, setBusy] = createSignal(true);
     let presses = 0;
     const view = render(() => (
@@ -60,6 +60,27 @@ describe("IconCell contract", () => {
     await settle();
     await press(button);
     expect(presses).toBe(1);
+  });
+
+  it("C6 the press that clears its own ring leaves focus in the cell, not on the body", async () => {
+    const [ring, setRing] = createSignal(true);
+    const view = render(() => (
+      <div class="w-20">
+        <IconCell
+          icon="lucide:cloud-sun"
+          name="Weather"
+          ring={ring()}
+          pressLabel={ring() ? "Update Weather" : undefined}
+          onPress={() => setRing(false)}
+        />
+      </div>
+    ));
+    const button = view.getByRole("button", { name: "Update Weather" });
+    button.focus();
+    await press(button);
+    await settle();
+    expect(view.container.querySelector("button")).toBeNull();
+    expect(document.activeElement).toBe(view.container.querySelector("[data-slot=icon-cell]"));
   });
 
   it("C4 a paused cell is marked and says its note after the name", async () => {
