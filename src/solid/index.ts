@@ -245,6 +245,7 @@ export {
 export { Select, type SelectOption, type SelectProps } from "./select.js";
 export { Separator } from "./separator.js";
 export {
+  ActionRow,
   LabeledField,
   LabeledInput,
   SectionAddButton,

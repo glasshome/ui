@@ -2,7 +2,7 @@ import { cleanup, render } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { TierBadge } from "../../src/solid/badge.js";
-import { SwitchRow } from "../../src/solid/settings-row.js";
+import { ActionRow, SwitchRow } from "../../src/solid/settings-row.js";
 import { press } from "../press.js";
 
 afterEach(cleanup);
@@ -154,5 +154,34 @@ describe("SwitchRow", () => {
     expect(document.activeElement).toBe(toggle(container));
     expect(toggle(container).getAttribute("aria-busy")).toBe("true");
     expect(toggle(container).hasAttribute("disabled")).toBe(false);
+  });
+});
+
+describe("ActionRow", () => {
+  it("presses, and a reason or busy row presses nothing", async () => {
+    let pressed = 0;
+    const { container } = render(() => (
+      <>
+        <ActionRow label="Copy" onPress={() => pressed++} />
+        <ActionRow
+          label="Inspector"
+          reason="Turn on Developer mode first."
+          opens
+          onPress={() => pressed++}
+        />
+        <ActionRow label="Copying" busy onPress={() => pressed++} />
+      </>
+    ));
+    const [copy, inspector, copying] = [
+      ...container.querySelectorAll<HTMLElement>('[data-slot="action-row"]'),
+    ];
+    if (!copy || !inspector || !copying) throw new Error("action rows did not render");
+    await press(copy);
+    await press(inspector, { force: true });
+    await press(copying);
+    expect(pressed).toBe(1);
+    expect(inspector.getAttribute("aria-disabled")).toBe("true");
+    expect(copying.getAttribute("aria-busy")).toBe("true");
+    expect(inspector.textContent).toContain("Turn on Developer mode first.");
   });
 });

@@ -1,5 +1,6 @@
 import { createSignal } from "solid-js";
 import {
+  ActionRow,
   Button,
   LabeledField,
   LabeledInput,
@@ -87,6 +88,23 @@ export function AppKitCatalog() {
               disabled
               onChange={() => {}}
             />
+          </div>
+        </Axis>
+      </Specimen>
+
+      <Specimen name="ActionRow">
+        <Axis of="opens, reason, busy">
+          <div class="w-full">
+            <ActionRow icon="lucide:clipboard-copy" label="Copy diagnostics" onPress={() => {}} />
+            <ActionRow icon="lucide:shield-check" label="Inspector" opens onPress={() => {}} />
+            <ActionRow
+              icon="lucide:shield-check"
+              label="Inspector"
+              reason="Turn on Developer mode first."
+              opens
+              onPress={() => {}}
+            />
+            <ActionRow icon="lucide:clipboard-copy" label="Copying" busy onPress={() => {}} />
           </div>
         </Axis>
       </Specimen>

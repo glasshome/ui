@@ -6,6 +6,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel } from "./field.js";
 import { Icon } from "./icon.js";
 import { Input } from "./input.js";
 import { useUiText } from "./locale.js";
+import { Spinner } from "./spinner.js";
 import { Switch } from "./switch.js";
 
 /**
@@ -149,5 +150,70 @@ export function SwitchRow(props: {
         class={dimmed}
       />
     </Field>
+  );
+}
+
+/**
+ * A SwitchRow-shaped row that does something when pressed: icon, label, optional line, and a chevron when it opens.
+ * `reason` greys the row and says why under the label; the press does nothing. `busy` marks work in flight and keeps focus.
+ */
+export function ActionRow(props: {
+  label: string;
+  icon?: string;
+  description?: string;
+  reason?: JSX.Element;
+  /** Show a chevron: the press opens something. */
+  opens?: boolean;
+  busy?: boolean;
+  onPress: () => void;
+}) {
+  const reason = children(() => props.reason);
+  const dimmed = "transition-opacity duration-(--duration-expand)";
+  return (
+    <button
+      type="button"
+      data-slot="action-row"
+      aria-busy={props.busy ? "true" : undefined}
+      aria-disabled={reason() ? "true" : undefined}
+      onClick={() => {
+        if (!reason() && !props.busy) props.onPress();
+      }}
+      class="focus-visible:ring-ring/50 flex min-h-11 w-full touch-manipulation items-center gap-3 rounded-lg py-2 text-start outline-none focus-visible:ring-[3px]"
+    >
+      <Show when={props.icon}>
+        {(icon) => (
+          <Icon
+            icon={icon()}
+            width={16}
+            height={16}
+            aria-hidden="true"
+            class={cn("text-muted-foreground shrink-0", reason() && "opacity-50", dimmed)}
+          />
+        )}
+      </Show>
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span class={cn("text-sm font-medium", reason() && "opacity-50", dimmed)}>
+          {props.label}
+        </span>
+        <Show when={props.description}>
+          {(description) => <span class="text-muted-foreground text-xs">{description()}</span>}
+        </Show>
+        <Show when={reason()}>
+          {(line) => <span class="text-muted-foreground text-xs">{line()}</span>}
+        </Show>
+      </span>
+      <Show when={props.busy}>
+        <Spinner />
+      </Show>
+      <Show when={props.opens && !props.busy}>
+        <Icon
+          icon="lucide:chevron-right"
+          width={16}
+          height={16}
+          aria-hidden="true"
+          class={cn("text-muted-foreground shrink-0 rtl:-scale-x-100", reason() && "opacity-50")}
+        />
+      </Show>
+    </button>
   );
 }
