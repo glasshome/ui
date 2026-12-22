@@ -22,6 +22,15 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.4.2](https://github.com/glasshome/ui/compare/v2.4.1...v2.4.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **i18n:** compiled French catalog matches its source ([9fee940](https://github.com/glasshome/ui/commit/9fee94095ebd7238d940fc9121a388a930598cd8))
+* **i18n:** French talks to you as tu and says dashboard ([3de35d0](https://github.com/glasshome/ui/commit/3de35d04f23f46ea5449c8e781010bd1fdfd7b58))
+* **i18n:** French talks to you as tu and says dashboard ([6fbe56a](https://github.com/glasshome/ui/commit/6fbe56ad4ff97bf3273812d0bce56f7d23393ab7))
+
 ## [2.4.1](https://github.com/glasshome/ui/compare/v2.4.0...v2.4.1) (2026-12-19)
 
 
