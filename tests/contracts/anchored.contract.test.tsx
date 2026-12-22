@@ -187,6 +187,7 @@ describe("anchored contract", () => {
     if (wide) wide.style.width = "260px";
     await settle();
     await new Promise<void>((done) =>
+      // per-frame the observer's notification lands in the frame after the write
       requestAnimationFrame(() => requestAnimationFrame(() => done())),
     );
     window.removeEventListener("error", listen);
@@ -221,6 +222,7 @@ describe("anchored contract", () => {
     const part = floating() as HTMLElement;
     part.style.height = "100px";
     await new Promise<void>((done) =>
+      // per-frame the second frame reads after a same-frame placement, and before a deferred one
       requestAnimationFrame(() => requestAnimationFrame(() => done())),
     );
     const gap =
