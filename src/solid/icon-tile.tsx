@@ -1,16 +1,19 @@
 import { Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
+import { SECTION_ROW_SURFACE } from "../lib/card-classes.js";
+import { PRESS_DIP } from "../lib/motion-classes.js";
+import { SECTION_INNER_RADIUS, SECTION_PADDING } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 
 type IconTileProps = {
   icon: string;
   label: string;
-  /** A small sign in the top right corner: a play button for a guide, a star for Pro. */
+  /** A small sign at the end of the row: a play button for a guide, a star for Pro. */
   mark?: "play" | "pro";
-  /** A small plate on the word's line, such as a tier badge. */
+  /** A small plate after the word, such as a tier badge. */
   plate?: JSX.Element;
-  /** Draws the tile as chosen. */
+  /** Draws the tile as chosen, in the material's accent. */
   on?: boolean;
   onPress?: () => void;
   class?: string;
@@ -19,28 +22,31 @@ type IconTileProps = {
 const MARK_ICON = { play: "lucide:play", pro: "lucide:star" } as const;
 
 const TILE =
-  "relative flex flex-col items-center gap-[7px] rounded-2xl px-1 pt-3 pb-2.5 text-[12.5px] font-semibold";
+  "transition-none flex min-h-11 w-full min-w-0 items-center gap-2.5 text-start text-sm font-medium";
 
-/** A small picture-and-word choice. With `onPress` the whole tile is one button named by its label. */
+const ON =
+  "[--glass-base:color-mix(in_oklab,var(--material-accent)_18%,var(--card))] [--glass-edge:var(--material-accent)] [&>[data-slot=icon]]:text-(--material-accent)";
+
+/** One item with an icon and a word, on the item surface. With `onPress` the whole tile is one button named by its label. */
 export function IconTile(props: IconTileProps) {
   const body = () => (
     <>
-      <Icon icon={props.icon} width={26} height={26} aria-hidden="true" />
-      {"plate" in props ? (
-        <span class="inline-flex items-center gap-1">
-          {/* The space keeps the words apart in the name where no flex layout splits them. */}
-          <span data-slot="icon-tile-label">{props.label}</span> {props.plate}
-        </span>
-      ) : (
-        <span data-slot="icon-tile-label">{props.label}</span>
-      )}
+      <Icon icon={props.icon} width={20} height={20} class="shrink-0" aria-hidden="true" />
+      <span
+        data-slot="icon-tile-label"
+        class="min-w-0 flex-1 leading-tight [overflow-wrap:anywhere] hyphens-auto"
+      >
+        {props.label}
+      </span>
+      {/* The space keeps the words apart in the name. */}
+      {"plate" in props ? <> {props.plate}</> : null}
       <Show when={props.mark}>
         {(mark) => (
           <span
             data-slot="icon-tile-mark"
             data-mark={mark()}
             aria-hidden="true"
-            class="text-muted-foreground absolute top-2 right-2"
+            class="text-muted-foreground shrink-0"
           >
             <Icon icon={MARK_ICON[mark()]} width={14} height={14} />
           </span>
@@ -50,10 +56,11 @@ export function IconTile(props: IconTileProps) {
   );
   const paint = () =>
     cn(
+      SECTION_ROW_SURFACE,
+      SECTION_INNER_RADIUS,
+      SECTION_PADDING,
       TILE,
-      props.on
-        ? "text-foreground bg-[color-mix(in_oklab,var(--material-accent)_18%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--material-accent)_60%,transparent)] [&_svg:first-child]:text-(--material-accent)"
-        : "text-muted-foreground bg-[color-mix(in_oklab,var(--foreground)_6%,transparent)]",
+      props.on && ON,
       props.class,
     );
   return (
@@ -72,7 +79,8 @@ export function IconTile(props: IconTileProps) {
         onClick={() => props.onPress?.()}
         class={cn(
           paint(),
-          "focus-visible:ring-ring/50 touch-manipulation outline-none focus-visible:ring-[3px] active:scale-[0.97]",
+          PRESS_DIP,
+          "focus-visible:ring-ring/50 cursor-pointer touch-manipulation outline-none focus-visible:ring-[3px]",
         )}
       >
         {body()}

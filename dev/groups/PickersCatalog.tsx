@@ -52,7 +52,7 @@ export function PickersCatalog() {
   const [lightIds, setLightIds] = createSignal<string[]>([]);
   const [imageId, setImageId] = createSignal("");
   const [tile, setTile] = createSignal<string | null>("soft");
-  const [dot, setDot] = createSignal<string | null>("dusk");
+  const [picture, setPicture] = createSignal<string | null>("dusk");
   const [layout, setLayout] = createSignal<string | null>("empty");
   const [room, setRoom] = createSignal<string | null>("Kitchen");
   const [faces, setFaces] = createSignal<string[]>(["leo"]);
@@ -194,8 +194,14 @@ export function PickersCatalog() {
         </Specimen>
 
         <Specimen name="IconCell" span={2}>
-          <div class="grid w-72 grid-cols-4 gap-2.5">
-            <IconCell icon="lucide:clock" name="Clock" />
+          <div class="grid w-full max-w-lg grid-cols-3 gap-2.5">
+            <IconCell
+              icon="lucide:clock"
+              name="Clock"
+              picture={
+                <div class="from-primary to-accent size-full rounded-lg bg-gradient-to-br" />
+              }
+            />
             <IconCell
               icon="lucide:cloud-sun"
               name="Weather"
@@ -205,12 +211,12 @@ export function PickersCatalog() {
             />
             <IconCell icon="lucide:camera" name="Camera" mark="people" />
             <IconCell icon="lucide:leaf" name="Plants" mark="people" paused />
-            <IconCell icon="lucide:plus" name="Add" dashed pressLabel="Add" onPress={() => {}} />
+            <IconCell icon="lucide:plus" name="Add" pressLabel="Add" onPress={() => {}} />
           </div>
         </Specimen>
 
         <Specimen name="IconTile" span={2}>
-          <div class="grid w-72 grid-cols-3 gap-2">
+          <div class="grid w-full max-w-lg grid-cols-3 gap-2.5">
             <IconTile icon="lucide:eye" label="See" on onPress={() => {}} />
             <IconTile icon="lucide:sliders-horizontal" label="Control" onPress={() => {}} />
             <IconTile icon="lucide:book-open" label="Guides" mark="play" onPress={() => {}} />
@@ -401,12 +407,16 @@ export function PickersCatalog() {
           </PreviewTileGroup>
         </Specimen>
 
-        <Specimen name="PreviewTileGroup" state={`dots, value: ${dot() ?? "none"}`} span={2}>
+        <Specimen
+          name="PreviewTileGroup"
+          state={`pictures, value: ${picture() ?? "none"}`}
+          span={2}
+        >
           <PreviewTileGroup
             aria-label="Pictures"
-            columns={6}
-            value={dot()}
-            onChange={setDot}
+            columns={3}
+            value={picture()}
+            onChange={setPicture}
             class="w-full max-w-xs"
           >
             <For
@@ -423,7 +433,7 @@ export function PickersCatalog() {
               }
             >
               {([value, label, tint]) => (
-                <PreviewTile value={value} label={label} shape="dot" caption={false}>
+                <PreviewTile value={value} label={label} shape="picture">
                   <div class={`absolute inset-0 bg-gradient-to-br ${tint}`} />
                 </PreviewTile>
               )}

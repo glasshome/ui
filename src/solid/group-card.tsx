@@ -1,8 +1,12 @@
 import { children, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
-import { CARD_BLUR, CARD_INTERACTIVE, CARD_SURFACE_BASE } from "../lib/card-classes.js";
+import { CARD_INTERACTIVE, SECTION_SURFACE } from "../lib/card-classes.js";
 import { PRESS_DIP } from "../lib/motion-classes.js";
-import { SECTION_OUTER_RADIUS } from "../lib/section-tokens.js";
+import {
+  SECTION_INNER_RADIUS,
+  SECTION_OUTER_RADIUS,
+  SECTION_PADDING,
+} from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 
 type GroupCardProps = {
@@ -32,13 +36,13 @@ export function GroupCard(props: GroupCardProps) {
     <div
       data-slot="group-card"
       class={cn(
-        CARD_SURFACE_BASE,
-        CARD_BLUR,
+        SECTION_SURFACE,
         CARD_INTERACTIVE,
         PRESS_DIP,
         SECTION_OUTER_RADIUS,
-        "has-[a:focus-visible]:after:ring-ring/50 relative isolate flex flex-col gap-1.5 overflow-hidden p-3 [contain:layout_style_paint] after:pointer-events-none after:absolute after:inset-0 after:z-40 after:rounded-[inherit] after:ring-[3px] after:ring-transparent after:ring-inset",
-        wide() ? "w-full" : "h-[128px]",
+        SECTION_PADDING,
+        "has-[a:focus-visible]:after:ring-ring/50 relative isolate flex flex-col overflow-hidden [contain:layout_style_paint] after:pointer-events-none after:absolute after:inset-0 after:z-40 after:rounded-[inherit] after:ring-[3px] after:ring-transparent after:ring-inset",
+        wide() ? "w-full gap-2.5" : "h-[128px] gap-1.5",
         props.current && "[--glass-edge:var(--material-accent)] after:ring-(--material-accent)",
         props.class,
       )}
@@ -46,7 +50,8 @@ export function GroupCard(props: GroupCardProps) {
       <div
         data-slot="group-card-picture"
         class={cn(
-          "relative overflow-hidden rounded-[inherit] [&>*]:size-full [&>img]:object-cover",
+          SECTION_INNER_RADIUS,
+          "relative overflow-hidden [&>*]:size-full [&>img]:object-cover",
           wide() ? "aspect-[16/10] w-full flex-none" : "min-h-0 flex-1",
           props.live && "z-30",
         )}

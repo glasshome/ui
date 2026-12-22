@@ -65,6 +65,7 @@ export function LabeledInput(props: {
 }
 
 /**
+ * The row stops at 30rem, so the switch stays beside its words in a wide card.
  * `badge` is a plate after the label. `reason` greys the row and says why under the label; the switch stays operable.
  * `busy` marks a write in flight and keeps focus on the switch.
  */
@@ -107,7 +108,7 @@ export function SwitchRow(props: {
   return (
     <Field
       orientation="horizontal"
-      class="py-2"
+      class="max-w-[30rem] py-2"
       data-disabled={props.disabled ? "true" : undefined}
       data-dimmed={reason() ? "" : undefined}
     >

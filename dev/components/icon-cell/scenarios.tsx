@@ -5,8 +5,8 @@ import { defineScenarios } from "../../harness/types";
 const Updates = () => {
   const [updated, setUpdated] = createSignal(0);
   return (
-    <div class="flex w-72 items-start gap-2.5">
-      <div class="w-16">
+    <div class="flex w-120 max-w-full flex-wrap items-start gap-2.5">
+      <div class="w-32">
         <IconCell
           icon="lucide:cloud-sun"
           name="Weather"
@@ -15,14 +15,13 @@ const Updates = () => {
           onPress={() => setUpdated(updated() + 1)}
         />
       </div>
-      <div class="w-16">
+      <div class="w-32">
         <IconCell icon="lucide:camera" name="Camera" mark="people" paused note="paused" />
       </div>
-      <div class="w-16">
+      <div class="w-32">
         <IconCell
           icon="lucide:plus"
           name="Add"
-          dashed
           pressLabel="Add widget"
           onPress={() => setUpdated(updated() + 10)}
         />
@@ -37,7 +36,7 @@ export default defineScenarios({
   scenarios: [
     {
       id: "update",
-      title: "A ringed icon is one button; a paused one is a word under a grey icon",
+      title: "A ringed cell is one button; a paused one is a word under a grey picture",
       render: Updates,
       steps: [{ press: { role: "button", name: "Update Weather" } }],
       keyboard: [{ key: "Tab" }, { key: "Enter" }],

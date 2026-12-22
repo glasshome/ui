@@ -5,7 +5,7 @@ import { defineScenarios } from "../../harness/types";
 const Choices = () => {
   const [on, setOn] = createSignal("See");
   return (
-    <div class="grid w-64 grid-cols-3 gap-2">
+    <div class="grid w-96 grid-cols-3 gap-2.5">
       {["See", "Control", "Set up"].map((label, i) => (
         <IconTile
           icon={["lucide:eye", "lucide:sliders-horizontal", "lucide:wrench"][i] ?? "lucide:eye"}
@@ -21,7 +21,7 @@ const Choices = () => {
 const Guide = () => {
   const [taps, setTaps] = createSignal(0);
   return (
-    <div class="flex w-40 items-start gap-3">
+    <div class="flex w-56 items-center gap-3">
       <IconTile
         icon="lucide:book-open"
         label="Guides"
@@ -34,7 +34,7 @@ const Guide = () => {
 };
 
 const Plated = () => (
-  <div class="w-28">
+  <div class="w-48">
     <IconTile
       icon="lucide:palette"
       label="Make"

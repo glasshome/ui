@@ -111,6 +111,17 @@ export function LayoutCatalog() {
       </Specimen>
 
       <Specimen name="ListRow" span={3}>
+        <Axis of="alone">
+          <div class="flex w-full flex-col gap-3 rounded-xl bg-gradient-to-br from-amber-200 to-indigo-900 p-4">
+            <SectionCard steady title="Rooms">
+              <div class="grid gap-2 sm:grid-cols-2">
+                <SectionRow>Kitchen</SectionRow>
+                <SectionRow>Hallway</SectionRow>
+              </div>
+            </SectionCard>
+            <ListRow alone title="Language" meta="English" onOpen={() => {}} />
+          </div>
+        </Axis>
         <Axis of="onOpen">
           <div class="w-full">
             <ListRow

@@ -6,11 +6,8 @@ import { SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
 import { createToggleItem, createToggleSet, type ToggleSet } from "../lib/toggle-set.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
-import { SelectionHighlight, SelectionScope } from "./selection.js";
 
 const GlyphContext = createContext<{ set: ToggleSet; fill: boolean }>();
-
-const FILL_TILE_RADIUS = "var(--radius-xl)";
 
 /**
  * Tiles that scroll sideways below `sm` and wrap from `sm` up. Tapping the picked tile again clears the pick, unless `required`.
@@ -60,23 +57,13 @@ export function GlyphTileGroup(props: {
         class={cn(
           "transition-opacity duration-(--duration-expand) data-[dimmed]:opacity-50",
           fill
-            ? `${FIELD_CHROME} rounded-2xl p-1`
+            ? `${FIELD_CHROME} grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-1 rounded-2xl p-1`
             : `flex snap-x snap-proximity [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain py-0.5 [&::-webkit-scrollbar]:hidden ${SCROLL_TRACK_FADE} sm:flex-wrap sm:overflow-visible`,
           props.class,
         )}
         onKeyDown={(event) => set.collection.onKeyDown(event)}
       >
-        {fill ? (
-          <SelectionScope
-            marker="pressed"
-            radius={FILL_TILE_RADIUS}
-            class="grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-1"
-          >
-            {props.children}
-          </SelectionScope>
-        ) : (
-          props.children
-        )}
+        {props.children}
       </div>
       <Show when={reason()}>
         {(line) => (
@@ -108,15 +95,6 @@ export function GlyphTile(props: {
   const item = createToggleItem(group.set, { value: () => props.value, disabled: () => false });
   const itemProps = item.props;
   const fill = group.fill;
-  const ring = fill ? (
-    <SelectionHighlight active={item.pressed()} />
-  ) : (
-    <span
-      aria-hidden="true"
-      data-slot="glyph-tile-ring"
-      class="ring-primary transition-glass pointer-events-none absolute inset-0 rounded-[inherit] ring-inset group-data-[pressed]/glyph-tile:ring-2"
-    />
-  );
   return (
     <button
       ref={item.ref}
@@ -127,12 +105,21 @@ export function GlyphTile(props: {
       class={cn(
         "transition-glass group/glyph-tile focus-visible:ring-ring/50 relative flex shrink-0 touch-manipulation snap-start flex-col items-center justify-center gap-1.5 px-1 text-xs font-medium duration-(--duration-expand) outline-none focus-visible:ring-[3px] active:scale-[0.97]",
         fill
-          ? "text-muted-foreground data-[pressed]:text-foreground h-11 w-auto gap-1 rounded-xl duration-(--duration-state)"
+          ? "text-foreground/80 data-[pressed]:text-foreground isolate h-11 w-auto gap-1 rounded-xl duration-(--duration-state)"
           : `${FIELD_CHROME} text-foreground h-17 w-22 rounded-2xl data-[pressed]:[--glass-base:color-mix(in_oklab,var(--primary)_16%,var(--input))] data-[pressed]:[--glass-edge:var(--primary)]`,
         props.class,
       )}
     >
-      {ring}
+      <span
+        aria-hidden="true"
+        data-slot="glyph-tile-ring"
+        class={cn(
+          "pointer-events-none absolute inset-0 rounded-[inherit]",
+          fill
+            ? "glass glass-tint -z-10 hidden [--glass-tone:var(--material-accent)] group-data-[pressed]/glyph-tile:block"
+            : "ring-primary transition-glass ring-inset group-data-[pressed]/glyph-tile:ring-2",
+        )}
+      />
       <Icon icon={props.icon} width={fill ? 20 : 22} height={fill ? 20 : 22} class="shrink-0" />
       <span data-slot="glyph-tile-label" class="max-w-full truncate">
         {props.label}

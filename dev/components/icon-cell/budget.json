@@ -7,8 +7,8 @@
           "reason": "new scenario 2026-12-22: measured 38 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 38,
-          "reason": "new scenario 2026-12-22: measured largest recalc on three runs"
+          "max": 47,
+          "reason": "rebaseline 2026-12-22: an item now wears the one item surface, and .glass styles two pseudo-elements per surface for the Ink material; was 38, measured 47 on three runs"
         },
         "layouts": {
           "max": 1,

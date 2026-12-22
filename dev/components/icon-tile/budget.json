@@ -3,12 +3,12 @@
     "steps": {
       "0": {
         "elementsRestyled": {
-          "max": 20,
-          "reason": "new scenario 2026-12-21: measured 16 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 22,
+          "reason": "rebaseline 2026-12-22: an item now wears the one item surface, and .glass styles two pseudo-elements per surface for the Ink material; was 20, measured 22 on three runs"
         },
         "largestRecalc": {
-          "max": 16,
-          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+          "max": 22,
+          "reason": "rebaseline 2026-12-22: an item now wears the one item surface, and .glass styles two pseudo-elements per surface for the Ink material; was 16, measured 22 on three runs"
         },
         "layouts": {
           "max": 1,
@@ -17,12 +17,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 15,
-          "reason": "new scenario 2026-12-21: measured 12 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 20,
+          "reason": "rebaseline 2026-12-22: an item now wears the one item surface, and .glass styles two pseudo-elements per surface for the Ink material; was 15, measured 20 on three runs"
         },
         "largestRecalc": {
-          "max": 10,
-          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+          "max": 14,
+          "reason": "rebaseline 2026-12-22: an item now wears the one item surface, and .glass styles two pseudo-elements per surface for the Ink material; was 10, measured 14 on three runs"
         },
         "layouts": {
           "max": 2,
@@ -45,8 +45,8 @@
           "reason": "new scenario 2026-12-21: measured 10 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 10,
-          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+          "max": 12,
+          "reason": "rebaseline 2026-12-22: an item now wears the one item surface, and .glass styles two pseudo-elements per surface for the Ink material; was 10, measured 12 on three runs"
         },
         "layouts": {
           "max": 1,
@@ -55,12 +55,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 4,
-          "reason": "new scenario 2026-12-21: measured 3 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 9,
+          "reason": "rebaseline 2026-12-22: an item now wears the one item surface, and .glass styles two pseudo-elements per surface for the Ink material; was 4, measured 9 on three runs"
         },
         "largestRecalc": {
-          "max": 1,
-          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+          "max": 3,
+          "reason": "rebaseline 2026-12-22: an item now wears the one item surface, and .glass styles two pseudo-elements per surface for the Ink material; was 1, measured 3 on three runs"
         },
         "layouts": {
           "max": 2,
@@ -83,8 +83,8 @@
           "reason": "new scenario 2026-12-21: measured 13 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
         },
         "largestRecalc": {
-          "max": 13,
-          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+          "max": 14,
+          "reason": "rebaseline 2026-12-22: an item now wears the one item surface, and .glass styles two pseudo-elements per surface for the Ink material; was 13, measured 14 on three runs"
         },
         "layouts": {
           "max": 1,
@@ -93,12 +93,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 4,
-          "reason": "new scenario 2026-12-21: measured 3 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+          "max": 9,
+          "reason": "rebaseline 2026-12-22: an item now wears the one item surface, and .glass styles two pseudo-elements per surface for the Ink material; was 4, measured 9 on three runs"
         },
         "largestRecalc": {
-          "max": 1,
-          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+          "max": 3,
+          "reason": "rebaseline 2026-12-22: an item now wears the one item surface, and .glass styles two pseudo-elements per surface for the Ink material; was 1, measured 3 on three runs"
         },
         "layouts": {
           "max": 2,

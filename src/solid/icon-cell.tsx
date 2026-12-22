@@ -1,4 +1,7 @@
+import { type JSX } from "@solidjs/web";
 import { createEffect, Show } from "solid-js";
+import { SECTION_ROW_SURFACE } from "../lib/card-classes.js";
+import { SECTION_INNER_RADIUS, SECTION_PADDING } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { focusedIn } from "../lib/behavior/focused.js";
 import { focusWithoutTracking } from "../lib/behavior/focus-scope.js";
@@ -6,33 +9,30 @@ import { Icon } from "./icon.js";
 
 type IconCellProps = {
   icon: string;
-  /** The word under the icon. */
+  /** The word under the picture. */
   name: string;
-  /** A ring with an arrow on the icon: something waits to be done to it. */
+  /** What the thing looks like, drawn whole in a 5 by 4 box; the icon stands in when there is none. */
+  picture?: JSX.Element;
+  /** A ring with an arrow: something waits to be done to it. */
   ring?: boolean;
-  /** A small sign in the icon's corner, such as a group of people for a community widget. */
+  /** A small sign before the name, such as a group of people for a community widget. */
   mark?: "people";
   /** Said after the name to a screen reader, for `mark` and `paused`. */
   note?: string;
-  /** An empty dashed box, the press that adds one. */
-  dashed?: boolean;
-  /** Greys the icon and lays a pause over it. */
+  /** Greys the picture and lays a pause over it. */
   paused?: boolean;
-  /** The ring's press is running: the ring fills once, and pressing does nothing. */
+  /** The ring's press is running: a ring fills once in the corner, and pressing does nothing. */
   busy?: boolean;
-  /** Names the press; with `onPress` the whole icon is the button. */
+  /** Names the press; with `onPress` the whole cell is the button. */
   pressLabel?: string;
   onPress?: () => void;
   class?: string;
 };
 
-const BOX =
-  "relative grid aspect-square min-h-11 w-full place-items-center rounded-[18px] transition-[opacity,filter] duration-300";
-const FILLED = "bg-[color-mix(in_oklab,var(--foreground)_9%,transparent)] text-foreground";
-const DASHED =
-  "text-muted-foreground shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--foreground)_25%,transparent)]";
+const CELL = `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS} ${SECTION_PADDING} group/icon-cell relative flex min-w-0 flex-col gap-2 transition-none outline-none`;
+const PAUSE = `bg-scrim absolute inset-0 grid place-items-center ${SECTION_INNER_RADIUS}`;
 
-/** A thing in a grid: its icon, its name under it, and a ring when it can be updated or otherwise acted on. */
+/** A thing in a grid, on the item surface: its picture or icon, its name under it, and a ring when it can be updated. */
 export function IconCell(props: IconCellProps) {
   let root: HTMLDivElement | undefined;
   let pressed = false;
@@ -43,17 +43,53 @@ export function IconCell(props: IconCellProps) {
     pressed = false;
     if (dropped && root && !focusedIn(root)) focusWithoutTracking(root);
   });
-  const body = () => (
-    <>
-      <Icon icon={props.icon} width={26} height={26} aria-hidden="true" />
+  return (
+    <div
+      ref={(el) => (root = el)}
+      tabindex="-1"
+      data-slot="icon-cell"
+      data-paused={props.paused ? "" : undefined}
+      class={cn(CELL, props.class)}
+    >
+      <span
+        data-slot="icon-cell-picture"
+        aria-hidden="true"
+        class="relative grid aspect-[5/4] w-full place-items-center overflow-hidden group-data-[paused]/icon-cell:grayscale [&>img]:max-h-full [&>img]:max-w-full [&>img]:object-contain"
+      >
+        {props.picture ?? (
+          <Icon icon={props.icon} width={36} height={36} class="text-foreground/80" />
+        )}
+        <Show when={props.paused}>
+          <span data-slot="icon-cell-pause" class={PAUSE}>
+            <span class="bg-foreground text-background grid size-9 place-items-center rounded-full">
+              <Icon icon="lucide:pause" width={20} height={20} />
+            </span>
+          </span>
+        </Show>
+      </span>
+      <span data-slot="icon-cell-name" class="truncate text-center text-sm font-medium">
+        <Show when={props.mark}>
+          <span
+            data-slot="icon-cell-mark"
+            aria-hidden="true"
+            class="text-muted-foreground me-1.5 inline-block align-[-2px]"
+          >
+            <Icon icon="lucide:users" width={14} height={14} />
+          </span>
+        </Show>
+        {props.name}
+        <Show when={props.note}>
+          <span class="sr-only"> {props.note}</span>
+        </Show>
+      </span>
       <Show when={props.ring}>
         <span
           data-slot="icon-cell-ring"
           aria-hidden="true"
-          class="pointer-events-none absolute -inset-0.5 rounded-[20px] shadow-[inset_0_0_0_2px_var(--material-accent)]"
+          class="ring-foreground/60 pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-inset"
         >
-          <span class="text-primary-foreground absolute -top-[5px] -right-[5px] grid size-[18px] place-items-center rounded-full bg-(--material-accent)">
-            <Icon icon="lucide:arrow-up" width={12} height={12} />
+          <span class="bg-foreground text-background absolute end-3 top-3 grid size-6 place-items-center rounded-full">
+            <Icon icon="lucide:arrow-up" width={14} height={14} />
           </span>
         </span>
       </Show>
@@ -61,73 +97,25 @@ export function IconCell(props: IconCellProps) {
         <span
           data-slot="icon-cell-turn"
           aria-hidden="true"
-          class="pointer-events-none absolute -inset-1.5 animate-[icon-cell-fill_1.3s_ease-in-out_both] rounded-full border-[3px] border-(--material-accent) in-[.reduce-motion]:animate-none motion-reduce:animate-none"
+          class={cn(
+            "border-foreground pointer-events-none absolute animate-[icon-cell-fill_1.3s_ease-in-out_both] rounded-full border-[3px] in-[.reduce-motion]:animate-none motion-reduce:animate-none",
+            props.ring ? "end-1.5 top-1.5 size-9" : "end-3 top-3 size-6",
+          )}
         />
       </Show>
-      <Show when={props.mark}>
-        <span
-          data-slot="icon-cell-mark"
-          aria-hidden="true"
-          class="text-muted-foreground absolute right-1 bottom-1"
-        >
-          <Icon icon="lucide:users" width={14} height={14} />
-        </span>
-      </Show>
-      <Show when={props.paused}>
-        <span
-          data-slot="icon-cell-pause"
-          aria-hidden="true"
-          class="bg-scrim text-primary-foreground absolute inset-0 grid place-items-center rounded-[18px]"
-        >
-          <Icon icon="lucide:pause" width={22} height={22} />
-        </span>
-      </Show>
-    </>
-  );
-  const paint = () => cn(BOX, props.dashed ? DASHED : FILLED, props.paused && "grayscale");
-  return (
-    <div
-      ref={(el) => (root = el)}
-      tabindex="-1"
-      data-slot="icon-cell"
-      data-paused={props.paused ? "" : undefined}
-      data-dashed={props.dashed ? "" : undefined}
-      class={cn("flex min-w-0 flex-col gap-[5px] outline-none", props.class)}
-    >
-      <Show
-        when={pressable()}
-        fallback={
-          <span data-slot="icon-cell-icon" aria-hidden="true" class={paint()}>
-            {body()}
-          </span>
-        }
-      >
+      <Show when={pressable()}>
         <button
           type="button"
-          data-slot="icon-cell-icon"
+          data-slot="icon-cell-press"
           aria-label={props.pressLabel}
           aria-busy={props.busy ? "true" : undefined}
           onClick={() => {
             pressed = true;
             if (!props.busy) props.onPress?.();
           }}
-          class={cn(
-            paint(),
-            "focus-visible:ring-ring/50 touch-manipulation outline-none focus-visible:ring-[3px] active:scale-[0.97] aria-busy:cursor-progress",
-          )}
-        >
-          {body()}
-        </button>
+          class="active:bg-foreground/10 focus-visible:ring-ring/50 absolute inset-0 cursor-pointer touch-manipulation rounded-[inherit] outline-none focus-visible:ring-[3px] aria-busy:cursor-progress"
+        />
       </Show>
-      <span
-        data-slot="icon-cell-name"
-        class="text-muted-foreground truncate text-center text-[11.5px] font-medium"
-      >
-        {props.name}
-        <Show when={props.note}>
-          <span class="sr-only"> {props.note}</span>
-        </Show>
-      </span>
     </div>
   );
 }

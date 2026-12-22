@@ -15,6 +15,10 @@ export const CARD_BLUR_LAYER = `glass-backdrop pointer-events-none absolute inse
 
 export const CARD_SURFACE = `${CARD_SURFACE_BASE} ${CARD_BLUR}`;
 
+/* A section that must look the same over any part of the wallpaper: the card at 80%, with the
+ * material's own clarity over what is left. */
+export const SECTION_SURFACE = `${CARD_KNOBS} [--glass-base:color-mix(in_srgb,var(--card)_80%,color-mix(in_srgb,var(--card)_var(--material-clarity),transparent))] ${CARD_BLUR}`;
+
 /* Opaque fill, no blur: for busy/dark backgrounds and transform-animated
  * contexts where backdrop-blur can't run. */
 export const CARD_SURFACE_OPAQUE = CARD_KNOBS;

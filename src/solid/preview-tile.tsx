@@ -1,6 +1,7 @@
 import { type JSX } from "@solidjs/web";
 import { children, createSignal, Show } from "solid-js";
 import { SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
+import { SECTION_INNER_RADIUS } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 import { isItemActivation, RadioGroup, RadioGroupItem } from "./radio-group.js";
@@ -16,8 +17,8 @@ const SHAPE = {
   film: "aspect-video",
   wide: "aspect-[16/10]",
   tile: "aspect-[5/4]",
-  /* A small picture in a grid that never clips: its rings sit outside it, as on a swatch. */
-  dot: "aspect-square max-w-9 self-center rounded-full after:hidden ring-offset-2 ring-offset-transparent group-data-[checked]/preview-tile:ring-2 group-data-[checked]/preview-tile:ring-foreground group-has-[:focus-visible]/preview-tile:ring-[3px] group-has-[:focus-visible]/preview-tile:ring-ring/50",
+  /* A small landscape picture: the corner of an item in a section, since the wide corner is a circle at this size. The checked one also carries a check. */
+  picture: `aspect-[16/10] ${SECTION_INNER_RADIUS} group-data-[checked]/preview-tile:after:ring-(--material-accent)`,
 } as const;
 
 /* The face is the affordance: the radio control is suppressed and a ring on
@@ -147,8 +148,6 @@ export function PreviewTile(props: {
       }
       class={cn(
         "group/preview-tile min-w-0 [&_[data-slot=radio-group-item-content]]:flex [&_[data-slot=radio-group-item-content]]:flex-col [&_[data-slot=radio-group-item-content]]:gap-1.5",
-        props.shape === "dot" &&
-          "[&_[data-slot=radio-group-item-label]]:min-h-11 [&_[data-slot=radio-group-item-label]]:p-1",
         props.class,
       )}
     >
@@ -162,6 +161,14 @@ export function PreviewTile(props: {
         )}
       >
         {props.children}
+        <Show when={props.shape === "picture"}>
+          <span
+            data-slot="preview-tile-check"
+            class="text-primary-foreground invisible absolute end-1.5 top-1.5 z-10 grid size-5 place-items-center rounded-full bg-(--material-accent) group-data-[checked]/preview-tile:visible"
+          >
+            <Icon icon="lucide:check" width={12} height={12} />
+          </span>
+        </Show>
       </div>
       <Show when={props.caption ?? true} fallback={<span class="sr-only">{props.label}</span>}>
         <span
@@ -173,7 +180,9 @@ export function PreviewTile(props: {
               <Icon icon={icon()} width={12} height={12} aria-hidden="true" class="shrink-0" />
             )}
           </Show>
-          <span class="truncate">{props.label}</span>
+          <span class={cn("truncate", props.shape === "picture" && "tracking-tight")}>
+            {props.label}
+          </span>
           {props.marks}
         </span>
         <Show when={props.meta}>

@@ -5,6 +5,7 @@ import {
   CARD_SURFACE_BASE,
   SECTION_ROW_INTERACTIVE,
   SECTION_ROW_SURFACE,
+  SECTION_SURFACE,
 } from "../lib/card-classes.js";
 import { ICON_PILL, ICON_PILL_TINT } from "../lib/pill-classes.js";
 import {
@@ -25,6 +26,8 @@ type SectionCardProps = {
   toolbar?: JSX.Element;
   headerClass?: string;
   subtitleClass?: string;
+  /** Holds one tint over any wallpaper, with one gap at every width: for a page of sections over a picture. */
+  steady?: boolean;
   class?: string;
   children?: JSX.Element;
 };
@@ -45,11 +48,11 @@ export function SectionCard(props: SectionCardProps) {
     <section
       data-slot="section-card"
       class={cn(
-        CARD_SURFACE_BASE,
-        CARD_BLUR,
+        props.steady ? SECTION_SURFACE : `${CARD_SURFACE_BASE} ${CARD_BLUR}`,
         SECTION_OUTER_RADIUS,
         SECTION_PADDING,
-        "transition-glass relative flex flex-col gap-3 overflow-hidden [contain:layout_style_paint] md:gap-4",
+        "transition-glass relative flex flex-col gap-3 overflow-hidden [contain:layout_style_paint]",
+        !props.steady && "md:gap-4",
         props.class,
       )}
     >
@@ -63,7 +66,10 @@ export function SectionCard(props: SectionCardProps) {
           </Show>
           <div
             data-slot="section-card-headings"
-            class="flex min-w-[min(100%,9rem)] flex-1 flex-col gap-0.5"
+            class={cn(
+              "flex flex-col gap-0.5",
+              props.steady ? "min-w-0 flex-auto" : "min-w-[min(100%,9rem)] flex-1",
+            )}
           >
             <div data-slot="section-card-headline" class="flex min-w-0 items-center gap-2 sm:gap-3">
               <Show when={title()}>
@@ -140,6 +146,8 @@ type ListRowProps = {
   wrap?: boolean;
   /** The page the row links to is open: a ring, and `aria-current` on its link. */
   current?: boolean;
+  /** The row stands by itself over the page, outside any section, and wears the section's surface. */
+  alone?: boolean;
   class?: string;
 };
 
@@ -179,6 +187,7 @@ export function ListRow(props: ListRowProps) {
       data-current={props.current ? "" : undefined}
       class={cn(
         "@container/list-row relative flex items-center gap-3",
+        props.alone && `${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`,
         props.current && LIST_ROW_CURRENT,
         props.class,
       )}
@@ -205,11 +214,7 @@ export function ListRow(props: ListRowProps) {
       <Show when={leading()}>
         <span class="flex shrink-0 items-center gap-2">{leading()}</span>
       </Show>
-      {/* Identity column. The floor is what gives the name priority: without
-			    it this is the only shrinkable child, so flex crushes it to an
-			    ellipsis and hands every spare pixel to meta. Sized to hold a name
-			    plus its badge. */}
-      <div class="min-w-[9rem] flex-1">
+      <div class="min-w-[min(9rem,40%)] flex-1">
         <div class="flex min-w-0 items-center gap-2">
           <p
             class={cn(
@@ -227,11 +232,11 @@ export function ListRow(props: ListRowProps) {
           </p>
         </Show>
       </div>
-      {/* Trailing meta, centred across both identity lines. shrink-0, because
-			    a squeeze-driven wrap fires off whichever meta happens to be widest
-			    while the flex-1 identity column still holds unused slack. Meta that
-			    wants to reflow reads @container/list-row and says so itself. */}
-      <div data-slot="list-row-meta" class="text-muted-foreground shrink-0 text-xs empty:hidden">
+      {/* The name keeps its floor; past it the meta wraps, so nothing leaves the row. */}
+      <div
+        data-slot="list-row-meta"
+        class="text-muted-foreground min-w-0 text-end text-xs leading-tight empty:hidden"
+      >
         {meta()}
       </div>
       <Show when={actions()}>
