@@ -63,7 +63,7 @@ export function SectionCard(props: SectionCardProps) {
           </Show>
           <div
             data-slot="section-card-headings"
-            class="flex min-w-[min(100%,10rem)] flex-1 flex-col gap-0.5"
+            class="flex min-w-[min(100%,9rem)] flex-1 flex-col gap-0.5"
           >
             <div data-slot="section-card-headline" class="flex min-w-0 items-center gap-2 sm:gap-3">
               <Show when={title()}>

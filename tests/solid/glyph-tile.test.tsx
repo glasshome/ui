@@ -121,8 +121,10 @@ describe("GlyphTileGroup", () => {
       tile(name).getBoundingClientRect(),
     );
     expect(new Set(rects.map((r) => Math.round(r.top))).size).toBe(1);
-    expect(rects.at(-1)?.right).toBeCloseTo(group.getBoundingClientRect().right, 0);
-    expect(rects[0]?.height).toBeCloseTo(12.5 * 0.27 * 16, 0);
+    const style = getComputedStyle(group);
+    const inset = Number.parseFloat(style.paddingRight) + Number.parseFloat(style.borderRightWidth);
+    expect(rects.at(-1)?.right).toBeCloseTo(group.getBoundingClientRect().right - inset, 0);
+    expect(rects[0]?.height).toBeCloseTo(11 * 0.27 * 16, 0);
   });
 
   it("shows the reason under the group, keeps tiles focusable and still reports a pick", async () => {
