@@ -1,4 +1,4 @@
-import { children, createContext, createSignal, Show } from "solid-js";
+import { children, createContext, createSignal, Show, untrack } from "solid-js";
 import { useRequired } from "../lib/context.js";
 import { type JSX } from "@solidjs/web";
 import { FIELD_CHROME } from "../lib/input-classes.js";
@@ -8,7 +8,7 @@ import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 import { SelectionHighlight, SelectionScope } from "./selection.js";
 
-const GlyphContext = createContext<{ set: ToggleSet; fill: () => boolean }>();
+const GlyphContext = createContext<{ set: ToggleSet; fill: boolean }>();
 
 const FILL_TILE_RADIUS = "var(--radius-xl)";
 
@@ -43,7 +43,7 @@ export function GlyphTileGroup(props: {
   const describedBy = () =>
     [reason() ? reasonId() : undefined, props.describedBy].filter(Boolean).join(" ") || undefined;
   trackScroll(root, "[data-pressed]", () => props.value);
-  const context = { set, fill: () => props.fill ?? false };
+  const context = { set, fill: untrack(() => props.fill ?? false) };
   return (
     <GlyphContext value={context}>
       <div
@@ -104,6 +104,16 @@ export function GlyphTile(props: {
   const group = useRequired(GlyphContext, "GlyphTile", "GlyphTileGroup");
   const item = createToggleItem(group.set, { value: () => props.value, disabled: () => false });
   const itemProps = item.props;
+  const fill = group.fill;
+  const ring = fill ? (
+    <SelectionHighlight active={item.pressed()} />
+  ) : (
+    <span
+      aria-hidden="true"
+      data-slot="glyph-tile-ring"
+      class="ring-primary transition-glass pointer-events-none absolute inset-0 rounded-[inherit] ring-inset group-data-[pressed]/glyph-tile:ring-2"
+    />
+  );
   return (
     <button
       ref={item.ref}
@@ -113,30 +123,14 @@ export function GlyphTile(props: {
       data-slot="glyph-tile"
       class={cn(
         "transition-glass group/glyph-tile focus-visible:ring-ring/50 relative flex shrink-0 touch-manipulation snap-start flex-col items-center justify-center gap-1.5 px-1 text-xs font-medium duration-(--duration-expand) outline-none focus-visible:ring-[3px] active:scale-[0.97]",
-        group.fill()
+        fill
           ? "text-muted-foreground data-[pressed]:text-foreground h-11 w-auto gap-1 rounded-xl duration-(--duration-state)"
           : `${FIELD_CHROME} text-foreground h-17 w-22 rounded-2xl data-[pressed]:[--glass-base:color-mix(in_oklab,var(--primary)_16%,var(--input))] data-[pressed]:[--glass-edge:var(--primary)]`,
         props.class,
       )}
     >
-      <Show
-        when={group.fill()}
-        fallback={
-          <span
-            aria-hidden="true"
-            data-slot="glyph-tile-ring"
-            class="ring-primary transition-glass pointer-events-none absolute inset-0 rounded-[inherit] ring-inset group-data-[pressed]/glyph-tile:ring-2"
-          />
-        }
-      >
-        <SelectionHighlight active={item.pressed()} />
-      </Show>
-      <Icon
-        icon={props.icon}
-        width={group.fill() ? 20 : 22}
-        height={group.fill() ? 20 : 22}
-        class="shrink-0"
-      />
+      {ring}
+      <Icon icon={props.icon} width={fill ? 20 : 22} height={fill ? 20 : 22} class="shrink-0" />
       <span data-slot="glyph-tile-label" class="max-w-full truncate">
         {props.label}
       </span>

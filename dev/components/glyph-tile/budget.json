@@ -186,8 +186,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1133,
-        "reason": "polls 2026-12-20: new scenario, measured 1117 (highest of three runs) +16"
+        "max": 1221,
+        "reason": "polls 2026-12-22: measured 1205 (highest of three runs) +16; was 1133; GlyphTileGroup imports the shared selection highlight, and the guest loads that module with the group"
       }
     }
   },
@@ -244,8 +244,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1148,
-        "reason": "polls 2026-12-20: new scenario, measured 1132 (highest of three runs) +16"
+        "max": 1193,
+        "reason": "polls 2026-12-22: measured 1177 (highest of three runs) +16; was 1148; GlyphTileGroup imports the shared selection highlight, and the guest loads that module with the group"
       }
     }
   },
@@ -288,8 +288,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1129,
-        "reason": "polls 2026-12-20: new scenario, measured 1113 (highest of three runs) +16"
+        "max": 1174,
+        "reason": "polls 2026-12-22: measured 1158 (highest of three runs) +16; was 1129; GlyphTileGroup imports the shared selection highlight, and the guest loads that module with the group"
       }
     }
   },
