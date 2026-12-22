@@ -194,6 +194,40 @@ describe("anchored contract", () => {
     expect(errors.filter((message) => message.includes("ResizeObserver loop"))).toEqual([]);
   });
 
+  it("PO9c a part that grows is placed again in the frame it grew in", async () => {
+    const [anchor, setAnchor] = createSignal<HTMLElement>();
+    const [floating, setFloating] = createSignal<HTMLElement>();
+    render(() => {
+      createAnchored({
+        anchor,
+        floating,
+        open: () => true,
+        side: () => "top",
+        align: () => "start",
+        offset: () => OFFSET,
+      });
+      return (
+        <>
+          <button ref={setAnchor} type="button" style={{ "margin-top": "300px" }}>
+            Anchor
+          </button>
+          <div ref={setFloating} style={{ width: "120px", height: "40px" }}>
+            Part
+          </div>
+        </>
+      );
+    });
+    await settle();
+    const part = floating() as HTMLElement;
+    part.style.height = "100px";
+    await new Promise<void>((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => done())),
+    );
+    const gap =
+      (anchor() as HTMLElement).getBoundingClientRect().top - part.getBoundingClientRect().bottom;
+    expect(Math.round(gap)).toBe(OFFSET);
+  });
+
   it("PO10 places the part beside a box that has no element", async () => {
     const point = { left: 200, top: 150, width: 0, height: 0 };
     render(() => {

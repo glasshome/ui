@@ -106,13 +106,22 @@ export function createAnchored(options: AnchoredOptions): Anchored {
         target.addEventListener("scroll", onScroll, { capture: true, passive: true });
       window.addEventListener("resize", onResize);
       // A layout read in the widget realm's Worker answers the last size the page sent; observing sends it.
-      // Placing writes the part's own size, so an observer callback that placed would loop; it places a frame later.
-      let sizeFrame: number | undefined;
-      const sizes = new ResizeObserver(() => {
-        if (sizeFrame !== undefined) return;
-        sizeFrame = requestAnimationFrame(() => {
-          sizeFrame = undefined;
-          place(true);
+      // Placing writes the part's own size: placing inside the callback with the part watched would loop, so it is unwatched while it places and watched again a frame later.
+      const seen = new Map<Element, string>();
+      let watchFrame: number | undefined;
+      const sizes = new ResizeObserver((entries) => {
+        let changed = false;
+        for (const entry of entries) {
+          const box = `${entry.contentRect.width}x${entry.contentRect.height}`;
+          if (seen.get(entry.target) !== box) changed = true;
+          seen.set(entry.target, box);
+        }
+        if (!changed) return;
+        sizes.unobserve(floating);
+        place(true);
+        watchFrame ??= requestAnimationFrame(() => {
+          watchFrame = undefined;
+          sizes.observe(floating);
         });
       });
       sizes.observe(floating);
@@ -123,7 +132,7 @@ export function createAnchored(options: AnchoredOptions): Anchored {
         window.removeEventListener("resize", onResize);
         sizes.disconnect();
         if (frame !== undefined) cancelAnimationFrame(frame);
-        if (sizeFrame !== undefined) cancelAnimationFrame(sizeFrame);
+        if (watchFrame !== undefined) cancelAnimationFrame(watchFrame);
         floating.removeAttribute(ANCHORED);
         last = undefined;
       };
