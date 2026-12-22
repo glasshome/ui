@@ -238,6 +238,7 @@ describe("Carousel contract", () => {
     await commands.mouse("up", x - 80, box.bottom + 50);
     const track = document.querySelector('[data-slot="carousel-track"]');
     await expect.poll(() => track?.hasAttribute("data-dragging")).toBe(false);
+    await expect.poll(settled).toBe(0);
     const at = current();
     clicks.length = 0;
     await commands.mouse("press", x - 80, box.bottom - 20);
