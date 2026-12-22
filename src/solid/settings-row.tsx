@@ -165,6 +165,7 @@ export function ActionRow(props: {
   /** Show a chevron: the press opens something. */
   opens?: boolean;
   busy?: boolean;
+  class?: string;
   onPress: () => void;
 }) {
   const reason = children(() => props.reason);
@@ -178,7 +179,10 @@ export function ActionRow(props: {
       onClick={() => {
         if (!reason() && !props.busy) props.onPress();
       }}
-      class="focus-visible:ring-ring/50 flex min-h-11 w-full touch-manipulation items-center gap-3 rounded-lg py-2 text-start outline-none focus-visible:ring-[3px]"
+      class={cn(
+        "focus-visible:ring-ring/50 flex min-h-11 w-full touch-manipulation items-center gap-3 rounded-lg py-2 text-start outline-none focus-visible:ring-[3px]",
+        props.class,
+      )}
     >
       <Show when={props.icon}>
         {(icon) => (

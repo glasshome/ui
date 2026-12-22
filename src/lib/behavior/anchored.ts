@@ -106,7 +106,15 @@ export function createAnchored(options: AnchoredOptions): Anchored {
         target.addEventListener("scroll", onScroll, { capture: true, passive: true });
       window.addEventListener("resize", onResize);
       // A layout read in the widget realm's Worker answers the last size the page sent; observing sends it.
-      const sizes = new ResizeObserver(onResize);
+      // Placing writes the part's own size, so an observer callback that placed would loop; it places a frame later.
+      let sizeFrame: number | undefined;
+      const sizes = new ResizeObserver(() => {
+        if (sizeFrame !== undefined) return;
+        sizeFrame = requestAnimationFrame(() => {
+          sizeFrame = undefined;
+          place(true);
+        });
+      });
       sizes.observe(floating);
       if (anchor instanceof Element) sizes.observe(anchor);
       return () => {
@@ -115,6 +123,7 @@ export function createAnchored(options: AnchoredOptions): Anchored {
         window.removeEventListener("resize", onResize);
         sizes.disconnect();
         if (frame !== undefined) cancelAnimationFrame(frame);
+        if (sizeFrame !== undefined) cancelAnimationFrame(sizeFrame);
         floating.removeAttribute(ANCHORED);
         last = undefined;
       };
