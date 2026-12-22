@@ -52,7 +52,7 @@ function Parts(props: {
               props.state === "connecting"
                 ? "animate-[connection-line-glint_0.8s_linear_infinite]"
                 : "animate-[connection-line-glint_2.4s_linear_infinite]",
-              props.paused && "[animation-play-state:paused]",
+              props.paused && "animate-none",
             )}
           />
         </Show>
@@ -74,6 +74,8 @@ export function ConnectionLine(props: {
   pressLabel: string;
   size?: "sm" | "md";
   class?: string;
+  /** No glint while the host is out of sight: a paused animation still wakes style every frame. */
+  still?: boolean;
 }) {
   const [hidden, setHidden] = createSignal(false);
   createEffect(
@@ -109,7 +111,7 @@ export function ConnectionLine(props: {
             start={props.start}
             end={props.end}
             size={size()}
-            paused={hidden()}
+            paused={hidden() || props.still === true}
           />
         </div>
       }
@@ -135,7 +137,7 @@ export function ConnectionLine(props: {
             start={props.start}
             end={props.end}
             size={size()}
-            paused={hidden()}
+            paused={hidden() || props.still === true}
           />
         </button>
       )}
