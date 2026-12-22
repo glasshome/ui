@@ -18,8 +18,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1181,
-        "reason": "polls 2026-12-12: measured 1165 (highest of three runs) +16; was 1175; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+        "max": 1186,
+        "reason": "polls 2026-12-22: measured 1182 in the whole file, +4 for the one-poll run spread; was 1181, measured 1165 +16; GlyphTileGroup imports the shared selection highlight, and the guest loads that module with the group"
       }
     }
   },
@@ -76,8 +76,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1271,
-        "reason": "polls 2026-12-12: measured 1255 (highest of three runs) +16; was 1265; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+        "max": 1277,
+        "reason": "polls 2026-12-22: measured 1273 in the whole file, +4 for the one-poll run spread; was 1271; GlyphTileGroup imports the shared selection highlight, and the guest loads that module with the group"
       }
     }
   },
@@ -186,8 +186,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1221,
-        "reason": "polls 2026-12-22: measured 1205 (highest of three runs) +16; was 1133; GlyphTileGroup imports the shared selection highlight, and the guest loads that module with the group"
+        "max": 1219,
+        "reason": "polls 2026-12-22: measured 1203 (highest of three runs) +16; was 1133; GlyphTileGroup imports the shared selection highlight, and the guest loads that module with the group"
       }
     }
   },
@@ -244,8 +244,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1193,
-        "reason": "polls 2026-12-22: measured 1177 (highest of three runs) +16; was 1148; GlyphTileGroup imports the shared selection highlight, and the guest loads that module with the group"
+        "max": 1190,
+        "reason": "polls 2026-12-22: measured 1174 (highest of three runs) +16; was 1148; GlyphTileGroup imports the shared selection highlight, and the guest loads that module with the group"
       }
     }
   },
@@ -288,8 +288,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1174,
-        "reason": "polls 2026-12-22: measured 1158 (highest of three runs) +16; was 1129; GlyphTileGroup imports the shared selection highlight, and the guest loads that module with the group"
+        "max": 1171,
+        "reason": "polls 2026-12-22: measured 1155 (highest of three runs) +16; was 1129; GlyphTileGroup imports the shared selection highlight, and the guest loads that module with the group"
       }
     }
   },

@@ -43,7 +43,8 @@ export function GlyphTileGroup(props: {
   const describedBy = () =>
     [reason() ? reasonId() : undefined, props.describedBy].filter(Boolean).join(" ") || undefined;
   trackScroll(root, "[data-pressed]", () => props.value);
-  const context = { set, fill: untrack(() => props.fill ?? false) };
+  const fill = untrack(() => props.fill ?? false);
+  const context = { set, fill };
   return (
     <GlyphContext value={context}>
       <div
@@ -52,20 +53,20 @@ export function GlyphTileGroup(props: {
         id={set.id()}
         data-orientation={set.orientation()}
         data-slot="glyph-tile-group"
-        data-fill={props.fill ? "" : undefined}
+        data-fill={fill ? "" : undefined}
         data-dimmed={reason() || props.dimmed ? "" : undefined}
         aria-label={props["aria-label"]}
         aria-describedby={describedBy()}
         class={cn(
           "transition-opacity duration-(--duration-expand) data-[dimmed]:opacity-50",
-          props.fill
+          fill
             ? `${FIELD_CHROME} rounded-2xl p-1`
             : `flex snap-x snap-proximity [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain py-0.5 [&::-webkit-scrollbar]:hidden ${SCROLL_TRACK_FADE} sm:flex-wrap sm:overflow-visible`,
           props.class,
         )}
         onKeyDown={(event) => set.collection.onKeyDown(event)}
       >
-        <Show when={props.fill} fallback={props.children}>
+        {fill ? (
           <SelectionScope
             marker="pressed"
             radius={FILL_TILE_RADIUS}
@@ -73,7 +74,9 @@ export function GlyphTileGroup(props: {
           >
             {props.children}
           </SelectionScope>
-        </Show>
+        ) : (
+          props.children
+        )}
       </div>
       <Show when={reason()}>
         {(line) => (
