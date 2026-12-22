@@ -35,6 +35,29 @@ describe("MediaTile", () => {
     expect(badge.textContent).toBe("Unused");
   });
 
+  it("dims an unused image and marks the tile, a used one stays whole", () => {
+    const tile = (usedBy: number) =>
+      render(() => (
+        <MediaTile
+          item={image(usedBy)}
+          thumbUrl="/api/media/a/thumb"
+          label="Use a"
+          broken={false}
+          markUnused
+          onSelect={noop}
+          onBroken={noop}
+        />
+      ));
+    tile(0);
+    const unused = document.querySelector('[data-slot="media-tile"]');
+    expect(unused?.hasAttribute("data-unused")).toBe(true);
+    cleanup();
+    tile(2);
+    expect(document.querySelector('[data-slot="media-tile"]')?.hasAttribute("data-unused")).toBe(
+      false,
+    );
+  });
+
   it("leaves a used image unbadged", () => {
     render(() => (
       <MediaTile

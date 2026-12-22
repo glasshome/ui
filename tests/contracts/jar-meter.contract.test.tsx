@@ -220,4 +220,17 @@ describe("JarMeter contract", () => {
       probe.remove();
     }
   });
+
+  it("JM13 a busy jar shows it and takes no edit", async () => {
+    const { line, part, readout } = await mount("busy");
+    expect(line().getAttribute("aria-busy")).toBe("true");
+    expect(part("jar-meter-grip").querySelector('[role="status"]')).not.toBeNull();
+    await focusLine(line);
+    await userEvent.keyboard("{ArrowUp>}");
+    await settle();
+    expect(line().getAttribute("aria-valuenow")).toBe("60");
+    await userEvent.keyboard("{/ArrowUp}");
+    await settle();
+    expect([readout("limit"), readout("commits")]).toEqual([60, 0]);
+  });
 });

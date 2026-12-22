@@ -2,7 +2,7 @@ import { createSignal } from "solid-js";
 import { JarMeter } from "../../../src/solid";
 import { defineScenarios } from "../../harness/types";
 
-const Jar = (props: { used: number; initialLimit: number; max?: number }) => {
+const Jar = (props: { used: number; initialLimit: number; max?: number; busy?: boolean }) => {
   const [limit, setLimit] = createSignal(props.initialLimit);
   const [commits, setCommits] = createSignal(0);
   return (
@@ -14,6 +14,7 @@ const Jar = (props: { used: number; initialLimit: number; max?: number }) => {
         limit={limit()}
         max={props.max ?? 100}
         step={5}
+        busy={props.busy}
         format={(n) => `${n} GB`}
         onLimit={(n) => {
           setLimit(n);
@@ -53,6 +54,13 @@ export default defineScenarios({
       render: () => <Jar used={35} initialLimit={60} />,
       steps: [{ key: "Tab" }, { key: "Escape" }],
       keyboard: [{ key: "Tab" }, { key: "Escape" }],
+    },
+    {
+      id: "busy",
+      title: "While the write for the last edit runs the line shows busy and takes no edit",
+      render: () => <Jar used={35} initialLimit={60} busy />,
+      steps: [{ key: "Tab" }, { key: "ArrowUp" }],
+      keyboard: [{ key: "Tab" }, { key: "ArrowUp" }],
     },
   ],
 });

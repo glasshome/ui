@@ -13,3 +13,4 @@ Each line is one browser test in `tests/contracts/jar-meter.contract.test.tsx`, 
 | JM7 | used passes the limit | the root carries `data-state="over"`, otherwise `under` |
 | JM8 | End or Home, then one more step | the limit stays within `step` to `max` |
 | JM9 | fill and line move | they transition on the morph duration, and under reduced motion not at all |
+| JM13 | `busy` is set | the line carries `aria-busy`, shows a spinner in its grip, and an arrow key or a drag changes nothing and calls nothing |

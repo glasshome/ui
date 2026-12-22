@@ -15,6 +15,8 @@ interface JarMeterProps {
   format: (n: number) => string;
   /** Called once when an edit ends: pointer release or key release. */
   onLimit: (n: number) => void;
+  /** The write for the last edit is running: the line shows it and takes no new edit until it ends. */
+  busy?: boolean;
   class?: string;
 }
 
@@ -54,7 +56,7 @@ const JarMeter: Component<JarMeterProps> = (props) => {
     min: () => props.step,
     max: () => props.max,
     step: () => props.step,
-    disabled: () => false,
+    disabled: () => props.busy === true,
     onChange: (values) => setDraft(values[0]),
     onChangeEnd: commit,
   });
@@ -64,7 +66,7 @@ const JarMeter: Component<JarMeterProps> = (props) => {
   const valueAt = (fraction: number) => fraction * props.max;
 
   const drag = createDrag({
-    disabled: () => false,
+    disabled: () => props.busy === true,
     start: (e, rect) => {
       cancelled = false;
       setDragging(true);
@@ -87,6 +89,7 @@ const JarMeter: Component<JarMeterProps> = (props) => {
   });
 
   const keyDown = (e: KeyboardEvent) => {
+    if (props.busy) return;
     setRinged(true);
     if (e.key === "Escape" && draft() !== undefined) {
       e.preventDefault();
@@ -159,6 +162,7 @@ const JarMeter: Component<JarMeterProps> = (props) => {
           aria-valuemax={props.max}
           aria-valuenow={limit()}
           aria-valuetext={props.format(limit())}
+          aria-busy={props.busy ? "true" : undefined}
           data-claim={draft() === undefined ? RANGE_CLAIM : `${RANGE_CLAIM} ${ESCAPE_CLAIM}`}
           class={cn(
             "absolute -right-2.5 bottom-1 -left-1.5 h-0 cursor-ns-resize border-t-2 border-dashed outline-none",
@@ -185,6 +189,8 @@ const JarMeter: Component<JarMeterProps> = (props) => {
             class={cn(
               "bg-foreground absolute -top-[13px] -right-3.5 grid size-6 place-items-center rounded-full shadow-md",
               ringed() && "ring-ring/50 ring-[3px]",
+              props.busy &&
+                "animate-pulse in-[.reduce-motion]:animate-none motion-reduce:animate-none",
             )}
           >
             <span class="border-background h-1.5 w-2.5 border-y-2" />

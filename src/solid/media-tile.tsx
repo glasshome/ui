@@ -18,6 +18,7 @@ export interface MediaTileProps {
   onSelect: () => void;
   onBroken: () => void;
   onDelete?: () => void;
+  /** An image no widget uses is dimmed and carries a word, so the cue is not color alone. */
   markUnused?: boolean;
   selected?: boolean;
   class?: string;
@@ -25,8 +26,13 @@ export interface MediaTileProps {
 
 export function MediaTile(props: MediaTileProps) {
   const text = useUiText();
+  const unused = () => props.markUnused === true && props.item.usedBy === 0;
   return (
-    <div data-slot="media-tile" class={cn("relative min-w-0", props.class)}>
+    <div
+      data-slot="media-tile"
+      data-unused={unused() ? "" : undefined}
+      class={cn("relative min-w-0", props.class)}
+    >
       <button
         type="button"
         data-slot="media-tile-select"
@@ -61,14 +67,17 @@ export function MediaTile(props: MediaTileProps) {
             height={props.item.height}
             loading="lazy"
             decoding="async"
-            class="absolute inset-0 h-full w-full object-cover"
+            class={cn(
+              "absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
+              unused() && "opacity-40",
+            )}
             onError={() => props.onBroken()}
           />
         </Show>
       </button>
       {/* Bottom-left, diagonally clear of the delete control, on the same scrim
        * so it stays legible over a bright photo. */}
-      <Show when={props.markUnused === true && props.item.usedBy === 0}>
+      <Show when={unused()}>
         <Badge
           data-slot="media-tile-unused"
           data-testid="media-tile-unused"
