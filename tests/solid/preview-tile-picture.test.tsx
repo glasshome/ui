@@ -60,4 +60,16 @@ describe("PreviewTile picture", () => {
     expect(screen.getByTestId("picked").textContent).toBe("Moss");
     expect(NAMES.filter(checked)).toEqual(["Moss"]);
   });
+
+  it("hides the check with whatever hides the pictures", () => {
+    const { container } = render(() => (
+      <div style={{ visibility: "hidden" }}>
+        <Pictures />
+      </div>
+    ));
+    const checks = container.querySelectorAll('[data-slot="preview-tile-check"]');
+    expect([...checks].map((el) => getComputedStyle(el).visibility)).toEqual(
+      NAMES.map(() => "hidden"),
+    );
+  });
 });
