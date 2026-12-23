@@ -40,7 +40,7 @@ const GRIP_ARROWS =
   "bg-[conic-gradient(from_45deg_at_left,var(--background)_90deg,transparent_0),conic-gradient(from_225deg_at_right,var(--background)_90deg,transparent_0)] bg-[length:5px_10px] bg-[position:22%_50%,78%_50%] bg-no-repeat";
 /** How far a finger travels before it is a drag or a scroll. */
 const SLOP_PX = 6;
-const byFinger = (e: PointerEvent) => e.pointerType === "touch" || e.pointerType === "pen";
+const byFinger = (e: PointerEvent) => e.pointerType === "touch";
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 /** A layer as wide as the bar, drawn up to `fraction` of the scale. */
 const filledTo = (fraction: number) =>

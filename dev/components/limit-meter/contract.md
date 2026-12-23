@@ -23,3 +23,4 @@ Each line is one browser test in `tests/contracts/limit-meter.contract.test.tsx`
 | LM17 | the browser cancels a drag under way | the old limit is back, `onLimit` is never called and the next drag works |
 | LM18 | mounted | the bar's end is named by `maxLabel` |
 | LM19 | the use passes under the handle, below and over the limit, in both themes | a gap of at least 3:1 to the grip and to the fill keeps the handle apart |
+| LM20 | a pen presses the track, or drags the handle | it edits as a mouse does: the limit goes to the press or follows the drag, and `onLimit` is called once, at release |
