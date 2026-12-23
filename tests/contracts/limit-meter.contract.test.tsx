@@ -3,6 +3,7 @@ import { cleanup } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { findTarget } from "../../dev/harness/steps";
+import { contrast, painted } from "../harness/contrast";
 import { input } from "../harness/input";
 import { mountScenario, settle } from "../harness/mount";
 
@@ -180,6 +181,10 @@ describe("LimitMeter contract", () => {
     await userEvent.keyboard("{/ArrowUp}");
     await settle();
     expect([readout("limit"), readout("commits")]).toEqual([60, 0]);
+    await input.drag(handle(), { x: 60, y: 0 }, 16);
+    await settle();
+    expect(handle().getAttribute("aria-valuenow")).toBe("60");
+    expect([readout("limit"), readout("commits")]).toEqual([60, 0]);
   });
 
   it("LM12 the handle is at least a 44px target and the row reads used, then the limit", async () => {
@@ -197,4 +202,32 @@ describe("LimitMeter contract", () => {
     const arrows = getComputedStyle(grip).backgroundImage.match(/conic-gradient/g) ?? [];
     expect(arrows).toHaveLength(2);
   });
+
+  it("LM18 the bar's end is named", async () => {
+    const { part } = await mount("under-limit");
+    const end = getComputedStyle(part("limit-meter"), "::after");
+    expect(end.content).toBe('"Max"');
+    const bar = part("limit-meter-bar").getBoundingClientRect();
+    const root = part("limit-meter").getBoundingClientRect();
+    expect(root.right - bar.right).toBeGreaterThan(Number.parseFloat(end.width));
+    expect(root.right - bar.right).toBeLessThan(60);
+  });
+
+  for (const theme of ["light", "dark"])
+    it(`LM19 a gap keeps the handle apart from the use, ${theme}`, async () => {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      for (const id of ["under-limit", "over-limit"]) {
+        const { part } = await mount(id);
+        const grip = getComputedStyle(part("limit-meter-grip"));
+        const gap = /([a-z]+\([^)]*\)) 0px 0px 0px 2px/.exec(grip.boxShadow)?.[1];
+        if (!gap) throw new Error(`no gap around the grip: ${grip.boxShadow}`);
+        const page = getComputedStyle(document.body).backgroundColor;
+        const bar = getComputedStyle(part("limit-meter-bar")).backgroundColor;
+        const fill = getComputedStyle(part("limit-meter-fill")).backgroundColor;
+        const between = painted(page, bar, gap);
+        expect(contrast(between, painted(page, bar, fill)), id).toBeGreaterThanOrEqual(3);
+        expect(contrast(between, painted(grip.backgroundColor)), id).toBeGreaterThanOrEqual(3);
+        cleanup();
+      }
+    });
 });

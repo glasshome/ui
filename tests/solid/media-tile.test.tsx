@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { contrast, painted } from "../harness/contrast.js";
 import { press } from "../press.js";
 
 import type { StoredMedia } from "../../src/solid/media-store.js";
@@ -19,6 +20,27 @@ const noop = () => {};
 afterEach(cleanup);
 
 describe("MediaTile", () => {
+  it.each(["light", "dark"])("the red bin reads over any photo, %s", (theme) => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    render(() => (
+      <MediaTile
+        item={image()}
+        thumbUrl="/api/media/a/thumb"
+        label="Use a"
+        deleteLabel="Delete a"
+        broken={false}
+        onSelect={noop}
+        onBroken={noop}
+        onDelete={noop}
+      />
+    ));
+    const bin = getComputedStyle(screen.getByRole("button", { name: "Delete a" }));
+    for (const photo of ["white", "gray", "black"]) {
+      const plate = painted(photo, bin.backgroundColor);
+      expect(contrast(painted(bin.color), plate), photo).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("badges an unused image, and only when asked", () => {
     render(() => (
       <MediaTile

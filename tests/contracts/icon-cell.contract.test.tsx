@@ -113,4 +113,24 @@ describe("IconCell contract", () => {
     await run({ press: { role: "button", name: "Add widget" } });
     expect(out()).toBe("10");
   });
+
+  it("C8 a square cell is as high as it is wide and keeps its name inside", () => {
+    for (const width of [100, 140, 180]) {
+      const view = render(() => (
+        <div style={{ width: `${width}px` }}>
+          <IconCell icon="lucide:plus" name="Add" square pressLabel="Add" onPress={() => {}} />
+        </div>
+      ));
+      const box = (slot: string) => {
+        const found = view.container.querySelector(`[data-slot=${slot}]`);
+        if (!found) throw new Error(`no ${slot}`);
+        return found.getBoundingClientRect();
+      };
+      const cell = box("icon-cell");
+      expect(cell.height).toBeCloseTo(cell.width, 0);
+      expect(box("icon-cell-name").bottom).toBeLessThan(cell.bottom);
+      expect(box("icon-cell-picture").height).toBeGreaterThanOrEqual(36);
+      cleanup();
+    }
+  });
 });
