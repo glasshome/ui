@@ -63,6 +63,20 @@ describe("Face", () => {
     expect(mark?.getAttribute("aria-hidden")).toBe("true");
   });
 
+  it("each mark has a shape of its own", () => {
+    const marks = ["crown", "waiting", "own-look"] as const;
+    const { container } = render(() => (
+      <>
+        {marks.map((mark) => (
+          <Face name="Maya" mark={mark} />
+        ))}
+      </>
+    ));
+    const drawn = [...container.querySelectorAll('[data-slot="face-mark"]')];
+    expect(drawn.map((mark) => mark.getAttribute("data-mark"))).toEqual([...marks]);
+    expect(new Set(drawn.map((mark) => mark.innerHTML)).size).toBe(3);
+  });
+
   it("size scales the disc", () => {
     const { container } = render(() => <Face name="Maya" size={60} />);
     const disc = container.querySelector('[data-slot="avatar"]') as HTMLElement;
