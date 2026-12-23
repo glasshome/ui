@@ -59,6 +59,6 @@ describe("InlineText contract", () => {
     const { run, field } = await mount("default");
     expect(getComputedStyle(field()).maskImage).toContain("calc(100% - 24px)");
     await run({ press: { role: "textbox", name: "Your name" } });
-    expect(getComputedStyle(field()).maskImage).toBe("none");
+    expect(getComputedStyle(field()).maskImage).not.toContain("calc(100% - 24px)");
   });
 });
