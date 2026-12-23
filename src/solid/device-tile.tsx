@@ -183,7 +183,7 @@ export function DeviceTile(props: DeviceTileProps) {
       </span>
       <span
         data-slot="device-tile-name"
-        class={cn("max-w-full truncate", props.waiting && "mt-3.5")}
+        class={cn("line-clamp-2 max-w-full text-center break-words", props.waiting && "mt-3.5")}
       >
         {props.name}
       </span>
