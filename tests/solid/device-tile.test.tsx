@@ -19,6 +19,13 @@ describe("DeviceTile", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  it("a name too long for one line takes a second and stays whole", () => {
+    render(() => <DeviceTile name="Wohnzimmer Tablet" shape="tablet" />);
+    const name = screen.getByText("Wohnzimmer Tablet");
+    expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
+    expect(name.scrollHeight).toBeLessThanOrEqual(name.clientHeight);
+  });
+
   it("current is marked", () => {
     const { container } = render(() => <DeviceTile name="Hall" shape="phone" current />);
     expect(container.querySelector('[data-slot="device-tile"]')?.hasAttribute("data-current")).toBe(
