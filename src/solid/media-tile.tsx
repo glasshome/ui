@@ -1,6 +1,5 @@
 import { Show } from "solid-js";
 import { FIELD_CHROME } from "../lib/input-classes.js";
-import { SCRIM_CLASS } from "../lib/overlay-classes.js";
 import { SECTION_INNER_RADIUS } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
@@ -90,11 +89,10 @@ export function MediaTile(props: MediaTileProps) {
           variant="ghost"
           size="none"
           data-slot="media-tile-delete"
-          // after:-inset-1.5 lifts the touch target to ~44px without growing the glyph or its scrim.
+          // after:-inset-1.5 lifts the touch target to ~44px without growing the glyph or its plate.
           class={cn(
-            "text-destructive hover:text-destructive absolute top-1 right-1 size-8",
+            "bg-background/90 text-destructive hover:bg-background hover:text-destructive absolute top-1 right-1 size-8",
             "after:absolute after:-inset-1.5 after:content-['']",
-            SCRIM_CLASS,
           )}
           aria-label={props.deleteLabel ?? text("ui.media-tile.delete", { id: props.item.id })}
           onClick={() => props.onDelete?.()}
