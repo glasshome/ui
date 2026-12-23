@@ -108,14 +108,21 @@ export function SectionCard(props: SectionCardProps) {
   );
 }
 
-export function SectionRow(props: ComponentProps<"div"> & { interactive?: boolean }) {
-  const rest = omit(props, "class", "interactive");
+type SectionRowProps = ComponentProps<"div"> & { interactive?: boolean };
+
+export function SectionRow(props: SectionRowProps) {
+  return <RowBox {...props} />;
+}
+
+function RowBox(props: SectionRowProps & { alone?: boolean }) {
+  const rest = omit(props, "class", "interactive", "alone");
   return (
     <div
       data-slot="section-row"
       class={cn(
-        SECTION_ROW_SURFACE,
-        SECTION_INNER_RADIUS,
+        props.alone
+          ? `${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`
+          : `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS}`,
         SECTION_PADDING,
         props.interactive && SECTION_ROW_INTERACTIVE,
         props.class,
@@ -182,12 +189,12 @@ export function ListRow(props: ListRowProps) {
   const meta = children(() => props.meta);
   const actions = children(() => props.actions);
   return (
-    <SectionRow
+    <RowBox
+      alone={props.alone}
       interactive={opens()}
       data-current={props.current ? "" : undefined}
       class={cn(
         "@container/list-row relative flex items-center gap-3",
-        props.alone && `${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`,
         props.current && LIST_ROW_CURRENT,
         props.class,
       )}
@@ -251,7 +258,7 @@ export function ListRow(props: ListRowProps) {
           aria-hidden="true"
         />
       </Show>
-    </SectionRow>
+    </RowBox>
   );
 }
 

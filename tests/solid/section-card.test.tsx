@@ -6,9 +6,10 @@ import {
   CARD_BLUR,
   CARD_INTERACTIVE,
   CARD_SURFACE_BASE,
+  SECTION_ROW_SURFACE,
   SECTION_SURFACE,
 } from "../../src/lib/card-classes.js";
-import { SECTION_OUTER_RADIUS } from "../../src/lib/section-tokens.js";
+import { SECTION_INNER_RADIUS, SECTION_OUTER_RADIUS } from "../../src/lib/section-tokens.js";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../../src/solid/empty.js";
 import { PageHeader } from "../../src/solid/page-header.js";
 import {
@@ -51,6 +52,24 @@ describe("SectionCard steady", () => {
     for (const name of ["section-card", "section-row"])
       for (const part of `${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`.split(" "))
         expect(slot(container, name).classList.contains(part), `${name} ${part}`).toBe(true);
+  });
+});
+
+describe("one surface per row", () => {
+  it("a row that stands alone carries the section recipe and none of the item's", () => {
+    const { container } = render(() => <ListRow alone title="Language" />);
+    const row = slot(container, "section-row");
+    const own = new Set(`${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`.split(" "));
+    for (const part of `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS}`.split(" "))
+      if (!own.has(part)) expect(row.classList.contains(part), part).toBe(false);
+    expect(row.classList.contains("glass-item")).toBe(false);
+  });
+
+  it("a row inside a section is an item", () => {
+    const { container } = render(() => <ListRow title="Language" />);
+    const row = slot(container, "section-row");
+    for (const part of `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS}`.split(" "))
+      expect(row.classList.contains(part), part).toBe(true);
   });
 });
 
