@@ -1,13 +1,13 @@
 import { createSignal } from "solid-js";
-import { JarMeter } from "../../../src/solid";
+import { LimitMeter } from "../../../src/solid";
 import { defineScenarios } from "../../harness/types";
 
-const Jar = (props: { used: number; initialLimit: number; max?: number; busy?: boolean }) => {
+const Meter = (props: { used: number; initialLimit: number; max?: number; busy?: boolean }) => {
   const [limit, setLimit] = createSignal(props.initialLimit);
   const [commits, setCommits] = createSignal(0);
   return (
     <div class="p-6" data-limit={limit()} data-commits={commits()}>
-      <JarMeter
+      <LimitMeter
         label="Files"
         icon="lucide:folder"
         used={props.used}
@@ -28,37 +28,37 @@ const Jar = (props: { used: number; initialLimit: number; max?: number; busy?: b
 const slider = { role: "slider", name: "Files" };
 
 export default defineScenarios({
-  component: "JarMeter",
+  component: "LimitMeter",
   scenarios: [
     {
       id: "under-limit",
-      title: "35 of 100 used, the limit line at 60; dragging the grip moves the line",
-      render: () => <Jar used={35} initialLimit={60} />,
-      steps: [{ drag: { ...slider, by: { x: 0, y: -30 }, stepMs: 16 } }],
+      title: "35 of 100 used, the limit at 60; dragging the handle moves it",
+      render: () => <Meter used={35} initialLimit={60} />,
+      steps: [{ drag: { ...slider, by: { x: 40, y: 0 }, stepMs: 16 } }],
     },
     {
       id: "over-limit",
-      title: "80 used past a limit at 50: the fill and the line turn destructive",
-      render: () => <Jar used={80} initialLimit={50} />,
+      title: "80 used past a limit at 50: the fill and the used value turn destructive",
+      render: () => <Meter used={80} initialLimit={50} />,
     },
     {
       id: "keyboard-step",
       title: "Arrow keys move the limit by one step, each release commits",
-      render: () => <Jar used={35} initialLimit={60} />,
+      render: () => <Meter used={35} initialLimit={60} />,
       steps: [{ key: "Tab" }, { key: "ArrowUp" }, { key: "ArrowUp" }, { key: "ArrowDown" }],
       keyboard: [{ key: "Tab" }, { key: "ArrowUp" }, { key: "ArrowUp" }, { key: "ArrowDown" }],
     },
     {
       id: "escape-revert",
       title: "Escape while editing puts the limit back; with nothing pending it changes nothing",
-      render: () => <Jar used={35} initialLimit={60} />,
+      render: () => <Meter used={35} initialLimit={60} />,
       steps: [{ key: "Tab" }, { key: "Escape" }],
       keyboard: [{ key: "Tab" }, { key: "Escape" }],
     },
     {
       id: "busy",
-      title: "While the write for the last edit runs the line shows busy and takes no edit",
-      render: () => <Jar used={35} initialLimit={60} busy />,
+      title: "While the write for the last edit runs the handle shows busy and takes no edit",
+      render: () => <Meter used={35} initialLimit={60} busy />,
       steps: [{ key: "Tab" }, { key: "ArrowUp" }],
       keyboard: [{ key: "Tab" }, { key: "ArrowUp" }],
     },

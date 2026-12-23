@@ -1,0 +1,18 @@
+# LimitMeter: behaviour contract
+
+Each line is one browser test in `tests/contracts/limit-meter.contract.test.tsx`, named by its id. Tests read roles, names and `data-*` markers, never classes.
+
+| id | when | then |
+|---|---|---|
+| LM1 | mounted | the fill ends at `used / max` of the scale, which leaves half a handle free at both ends of the bar |
+| LM2 | mounted | the handle is a horizontal `slider` named by `label`, with `aria-valuemin` = step, `aria-valuemax` = max, `aria-valuenow` = limit and `aria-valuetext` from `format` |
+| LM3 | an arrow key is held, then released | the value moves by `step` at once and `onLimit` is called once, at the key release |
+| LM4 | Escape during a key edit | the value returns to what it was and `onLimit` is never called |
+| LM5 | the handle is dragged | it follows the pointer and `onLimit` is called once, at release |
+| LM6 | Escape during a drag | the value returns, later moves are ignored and the release calls nothing |
+| LM7 | used passes the limit | the root carries `data-state="over"`, otherwise `under` |
+| LM8 | End or Home, then one more step | the limit stays within `step` to `max` |
+| LM9 | fill and handle move | they transition on the morph duration, and under reduced motion not at all |
+| LM10 | Tab, or a press, lands on the handle | the ring shows for Tab only |
+| LM11 | `busy` is set | the handle carries `aria-busy` and a spinner, and an arrow key or a drag changes nothing and calls nothing |
+| LM12 | mounted | the handle takes presses over at least 44 by 44 px, and used and limit stand beside the label |

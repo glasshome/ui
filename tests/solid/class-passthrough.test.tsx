@@ -343,7 +343,6 @@ const CASES: Record<string, () => JSX.Element> = {
   ),
   SlotButton: () => <solid.SlotButton class="probe" aria-label="Slot" />,
   Face: () => <solid.Face class="probe" name="A" />,
-  DeviceTile: () => <solid.DeviceTile class="probe" name="A" shape="phone" />,
   IconTile: () => <solid.IconTile class="probe" icon="lucide:eye" label="A" />,
   FaceToggleGroup: () => (
     <solid.FaceToggleGroup class="probe" aria-label="Faces" value={[]} onChange={noop}>
@@ -364,8 +363,8 @@ const CASES: Record<string, () => JSX.Element> = {
       pressLabel="Link"
     />
   ),
-  JarMeter: () => (
-    <solid.JarMeter
+  LimitMeter: () => (
+    <solid.LimitMeter
       class="probe"
       label="Files"
       used={1}

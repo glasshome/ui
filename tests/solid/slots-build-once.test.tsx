@@ -228,16 +228,12 @@ const FIXTURES: Record<string, Fixture> = {
       size: "a number",
     },
   },
-  DeviceTile: {
-    props: { name: "A", shape: "phone" },
-    notSlots: { name: "text", shape: "a shape name", picture: "an image URL" },
-  },
   IconTile: {
     props: { icon: "lucide:eye", label: "A" },
     notSlots: { icon: "an icon name", label: "text", mark: "a mark name" },
   },
   FaceToggleGroup: { props: { value: [], onChange: noop, "aria-label": "Faces" } },
-  JarMeter: {
+  LimitMeter: {
     props: { label: "Files", used: 1, limit: 2, max: 4, step: 1, format: String, onLimit: noop },
     notSlots: {
       label: "text",

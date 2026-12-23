@@ -8,7 +8,6 @@ import {
   DashboardPreview,
   type DashboardPreviewDock,
   EntitySelector,
-  DeviceTile,
   Chip,
   ChipAdd,
   Face,
@@ -168,29 +167,6 @@ export function PickersCatalog() {
               }}
             />
           </div>
-        </Specimen>
-
-        <Specimen name="DeviceTile" span={2}>
-          <DeviceTile name="Phone" shape="phone" />
-          <DeviceTile name="Kitchen" shape="tablet" current caption={<span>This device</span>} />
-          <DeviceTile name="Study" shape="desk" />
-          <DeviceTile
-            name="Guest"
-            shape="phone"
-            waiting={{
-              onAllow: () => {},
-              onRefuse: () => {},
-              allowLabel: "Let in",
-              refuseLabel: "Refuse",
-            }}
-          />
-          <DeviceTile
-            name="Add"
-            shape="tablet"
-            dashed
-            pressLabel="Connect a device"
-            onPress={() => {}}
-          />
         </Specimen>
 
         <Specimen name="IconCell" span={2}>

@@ -4,7 +4,7 @@ import {
   AlertTitle,
   Button,
   ConnectionLine,
-  JarMeter,
+  LimitMeter,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -96,9 +96,9 @@ export function FeedbackCatalog() {
         </div>
       </Specimen>
 
-      <Specimen name="JarMeter" span={2}>
-        <div class="flex gap-10 p-4">
-          <JarMeter
+      <Specimen name="LimitMeter" span={2}>
+        <div class="grid gap-10 p-4 sm:grid-cols-2">
+          <LimitMeter
             label="Space"
             icon="lucide:hard-drive"
             used={35}
@@ -108,7 +108,7 @@ export function FeedbackCatalog() {
             format={(n) => `${n} GB`}
             onLimit={() => {}}
           />
-          <JarMeter
+          <LimitMeter
             label="Files"
             icon="lucide:folder"
             used={80}
