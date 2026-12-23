@@ -42,7 +42,7 @@ export function InlineText(props: InlineTextProps) {
         if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur();
       }}
       class={cn(
-        "text-foreground block min-h-11 w-full min-w-0 border-b-[1.5px] border-transparent bg-transparent mask-r-from-[calc(100%-1.5rem)] outline-none focus:mask-none focus-visible:border-(--material-accent) rtl:mask-r-from-100% rtl:mask-l-from-[calc(100%-1.5rem)]",
+        "text-foreground block min-h-11 w-full min-w-0 border-b-[1.5px] border-transparent bg-transparent mask-r-from-[calc(100%-1.5rem)] outline-none focus:mask-r-from-100% focus-visible:border-(--material-accent) rtl:mask-r-from-100% rtl:mask-l-from-[calc(100%-1.5rem)] rtl:focus:mask-l-from-100%",
         props.class,
       )}
     />
