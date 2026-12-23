@@ -55,8 +55,10 @@ describe("InlineText contract", () => {
     expect(field().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   });
 
-  it("N5 a text longer than the field ends in an ellipsis", async () => {
-    const { field } = await mount("default");
-    expect(getComputedStyle(field()).textOverflow).toBe("ellipsis");
+  it("N5 a text longer than the field fades out at its end, and is whole while edited", async () => {
+    const { run, field } = await mount("default");
+    expect(getComputedStyle(field()).maskImage).toContain("calc(100% - 24px)");
+    await run({ press: { role: "textbox", name: "Your name" } });
+    expect(getComputedStyle(field()).maskImage).toBe("none");
   });
 });
