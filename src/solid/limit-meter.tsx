@@ -1,4 +1,4 @@
-import { type Component, createSignal, Show } from "solid-js";
+import { type Component, createSignal, onSettled, Show } from "solid-js";
 import { keepKeys } from "../lib/behavior/claims.js";
 import {
   alongTrack,
@@ -55,9 +55,19 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
   let pressing = false;
   let grab = 0;
   let handle: HTMLDivElement | undefined;
+  let handleWidth = 0;
   let scale = 0;
   let editing = false;
   let pressed: { x: number; y: number } | undefined;
+
+  onSettled(() => {
+    if (!handle) return;
+    const observer = new ResizeObserver((entries) => {
+      handleWidth = entries.at(-1)?.contentRect.width ?? handleWidth;
+    });
+    observer.observe(handle);
+    return () => observer.disconnect();
+  });
 
   const limit = () => clamp(draft() ?? props.limit, props.step, props.max);
   const share = (n: number) => (props.max > 0 ? clamp(n / props.max, 0, 1) : 0);
@@ -99,7 +109,7 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
     disabled: () => props.busy === true,
     start: (e, rect) => {
       cancelled = false;
-      scale = rect.width - (handle?.offsetWidth ?? 0);
+      scale = rect.width - handleWidth;
       if (byFinger(e)) {
         pressed = { x: e.clientX, y: e.clientY };
         return;
