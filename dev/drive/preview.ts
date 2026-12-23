@@ -3,12 +3,12 @@
 // bun run preview --changed [--since <ref>]   every component touched since <ref> (origin/main)
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { type Browser, chromium } from "playwright";
 import { MATERIAL_PRESETS } from "../../src/tokens";
 import { type IndexedComponent, type IndexedScenario, usesFinger } from "../harness/types";
+import { PREVIEWS, sweepRuns } from "./cache";
 import {
   componentSlugs,
   findComponent,
@@ -249,9 +249,8 @@ export async function preview(argv: string[]): Promise<number> {
       throw new UsageError("usage: preview <component> [scenario...] | preview --changed");
     slugs = [requireSlug(wanted)];
   }
-  const out = resolve(
-    values.out ?? join(homedir(), ".cache", "glasshome-ui-preview", checkoutSlug()),
-  );
+  if (values.out === undefined) sweepRuns(PREVIEWS);
+  const out = resolve(values.out ?? join(PREVIEWS, checkoutSlug()));
   mkdirSync(out, { recursive: true });
   const basePkg = values.against === undefined ? undefined : checkoutRef(values.against);
   if (basePkg === null) throw new UsageError(`no commit ${values.against}`);

@@ -1,9 +1,10 @@
 // Builds the gallery static and serves it from disk through Playwright's request interception (ES modules are refused over file://).
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import type { Page } from "playwright";
+import { BUILDS, RUNS, sweepBuilds, touch } from "./cache";
 
 export const PKG = resolve(import.meta.dirname, "../..");
 export const ORIGIN = "http://gallery.local";
@@ -27,11 +28,9 @@ export const checkoutSlug = (dir = PKG) =>
     .toLowerCase();
 
 /** Where the driver writes its runs by default, and where the gallery's report panel reads them. */
-export const driveCacheDir = (pkg = PKG) =>
-  join(homedir(), ".cache", "glasshome-ui-drive", checkoutSlug(pkg));
+export const driveCacheDir = (pkg = PKG) => join(RUNS, checkoutSlug(pkg));
 
-const galleryBuildDir = (pkg = PKG) =>
-  join(homedir(), ".cache", "glasshome-gallery-builds", checkoutSlug(pkg));
+const galleryBuildDir = (pkg = PKG) => join(BUILDS, checkoutSlug(pkg));
 
 /** In process with this checkout's Vite, so a ref checkout with no node_modules of its own builds too; a fresh directory per run. */
 export async function buildGallery(pkg = PKG, parent = tmpdir()): Promise<string> {
@@ -51,7 +50,11 @@ export async function buildGallery(pkg = PKG, parent = tmpdir()): Promise<string
 /** A commit's gallery never changes, so it is built once and moved into place whole. */
 export async function buildGalleryOnce(pkg: string): Promise<string> {
   const dir = galleryBuildDir(pkg);
-  if (existsSync(join(dir, "stage.html"))) return dir;
+  if (existsSync(join(dir, "stage.html"))) {
+    touch(dir);
+    return dir;
+  }
+  sweepBuilds();
   const staging = await buildGallery(pkg, dirname(dir));
   try {
     renameSync(staging, dir);

@@ -18,6 +18,7 @@ import {
 import { createAnimationStepper } from "./animations";
 import { axTree, focusPath } from "./ax";
 import { checkBudget, readBudget } from "./budget";
+import { RUNS, sweepRuns } from "./cache";
 import { comparePage } from "./compare-page";
 import { diffReports, type StepDiff } from "./diff";
 import { markers } from "./markers";
@@ -316,6 +317,7 @@ async function main(argv: string[]): Promise<number> {
   if (values.all && values.against !== undefined) {
     throw new UsageError("--against takes one scenario, not --all");
   }
+  if (values.out === undefined) sweepRuns(RUNS);
   const base = resolve(values.out ?? driveCacheDir());
   mkdirSync(base, { recursive: true });
   const build = values.build ?? (await buildGallery());

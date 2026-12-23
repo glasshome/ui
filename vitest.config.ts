@@ -25,7 +25,7 @@ const READS_FILES_NO_DOM = [
   "tests/gallery-coverage.test.ts",
   "tests/harness/contracts-covered.test.ts",
   "tests/behavior/server-import.test.ts",
-  "tests/drive/{trace,budget}.test.ts",
+  "tests/drive/{trace,budget,cache}.test.ts",
   "tests/lib/{material,glass-tone,utils,anchor-placement,color,snow-drift}.test.ts",
   "tests/bottom-sheet/{state-machine,velocity}.test.ts",
   "tests/solid/{dock-paging,spotlight-geometry}.test.ts",
