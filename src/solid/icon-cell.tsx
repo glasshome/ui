@@ -25,6 +25,8 @@ type IconCellProps = {
   busy?: boolean;
   /** Names the press; with `onPress` the whole cell is the button. */
   pressLabel?: string;
+  /** As high as it is wide, for a grid of square pictures; the name keeps one line. */
+  square?: boolean;
   onPress?: () => void;
   class?: string;
 };
@@ -33,6 +35,8 @@ const CELL = `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS} ${SECTION_PADDING} 
 /* Three to a row on a phone leave no room for a long word on one line, so two lines are always held there. */
 const NAME =
   "text-center text-sm font-medium max-sm:line-clamp-2 max-sm:min-h-[2lh] max-sm:text-xs max-sm:break-words max-sm:hyphens-auto max-sm:[hyphenate-limit-chars:8_4_5] sm:truncate";
+const SQUARE =
+  "aspect-square *:data-[slot=icon-cell-name]:min-h-0 *:data-[slot=icon-cell-name]:text-xs *:data-[slot=icon-cell-picture]:aspect-auto *:data-[slot=icon-cell-picture]:min-h-0 *:data-[slot=icon-cell-picture]:flex-1";
 const PAUSE = `bg-scrim absolute inset-0 grid place-items-center ${SECTION_INNER_RADIUS}`;
 
 /** A thing in a grid, on the item surface: its picture or icon, its name under it, and a ring when it can be updated. */
@@ -52,7 +56,7 @@ export function IconCell(props: IconCellProps) {
       tabindex="-1"
       data-slot="icon-cell"
       data-paused={props.paused ? "" : undefined}
-      class={cn(CELL, props.class)}
+      class={cn(CELL, props.square && SQUARE, props.class)}
     >
       <span
         data-slot="icon-cell-picture"

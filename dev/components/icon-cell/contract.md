@@ -11,3 +11,4 @@ Each line is one browser test in `tests/contracts/icon-cell.contract.test.tsx`, 
 | C5 | `onPress` + `pressLabel`, no `ring` | one `button` named by `pressLabel`; pressing runs `onPress` |
 | C7 | `picture` | the picture is drawn in the box and the icon is not; without one the icon is |
 | C6 | the press clears `ring` and `pressLabel` | the button goes; focus lands on the cell, not the body |
+| C8 | `square` | the cell is as high as it is wide at 100 to 180 px, and the name lies whole inside it |
