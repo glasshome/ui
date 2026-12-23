@@ -35,7 +35,7 @@ describe("MediaTile", () => {
     expect(badge.textContent).toBe("Unused");
   });
 
-  it("dims an unused image and marks the tile, a used one stays whole", () => {
+  it("marks the tile of an unused image, a used one stays plain", () => {
     const tile = (usedBy: number) =>
       render(() => (
         <MediaTile
@@ -56,6 +56,28 @@ describe("MediaTile", () => {
     expect(document.querySelector('[data-slot="media-tile"]')?.hasAttribute("data-unused")).toBe(
       false,
     );
+  });
+
+  it("keeps an unused picture clear under a word in the page's own colours", () => {
+    render(() => (
+      <MediaTile
+        item={image()}
+        thumbUrl="/api/media/a/thumb"
+        label="Use a"
+        broken={false}
+        markUnused
+        onSelect={noop}
+        onBroken={noop}
+      />
+    ));
+    const picture = document.querySelector('[data-slot="media-tile-image"]');
+    if (!picture) throw new Error("no picture");
+    expect(getComputedStyle(picture).opacity).toBe("1");
+    const word = screen.getByTestId("media-tile-unused");
+    const probe = document.createElement("span");
+    probe.className = "text-foreground";
+    word.after(probe);
+    expect(getComputedStyle(word).color).toBe(getComputedStyle(probe).color);
   });
 
   it("leaves a used image unbadged", () => {

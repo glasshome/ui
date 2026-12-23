@@ -60,8 +60,8 @@ describe("one surface per row", () => {
     const { container } = render(() => <ListRow alone title="Language" />);
     const row = slot(container, "section-row");
     const own = new Set(`${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`.split(" "));
-    for (const part of `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS}`.split(" "))
-      if (!own.has(part)) expect(row.classList.contains(part), part).toBe(false);
+    const item = `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS}`.split(" ");
+    expect(item.filter((part) => !own.has(part) && row.classList.contains(part))).toEqual([]);
     expect(row.classList.contains("glass-item")).toBe(false);
   });
 
