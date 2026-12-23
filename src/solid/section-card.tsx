@@ -247,7 +247,7 @@ export function ListRow(props: ListRowProps) {
       {/* Too narrow for both, the meta wraps between its words first, then the name shortens to its floor; a name that wraps leaves the meta its line. */}
       <div
         data-slot="list-row-meta"
-        class="text-muted-foreground min-w-min shrink-999 text-end text-xs leading-tight empty:hidden"
+        class="text-muted-foreground min-w-min shrink-999999 text-end text-xs leading-tight empty:hidden"
       >
         {meta()}
       </div>
