@@ -11,7 +11,7 @@ const Half = () => (
 );
 
 const Wide = () => (
-  <div class="w-96">
+  <div class="max-w-96">
     <GroupCard href="#home" label="Home" size="wide" current picture={<Picture />} />
   </div>
 );
@@ -37,7 +37,7 @@ const Live = () => {
   const [sun, setSun] = createSignal(false);
   const [copy, setCopy] = createSignal(0);
   return (
-    <div class="w-96">
+    <div class="max-w-96">
       <GroupCard
         href="#look"
         label="Look"

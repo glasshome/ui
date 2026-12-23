@@ -116,7 +116,7 @@ export default defineScenarios({
       id: "dock-drag",
       title: "Dragging the dock past the left third of the copy moves it to the left edge",
       render: () => <Copy />,
-      steps: [{ drag: { ...dockButton, by: { x: -200, y: -60 }, stepMs: 16 } }],
+      steps: [{ drag: { ...dockButton, by: { x: -130, y: -60 }, stepMs: 16 } }],
     },
     {
       id: "dock-keys",
