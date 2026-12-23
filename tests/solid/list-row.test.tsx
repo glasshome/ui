@@ -202,4 +202,15 @@ describe("ListRow", () => {
     const { meta } = widths("Lamp");
     expect(meta.height).toBeLessThan(20);
   });
+
+  it("a wrapping name goes on to a second line and leaves the meta its own", () => {
+    render(() => (
+      <div style={{ width: "340px" }}>
+        <ListRow wrap title="The old phone with the cracked glass, in the hall" meta="Sign out" />
+      </div>
+    ));
+    const { name, meta } = widths("The old phone with the cracked glass, in the hall");
+    expect(meta.height).toBeLessThan(20);
+    expect(name.height).toBeGreaterThan(30);
+  });
 });

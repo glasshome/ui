@@ -54,4 +54,9 @@ describe("InlineText contract", () => {
     const { field } = await mount("default");
     expect(field().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   });
+
+  it("N5 a text longer than the field ends in an ellipsis", async () => {
+    const { field } = await mount("default");
+    expect(getComputedStyle(field()).textOverflow).toBe("ellipsis");
+  });
 });
