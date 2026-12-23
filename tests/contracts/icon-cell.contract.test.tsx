@@ -133,4 +133,27 @@ describe("IconCell contract", () => {
       cleanup();
     }
   });
+
+  it("C9 a long name goes on to a second line and a short one keeps one", () => {
+    const lines = (name: string) => {
+      const view = render(() => (
+        <div style={{ width: "165px" }}>
+          <IconCell icon="lucide:play" name={name} />
+        </div>
+      ));
+      const cell = view.container.querySelector<HTMLElement>("[data-slot=icon-cell-name]");
+      if (!cell) throw new Error("no name");
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      const words = range.getBoundingClientRect();
+      const box = cell.getBoundingClientRect();
+      expect(words.width).toBeLessThanOrEqual(box.width + 0.5);
+      expect(cell.scrollHeight).toBeLessThanOrEqual(cell.clientHeight + 1);
+      const count = Math.round(words.height / Number.parseFloat(getComputedStyle(cell).lineHeight));
+      cleanup();
+      return count;
+    };
+    expect(lines("Reproductor multimedia")).toBe(2);
+    expect(lines("Clock")).toBe(1);
+  });
 });

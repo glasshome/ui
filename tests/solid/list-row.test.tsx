@@ -161,4 +161,45 @@ describe("ListRow", () => {
     if (!(slot instanceof HTMLElement)) throw new Error("the meta slot is drawn");
     expect(getComputedStyle(slot).display).toBe("none");
   });
+
+  const widths = (title: string) => {
+    const name = screen.getByText(title);
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    const host = name.closest<HTMLElement>('[data-slot="section-row"]');
+    const meta = host?.querySelector<HTMLElement>("[data-slot=list-row-meta]");
+    if (!host || !meta) throw new Error("no row");
+    return {
+      cut: name.scrollWidth - name.clientWidth,
+      name: name.getBoundingClientRect(),
+      meta: meta.getBoundingClientRect(),
+      row: host.getBoundingClientRect(),
+    };
+  };
+
+  it("wraps the meta between its words before it shortens the name", () => {
+    render(() => (
+      <div style={{ width: "340px" }}>
+        <ListRow
+          title="Apparence de la maison"
+          meta="Identique à la tienne"
+          onOpen={() => {}}
+          openLabel="Open"
+        />
+      </div>
+    ));
+    const { cut, name, meta } = widths("Apparence de la maison");
+    expect(cut).toBe(0);
+    expect(meta.left).toBeGreaterThanOrEqual(name.right);
+  });
+
+  it("a long subtitle takes no room from the meta", () => {
+    render(() => (
+      <div style={{ width: "300px" }}>
+        <ListRow title="Lamp" subtitle={"A long sentence. ".repeat(6)} meta="Same as yours" />
+      </div>
+    ));
+    const { meta } = widths("Lamp");
+    expect(meta.height).toBeLessThan(20);
+  });
 });

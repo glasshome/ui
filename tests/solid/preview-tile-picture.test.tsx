@@ -72,4 +72,24 @@ describe("PreviewTile picture", () => {
       NAMES.map(() => "hidden"),
     );
   });
+
+  it("draws a long name whole, on a second line", () => {
+    render(() => (
+      <div style={{ width: "290px" }}>
+        <PreviewTileGroup columns={3} aria-label="Pictures" value={null} onChange={() => {}}>
+          <PreviewTile value="a" label="Lavender Dreams" shape="picture">
+            <div />
+          </PreviewTile>
+        </PreviewTileGroup>
+      </div>
+    ));
+    const words = part("Lavender Dreams", "preview-tile-caption").querySelector("span");
+    if (!words) throw new Error("no words");
+    const range = document.createRange();
+    range.selectNodeContents(words);
+    expect(range.getBoundingClientRect().width).toBeLessThanOrEqual(
+      words.getBoundingClientRect().width + 0.5,
+    );
+    expect(words.scrollHeight).toBeLessThanOrEqual(words.clientHeight + 1);
+  });
 });
