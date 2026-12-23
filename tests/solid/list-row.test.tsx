@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@solidjs/testing-library";
-import { createMemo, createSignal, Loading, Show } from "solid-js";
+import { createMemo, createSignal, flush, Loading, Show } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { press } from "../press.js";
 
@@ -191,6 +191,26 @@ describe("ListRow", () => {
     const { cut, name, meta } = widths("Apparence de la maison");
     expect(cut).toBe(0);
     expect(meta.left).toBeGreaterThanOrEqual(name.right);
+  });
+
+  it("a name that fits beside its wrapped meta loses no part of a pixel to it", () => {
+    const [width, setWidth] = createSignal(320);
+    render(() => (
+      <div style={{ width: `${width()}px` }}>
+        <ListRow title="Apparence de la maison" meta="Identique à la tienne" />
+      </div>
+    ));
+    const name = screen.getByText("Apparence de la maison");
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    const lost: string[] = [];
+    for (let at = 320; at <= 380; at++) {
+      setWidth(at);
+      flush();
+      const over = range.getBoundingClientRect().width - name.getBoundingClientRect().width;
+      if (over > 0) lost.push(`${over}px at ${at}`);
+    }
+    expect(lost).toEqual([]);
   });
 
   it("a long subtitle takes no room from the meta", () => {
