@@ -145,7 +145,7 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
       <div
         data-slot="limit-meter-track"
         class={cn(
-          "[container-type:inline-size] relative col-span-full -mx-2.5 h-11 touch-none px-2.5 select-none",
+          "[container-type:inline-size] relative col-span-full -mx-2.5 -mb-2.5 h-11 touch-none px-2.5 select-none",
           !props.busy && "cursor-pointer",
         )}
         data-claim={DRAG_CLAIM}
