@@ -188,4 +188,13 @@ describe("LimitMeter contract", () => {
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
     expect(part("limit-meter-value").textContent).toBe("35 GB / 60 GB");
   });
+
+  it("LM13 the grip reads as sliding sideways", async () => {
+    const { part } = await mount("under-limit");
+    const grip = part("limit-meter-grip");
+    const box = grip.getBoundingClientRect();
+    expect(box.width).toBeGreaterThan(box.height * 1.3);
+    const arrows = getComputedStyle(grip).backgroundImage.match(/conic-gradient/g) ?? [];
+    expect(arrows).toHaveLength(2);
+  });
 });

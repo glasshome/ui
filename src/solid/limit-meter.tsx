@@ -29,12 +29,13 @@ interface LimitMeterProps {
 }
 
 /** Half the grip: at both ends of the scale it stays inside the bar. */
-const INSET = "var(--spacing) * 3";
+const INSET = "var(--spacing) * 4.5";
 const TOWARDS_END = readingDirection === "rtl" ? -1 : 1;
 const ESCAPE_CLAIM = keepKeys(["Escape"]);
 const GLIDE = "transition-[translate] duration-(--duration-morph) ease-(--ease-morph)";
-const GRIP_LINES =
-  "bg-[linear-gradient(90deg,var(--background)_2px,transparent_2px_4px,var(--background)_4px)] bg-[length:6px_10px] bg-center bg-no-repeat";
+/** An arrow to each side: the handle slides along the bar. */
+const GRIP_ARROWS =
+  "bg-[conic-gradient(from_45deg_at_left,var(--background)_90deg,transparent_0),conic-gradient(from_225deg_at_right,var(--background)_90deg,transparent_0)] bg-[length:5px_10px] bg-[position:22%_50%,78%_50%] bg-no-repeat";
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 /** A layer as wide as the bar, drawn up to `fraction` of the scale. */
 const filledTo = (fraction: number) =>
@@ -185,7 +186,7 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
           aria-busy={props.busy ? "true" : undefined}
           data-claim={draft() === undefined ? RANGE_CLAIM : `${RANGE_CLAIM} ${ESCAPE_CLAIM}`}
           class={cn(
-            "absolute start-0 top-0 grid size-11 place-items-center outline-none",
+            "absolute start-0 top-0 grid h-11 w-14 place-items-center outline-none",
             !dragging() && GLIDE,
           )}
           style={{
@@ -206,8 +207,8 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
             data-slot="limit-meter-grip"
             data-ring={ringed() ? "" : undefined}
             class={cn(
-              "bg-foreground grid size-6 place-items-center rounded-full shadow-md",
-              !props.busy && GRIP_LINES,
+              "bg-foreground grid h-6 w-9 place-items-center rounded-full shadow-md",
+              !props.busy && GRIP_ARROWS,
               ringed() && "ring-ring/50 ring-[3px]",
             )}
           >

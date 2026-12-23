@@ -16,3 +16,4 @@ Each line is one browser test in `tests/contracts/limit-meter.contract.test.tsx`
 | LM10 | Tab, or a press, lands on the handle | the ring shows for Tab only |
 | LM11 | `busy` is set | the handle carries `aria-busy` and a spinner, and an arrow key or a drag changes nothing and calls nothing |
 | LM12 | mounted | the handle takes presses over at least 44 by 44 px, and used and limit stand beside the label |
+| LM13 | mounted | the grip is wider than tall and carries an arrow to each side, so it reads as sliding sideways |
