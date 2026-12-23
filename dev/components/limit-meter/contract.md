@@ -17,3 +17,9 @@ Each line is one browser test in `tests/contracts/limit-meter.contract.test.tsx`
 | LM11 | `busy` is set | the handle carries `aria-busy` and a spinner, and an arrow key or a drag changes nothing and calls nothing |
 | LM12 | mounted | the handle takes presses over at least 44 by 44 px, and used and limit stand beside the label |
 | LM13 | mounted | the grip is wider than tall and carries an arrow to each side, so it reads as sliding sideways |
+| LM14 | a finger swipes up over the track or the handle | the page scrolls, the limit stays and `onLimit` is never called |
+| LM15 | a finger taps the track or the handle | nothing changes and `onLimit` is never called |
+| LM16 | a finger slides the handle sideways | the limit follows and `onLimit` is called once, at release; started on the track it does nothing |
+| LM17 | the browser cancels a drag under way | the old limit is back, `onLimit` is never called and the next drag works |
+| LM18 | mounted | the bar's end is named by `maxLabel` |
+| LM19 | the use passes under the handle, below and over the limit, in both themes | a gap of at least 3:1 to the grip and to the fill keeps the handle apart |

@@ -8,6 +8,7 @@ const Meter = (props: { used: number; initialLimit: number; max?: number; busy?:
   return (
     <div class="p-6" data-limit={limit()} data-commits={commits()}>
       <LimitMeter
+        maxLabel="Max"
         label="Files"
         icon="lucide:folder"
         used={props.used}

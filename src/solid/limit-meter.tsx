@@ -19,6 +19,8 @@ interface LimitMeterProps {
   used: number;
   limit: number;
   max: number;
+  /** The word at the bar's end, such as Max: the full length is the most the limit can be. */
+  maxLabel: string;
   step: number;
   format: (n: number) => string;
   /** Called once when an edit ends: pointer release or key release. */
@@ -36,6 +38,9 @@ const GLIDE = "transition-[translate] duration-(--duration-morph) ease-(--ease-m
 /** An arrow to each side: the handle slides along the bar. */
 const GRIP_ARROWS =
   "bg-[conic-gradient(from_45deg_at_left,var(--background)_90deg,transparent_0),conic-gradient(from_225deg_at_right,var(--background)_90deg,transparent_0)] bg-[length:5px_10px] bg-[position:22%_50%,78%_50%] bg-no-repeat";
+/** How far a finger travels before it is a drag or a scroll. */
+const SLOP_PX = 6;
+const byFinger = (e: PointerEvent) => e.pointerType === "touch" || e.pointerType === "pen";
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 /** A layer as wide as the bar, drawn up to `fraction` of the scale. */
 const filledTo = (fraction: number) =>
@@ -51,6 +56,8 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
   let grab = 0;
   let handle: HTMLDivElement | undefined;
   let scale = 0;
+  let editing = false;
+  let pressed: { x: number; y: number } | undefined;
 
   const limit = () => clamp(draft() ?? props.limit, props.step, props.max);
   const share = (n: number) => (props.max > 0 ? clamp(n / props.max, 0, 1) : 0);
@@ -78,27 +85,48 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
     (alongTrack(e, rect) * rect.width - (rect.width - scale) / 2) / scale;
   const valueAt = (fraction: number) => fraction * props.max;
 
+  const onHandle = (e: PointerEvent) => handle?.contains(e.target as Node) ?? false;
+
+  const beginEdit = (e: PointerEvent, rect: DOMRect, held: boolean) => {
+    editing = true;
+    setDragging(true);
+    setRinged(false);
+    grab = held ? fractionAt(e, rect) - share(limit()) : 0;
+    focusWithoutTracking(handle);
+  };
+
   const drag = createDrag({
     disabled: () => props.busy === true,
     start: (e, rect) => {
       cancelled = false;
       scale = rect.width - (handle?.offsetWidth ?? 0);
-      setDragging(true);
-      setRinged(false);
-      const at = fractionAt(e, rect);
-      const onHandle = handle?.contains(e.target as Node) ?? false;
-      grab = onHandle ? at - share(limit()) : 0;
-      if (!onHandle) range.setThumb(0, valueAt(at));
-      focusWithoutTracking(handle);
+      if (byFinger(e)) {
+        pressed = { x: e.clientX, y: e.clientY };
+        return;
+      }
+      beginEdit(e, rect, onHandle(e));
+      if (!onHandle(e)) range.setThumb(0, valueAt(fractionAt(e, rect)));
     },
     move: (e, rect) => {
-      if (!cancelled) range.setThumb(0, valueAt(fractionAt(e, rect) - grab));
+      if (pressed) {
+        const across = Math.abs(e.clientX - pressed.x);
+        const along = Math.abs(e.clientY - pressed.y);
+        if (Math.max(across, along) < SLOP_PX) return;
+        pressed = undefined;
+        if (across > along) beginEdit(e, rect, true);
+        return;
+      }
+      if (editing && !cancelled) range.setThumb(0, valueAt(fractionAt(e, rect) - grab));
     },
-    end: () => {
+    end: (taken) => {
+      const edited = editing && !cancelled && !taken;
       setDragging(false);
       pressing = false;
-      if (cancelled) cancelled = false;
-      else commit();
+      cancelled = false;
+      editing = false;
+      pressed = undefined;
+      if (edited) commit();
+      else if (taken) setDraft(undefined);
     },
   });
 
@@ -119,14 +147,18 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
     <div
       data-slot="limit-meter"
       data-state={over() ? "over" : "under"}
-      class={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-y-1.5", props.class)}
+      data-max={props.maxLabel}
+      class={cn(
+        "after:text-muted-foreground flex flex-wrap items-center gap-y-1.5 after:ms-2.5 after:-mb-2.5 after:text-xs after:leading-tight after:content-[attr(data-max)]",
+        props.class,
+      )}
     >
       <Show when={props.icon}>
         {(icon) => <SectionIcon icon={icon()} size="sm" class="me-3" />}
       </Show>
       <span
         data-slot="limit-meter-label"
-        class="col-start-2 truncate text-sm leading-tight font-semibold"
+        class="min-w-0 flex-1 truncate text-sm leading-tight font-semibold"
       >
         {props.label}
       </span>
@@ -146,11 +178,12 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
       <div
         data-slot="limit-meter-track"
         class={cn(
-          "[container-type:inline-size] relative col-span-full -mx-2.5 -mb-2.5 h-11 touch-none px-2.5 select-none",
+          "[container-type:inline-size] relative -mx-2.5 -mb-2.5 h-11 min-w-0 flex-[1_1_calc(100%-var(--spacing)*14)] touch-pan-y px-2.5 select-none",
           !props.busy && "cursor-pointer",
         )}
         data-claim={DRAG_CLAIM}
         onPointerDown={(e) => {
+          if (byFinger(e) && !onHandle(e)) return;
           pressing = e.button === 0;
           drag.onPointerDown(e);
         }}
@@ -209,7 +242,7 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
             class={cn(
               "bg-foreground grid h-6 w-9 place-items-center rounded-full shadow-md",
               !props.busy && GRIP_ARROWS,
-              ringed() && "ring-ring/50 ring-[3px]",
+              ringed() ? "ring-ring/50 ring-[3px]" : "ring-background ring-2",
             )}
           >
             <Show when={props.busy}>
