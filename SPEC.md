@@ -154,7 +154,7 @@ The class name never changes.
 | `CARD_SURFACE_BASE` + `CARD_BLUR` | lib/card-classes.ts | perf-blur gating (dash SectionCard) |
 | `SECTION_SURFACE` | lib/card-classes.ts | a section that sits straight on the wallpaper (`<SectionCard steady>`, `<GroupCard>`, `<ListRow alone>`): the card recipe filled enough that its tint reads the same over any part of the picture, with no blur |
 | `SECTION_ROW_SURFACE` | lib/card-classes.ts | an item inside a section (`<SectionRow>`, `<ListRow>`, `<IconCell>`, `<IconTile>`): the card material at its own clarity with a 0.3 rim, `SECTION_INNER_RADIUS` and `SECTION_PADDING`, no blur of its own |
-| `PAGE_TITLE` | lib/page-classes.ts | the name of a page that sits straight on the wallpaper: bold, 28 px on a phone and 32 px from `sm`, the largest words on the screen; one per pane |
+| `PAGE_TITLE` | lib/page-classes.ts | the name of a page that sits straight on the wallpaper: bold, 28 px on a phone and 32 px from `sm`, the largest words on the screen; one per pane, inside a `@container/title` that takes the room the head leaves, where it steps down to 28 and 24 px so no word breaks |
 | `PAGE_HEAD_VEIL` | lib/page-classes.ts | under those titles: the theme's `--background` at 62%, eased away below the head, so a title clears 4.5:1 over a white or a black picture |
 | `OVERLAY_SURFACE` | lib/overlay-classes.ts | anything floating: menus, dialogs, sheets, tooltips |
 | `OVERLAY_SURFACE_BASE` + `OVERLAY_BLUR` | lib/overlay-classes.ts | perf-blur gating, same split as the card recipe |
@@ -231,7 +231,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | a metallic tier chip | `<TierBadge>` | gradients by hand |
 | a grid of things, each with its name under its icon, a ring when one waits to be updated, paused and marked when a rule holds it | `<IconCell icon name ring pressLabel onPress mark paused busy>`; `picture` takes the icon's place in a fixed 5:4 box and is never cropped; a cell with a plus and the word Add, last, is the way to more | a button, a ring and a caption laid out by hand |
 | a storage or count against a cap, with a limit the person drags | `<LimitMeter label icon used limit max step format onLimit busy>`: the limit is a handle on the bar that shows the use; commits once at release or key release, `busy` while the write runs | a `Slider` over a `Progress`, a commit on every move |
-| a stored picture that no widget uses | `<MediaTile markUnused>`: dimmed, with the word Unused, so the cue is not color alone | an opacity class on a tile from the app |
+| a stored picture that no widget uses | `<MediaTile markUnused>`: the picture clear, the word Unused on a small plate in its corner | an opacity class on a tile from the app |
 | a page of sections on a wallpaper | `<SectionCard steady>` for each, `<ListRow alone>` for a row that is a section by itself; inside, items are `<SectionRow>` | a second background, border or radius on a section or an item |
 | a setting that is on or off | `<SwitchRow>`: label and switch stay within 30rem of each other however wide the section is | a switch pushed to the far edge of a wide card |
 | a tier plate beside a tile's word (Make, Pro) | `<IconTile plate={<TierBadge …>}>` | a badge placed over the tile by hand |

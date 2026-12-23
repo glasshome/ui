@@ -3,7 +3,6 @@ import { FIELD_CHROME } from "../lib/input-classes.js";
 import { SCRIM_CLASS } from "../lib/overlay-classes.js";
 import { SECTION_INNER_RADIUS } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
-import { Badge } from "./badge.js";
 import { Button } from "./button.js";
 import { Icon } from "./icon.js";
 import { useUiText } from "./locale.js";
@@ -20,7 +19,7 @@ export interface MediaTileProps {
   onDelete?: () => void;
   /** Names the delete control for this tile; without it the control carries the picture id. */
   deleteLabel?: string;
-  /** An image no widget uses is dimmed and carries a word, so the cue is not color alone. */
+  /** An image no widget uses carries a quiet word in its corner; the picture itself stays clear. */
   markUnused?: boolean;
   selected?: boolean;
   class?: string;
@@ -69,25 +68,20 @@ export function MediaTile(props: MediaTileProps) {
             height={props.item.height}
             loading="lazy"
             decoding="async"
-            class={cn(
-              "absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
-              unused() && "opacity-40",
-            )}
+            class="absolute inset-0 h-full w-full object-cover"
             onError={() => props.onBroken()}
           />
         </Show>
       </button>
-      {/* Bottom-left, diagonally clear of the delete control, on the same scrim
-       * so it stays legible over a bright photo. */}
+      {/* A plate in the page's own colour, so the word reads over any photo. */}
       <Show when={unused()}>
-        <Badge
+        <span
           data-slot="media-tile-unused"
           data-testid="media-tile-unused"
-          tone="var(--warning)"
-          class="pointer-events-none absolute bottom-1 left-1"
+          class="bg-background/75 text-foreground pointer-events-none absolute bottom-1.5 left-1.5 max-w-[calc(100%-var(--spacing)*3)] truncate rounded-md px-1.5 py-0.5 text-[11px] leading-tight font-medium"
         >
           {text("ui.media-tile.unused")}
-        </Badge>
+        </span>
       </Show>
       {/* Sibling, not nested: a button inside the tile button is invalid and eats the click. */}
       <Show when={props.onDelete !== undefined}>
