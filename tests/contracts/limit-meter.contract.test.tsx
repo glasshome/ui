@@ -213,6 +213,30 @@ describe("LimitMeter contract", () => {
     expect(root.right - bar.right).toBeLessThan(60);
   });
 
+  it("LM20 a pen edits as a mouse does: a press on the track and a drag, each called once at release", async () => {
+    const { handle, part, scale, readout } = await mount("under-limit");
+    const track = part("limit-meter-track").getBoundingClientRect();
+    const y = track.y + track.height / 2;
+    const at = (limit: number) =>
+      track.x + handle().getBoundingClientRect().width / 2 + (scale() * limit) / 100;
+    await commands.pen("down", at(30), y);
+    await settle();
+    expect(handle().getAttribute("aria-valuenow")).toBe("30");
+    expect(readout("commits")).toBe(0);
+    await commands.pen("up", at(30), y);
+    await settle();
+    expect([readout("limit"), readout("commits")]).toEqual([30, 1]);
+
+    await commands.pen("down", at(30), y);
+    await commands.pen("move", at(31), y);
+    await commands.pen("move", at(75), y);
+    await settle();
+    expect(handle().getAttribute("aria-valuenow")).toBe("75");
+    await commands.pen("up", at(75), y);
+    await settle();
+    expect([readout("limit"), readout("commits")]).toEqual([75, 2]);
+  });
+
   for (const theme of ["light", "dark"])
     it(`LM19 a gap keeps the handle apart from the use, ${theme}`, async () => {
       document.documentElement.classList.toggle("dark", theme === "dark");

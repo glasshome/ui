@@ -128,6 +128,7 @@ declare module "vitest/browser" {
       moves: number,
       stepMs: number,
     ): Promise<void>;
+    pen(action: "down" | "move" | "up", x: number, y: number): Promise<void>;
     touch(action: "down" | "move" | "up" | "cancel", x: number, y: number): Promise<void>;
     wheel(x: number, y: number, deltaY: number): Promise<void>;
     compose(on: boolean): Promise<void>;

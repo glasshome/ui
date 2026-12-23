@@ -12,6 +12,7 @@ import {
   emulateMedia,
   fitWindow,
   mouse,
+  pen,
   touch,
   wheel,
 } from "./tests/commands";
@@ -74,6 +75,7 @@ const BROWSER = {
     emulateMedia,
     fitWindow,
     mouse,
+    pen,
     touch,
     wheel,
   },

@@ -125,6 +125,27 @@ export const touch: BrowserCommand<[action: keyof typeof TOUCH, x: number, y: nu
   });
 };
 
+const PEN = { down: "mousePressed", move: "mouseMoved", up: "mouseReleased" } as const;
+
+/** A real pen, touching the glass, at a point of the test frame's viewport. */
+export const pen: BrowserCommand<[action: keyof typeof PEN, x: number, y: number]> = async (
+  ctx,
+  action,
+  x,
+  y,
+) => {
+  const at = await toPage(ctx, x, y);
+  const cdp = await pointerSession(ctx.page);
+  await cdp.send("Input.dispatchMouseEvent", {
+    type: PEN[action],
+    ...at,
+    pointerType: "pen",
+    button: "left",
+    buttons: action === "up" ? 0 : 1,
+    clickCount: 1,
+  });
+};
+
 /** A real wheel turn of `deltaY` pixels over a point of the test frame's viewport. */
 export const wheel: BrowserCommand<[x: number, y: number, deltaY: number]> = async (
   ctx,
