@@ -10,6 +10,13 @@ const Marks = () => (
   </div>
 );
 
+const OwnLook = () => (
+  <div class="flex items-start gap-4">
+    <Face name="Maya" color="oklch(0.8 0.1 150)" caption={<span>Maya</span>} />
+    <Face name="Leo" color="oklch(0.8 0.1 40)" mark="own-look" caption={<span>Leo</span>} />
+  </div>
+);
+
 const PHOTO =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%232563eb'/%3E%3Ccircle cx='20' cy='16' r='7' fill='%23bfdbfe'/%3E%3C/svg%3E";
 
@@ -54,6 +61,7 @@ export default defineScenarios({
   component: "Face",
   scenarios: [
     { id: "default", title: "A crown, a waiting mark and a dashed placeholder", render: Marks },
+    { id: "own-look", title: "A palette on the one who picked their own look", render: OwnLook },
     { id: "picture", title: "A picture under the crown", render: Picture },
     {
       id: "press",

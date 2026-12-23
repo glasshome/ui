@@ -42,6 +42,9 @@ const MARKS: Record<FaceMark, { icon: string; class: string }> = {
   waiting: { icon: "lucide:clock", class: "bg-muted text-foreground" },
   "own-look": { icon: "lucide:palette", class: "bg-foreground text-background" },
 };
+const DISC = "relative flex-none rounded-full";
+const MARK =
+  "ring-background absolute -top-1 -right-1 grid size-[42%] min-h-4 min-w-4 place-items-center rounded-full ring-2";
 const DEFAULT_SIZE = 40;
 const OVERLAP = "-ml-2 first:ml-0";
 const OVERLAP_RING = "ring-background ring-2";
@@ -101,7 +104,7 @@ function FramedFace(props: FaceProps) {
       role={props.dashed || props.decorative ? undefined : "img"}
       aria-label={props.dashed || props.decorative ? undefined : props.name}
       aria-hidden={props.dashed ? "true" : undefined}
-      class={cn("relative flex-none rounded-full", overlap && OVERLAP_RING, props.discClass)}
+      class={overlap || props.discClass ? cn(DISC, overlap && OVERLAP_RING, props.discClass) : DISC}
       style={props.discClass ? undefined : { width: `${size()}px`, height: `${size()}px` }}
     >
       <Show
@@ -127,19 +130,15 @@ function FramedFace(props: FaceProps) {
           </AvatarFallback>
         </Avatar>
       </Show>
-      <Show when={props.mark}>
+      <Show when={props.mark && MARKS[props.mark]}>
         {(mark) => (
           <span
             data-slot="face-mark"
-            data-mark={mark()}
+            data-mark={props.mark}
             aria-hidden="true"
-            class={cn(
-              "ring-background absolute -top-1 -right-1 grid min-h-4 min-w-4 place-items-center rounded-full ring-2",
-              MARKS[mark()].class,
-            )}
-            style={{ width: `${size() * 0.42}px`, height: `${size() * 0.42}px` }}
+            class={`${MARK} ${mark().class}`}
           >
-            <Icon icon={MARKS[mark()].icon} width="62%" height="62%" />
+            <Icon icon={mark().icon} width="62%" height="62%" />
           </span>
         )}
       </Show>
