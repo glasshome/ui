@@ -221,12 +221,12 @@ export function ListRow(props: ListRowProps) {
       <Show when={leading()}>
         <span class="flex shrink-0 items-center gap-2">{leading()}</span>
       </Show>
-      <div class="min-w-[min(9rem,40%)] flex-1">
+      <div class="min-w-[min(9rem,40%)] flex-auto">
         <div class="flex min-w-0 items-center gap-2">
           <p
             class={cn(
               "text-sm font-semibold",
-              props.wrap ? "leading-snug text-pretty" : "truncate leading-tight",
+              props.wrap ? "leading-snug text-pretty wrap-anywhere" : "truncate leading-tight",
             )}
           >
             {props.title}
@@ -234,15 +234,20 @@ export function ListRow(props: ListRowProps) {
           {props.badges}
         </div>
         <Show when={subtitle()}>
-          <p class={cn("text-muted-foreground mt-1 text-xs", !props.wrap && "truncate")}>
+          <p
+            class={cn(
+              "text-muted-foreground mt-1 w-0 min-w-full text-xs",
+              !props.wrap && "truncate",
+            )}
+          >
             {subtitle()}
           </p>
         </Show>
       </div>
-      {/* The name keeps its floor; past it the meta wraps, so nothing leaves the row. */}
+      {/* Too narrow for both, the meta wraps between its words first, then the name shortens to its floor. */}
       <div
         data-slot="list-row-meta"
-        class="text-muted-foreground min-w-0 text-end text-xs leading-tight empty:hidden"
+        class="text-muted-foreground min-w-min shrink-999 text-end text-xs leading-tight empty:hidden"
       >
         {meta()}
       </div>

@@ -180,7 +180,11 @@ export function PreviewTile(props: {
               <Icon icon={icon()} width={12} height={12} aria-hidden="true" class="shrink-0" />
             )}
           </Show>
-          <span class={cn("truncate", props.shape === "picture" && "tracking-tight")}>
+          <span
+            class={cn(
+              props.shape === "picture" ? "line-clamp-2 tracking-tight break-words" : "truncate",
+            )}
+          >
             {props.label}
           </span>
           {props.marks}

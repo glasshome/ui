@@ -32,9 +32,9 @@ type IconCellProps = {
 };
 
 const CELL = `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS} ${SECTION_PADDING} group/icon-cell relative flex min-w-0 flex-col gap-2 transition-none outline-none`;
-/* Three to a row on a phone leave no room for a long word on one line, so two lines are always held there. */
+/* Three to a row on a phone leave no room for a long word on one line, so two lines are always held there; wider, a second line comes only with a name that needs it. */
 const NAME =
-  "text-center text-sm font-medium max-sm:line-clamp-2 max-sm:min-h-[2lh] max-sm:text-xs max-sm:break-words max-sm:hyphens-auto max-sm:[hyphenate-limit-chars:8_4_5] sm:truncate";
+  "line-clamp-2 text-center text-sm font-medium break-words hyphens-auto [hyphenate-limit-chars:8_4_5] max-sm:min-h-[2lh] max-sm:text-xs";
 const SQUARE =
   "aspect-square *:data-[slot=icon-cell-name]:min-h-0 *:data-[slot=icon-cell-name]:text-xs *:data-[slot=icon-cell-picture]:aspect-auto *:data-[slot=icon-cell-picture]:min-h-0 *:data-[slot=icon-cell-picture]:flex-1";
 const PAUSE = `bg-scrim absolute inset-0 grid place-items-center ${SECTION_INNER_RADIUS}`;

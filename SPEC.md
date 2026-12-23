@@ -235,7 +235,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | a page of sections on a wallpaper | `<SectionCard steady>` for each, `<ListRow alone>` for a row that is a section by itself; inside, items are `<SectionRow>` | a second background, border or radius on a section or an item |
 | a setting that is on or off | `<SwitchRow>`: label and switch stay within 30rem of each other however wide the section is | a switch pushed to the far edge of a wide card |
 | a tier plate beside a tile's word (Make, Pro) | `<IconTile plate={<TierBadge …>}>` | a badge placed over the tile by hand |
-| a row's trailing value, whatever it is (a 0, a `Show`, a `Loading`) | `<ListRow meta>`: any JSX, an empty meta takes no room, and a long one wraps before it pushes the chevron out | a `meta` guarded by hand so a 0 vanishes |
+| a row's trailing value, whatever it is (a 0, a `Show`, a `Loading`) | `<ListRow meta>`: any JSX, an empty meta takes no room, and where both do not fit it wraps between its words before the name is shortened | a `meta` guarded by hand so a 0 vanishes |
 | a settings card whose picture is itself a control, or one control over its picture's corner | `<GroupCard live corner>`: both stack above the card's link and take their own taps | a button positioned over the card by hand, a second link |
 | a copy of a dashboard that keeps one shape whatever it holds, over a drawn wallpaper | `<DashboardPreview rows backdrop>`: `backdrop` frames the boxes like `wallpaper` | an aspect ratio set by hand, a wallpaper element under the preview |
 | the ambient motion window | `startMotionWindow()` | an app-local timer writing `data-motion` |
