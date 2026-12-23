@@ -203,6 +203,7 @@ function DockPill(props: { dock: DashboardPreviewDock; still?: boolean }) {
       data-slot="dashboard-preview-dock-pill"
       class={cn(
         SECTION_ROW_SURFACE,
+        "[--_ink-corner:8px]",
         "flex flex-1 items-center justify-center [--glass-lift:0.55]",
         props.dock.edge !== "bottom" && "flex-col",
         props.dock.style === "hidden" && cn(OFF_EDGE[props.dock.edge], "opacity-0"),

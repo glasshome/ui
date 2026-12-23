@@ -24,9 +24,9 @@ export const SECTION_SURFACE = `${CARD_KNOBS} [--glass-base:color-mix(in_srgb,va
 export const CARD_SURFACE_OPAQUE = CARD_KNOBS;
 
 /* Rows inside a section: the card material again, one step in, so a row never
- * reads as a flat plate on a glass panel. */
+ * reads as a flat plate on a glass panel. `glass-item` draws Ink on the element itself. */
 export const SECTION_ROW_SURFACE =
-  "glass [--glass-rim:0.3] [--glass-base:color-mix(in_srgb,var(--card)_var(--material-clarity),transparent)]";
+  "glass glass-item [--glass-rim:0.3] [--glass-base:color-mix(in_srgb,var(--card)_var(--material-clarity),transparent)]";
 
 /* Recessed track frame (tabs, segmented controls). */
 export const TRACK_SURFACE = "glass-control border border-border/50 bg-card/40";

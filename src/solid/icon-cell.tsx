@@ -30,6 +30,9 @@ type IconCellProps = {
 };
 
 const CELL = `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS} ${SECTION_PADDING} group/icon-cell relative flex min-w-0 flex-col gap-2 transition-none outline-none`;
+/* Three to a row on a phone leave no room for a long word on one line, so two lines are always held there. */
+const NAME =
+  "text-center text-sm font-medium max-sm:line-clamp-2 max-sm:min-h-[2lh] max-sm:text-xs max-sm:break-words max-sm:hyphens-auto max-sm:[hyphenate-limit-chars:8_4_5] sm:truncate";
 const PAUSE = `bg-scrim absolute inset-0 grid place-items-center ${SECTION_INNER_RADIUS}`;
 
 /** A thing in a grid, on the item surface: its picture or icon, its name under it, and a ring when it can be updated. */
@@ -61,21 +64,22 @@ export function IconCell(props: IconCellProps) {
         )}
         <Show when={props.paused}>
           <span data-slot="icon-cell-pause" class={PAUSE}>
-            <span class="bg-foreground text-background grid size-9 place-items-center rounded-full">
-              <Icon icon="lucide:pause" width={20} height={20} />
-            </span>
+            <Icon
+              icon="lucide:pause"
+              class="bg-foreground text-background size-9 rounded-full p-2"
+            />
           </span>
         </Show>
       </span>
-      <span data-slot="icon-cell-name" class="truncate text-center text-sm font-medium">
+      <span data-slot="icon-cell-name" class={NAME}>
         <Show when={props.mark}>
-          <span
+          <Icon
+            icon="lucide:users"
             data-slot="icon-cell-mark"
-            aria-hidden="true"
+            width={14}
+            height={14}
             class="text-muted-foreground me-1.5 inline-block align-[-2px]"
-          >
-            <Icon icon="lucide:users" width={14} height={14} />
-          </span>
+          />
         </Show>
         {props.name}
         <Show when={props.note}>
@@ -88,9 +92,10 @@ export function IconCell(props: IconCellProps) {
           aria-hidden="true"
           class="ring-foreground/60 pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-inset"
         >
-          <span class="bg-foreground text-background absolute end-3 top-3 grid size-6 place-items-center rounded-full">
-            <Icon icon="lucide:arrow-up" width={14} height={14} />
-          </span>
+          <Icon
+            icon="lucide:arrow-up"
+            class="bg-foreground text-background absolute end-3 top-3 size-6 rounded-full p-[5px]"
+          />
         </span>
       </Show>
       <Show when={props.busy}>

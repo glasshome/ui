@@ -105,8 +105,13 @@ grey in dark mode.
 `--_material-ink-level` is above 0. The surface paints nothing itself and takes
 uneven radii scaled from `--radius`; `::before` lays the fill with its own radii
 and a nudge, so it strays over and under the line, and `::after` draws the line
-(opacity = the level) with two faint offset passes. No images or masks: it
-renders the same in every browser with style queries.
+(opacity = the level) with two faint offset passes.
+
+An item (`glass-item`, in `SECTION_ROW_SURFACE`) draws the same line on its own
+border and inset shadow, with no pseudos: a grid holds dozens of items, and each
+pseudo is one more element to restyle. A mask keeps the grain on the edge, clear
+of the words. A small copy of an item (`<DashboardPreview>`) sets
+`--_ink-corner` to its own corner size.
 
 **Terms.** Beyond the dials, a material carries creator terms
 (`MaterialTerms` in `tokens/material.ts`, ranges in `MATERIAL_RANGES`), each
@@ -148,6 +153,9 @@ The class name never changes.
 | `CARD_SURFACE` / `CARD_SURFACE_OPAQUE` | lib/card-classes.ts | panels; via `<Card>` |
 | `CARD_SURFACE_BASE` + `CARD_BLUR` | lib/card-classes.ts | perf-blur gating (dash SectionCard) |
 | `SECTION_SURFACE` | lib/card-classes.ts | a section that sits straight on the wallpaper (`<SectionCard steady>`, `<GroupCard>`, `<ListRow alone>`): the card recipe filled enough that its tint reads the same over any part of the picture, with no blur |
+| `SECTION_ROW_SURFACE` | lib/card-classes.ts | an item inside a section (`<SectionRow>`, `<ListRow>`, `<IconCell>`, `<IconTile>`): the card material at its own clarity with a 0.3 rim, `SECTION_INNER_RADIUS` and `SECTION_PADDING`, no blur of its own |
+| `PAGE_TITLE` | lib/page-classes.ts | the name of a page that sits straight on the wallpaper: bold, 28 px on a phone and 32 px from `sm`, the largest words on the screen; one per pane |
+| `PAGE_HEAD_VEIL` | lib/page-classes.ts | under those titles: the theme's `--background` at 62%, eased away below the head, so a title clears 4.5:1 over a white or a black picture |
 | `OVERLAY_SURFACE` | lib/overlay-classes.ts | anything floating: menus, dialogs, sheets, tooltips |
 | `OVERLAY_SURFACE_BASE` + `OVERLAY_BLUR` | lib/overlay-classes.ts | perf-blur gating, same split as the card recipe |
 | `OVERLAY_SURFACE_OPAQUE` | lib/overlay-classes.ts | drag-animated overlays that cannot blur (BottomSheet) |

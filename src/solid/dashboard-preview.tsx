@@ -335,6 +335,7 @@ function IconTile(props: { tile: DashboardPreviewTile }) {
       data-slot="dashboard-preview-icon-tile"
       class={cn(
         SECTION_ROW_SURFACE,
+        "[--_ink-corner:8px]",
         "text-muted-foreground flex h-full w-full items-center overflow-hidden",
         roomy() ? "flex-col justify-center text-center" : "justify-center",
       )}

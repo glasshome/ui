@@ -697,14 +697,14 @@
       calc(var(--ink-r) * 0.65) / calc(var(--ink-r) * 0.55) calc(var(--ink-r) * 1.45)
       calc(var(--ink-r) * 0.7) calc(var(--ink-r) * 1.6);
   }
-  :where(.glass)::before,
-  :where(.glass)::after {
+  :where(.glass:not(.glass-item))::before,
+  :where(.glass:not(.glass-item))::after {
     content: "";
     position: absolute;
     z-index: -1;
     pointer-events: none;
   }
-  :where(.glass)::before {
+  :where(.glass:not(.glass-item))::before {
     inset: -5px -3px -2px -6px;
     padding: 0;
     mask: none;
@@ -717,7 +717,7 @@
       linear-gradient(var(--glass-base) 0 0);
   }
   /* Under the surface's content (a knob rides over its track's line); the widget shell lifts it. */
-  :where(.glass)::after {
+  :where(.glass:not(.glass-item))::after {
     z-index: -1;
     inset: 0;
     border: 3px solid var(--ink-line);
@@ -731,6 +731,32 @@
     box-shadow:
       -2px 2px 0 -1.2px color-mix(in srgb, var(--ink-line) 55%, transparent),
       2px -1.5px 0 -1.4px color-mix(in srgb, var(--ink-line) 45%, transparent);
+  }
+  /* An item draws the line on itself, since every pseudo is one more element to restyle: border and
+   * inset shadow make the 3px line, and the mask keeps the grain to the edge, off the words. */
+  :where(.glass-item) {
+    --_ink-stroke: color-mix(
+      in srgb,
+      var(--ink-line) calc(var(--_material-ink-level) * 100%),
+      transparent
+    );
+    contain: none;
+    border-color: var(--_ink-stroke);
+    background:
+      linear-gradient(color-mix(in srgb, var(--surface-tone) var(--surface-wash), transparent) 0 0),
+      linear-gradient(var(--glass-base) 0 0);
+    box-shadow:
+      inset 0 0 0 2px var(--_ink-stroke),
+      -2px 2px 0 -1.2px color-mix(in srgb, var(--_ink-stroke) 55%, transparent),
+      2px -1.5px 0 -1.4px color-mix(in srgb, var(--_ink-stroke) 45%, transparent);
+    mask:
+      linear-gradient(#000 0 0) center / calc(100% - var(--_ink-corner, 24px)) calc(100% - 4px)
+        no-repeat,
+      linear-gradient(#000 0 0) center / calc(100% - 4px) calc(100% - var(--_ink-corner, 24px))
+        no-repeat,
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 2.55'/></filter><rect width='120' height='120' filter='url(%23c)'/></svg>")
+        0 0 / 120px 120px repeat;
+    mask-clip: border-box, border-box, no-clip;
   }
 }
 
