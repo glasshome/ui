@@ -164,7 +164,7 @@ export function PreviewTile(props: {
         <Show when={props.shape === "picture"}>
           <span
             data-slot="preview-tile-check"
-            class="text-primary-foreground invisible absolute end-1.5 top-1.5 z-10 grid size-5 place-items-center rounded-full bg-(--material-accent) group-data-[checked]/preview-tile:visible"
+            class="text-primary-foreground absolute end-1.5 top-1.5 z-10 grid size-5 place-items-center rounded-full bg-(--material-accent) group-not-data-[checked]/preview-tile:invisible"
           >
             <Icon icon="lucide:check" width={12} height={12} />
           </span>
