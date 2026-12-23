@@ -4,6 +4,8 @@ import { cn } from "../lib/utils.js";
 import { Avatar, AvatarFallback, AvatarImage } from "./avatar.js";
 import { Icon } from "./icon.js";
 
+type FaceMark = "crown" | "waiting" | "own-look";
+
 type FaceProps = {
   /** Names the button when the face is pressable; a dashed face that does not press is hidden from assistive tech. */
   name: string;
@@ -19,7 +21,8 @@ type FaceProps = {
   initialSize?: number;
   /** Icon size in px; defaults to 0.45 of `size`. */
   iconSize?: number;
-  mark?: "crown" | "waiting";
+  /** Runs the home, has not joined yet, or goes by a look of their own. Drawn only: say it in words beside it. */
+  mark?: FaceMark;
   dashed?: boolean;
   /** An icon drawn in place of the initial. */
   icon?: string;
@@ -34,6 +37,11 @@ type FaceProps = {
   class?: string;
 };
 
+const MARKS: Record<FaceMark, { icon: string; class: string }> = {
+  crown: { icon: "lucide:crown", class: "bg-warning text-background" },
+  waiting: { icon: "lucide:clock", class: "bg-muted text-foreground" },
+  "own-look": { icon: "lucide:palette", class: "bg-foreground text-background" },
+};
 const DEFAULT_SIZE = 40;
 const OVERLAP = "-ml-2 first:ml-0";
 const OVERLAP_RING = "ring-background ring-2";
@@ -53,7 +61,7 @@ function FaceContent(props: FaceProps) {
   );
 }
 
-/** A person as a round initial, with an optional crown or waiting mark and a caption under it. */
+/** A person as a round initial, with an optional mark and a caption under it. */
 export function Face(props: FaceProps) {
   const initialPlain = untrack(
     () => glassOf(props) && !props.mark && !props.onPress && !("caption" in props),
@@ -127,15 +135,11 @@ function FramedFace(props: FaceProps) {
             aria-hidden="true"
             class={cn(
               "ring-background absolute -top-1 -right-1 grid min-h-4 min-w-4 place-items-center rounded-full ring-2",
-              mark() === "crown" ? "bg-warning text-background" : "bg-muted text-foreground",
+              MARKS[mark()].class,
             )}
             style={{ width: `${size() * 0.42}px`, height: `${size() * 0.42}px` }}
           >
-            <Icon
-              icon={mark() === "crown" ? "lucide:crown" : "lucide:clock"}
-              width="62%"
-              height="62%"
-            />
+            <Icon icon={MARKS[mark()].icon} width="62%" height="62%" />
           </span>
         )}
       </Show>
