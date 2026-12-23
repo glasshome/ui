@@ -1,7 +1,8 @@
 /* The name of a page that sits straight on the wallpaper: the largest words on the screen, a
- * clear step over SectionTitle. PAGE_HEAD_VEIL under it holds its contrast. */
+ * clear step over SectionTitle. PAGE_HEAD_VEIL under it holds its contrast. It steps down in a
+ * narrow head, a `@container/title` around it, since a title never breaks inside a word. */
 export const PAGE_TITLE =
-  "text-foreground min-w-0 text-[1.75rem] leading-[1.15] font-bold tracking-[-0.03em] text-balance [overflow-wrap:anywhere] sm:text-[2rem]";
+  "text-foreground text-[1.5rem] leading-[1.15] font-bold tracking-[-0.03em] text-balance [overflow-wrap:normal] @min-[11.4rem]/title:text-[1.75rem] sm:@min-[13.2rem]/title:text-[2rem]";
 
 /* The page's own ground laid over the top of the wallpaper, behind the heads: 62% down to the
  * title's last line, enough for 4.5:1 over white or black, then eased away. First child of the
