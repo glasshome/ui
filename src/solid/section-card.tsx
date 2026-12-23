@@ -221,7 +221,7 @@ export function ListRow(props: ListRowProps) {
       <Show when={leading()}>
         <span class="flex shrink-0 items-center gap-2">{leading()}</span>
       </Show>
-      <div class="min-w-[min(9rem,40%)] flex-auto">
+      <div class={cn("min-w-[min(9rem,40%)]", props.wrap ? "flex-1" : "flex-auto")}>
         <div class="flex min-w-0 items-center gap-2">
           <p
             class={cn(
@@ -244,7 +244,7 @@ export function ListRow(props: ListRowProps) {
           </p>
         </Show>
       </div>
-      {/* Too narrow for both, the meta wraps between its words first, then the name shortens to its floor. */}
+      {/* Too narrow for both, the meta wraps between its words first, then the name shortens to its floor; a name that wraps leaves the meta its line. */}
       <div
         data-slot="list-row-meta"
         class="text-muted-foreground min-w-min shrink-999 text-end text-xs leading-tight empty:hidden"
