@@ -21,6 +21,10 @@ function Node(props: { end: ConnectionEnd; size: "sm" | "md"; ringed?: boolean }
   );
 }
 
+// Rests clear of the wire, so a finished pass and reduced motion show nothing.
+const GLINT =
+  "absolute -top-[3px] -bottom-[3px] left-0 w-[30%] [transform:translateX(-100%)] rounded-sm bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--foreground)_85%,transparent),transparent)] motion-reduce:animate-none";
+
 // Classes sit on each part: an ancestor [data-slot] or [data-state] selector restyles other components' subtrees.
 function Parts(props: {
   state: "connected" | "connecting" | "broken";
@@ -44,14 +48,22 @@ function Parts(props: {
       >
         <span data-slot="connection-line-half" class={cn(half(), "origin-left")} />
         <span data-slot="connection-line-half" class={cn(half(), "origin-right")} />
-        <Show when={props.state !== "broken"}>
+        <Show when={props.state === "connecting"}>
           <span
             data-slot="connection-line-glint"
             class={cn(
-              "absolute -top-[3px] -bottom-[3px] left-0 w-[30%] rounded-sm bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--foreground)_85%,transparent),transparent)] motion-reduce:animate-none",
-              props.state === "connecting"
-                ? "animate-[connection-line-glint_0.8s_linear_infinite]"
-                : "animate-[connection-line-glint_2.4s_linear_infinite]",
+              GLINT,
+              "animate-[connection-line-glint_0.8s_linear_infinite]",
+              props.paused && "animate-none",
+            )}
+          />
+        </Show>
+        <Show when={props.state === "connected"}>
+          <span
+            data-slot="connection-line-glint"
+            class={cn(
+              GLINT,
+              "animate-[connection-line-glint_2.4s_linear]",
               props.paused && "animate-none",
             )}
           />
@@ -63,7 +75,7 @@ function Parts(props: {
 }
 
 /**
- * The link between two ends, whole and lit when connected, glinting while connecting, broken and red when broken.
+ * The link between two ends, whole and lit with one passing glint when connected, glinting on while connecting, broken and red when broken.
  * With `onPress` it is one button named by `pressLabel`; without, a picture with the same name.
  */
 export function ConnectionLine(props: {
@@ -74,7 +86,7 @@ export function ConnectionLine(props: {
   pressLabel: string;
   size?: "sm" | "md";
   class?: string;
-  /** No glint while the host is out of sight: a paused animation still wakes style every frame. */
+  /** No glint while the host is out of sight; it passes once the host is back in view. */
   still?: boolean;
 }) {
   const [hidden, setHidden] = createSignal(false);
