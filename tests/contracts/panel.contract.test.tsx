@@ -302,11 +302,11 @@ describe("Panel contract", () => {
               {(name) => (
                 <PanelPage>
                   <PanelHead>
-                    <h2>{name()}</h2>
+                    <h2>{name}</h2>
                   </PanelHead>
                   <PanelBody>
                     <div style={{ height: "900px" }} />
-                    <button type="button">End of {name()}</button>
+                    <button type="button">End of {name}</button>
                   </PanelBody>
                 </PanelPage>
               )}
