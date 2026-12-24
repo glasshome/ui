@@ -36,7 +36,7 @@ const OUTLINE: Record<AddShape, string> = {
   cell: `aspect-[5/4] w-full ${SECTION_INNER_RADIUS}`,
   wide: `aspect-[16/10] w-full ${SECTION_INNER_RADIUS}`,
   square: `aspect-square w-full ${SECTION_INNER_RADIUS}`,
-  row: `size-7 ${SECTION_INNER_RADIUS}`,
+  row: `size-7 ${SECTION_INNER_RADIUS}`, // ui-text-ok: class names
 };
 const WORD: Record<AddShape, string> = {
   face: "text-muted-foreground text-xs",
