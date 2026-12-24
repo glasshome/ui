@@ -100,4 +100,21 @@ describe("AddItem contract", () => {
     expect(height("dashboard-preview")).toBeGreaterThan(0);
     expect(height("add-item-outline")).toBeCloseTo(height("dashboard-preview"), 0);
   });
+
+  it("A6 the word stands under the outline, and beside it in a row", async () => {
+    await mountScenario("AddItem", "shapes");
+    const places = [...document.querySelectorAll<HTMLElement>("[data-slot=add-item]")].map((el) => {
+      const outline = el.querySelector("[data-slot=add-item-outline]")?.getBoundingClientRect();
+      const word = el.querySelector("[data-slot=add-item-label]")?.getBoundingClientRect();
+      if (!outline || !word) throw new Error("no outline or word");
+      return [el.dataset.shape, word.top >= outline.bottom ? "under" : "beside"].join(" ");
+    });
+    expect(places).toEqual([
+      "face under",
+      "cell under",
+      "wide under",
+      "square under",
+      "row beside",
+    ]);
+  });
 });

@@ -4,6 +4,9 @@
 export const PAGE_TITLE =
   "text-foreground text-[1.5rem] leading-[1.15] font-bold tracking-[-0.03em] text-balance [overflow-wrap:normal] @min-[11.4rem]/title:text-[1.75rem] sm:@min-[13.2rem]/title:text-[2rem]";
 
+/* The words a section is found by, whoever draws them: SectionTitle, or a name that can be edited. */
+export const SECTION_TITLE = "text-foreground text-lg font-bold tracking-tight sm:text-xl";
+
 /* The page's own ground laid over the top of the wallpaper, behind the heads: 62% down to the
  * title's last line, enough for 4.5:1 over white or black, then eased away. First child of the
  * page's positioned box; it starts above it so a notch or a banner leaves no line. */

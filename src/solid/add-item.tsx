@@ -10,7 +10,7 @@ type AddShape = "face" | "cell" | "wide" | "square" | "row";
 type AddItemProps = {
   /** What stands beside it: a face, a cell's picture box, a dashboard's, a square picture, or the icon in a row. */
   shape: AddShape;
-  /** The word, where its neighbours have their names; `square` says it inside the outline. */
+  /** The word, where its neighbours have their names, under the outline or beside it in a row. */
   label: JSX.Element;
   /** What the press does in full, when the word alone does not say it. */
   name?: string;
@@ -27,8 +27,8 @@ type AddItemProps = {
 const FRAME: Record<AddShape, string> = {
   face: "flex flex-col items-center gap-1.5 rounded-lg text-xs",
   cell: "flex w-full min-w-0 flex-col gap-2 rounded-lg",
-  wide: "flex w-full min-w-0 flex-col gap-2 rounded-lg",
-  square: `flex w-full min-w-0 flex-col ${SECTION_INNER_RADIUS}`,
+  wide: "flex w-full min-w-0 flex-col gap-2.5 rounded-lg",
+  square: "flex w-full min-w-0 flex-col gap-2 rounded-lg",
   row: `flex w-full items-center gap-3 rounded-lg text-start ${PANEL_ROW}`,
 };
 const OUTLINE: Record<AddShape, string> = {
@@ -41,19 +41,14 @@ const OUTLINE: Record<AddShape, string> = {
 const WORD: Record<AddShape, string> = {
   face: "text-muted-foreground text-xs",
   cell: "text-center text-sm font-medium max-sm:min-h-[2lh] max-sm:text-xs",
-  wide: "text-sm font-semibold text-start",
-  square: "px-1 text-center text-xs font-medium",
+  wide: "text-start text-sm leading-6 font-semibold",
+  square: "text-center text-sm font-medium max-sm:text-xs",
   row: "min-w-0 flex-1 text-sm font-semibold",
 };
 const FACE_PX = 56;
 
 /** The last of a set: a dashed outline in the shape of what it adds, one plus, and its word. A dashed outline means Add and nothing else. */
 export function AddItem(props: AddItemProps) {
-  const word = () => (
-    <span data-slot="add-item-label" class={WORD[props.shape]}>
-      {props.label}
-    </span>
-  );
   return (
     <button
       type="button"
@@ -73,7 +68,7 @@ export function AddItem(props: AddItemProps) {
       <span
         data-slot="add-item-outline"
         class={cn(
-          "border-foreground/40 text-muted-foreground group-hover/add-item:border-foreground/70 group-hover/add-item:text-foreground group-active/add-item:bg-foreground/10 flex shrink-0 flex-col items-center justify-center gap-1 border-[1.5px] border-dashed",
+          "border-foreground/40 text-muted-foreground group-hover/add-item:border-foreground/70 group-hover/add-item:text-foreground group-active/add-item:bg-foreground/10 flex shrink-0 items-center justify-center border-[1.5px] border-dashed",
           OUTLINE[props.shape],
         )}
         style={
@@ -90,9 +85,10 @@ export function AddItem(props: AddItemProps) {
         >
           <Spinner class="size-5" aria-hidden="true" />
         </Show>
-        <Show when={props.shape === "square"}>{word()}</Show>
       </span>
-      <Show when={props.shape !== "square"}>{word()}</Show>
+      <span data-slot="add-item-label" class={WORD[props.shape]}>
+        {props.label}
+      </span>
     </button>
   );
 }

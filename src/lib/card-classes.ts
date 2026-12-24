@@ -19,12 +19,8 @@ export const CARD_SURFACE = `${CARD_SURFACE_BASE} ${CARD_BLUR}`;
  * material's own clarity over what is left. */
 export const SECTION_SURFACE = `${CARD_KNOBS} [--glass-base:color-mix(in_srgb,var(--card)_80%,color-mix(in_srgb,var(--card)_var(--material-clarity),transparent))] ${CARD_BLUR}`;
 
-/* A surface that content scrolls under all the time: the card at 94% and no blur, which would be
- * drawn again on every frame of the scroll. */
-export const CARD_SURFACE_STEADY = `${CARD_KNOBS} [--glass-base:color-mix(in_srgb,var(--card)_94%,transparent)]`;
-
-/* Opaque fill, no blur: for busy/dark backgrounds and transform-animated
- * contexts where backdrop-blur can't run. */
+/* Opaque fill, no blur: for busy/dark backgrounds, for a surface content scrolls under, and for
+ * transform-animated contexts where backdrop-blur can't run. */
 export const CARD_SURFACE_OPAQUE = CARD_KNOBS;
 
 /* Rows inside a section: the card material again, one step in, so a row never

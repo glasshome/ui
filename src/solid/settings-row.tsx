@@ -2,7 +2,12 @@ import { children, createUniqueId, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { FLAT_ROW_INTERACTIVE } from "../lib/card-classes.js";
 import { useOnPanel } from "../lib/on-panel.js";
-import { PANEL_ROW, PANEL_ROW_ICON, PANEL_ROW_ICON_PX } from "../lib/section-tokens.js";
+import {
+  PANEL_COLUMN,
+  PANEL_ROW,
+  PANEL_ROW_ICON,
+  PANEL_ROW_ICON_PX,
+} from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "./field.js";
@@ -82,7 +87,7 @@ function RowIcon(props: { icon: string; class?: string }) {
 }
 
 /**
- * The row stops at 30rem, so the switch stays beside its words in a wide card.
+ * The row stops at 30rem, or at its column on a panel, so the switch stays beside its words in a wide card.
  * `badge` is a plate after the label. `reason` greys the row and says why under the label; the switch stays operable.
  * `busy` marks a write in flight and keeps focus on the switch.
  */
@@ -126,7 +131,7 @@ export function SwitchRow(props: {
   return (
     <Field
       orientation="horizontal"
-      class={cn("max-w-[30rem]", flat ? PANEL_ROW : "py-2")}
+      class={cn(PANEL_COLUMN, flat ? PANEL_ROW : "py-2")}
       data-disabled={props.disabled ? "true" : undefined}
       data-dimmed={reason() ? "" : undefined}
     >
@@ -192,7 +197,7 @@ export function ActionRow(props: {
       class={cn(
         "flex w-full items-center gap-3 text-start",
         flat
-          ? `max-w-[30rem] ${PANEL_ROW} ${FLAT_ROW_INTERACTIVE}`
+          ? `${PANEL_COLUMN} ${PANEL_ROW} ${FLAT_ROW_INTERACTIVE}`
           : "focus-visible:ring-ring/50 min-h-11 touch-manipulation rounded-lg py-2 outline-none focus-visible:ring-[3px]",
         props.class,
       )}

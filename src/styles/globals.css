@@ -29,6 +29,13 @@
   }
 }
 
+/* Registered, so a band's cqw is measured at the band and not again inside a nested container. */
+@property --panel-column {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 480px;
+}
+
 /* Only the panel that grows from its opener reads these, so moving it never restyles what it holds. */
 @property --anchored-above {
   syntax: "*";
@@ -1155,6 +1162,9 @@
     border-top: 1px solid var(--border);
   }
   @container panel (min-width: 42rem) {
+    [data-slot="panel-band"] {
+      --panel-column: calc(50cqw - var(--spacing) * 6);
+    }
     [data-slot="panel-band"]:has(> :nth-child(2 of :not(:empty, [hidden]))) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: calc(var(--spacing) * 12);

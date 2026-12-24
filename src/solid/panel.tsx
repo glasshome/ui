@@ -4,7 +4,7 @@ import { CARD_SURFACE_OPAQUE, FLAT_ROW_INTERACTIVE, SECTION_SURFACE } from "../l
 import { VEIL_MOTION } from "../lib/motion-classes.js";
 import { OnPanel, type PanelLook } from "../lib/on-panel.js";
 import { HEAD_INSET, measureGutter, SCROLL_AREA, SCROLL_INSET } from "../lib/panel-classes.js";
-import { PANEL_ROW } from "../lib/section-tokens.js";
+import { PANEL_COLUMN, PANEL_ROW } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { SectionTitle } from "./section-card.js";
 
@@ -81,7 +81,7 @@ export function PanelHead(props: ComponentProps<"div">) {
   );
 }
 
-/** The panel's scroll area, its bands from the head's left edge and at most 72rem wide. */
+/** The panel's scroll area, its bands from the head's left edge and at most two columns of 30rem and the gap between them. */
 export function PanelBody(props: { class?: string; children: JSX.Element }) {
   let el: HTMLDivElement | undefined;
   onSettled(() => {
@@ -89,7 +89,7 @@ export function PanelBody(props: { class?: string; children: JSX.Element }) {
   });
   return (
     <div ref={(node) => (el = node)} data-slot="panel-body" class={cn(BODY, props.class)}>
-      <div class="@container/panel max-w-[72rem]">{props.children}</div>
+      <div class="@container/panel max-w-[calc(60rem+var(--spacing)*12)]">{props.children}</div>
     </div>
   );
 }
@@ -125,11 +125,11 @@ export function PanelAnchor(props: PanelAnchorProps) {
   const line = children(() => props.line);
   const action = children(() => props.action);
   return (
-    <header data-slot="panel-anchor" class={cn("flex min-h-8 items-center gap-3", props.class)}>
+    <header data-slot="panel-anchor" class={cn("flex min-h-8 items-start gap-3", props.class)}>
       <Show when={media()}>
         <span class="flex shrink-0 items-center">{media()}</span>
       </Show>
-      <div class="min-w-0 flex-1">
+      <div class="min-w-0 flex-1 self-center">
         <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <Show when={typeof title() === "string"} fallback={title()}>
             <SectionTitle>{title()}</SectionTitle>
@@ -141,7 +141,7 @@ export function PanelAnchor(props: PanelAnchorProps) {
         </Show>
       </div>
       <Show when={action()}>
-        <div data-slot="panel-section-action" class="flex shrink-0 items-center gap-2">
+        <div data-slot="panel-section-action" class="flex shrink-0 items-center gap-2 self-center">
           {action()}
         </div>
       </Show>
@@ -152,7 +152,7 @@ export function PanelAnchor(props: PanelAnchorProps) {
 type PanelSectionProps = Omit<PanelAnchorProps, "title"> & {
   /** Left out where the content draws its own anchor, or is one row named by itself. */
   title?: string;
-  /** Rows with a value or a control: the section ends at 30rem, its action with it. */
+  /** Rows with a value or a control: the section ends where a column does, its action with it. */
   narrow?: boolean;
   class?: string;
   children?: JSX.Element;
@@ -163,7 +163,7 @@ export function PanelSection(props: PanelSectionProps) {
   return (
     <section
       data-slot="panel-section"
-      class={cn("flex min-w-0 flex-col gap-3", props.narrow && "max-w-[30rem]", props.class)}
+      class={cn("flex min-w-0 flex-col gap-3", props.narrow && PANEL_COLUMN, props.class)}
     >
       <Show when={props.title}>
         {(title) => (
@@ -192,7 +192,7 @@ export function RowList(props: {
     <div
       data-slot="row-list"
       data-plain={props.plain ? "" : undefined}
-      class={cn("flex max-w-[30rem] min-w-0 flex-col", props.class)}
+      class={cn("flex min-w-0 flex-col", PANEL_COLUMN, props.class)}
     >
       {props.children}
     </div>

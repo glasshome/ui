@@ -64,4 +64,15 @@ describe("Dock contract", () => {
     expect(blurred(false)).toBe(true);
     expect(blurred(true)).toBe(false);
   });
+
+  it("DK5 nothing under a steady bar shows through it", () => {
+    const view = render(() => <Dock steady items={[]} />);
+    const bar = view.container.querySelector(".glass");
+    if (!bar) throw new Error("no bar");
+    const probe = document.createElement("canvas").getContext("2d");
+    if (!probe) throw new Error("no canvas");
+    probe.fillStyle = getComputedStyle(bar).getPropertyValue("--glass-base").trim();
+    probe.fillRect(0, 0, 1, 1);
+    expect(probe.getImageData(0, 0, 1, 1).data[3]).toBe(255);
+  });
 });

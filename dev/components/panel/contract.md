@@ -12,3 +12,5 @@ Each line is one browser test in `tests/contracts/panel.contract.test.tsx`, name
 | P6 | `clear` | the last content, scrolled to the end, rests above that room |
 | P7 | a `SectionRow asks` stands in `AskRows` at the head of a list | it keeps its plate, and the row after it has no line |
 | P8 | rows are held on the panel | each held row takes exactly the room its height names |
+| P9 | a `narrow` section, a `RowList` or a switch row stands on the panel | it ends where the first section of a pair ends, 30rem at most |
+| P10 | two anchors stand in a band | their pictures start level, however long the words beside them |

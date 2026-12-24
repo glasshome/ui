@@ -8,14 +8,17 @@ import {
   IconTile,
   ListRow,
   Panel,
+  PanelAnchor,
   PanelBand,
   PanelBody,
   PanelHead,
   PanelPage,
   PanelSection,
   RowList,
+  SectionIcon,
   SectionRow,
   SectionRowSkeletons,
+  SwitchRow,
 } from "../../src/solid";
 import { input } from "../harness/input";
 import { mountScenario, settle } from "../harness/mount";
@@ -188,5 +191,67 @@ describe("Panel contract", () => {
       92,
       0,
     );
+  });
+
+  it("P9 a lone narrow section and every list of rows end where the first of a pair ends", () => {
+    const ends = (width: number) => {
+      const view = render(() => (
+        <div style={{ width: `${width}px` }}>
+          <Panel aria-label="Home">
+            <PanelBody>
+              <PanelBand>
+                <PanelSection title="First">
+                  <RowList>
+                    <ListRow title="Hallway" />
+                  </RowList>
+                </PanelSection>
+                <PanelSection title="Second" />
+              </PanelBand>
+              <PanelBand>
+                <PanelSection title="Lone" narrow>
+                  <SwitchRow label="On" checked onChange={() => {}} />
+                </PanelSection>
+              </PanelBand>
+            </PanelBody>
+          </Panel>
+        </div>
+      ));
+      const [first, , lone] = [...view.container.querySelectorAll("[data-slot=panel-section]")];
+      const parts = [
+        first,
+        find(view.container, "[data-slot=row-list]"),
+        lone,
+        find(view.container, "[data-slot=field]"),
+      ];
+      const widths = parts.map((part) => (part ? Math.round(box(part).width) : -1));
+      cleanup();
+      return widths;
+    };
+    for (const width of [760, 1000, 1400]) expect(new Set(ends(width)).size, `${width}`).toBe(1);
+    expect(ends(1400)[0]).toBe(480);
+  });
+
+  it("P10 the pictures of two anchors stand level however long the words beside them", () => {
+    const view = render(() => (
+      <div style={{ width: "900px" }}>
+        <Panel aria-label="Home">
+          <PanelBody>
+            <PanelBand>
+              <PanelAnchor media={<SectionIcon icon="lucide:house" />} title="Home" />
+              <PanelAnchor
+                media={<SectionIcon icon="lucide:gem" />}
+                title="Pro"
+                line={<p style={{ height: "80px" }}>Two lines and more</p>}
+              />
+            </PanelBand>
+          </PanelBody>
+        </Panel>
+      </div>
+    ));
+    const tops = [...view.container.querySelectorAll("[data-slot=section-icon]")].map(
+      (icon) => box(icon).top,
+    );
+    expect(tops).toHaveLength(2);
+    expect(tops[0]).toBe(tops[1]);
   });
 });

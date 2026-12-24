@@ -14,6 +14,7 @@ import {
   SECTION_OUTER_RADIUS,
   SECTION_PADDING,
 } from "../lib/section-tokens.js";
+import { SECTION_TITLE } from "../lib/page-classes.js";
 import { cn } from "../lib/utils.js";
 import { CountPill } from "./count-pill.js";
 import { Icon } from "./icon.js";
@@ -320,10 +321,7 @@ export function SectionTitle(props: { children: JSX.Element; class?: string }) {
   return (
     <h2
       data-slot="section-title"
-      class={cn(
-        "text-foreground line-clamp-2 text-lg font-bold tracking-tight text-balance [overflow-wrap:anywhere] sm:text-xl",
-        props.class,
-      )}
+      class={cn(`${SECTION_TITLE} line-clamp-2 text-balance [overflow-wrap:anywhere]`, props.class)}
     >
       {props.children}
     </h2>

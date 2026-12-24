@@ -78,7 +78,7 @@ export {
   OVERLAY_SURFACE_OPAQUE,
   SCRIM_CLASS,
 } from "./lib/overlay-classes.js";
-export { PAGE_HEAD_VEIL, PAGE_TITLE } from "./lib/page-classes.js";
+export { PAGE_HEAD_VEIL, PAGE_TITLE, SECTION_TITLE } from "./lib/page-classes.js";
 export { CHIP, ICON_PILL, ICON_PILL_TINT } from "./lib/pill-classes.js";
 export { POSITION_BAR, POSITION_BAR_LIT } from "./lib/position-bar-classes.js";
 export {

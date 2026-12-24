@@ -13,7 +13,7 @@ import {
   untrack,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
-import { CARD_SURFACE, CARD_SURFACE_STEADY } from "../lib/card-classes.js";
+import { CARD_SURFACE, CARD_SURFACE_OPAQUE } from "../lib/card-classes.js";
 import { DOCK_SLOT_RADIUS, DOCK_SLOT_SHAPE } from "../lib/dock-slot-classes.js";
 import { DOCK_EDIT_MOTION, HOLD_MOTION, PRESS_DIP } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
@@ -99,7 +99,7 @@ const Dock: Component<DockProps> = (props) => {
   );
   const placement = () => props.placement ?? "bottom";
   const vertical = () => placement() !== "bottom";
-  const surface = () => [props.steady ? CARD_SURFACE_STEADY : CARD_SURFACE, "[--glass-lift:0.55]"];
+  const surface = () => [props.steady ? CARD_SURFACE_OPAQUE : CARD_SURFACE, "[--glass-lift:0.55]"];
   const gripShown = () => Boolean(props.editing && props.onMovePlacement);
   // The drain plays where the fill grew, so the point outlives the hold.
   let surfaceRef: HTMLDivElement | undefined;

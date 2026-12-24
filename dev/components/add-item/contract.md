@@ -9,3 +9,4 @@ Each line is one browser test in `tests/contracts/add-item.contract.test.tsx`, n
 | A3 | `row` | the outline takes a row's icon column, so the word starts where the other rows' words do |
 | A4 | `busy` | a spinner takes the plus's place in the same box, the button is `aria-busy` and keeps focus, and pressing it runs nothing |
 | A5 | `wide` with a `ratio` | the outline is as high as the `DashboardPreview` beside it |
+| A6 | every `shape` | the word stands under the outline; in a `row` it stands beside it |
