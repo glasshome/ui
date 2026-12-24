@@ -1,7 +1,7 @@
-import { children, createUniqueId, Show, useContext } from "solid-js";
+import { children, createUniqueId, Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { FLAT_ROW_INTERACTIVE } from "../lib/card-classes.js";
-import { OnPanel } from "../lib/on-panel.js";
+import { useOnPanel } from "../lib/on-panel.js";
 import { PANEL_ROW, PANEL_ROW_ICON, PANEL_ROW_ICON_PX } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
@@ -68,7 +68,7 @@ export function LabeledInput(props: {
 }
 
 function RowIcon(props: { icon: string; class?: string }) {
-  const flat = useContext(OnPanel);
+  const flat = useOnPanel();
   const size = flat ? PANEL_ROW_ICON_PX : 16;
   return (
     <Icon
@@ -98,7 +98,7 @@ export function SwitchRow(props: {
   busy?: boolean;
   onChange: (value: boolean) => void;
 }) {
-  const flat = useContext(OnPanel);
+  const flat = useOnPanel();
   const id = createUniqueId();
   const reasonId = `${id}-reason`;
   const reason = children(() => props.reason);
@@ -177,7 +177,7 @@ export function ActionRow(props: {
   class?: string;
   onPress: () => void;
 }) {
-  const flat = useContext(OnPanel);
+  const flat = useOnPanel();
   const reason = children(() => props.reason);
   const dimmed = "transition-opacity duration-(--duration-expand)";
   return (

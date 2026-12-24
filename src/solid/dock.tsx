@@ -99,7 +99,7 @@ const Dock: Component<DockProps> = (props) => {
   );
   const placement = () => props.placement ?? "bottom";
   const vertical = () => placement() !== "bottom";
-  const surface = () => (props.steady ? CARD_SURFACE_STEADY : CARD_SURFACE);
+  const surface = () => [props.steady ? CARD_SURFACE_STEADY : CARD_SURFACE, "[--glass-lift:0.55]"];
   const gripShown = () => Boolean(props.editing && props.onMovePlacement);
   // The drain plays where the fill grew, so the point outlives the hold.
   let surfaceRef: HTMLDivElement | undefined;
@@ -385,7 +385,6 @@ const Dock: Component<DockProps> = (props) => {
           // A flush side dock runs the whole edge, less what the companion takes.
           vertical() && dockMode() === "docked" && "flex-1",
           surface(),
-          "[--glass-lift:0.55]",
           dockMode() === "floating"
             ? "rounded-xl"
             : { bottom: "rounded-t-xl", left: "rounded-r-xl", right: "rounded-l-xl" }[placement()],
@@ -585,7 +584,6 @@ const Dock: Component<DockProps> = (props) => {
                   "pointer-events-auto flex items-center gap-1 rounded-xl p-1.5",
                   vertical() ? "w-full flex-col" : "w-max",
                   surface(),
-                  "[--glass-lift:0.55]",
                 )}
               >
                 {companion()}

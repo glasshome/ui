@@ -1,8 +1,8 @@
-import { Show, useContext } from "solid-js";
+import { Show } from "solid-js";
 import { type JSX } from "@solidjs/web";
 import { FLAT_ROW_INTERACTIVE, SECTION_ROW_SURFACE } from "../lib/card-classes.js";
 import { PRESS_DIP } from "../lib/motion-classes.js";
-import { OnPanel } from "../lib/on-panel.js";
+import { useOnPanel } from "../lib/on-panel.js";
 import { PANEL_ROW, SECTION_INNER_RADIUS, SECTION_PADDING } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
@@ -37,7 +37,7 @@ const PRESSED = `${PRESS_DIP} focus-visible:ring-ring/50 cursor-pointer touch-ma
 
 /** One item with an icon and a word, on the item surface. With `onPress` the whole tile is one button named by its label. */
 export function IconTile(props: IconTileProps) {
-  const flat = useContext(OnPanel);
+  const flat = useOnPanel();
   const body = () => (
     <>
       <Icon icon={props.icon} width={20} height={20} class="shrink-0" aria-hidden="true" />

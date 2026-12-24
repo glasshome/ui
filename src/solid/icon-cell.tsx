@@ -1,7 +1,7 @@
 import { type JSX } from "@solidjs/web";
-import { createEffect, Show, useContext } from "solid-js";
+import { createEffect, Show } from "solid-js";
 import { SECTION_ROW_SURFACE } from "../lib/card-classes.js";
-import { OnPanel } from "../lib/on-panel.js";
+import { useOnPanel } from "../lib/on-panel.js";
 import { SECTION_INNER_RADIUS, SECTION_PADDING } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { focusedIn } from "../lib/behavior/focused.js";
@@ -48,7 +48,7 @@ const PAUSE = `bg-scrim absolute inset-0 grid place-items-center ${SECTION_INNER
 export function IconCell(props: IconCellProps) {
   let root: HTMLDivElement | undefined;
   let pressed = false;
-  const flat = useContext(OnPanel);
+  const flat = useOnPanel();
   const pressable = () => Boolean(props.onPress && props.pressLabel);
   createEffect(pressable, (now, before) => {
     // The press that clears its own ring drops the button; keep focus in the cell.

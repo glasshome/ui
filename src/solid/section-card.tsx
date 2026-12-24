@@ -1,4 +1,4 @@
-import { children, For, Repeat, Show, omit, useContext } from "solid-js";
+import { children, For, Repeat, Show, omit } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import {
   CARD_BLUR,
@@ -8,7 +8,7 @@ import {
   SECTION_ROW_SURFACE,
   SECTION_SURFACE,
 } from "../lib/card-classes.js";
-import { OnPanel } from "../lib/on-panel.js";
+import { useOnPanel } from "../lib/on-panel.js";
 import { ICON_PILL, ICON_PILL_TINT } from "../lib/pill-classes.js";
 import {
   PANEL_ROW,
@@ -123,7 +123,7 @@ export function SectionRow(props: SectionRowProps) {
 
 function RowBox(props: SectionRowProps & { alone?: boolean }) {
   const rest = omit(props, "class", "interactive", "alone", "asks");
-  const onPanel = useContext(OnPanel);
+  const onPanel = useOnPanel();
   const flat = () => onPanel && !props.asks;
   const plate = () =>
     props.alone
@@ -297,7 +297,7 @@ export function SectionIcon(props: {
   tone?: string;
   class?: string;
 }) {
-  const flat = useContext(OnPanel);
+  const flat = useOnPanel();
   const size = () => props.size ?? "md";
   const quiet = () => flat && size() === "sm";
   const tone = () => (quiet() ? undefined : props.tone);
@@ -391,7 +391,7 @@ export function SectionMeta(props: { children: JSX.Element; class?: string }) {
 
 /* On a panel a held row takes the room of the flat row it stands for, its plate 6px inside at both ends. */
 function SectionRowSkeleton(props: { height?: number }) {
-  const flat = useContext(OnPanel);
+  const flat = useOnPanel();
   return (
     <div
       data-slot="section-row-skeleton"
@@ -413,7 +413,7 @@ function SectionRowSkeleton(props: { height?: number }) {
 }
 
 export function SectionRowSkeletons(props: { count?: number; heights?: number[] }) {
-  const flat = useContext(OnPanel);
+  const flat = useOnPanel();
   return (
     <div
       data-slot="section-row-skeletons"
