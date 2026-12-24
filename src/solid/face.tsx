@@ -74,7 +74,7 @@ export function Face(props: FaceProps) {
     <Avatar
       role={props.decorative ? undefined : "img"}
       aria-label={props.decorative ? undefined : props.name}
-      class={cn(props.discClass, overlap, props.class)}
+      class={[props.discClass, overlap, props.class]}
       style={
         props.discClass
           ? undefined

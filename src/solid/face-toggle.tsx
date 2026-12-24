@@ -12,6 +12,10 @@ const FaceContext = createContext<{ locked: () => ReadonlySet<string>; set: Togg
 const sameList = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((v, i) => v === b[i]);
 
+const GROUP = "flex flex-wrap gap-x-3 gap-y-2";
+const TOGGLE =
+  "group/face-toggle focus-visible:ring-ring/50 flex w-16 min-w-0 touch-manipulation flex-col items-center gap-1 rounded-lg py-0.5 text-xs font-medium outline-none focus-visible:ring-[3px] aria-disabled:cursor-default";
+
 /** People and screens to turn on or off. Faces in `lockedIds` always count: shown on, never reported in `onChange`. */
 export function FaceToggleGroup(props: {
   /** The faces turned on by choice; locked ones are on without being listed. */
@@ -23,7 +27,7 @@ export function FaceToggleGroup(props: {
   children: JSX.Element;
 }) {
   const locked = createMemo(() => new Set(props.lockedIds ?? []));
-  const pressed = () => [...new Set([...props.value, ...locked()])];
+  const pressed = createMemo(() => [...new Set([...props.value, ...locked()])]);
   const [root, setRoot] = createSignal<HTMLElement>();
   const set = createToggleSet({
     root,
@@ -45,7 +49,7 @@ export function FaceToggleGroup(props: {
         data-orientation={set.orientation()}
         data-slot="face-toggle-group"
         aria-label={props["aria-label"]}
-        class={cn("flex flex-wrap gap-x-3 gap-y-2", props.class)}
+        class={props.class ? cn(GROUP, props.class) : GROUP}
         onKeyDown={(event) => set.collection.onKeyDown(event)}
       >
         {props.children}
@@ -76,10 +80,7 @@ export function FaceToggle(props: {
       {...itemProps}
       data-slot="face-toggle"
       aria-disabled={isLocked() ? "true" : undefined}
-      class={cn(
-        "group/face-toggle focus-visible:ring-ring/50 flex w-16 min-w-0 touch-manipulation flex-col items-center gap-1 rounded-lg py-0.5 text-xs font-medium outline-none focus-visible:ring-[3px] aria-disabled:cursor-default",
-        props.class,
-      )}
+      class={props.class ? cn(TOGGLE, props.class) : TOGGLE}
     >
       <span aria-hidden="true" class="relative">
         <Face

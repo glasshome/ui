@@ -26,35 +26,22 @@ type GroupCardProps = {
   live?: boolean;
 };
 
+const CARD = `${SECTION_SURFACE} ${CARD_INTERACTIVE} ${PRESS_DIP} ${SECTION_OUTER_RADIUS} ${SECTION_PADDING} has-[a:focus-visible]:after:ring-ring/50 relative isolate flex flex-col overflow-hidden [contain:layout_style_paint] after:pointer-events-none after:absolute after:inset-0 after:z-40 after:rounded-[inherit] after:ring-[3px] after:ring-inset`;
+const PICTURE = `${SECTION_INNER_RADIUS} relative overflow-hidden [&>*]:size-full [&>img]:object-cover`;
+
 /** One navigation card of a settings home: a picture, interactive parts, the group's name bottom left, a quiet fact bottom right. */
 export function GroupCard(props: GroupCardProps) {
   const wide = () => props.size === "wide";
   const meta = children(() => props.meta);
   const controls = children(() => props.children);
   const corner = children(() => props.corner);
+  const card = () =>
+    `${CARD} ${wide() ? "w-full gap-2.5" : "h-[128px] gap-1.5"} ${props.current ? "[--glass-edge:var(--material-accent)] after:ring-(--material-accent)" : "after:ring-transparent"}`;
   return (
-    <div
-      data-slot="group-card"
-      class={cn(
-        SECTION_SURFACE,
-        CARD_INTERACTIVE,
-        PRESS_DIP,
-        SECTION_OUTER_RADIUS,
-        SECTION_PADDING,
-        "has-[a:focus-visible]:after:ring-ring/50 relative isolate flex flex-col overflow-hidden [contain:layout_style_paint] after:pointer-events-none after:absolute after:inset-0 after:z-40 after:rounded-[inherit] after:ring-[3px] after:ring-transparent after:ring-inset",
-        wide() ? "w-full gap-2.5" : "h-[128px] gap-1.5",
-        props.current && "[--glass-edge:var(--material-accent)] after:ring-(--material-accent)",
-        props.class,
-      )}
-    >
+    <div data-slot="group-card" class={props.class ? cn(card(), props.class) : card()}>
       <div
         data-slot="group-card-picture"
-        class={cn(
-          SECTION_INNER_RADIUS,
-          "relative overflow-hidden [&>*]:size-full [&>img]:object-cover",
-          wide() ? "aspect-[16/10] w-full flex-none" : "min-h-0 flex-1",
-          props.live && "z-30",
-        )}
+        class={`${PICTURE} ${wide() ? "aspect-[16/10] w-full flex-none" : "min-h-0 flex-1"}${props.live ? " z-30" : ""}`}
       >
         {props.picture}
       </div>

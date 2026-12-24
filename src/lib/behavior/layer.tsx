@@ -18,7 +18,7 @@ export function Layer(props: LayerProps): JSX.Element {
     <Portal mount={props.mount ?? document.body}>
       <Show when={props.when ?? true}>
         <div ref={props.ref} class={props.class}>
-          <OnPanel value={false}>{props.children}</OnPanel>
+          <OnPanel value={null}>{props.children}</OnPanel>
         </div>
       </Show>
     </Portal>

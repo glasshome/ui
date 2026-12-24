@@ -25,6 +25,9 @@ function useAvatar(): AvatarContextValue {
   return ctx;
 }
 
+const FALLBACK =
+  "glass flex size-full items-center justify-center rounded-full font-semibold [--glass-tone:var(--primary)]";
+
 const Avatar: Component<ComponentProps<"span">> = (props) => {
   const rest = omit(props, "class");
   const [status, setStatus] = createSignal<LoadingStatus>("idle");
@@ -85,10 +88,7 @@ const AvatarFallback: Component<ComponentProps<"span">> = (props) => {
     <Show when={ctx.status() !== "loaded"}>
       <span
         data-slot="avatar-fallback"
-        class={cn(
-          "glass flex size-full items-center justify-center rounded-full font-semibold [--glass-tone:var(--primary)]",
-          props.class,
-        )}
+        class={props.class ? cn(FALLBACK, props.class) : FALLBACK}
         {...rest}
       />
     </Show>

@@ -3,7 +3,6 @@ import { type ComponentProps, type JSX } from "@solidjs/web";
 import {
   CARD_BLUR,
   CARD_SURFACE_BASE,
-  FLAT_ROW_INTERACTIVE,
   SECTION_ROW_INTERACTIVE,
   SECTION_ROW_SURFACE,
   SECTION_SURFACE,
@@ -11,7 +10,6 @@ import {
 import { useOnPanel } from "../lib/on-panel.js";
 import { ICON_PILL, ICON_PILL_TINT } from "../lib/pill-classes.js";
 import {
-  PANEL_ROW,
   SECTION_INNER_RADIUS,
   SECTION_OUTER_RADIUS,
   SECTION_PADDING,
@@ -123,8 +121,8 @@ export function SectionRow(props: SectionRowProps) {
 
 function RowBox(props: SectionRowProps & { alone?: boolean }) {
   const rest = omit(props, "class", "interactive", "alone", "asks");
-  const onPanel = useOnPanel();
-  const flat = () => onPanel && !props.asks;
+  const panel = useOnPanel();
+  const flat = () => (props.asks ? null : panel);
   const plate = () =>
     props.alone
       ? `${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`
@@ -133,8 +131,8 @@ function RowBox(props: SectionRowProps & { alone?: boolean }) {
     <div
       data-slot={props.asks ? "ask-row" : "section-row"}
       class={cn(
-        flat() ? PANEL_ROW : `${plate()} ${SECTION_PADDING}`,
-        props.interactive && (flat() ? FLAT_ROW_INTERACTIVE : SECTION_ROW_INTERACTIVE),
+        flat()?.row ?? `${plate()} ${SECTION_PADDING}`,
+        props.interactive && (flat()?.pressRow ?? SECTION_ROW_INTERACTIVE),
         props.class,
       )}
       {...rest}
@@ -285,10 +283,6 @@ const ICON_DIMENSIONS: Record<SectionIconSize, string> = {
   lg: "size-12 sm:size-14 [&>[data-slot=icon]]:text-[24px] sm:[&>[data-slot=icon]]:text-[28px]",
 };
 
-/* A row's icon on a panel: no plate, on the panel's edge. */
-const QUIET_ICON =
-  "text-muted-foreground flex size-7 shrink-0 items-center [&>[data-slot=icon]]:text-[20px]";
-
 export function SectionIcon(props: {
   icon?: string;
   children?: JSX.Element;
@@ -297,22 +291,20 @@ export function SectionIcon(props: {
   tone?: string;
   class?: string;
 }) {
-  const flat = useOnPanel();
+  const panel = useOnPanel();
   const size = () => props.size ?? "md";
-  const quiet = () => flat && size() === "sm";
+  const quiet = () => (size() === "sm" ? panel?.icon : undefined);
   const tone = () => (quiet() ? undefined : props.tone);
   const glyph = children(() => props.children);
   return (
     <span
       data-slot="section-icon"
       class={cn(
-        quiet()
-          ? QUIET_ICON
-          : [
-              tone() ? ICON_PILL_TINT : `${ICON_PILL} text-foreground/80`,
-              SECTION_INNER_RADIUS,
-              ICON_DIMENSIONS[size()],
-            ],
+        quiet() ?? [
+          tone() ? ICON_PILL_TINT : `${ICON_PILL} text-foreground/80`,
+          SECTION_INNER_RADIUS,
+          ICON_DIMENSIONS[size()],
+        ],
         props.class,
       )}
       style={tone() ? { "--glass-tone": tone() } : undefined}

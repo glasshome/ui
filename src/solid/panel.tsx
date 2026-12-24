@@ -1,9 +1,10 @@
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { children, omit, onSettled, Show } from "solid-js";
-import { CARD_SURFACE_OPAQUE, SECTION_SURFACE } from "../lib/card-classes.js";
+import { CARD_SURFACE_OPAQUE, FLAT_ROW_INTERACTIVE, SECTION_SURFACE } from "../lib/card-classes.js";
 import { VEIL_MOTION } from "../lib/motion-classes.js";
-import { OnPanel } from "../lib/on-panel.js";
+import { OnPanel, type PanelLook } from "../lib/on-panel.js";
 import { HEAD_INSET, measureGutter, SCROLL_AREA, SCROLL_INSET } from "../lib/panel-classes.js";
+import { PANEL_ROW } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { SectionTitle } from "./section-card.js";
 
@@ -12,6 +13,13 @@ type PanelProps = Omit<ComponentProps<"section">, "style"> & {
   sheet?: boolean;
   /** Room in px at the bottom that something else covers; the last content rests above it, and so does a control reached by Tab. */
   clear?: number;
+};
+
+/* A row's icon has no plate and stands on the panel's edge. */
+const LOOK: PanelLook = {
+  row: PANEL_ROW,
+  pressRow: FLAT_ROW_INTERACTIVE,
+  icon: "text-muted-foreground flex size-7 shrink-0 items-center [&>[data-slot=icon]]:text-[20px]", // ui-text-ok: class names
 };
 
 /* Under 480 px of window the head would leave the body too little, so the panel scrolls as a whole. */
@@ -35,7 +43,7 @@ export function Panel(props: PanelProps) {
       style={{ "--panel-clear": `${props.clear ?? 0}px` }}
       {...rest}
     >
-      <OnPanel value={true}>{props.children}</OnPanel>
+      <OnPanel value={LOOK}>{props.children}</OnPanel>
     </section>
   );
 }
