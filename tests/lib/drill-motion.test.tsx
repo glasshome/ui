@@ -26,19 +26,16 @@ describe("DRILL_MOTION on a fresh mount", () => {
   ] as const)("%s starts away from rest on the inline end", (dir, sign) => {
     const el = mount(dir);
     const transitions = el.getAnimations().filter((a) => a instanceof CSSTransition);
-    expect(transitions.map((a) => (a as CSSTransition).transitionProperty).sort()).toEqual([
-      "opacity",
-      "translate",
-    ]);
+    expect(transitions.map((a) => (a as CSSTransition).transitionProperty)).toEqual(["translate"]);
     const start = Number.parseFloat(getComputedStyle(el).translate);
     expect(Math.sign(start)).toBe(sign);
-    expect(Number(getComputedStyle(el).opacity)).toBeLessThan(1);
+    expect(Number(getComputedStyle(el).opacity)).toBe(1);
   });
 });
 
 describe("DRILL_MOTION", () => {
-  it("animates only translate and opacity", () => {
-    expect(DRILL_MOTION).toContain("transition-[opacity,translate]");
+  it("animates only translate, so the sheet covers the page all the way", () => {
+    expect(DRILL_MOTION).toContain("transition-[translate]");
     for (const token of DRILL_MOTION.split(" ")) {
       expect(token).not.toMatch(/(^|:)(w|h|left|right|m[trblxy]?|scale|size)-/);
     }
