@@ -14,3 +14,5 @@ Each line is one browser test in `tests/contracts/panel.contract.test.tsx`, name
 | P8 | rows are held on the panel | each held row takes exactly the room its height names |
 | P9 | a `narrow` section, a `RowList` or a switch row stands on the panel | it ends where the first section of a pair ends, 30rem at most |
 | P10 | two anchors stand in a band | their pictures start level, however long the words beside them |
+| P11 | `floor` | the scroll area ends above that room, and the last content still rests above `clear` |
+| P12 | the window is under 480 px high | the page scrolls, head and all, and the page that replaces it starts at its top |

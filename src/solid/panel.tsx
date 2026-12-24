@@ -13,6 +13,8 @@ type PanelProps = Omit<ComponentProps<"section">, "style"> & {
   sheet?: boolean;
   /** Room in px at the bottom that something else covers; the last content rests above it, and so does a control reached by Tab. */
   clear?: number;
+  /** Room in px at the very bottom, part of `clear`, where nothing of the page is drawn: under a floating dock. */
+  floor?: number;
 };
 
 /* A row's icon has no plate and stands on the panel's edge. */
@@ -22,25 +24,34 @@ const LOOK: PanelLook = {
   icon: "text-muted-foreground flex size-7 shrink-0 items-center [&>[data-slot=icon]]:text-[20px]", // ui-text-ok: class names
 };
 
-/* Under 480 px of window the head would leave the body too little, so the panel scrolls as a whole. */
-const PANEL =
-  "relative flex min-h-0 min-w-0 flex-col [@media(max-height:479.98px)]:overflow-y-auto [@media(max-height:479.98px)]:scroll-pb-[calc(var(--panel-clear)+var(--spacing)*4)]";
+const PANEL = "relative flex min-h-0 min-w-0 flex-col pb-(--panel-floor)";
+const SAFE_BOTTOM = "var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))";
+/* The fill reaches the glass; the page inside keeps clear of the notch and the home bar. */
+const SHEET = `${CARD_SURFACE_OPAQUE} pt-[var(--safe-area-inset-top,env(safe-area-inset-top,0px))] pr-[var(--safe-area-inset-right,env(safe-area-inset-right,0px))] pl-[var(--safe-area-inset-left,env(safe-area-inset-left,0px))]`;
+/* Under 480 px of window the page scrolls, head and all. Never the panel: it outlives a page change and would keep the last page's place. */
+const PAGE =
+  "relative flex min-h-0 flex-1 flex-col rounded-t-[inherit] [@media(max-height:479.98px)]:overflow-y-auto [@media(max-height:479.98px)]:scroll-pb-[calc(var(--panel-clear)+var(--spacing)*4)]";
 const BODY = `${SCROLL_AREA} ${SCROLL_INSET} relative flex-1 pb-[calc(var(--panel-clear)+var(--spacing)*8)] scroll-pt-4 scroll-pb-[calc(var(--panel-clear)+var(--spacing)*4)] [@media(max-height:479.98px)]:flex-none [@media(max-height:479.98px)]:overflow-visible [@media(max-height:479.98px)]:pr-6`;
 
 /** One surface for a page that has a list beside it: a head that stays and a body that scrolls. What is drawn on it is flat. */
 export function Panel(props: PanelProps) {
-  const rest = omit(props, "class", "sheet", "clear", "children");
+  const rest = omit(props, "class", "sheet", "clear", "floor", "children");
   return (
     <section
       data-slot="panel"
       class={cn(
-        props.sheet
-          ? CARD_SURFACE_OPAQUE
-          : `${SECTION_SURFACE} rounded-t-[var(--radius)] rounded-b-none border-b-0`,
         PANEL,
+        props.sheet
+          ? SHEET
+          : `${SECTION_SURFACE} rounded-t-[var(--radius)] rounded-b-none border-b-0`,
         props.class,
       )}
-      style={{ "--panel-clear": `${props.clear ?? 0}px` }}
+      style={{
+        "--panel-floor": props.sheet
+          ? `max(${props.floor ?? 0}px, ${SAFE_BOTTOM})`
+          : `${props.floor ?? 0}px`,
+        "--panel-clear": `max(0px, ${props.clear ?? 0}px - var(--panel-floor))`,
+      }}
       {...rest}
     >
       <OnPanel value={LOOK}>{props.children}</OnPanel>
@@ -59,11 +70,7 @@ export function PanelPage(props: PanelPageProps) {
   return (
     <div
       data-slot="panel-page"
-      class={cn(
-        "flex min-h-0 flex-1 flex-col [@media(max-height:479.98px)]:flex-none",
-        !props.still && VEIL_MOTION,
-        props.class,
-      )}
+      class={cn(PAGE, !props.still && VEIL_MOTION, props.class)}
       {...rest}
     />
   );

@@ -1,5 +1,7 @@
 import { cleanup, render } from "@solidjs/testing-library";
-import { afterEach, describe, expect, it } from "vitest";
+import { createSignal, Show } from "solid-js";
+import { page } from "vitest/browser";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { runSteps } from "../../dev/harness/steps";
 import type { Step } from "../../dev/harness/types";
 import {
@@ -43,10 +45,10 @@ const paint = (el: Element) => {
   };
 };
 
-function Tall(props: { width: number; clear?: number }) {
+function Tall(props: { width: number; clear?: number; floor?: number }) {
   return (
     <div style={{ width: `${props.width}px`, height: "300px" }}>
-      <Panel class="h-full" aria-label="Home" clear={props.clear}>
+      <Panel class="h-full" aria-label="Home" clear={props.clear} floor={props.floor}>
         <PanelPage>
           <PanelHead>
             <h2>Home</h2>
@@ -253,5 +255,58 @@ describe("Panel contract", () => {
     );
     expect(tops).toHaveLength(2);
     expect(tops[0]).toBe(tops[1]);
+  });
+
+  it("P11 nothing of the page is drawn in the room under a floating dock", async () => {
+    const view = render(() => <Tall width={500} clear={80} floor={24} />);
+    await settle();
+    const panel = box(find(view.container, "[data-slot=panel]"));
+    const body = find(view.container, "[data-slot=panel-body]");
+    expect(box(body).bottom).toBeLessThanOrEqual(panel.bottom - 24);
+    expect(box(body).bottom).toBeGreaterThan(panel.bottom - 27);
+    body.scrollTop = body.scrollHeight;
+    await settle();
+    const end = box(view.getByRole("button", { name: "End" })).bottom;
+    expect(end).toBeLessThanOrEqual(panel.bottom - 80);
+  });
+
+  describe("in a window under 480 px high", () => {
+    beforeEach(() => page.viewport(844, 390));
+    afterEach(() => page.viewport(1024, 768));
+
+    it("P12 the page scrolls, head and all, and the next one starts at its top", async () => {
+      const [shown, setShown] = createSignal("Look");
+      const view = render(() => (
+        <div style={{ width: "500px", height: "300px" }}>
+          <Panel class="h-full" aria-label="Settings">
+            <Show when={shown()} keyed>
+              {(name) => (
+                <PanelPage>
+                  <PanelHead>
+                    <h2>{name()}</h2>
+                  </PanelHead>
+                  <PanelBody>
+                    <div style={{ height: "900px" }} />
+                    <button type="button">End of {name()}</button>
+                  </PanelBody>
+                </PanelPage>
+              )}
+            </Show>
+          </Panel>
+        </div>
+      ));
+      await settle();
+      const top = box(find(view.container, "[data-slot=panel]")).top;
+      const headTop = () => box(find(view.container, "[data-slot=panel-head]")).top - top;
+      expect(Math.round(headTop())).toBeLessThanOrEqual(1);
+      view.getByRole("button", { name: "End of Look" }).scrollIntoView();
+      await settle();
+      expect(headTop()).toBeLessThan(-300);
+      setShown("Widgets");
+      await settle();
+      expect(view.getByRole("heading", { name: "Widgets" })).toBeTruthy();
+      expect(Math.round(headTop())).toBeLessThanOrEqual(1);
+      expect(headTop()).toBeGreaterThanOrEqual(0);
+    });
   });
 });
