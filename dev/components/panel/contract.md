@@ -16,3 +16,4 @@ Each line is one browser test in `tests/contracts/panel.contract.test.tsx`, name
 | P10 | two anchors stand in a band | their pictures start level, however long the words beside them |
 | P11 | `floor` | the scroll area ends above that room, and the last content still rests above `clear` |
 | P12 | the window is under 480 px high | the page scrolls, head and all, and the page that replaces it starts at its top |
+| P14 | nothing covers the panel and the device has a home bar | the scroll area runs to the panel's end, and the last content rests as far above the home bar as above a bare edge |

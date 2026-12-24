@@ -11,7 +11,7 @@ import { SectionTitle } from "./section-card.js";
 type PanelProps = Omit<ComponentProps<"section">, "style"> & {
   /** Fills the screen over another page: opaque, square corners, no blur. */
   sheet?: boolean;
-  /** Room in px at the bottom that something else covers; the last content rests above it, and so does a control reached by Tab. */
+  /** Room in px that something else covers, counted up from the window's bottom edge, where the panel ends; the home bar's room at least. The last content rests above it, and so does a control reached by Tab. */
   clear?: number;
   /** Room in px at the very bottom, part of `clear`, where nothing of the page is drawn: under a floating dock. */
   floor?: number;
@@ -50,7 +50,7 @@ export function Panel(props: PanelProps) {
         "--panel-floor": props.sheet
           ? `max(${props.floor ?? 0}px, ${SAFE_BOTTOM})`
           : `${props.floor ?? 0}px`,
-        "--panel-clear": `max(0px, ${props.clear ?? 0}px - var(--panel-floor))`,
+        "--panel-clear": `max(0px, max(${props.clear ?? 0}px, ${SAFE_BOTTOM}) - var(--panel-floor))`,
       }}
       {...rest}
     >

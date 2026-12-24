@@ -289,6 +289,28 @@ describe("Panel contract", () => {
     expect(end).toBeLessThanOrEqual(panel.bottom - 80);
   });
 
+  it("P14 with nothing over it the last content rests as far above the home bar as above a bare edge", async () => {
+    const ends = async (bar: number) => {
+      const view = render(() => (
+        <div style={{ "--safe-area-inset-bottom": `${bar}px` }}>
+          <Tall width={500} />
+        </div>
+      ));
+      await settle();
+      const panel = box(find(view.container, "[data-slot=panel]"));
+      const body = find(view.container, "[data-slot=panel-body]");
+      const cut = panel.bottom - box(body).bottom;
+      body.scrollTop = body.scrollHeight;
+      await settle();
+      const end = panel.bottom - box(view.getByRole("button", { name: "End" })).bottom;
+      cleanup();
+      return { cut, end };
+    };
+    const [bare, bar] = [await ends(0), await ends(34)];
+    expect(bar.cut).toBe(bare.cut);
+    expect(bar.end - bare.end).toBeCloseTo(34, 0);
+  });
+
   describe("in a window under 480 px high", () => {
     beforeEach(() => page.viewport(844, 390));
     afterEach(() => page.viewport(1024, 768));
