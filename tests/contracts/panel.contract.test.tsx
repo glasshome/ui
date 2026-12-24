@@ -233,6 +233,25 @@ describe("Panel contract", () => {
     expect(ends(1400)[0]).toBe(480);
   });
 
+  it("P13 rows off a panel end at 30rem, whatever size the browser's font is", () => {
+    for (const [font, end] of [
+      [16, 480],
+      [20, 600],
+    ] as const) {
+      const view = render(() => (
+        <div style={{ width: "1000px" }}>
+          <style>{`html { font-size: ${font}px; }`}</style>
+          <RowList>
+            <SwitchRow label="On" checked onChange={() => {}} />
+          </RowList>
+        </div>
+      ));
+      for (const slot of ["row-list", "field"])
+        expect(box(find(view.container, `[data-slot=${slot}]`)).width, slot).toBe(end);
+      cleanup();
+    }
+  });
+
   it("P10 the pictures of two anchors stand level however long the words beside them", () => {
     const view = render(() => (
       <div style={{ width: "900px" }}>

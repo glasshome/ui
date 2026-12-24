@@ -35,6 +35,10 @@
   inherits: true;
   initial-value: 480px;
 }
+/* An initial value takes no rem. */
+:root {
+  --panel-column: 30rem;
+}
 
 /* Only the panel that grows from its opener reads these, so moving it never restyles what it holds. */
 @property --anchored-above {

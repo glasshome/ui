@@ -11,4 +11,4 @@ export const PANEL_ROW_ICON_PX = 20;
 export const PANEL_ROW_ICON = "text-muted-foreground me-2";
 
 /* Where a section's rows and controls end: 30rem, or the first column of a pair on a panel. */
-export const PANEL_COLUMN = "max-w-[var(--panel-column,30rem)]";
+export const PANEL_COLUMN = "max-w-(--panel-column)";
