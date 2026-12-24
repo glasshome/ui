@@ -1,8 +1,9 @@
-import { Show } from "solid-js";
+import { Show, useContext } from "solid-js";
 import { type JSX } from "@solidjs/web";
-import { SECTION_ROW_SURFACE } from "../lib/card-classes.js";
+import { FLAT_ROW_INTERACTIVE, SECTION_ROW_SURFACE } from "../lib/card-classes.js";
 import { PRESS_DIP } from "../lib/motion-classes.js";
-import { SECTION_INNER_RADIUS, SECTION_PADDING } from "../lib/section-tokens.js";
+import { OnPanel } from "../lib/on-panel.js";
+import { PANEL_ROW, SECTION_INNER_RADIUS, SECTION_PADDING } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 
@@ -22,13 +23,21 @@ type IconTileProps = {
 const MARK_ICON = { play: "lucide:play", pro: "lucide:star" } as const;
 
 const TILE =
-  "transition-none flex min-h-11 w-full min-w-0 items-center gap-2.5 text-start text-sm font-medium";
+  "transition-none flex min-h-11 w-full min-w-0 items-center text-start text-sm font-medium";
+
+const PLATED = `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS} ${SECTION_PADDING} ${TILE} gap-2.5`;
+
+/* On a panel: a row, its icon as quiet and its word on the same edge as the other rows'. */
+const FLAT = `${TILE} ${PANEL_ROW} gap-5 [&>[data-slot=icon]]:text-muted-foreground`;
 
 const ON =
   "[--glass-base:color-mix(in_oklab,var(--material-accent)_18%,var(--card))] [--glass-edge:var(--material-accent)] [&>[data-slot=icon]]:text-(--material-accent)";
 
+const PRESSED = `${PRESS_DIP} focus-visible:ring-ring/50 cursor-pointer touch-manipulation outline-none focus-visible:ring-[3px]`;
+
 /** One item with an icon and a word, on the item surface. With `onPress` the whole tile is one button named by its label. */
 export function IconTile(props: IconTileProps) {
+  const flat = useContext(OnPanel);
   const body = () => (
     <>
       <Icon icon={props.icon} width={20} height={20} class="shrink-0" aria-hidden="true" />
@@ -54,15 +63,7 @@ export function IconTile(props: IconTileProps) {
       </Show>
     </>
   );
-  const paint = () =>
-    cn(
-      SECTION_ROW_SURFACE,
-      SECTION_INNER_RADIUS,
-      SECTION_PADDING,
-      TILE,
-      props.on && ON,
-      props.class,
-    );
+  const paint = (press?: string) => cn(flat ? FLAT : PLATED, press, props.on && ON, props.class);
   return (
     <Show
       when={props.onPress}
@@ -77,11 +78,7 @@ export function IconTile(props: IconTileProps) {
         data-slot="icon-tile"
         aria-pressed={props.on === undefined ? undefined : props.on ? "true" : "false"}
         onClick={() => props.onPress?.()}
-        class={cn(
-          paint(),
-          PRESS_DIP,
-          "focus-visible:ring-ring/50 cursor-pointer touch-manipulation outline-none focus-visible:ring-[3px]",
-        )}
+        class={paint(flat ? FLAT_ROW_INTERACTIVE : PRESSED)}
       >
         {body()}
       </button>

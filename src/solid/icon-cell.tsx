@@ -1,6 +1,7 @@
 import { type JSX } from "@solidjs/web";
-import { createEffect, Show } from "solid-js";
+import { createEffect, Show, useContext } from "solid-js";
 import { SECTION_ROW_SURFACE } from "../lib/card-classes.js";
+import { OnPanel } from "../lib/on-panel.js";
 import { SECTION_INNER_RADIUS, SECTION_PADDING } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { focusedIn } from "../lib/behavior/focused.js";
@@ -31,7 +32,11 @@ type IconCellProps = {
   class?: string;
 };
 
-const CELL = `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS} ${SECTION_PADDING} group/icon-cell relative flex min-w-0 flex-col gap-2 transition-none outline-none`;
+const CELL = "group/icon-cell relative flex min-w-0 flex-col gap-2 transition-none outline-none";
+const PLATE = `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS} ${SECTION_PADDING}`;
+/* A cell with no plate rings and presses a little outside its picture and name. */
+const EDGE = "inset-0 rounded-[inherit]";
+const FLAT_EDGE = "-inset-1.5 rounded-lg";
 /* Three to a row on a phone leave no room for a long word on one line, so two lines are always held there; wider, a second line comes only with a name that needs it. */
 const NAME =
   "line-clamp-2 text-center text-sm font-medium break-words hyphens-auto [hyphenate-limit-chars:8_4_5] max-sm:min-h-[2lh] max-sm:text-xs";
@@ -43,6 +48,7 @@ const PAUSE = `bg-scrim absolute inset-0 grid place-items-center ${SECTION_INNER
 export function IconCell(props: IconCellProps) {
   let root: HTMLDivElement | undefined;
   let pressed = false;
+  const flat = useContext(OnPanel);
   const pressable = () => Boolean(props.onPress && props.pressLabel);
   createEffect(pressable, (now, before) => {
     // The press that clears its own ring drops the button; keep focus in the cell.
@@ -56,7 +62,7 @@ export function IconCell(props: IconCellProps) {
       tabindex="-1"
       data-slot="icon-cell"
       data-paused={props.paused ? "" : undefined}
-      class={cn(CELL, props.square && SQUARE, props.class)}
+      class={cn(CELL, !flat && PLATE, props.square && SQUARE, props.class)}
     >
       <span
         data-slot="icon-cell-picture"
@@ -94,7 +100,10 @@ export function IconCell(props: IconCellProps) {
         <span
           data-slot="icon-cell-ring"
           aria-hidden="true"
-          class="ring-foreground/60 pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-inset"
+          class={cn(
+            "ring-foreground/60 pointer-events-none absolute ring-2 ring-inset",
+            flat ? FLAT_EDGE : EDGE,
+          )}
         >
           <Icon
             icon="lucide:arrow-up"
@@ -122,7 +131,10 @@ export function IconCell(props: IconCellProps) {
             pressed = true;
             if (!props.busy) props.onPress?.();
           }}
-          class="active:bg-foreground/10 focus-visible:ring-ring/50 absolute inset-0 cursor-pointer touch-manipulation rounded-[inherit] outline-none focus-visible:ring-[3px] aria-busy:cursor-progress"
+          class={cn(
+            "active:bg-foreground/10 focus-visible:ring-ring/50 absolute cursor-pointer touch-manipulation outline-none focus-visible:ring-[3px] aria-busy:cursor-progress",
+            flat ? `${FLAT_EDGE} hover:bg-foreground/5` : EDGE,
+          )}
         />
       </Show>
     </div>

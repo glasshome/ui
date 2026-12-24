@@ -1,6 +1,7 @@
 // oxlint-disable-next-line solid/portal-in-layer -- this file is ui's layer
 import { Portal, type JSX } from "@solidjs/web";
 import { Show } from "solid-js";
+import { OnPanel } from "../on-panel.js";
 
 export interface LayerProps {
   mount?: Element;
@@ -17,7 +18,7 @@ export function Layer(props: LayerProps): JSX.Element {
     <Portal mount={props.mount ?? document.body}>
       <Show when={props.when ?? true}>
         <div ref={props.ref} class={props.class}>
-          {props.children}
+          <OnPanel value={false}>{props.children}</OnPanel>
         </div>
       </Show>
     </Portal>

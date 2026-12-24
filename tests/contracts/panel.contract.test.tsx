@@ -1,0 +1,192 @@
+import { cleanup, render } from "@solidjs/testing-library";
+import { afterEach, describe, expect, it } from "vitest";
+import { runSteps } from "../../dev/harness/steps";
+import type { Step } from "../../dev/harness/types";
+import {
+  AskRows,
+  IconCell,
+  IconTile,
+  ListRow,
+  Panel,
+  PanelBand,
+  PanelBody,
+  PanelHead,
+  PanelPage,
+  PanelSection,
+  RowList,
+  SectionRow,
+  SectionRowSkeletons,
+} from "../../src/solid";
+import { input } from "../harness/input";
+import { mountScenario, settle } from "../harness/mount";
+
+afterEach(cleanup);
+
+const find = (root: ParentNode, selector: string) => {
+  const found = root.querySelector<HTMLElement>(selector);
+  if (!found) throw new Error(`no ${selector}`);
+  return found;
+};
+const box = (el: Element) => el.getBoundingClientRect();
+
+const paint = (el: Element) => {
+  const style = getComputedStyle(el);
+  return {
+    fill: style.backgroundColor === "rgba(0, 0, 0, 0)" && style.backgroundImage === "none",
+    edge: ["Top", "Right", "Bottom", "Left"].every(
+      (side) => style[`border${side}Width` as "borderTopWidth"] === "0px",
+    ),
+    shadow: style.boxShadow === "none",
+  };
+};
+
+function Tall(props: { width: number; clear?: number }) {
+  return (
+    <div style={{ width: `${props.width}px`, height: "300px" }}>
+      <Panel class="h-full" aria-label="Home" clear={props.clear}>
+        <PanelPage>
+          <PanelHead>
+            <h2>Home</h2>
+          </PanelHead>
+          <PanelBody>
+            <PanelBand>
+              <PanelSection title="First">
+                <div style={{ height: "200px" }} />
+              </PanelSection>
+              <PanelSection title="Second">
+                <div style={{ height: "200px" }} />
+              </PanelSection>
+            </PanelBand>
+            <PanelBand>
+              <PanelSection title="Last">
+                <button type="button">End</button>
+              </PanelSection>
+            </PanelBand>
+          </PanelBody>
+        </PanelPage>
+      </Panel>
+    </div>
+  );
+}
+
+describe("Panel contract", () => {
+  it("P1 the head stays while the body scrolls and nothing in the document changes", async () => {
+    const view = render(() => <Tall width={500} />);
+    await settle();
+    const head = box(find(view.container, "[data-slot=panel-head]")).top;
+    const body = find(view.container, "[data-slot=panel-body]");
+    const changes: MutationRecord[] = [];
+    const watch = new MutationObserver((records) => changes.push(...records));
+    watch.observe(document, { subtree: true, childList: true, attributes: true });
+    body.scrollTop = 120;
+    await settle();
+    expect(body.scrollTop).toBe(120);
+    expect(box(find(view.container, "[data-slot=panel-head]")).top).toBe(head);
+    expect(changes).toHaveLength(0);
+    watch.disconnect();
+  });
+
+  it("P2 a row, a tile and a cell are flat on the panel", () => {
+    const parts = () => (
+      <>
+        <ListRow title="Hallway" />
+        <IconTile icon="lucide:users" label="Community" />
+        <IconCell icon="lucide:clock" name="Clock" />
+      </>
+    );
+    const slots = ["section-row", "icon-tile", "icon-cell"];
+    const on = render(() => (
+      <Panel aria-label="Home">
+        <PanelBody>{parts()}</PanelBody>
+      </Panel>
+    ));
+    for (const slot of slots)
+      expect(paint(find(on.container, `[data-slot=${slot}]`)), slot).toEqual({
+        fill: true,
+        edge: true,
+        shadow: true,
+      });
+    cleanup();
+    const off = render(parts);
+    for (const slot of slots)
+      expect(paint(find(off.container, `[data-slot=${slot}]`)).shadow, slot).toBe(false);
+  });
+
+  it("P3 a dialog opened from the panel is off it", async () => {
+    const { scope } = await mountScenario("Panel", "page");
+    const step: Step = { press: { role: "button", name: "Open Hallway" } };
+    await runSteps(scope, [step], input, settle);
+    const row = find(document, "[role=dialog] [data-slot=section-row]");
+    expect(paint(row).shadow).toBe(false);
+  });
+
+  it("P4 two sections start level from 42rem and stack below it", async () => {
+    const tops = (width: number) => {
+      const view = render(() => <Tall width={width} />);
+      const [first, second] = [...view.container.querySelectorAll("[data-slot=panel-section]")];
+      if (!first || !second) throw new Error("no pair");
+      const [a, b] = [box(first), box(second)];
+      cleanup();
+      return { level: a.top === b.top, beside: b.left > a.right, under: b.top > a.bottom };
+    };
+    expect(tops(760)).toEqual({ level: true, beside: true, under: false });
+    expect(tops(700)).toEqual({ level: false, beside: false, under: true });
+  });
+
+  it("P5 a row that draws nothing leaves no line", () => {
+    const view = render(() => (
+      <RowList>
+        <div data-row="none" />
+        <div data-row="first">One</div>
+        <div data-row="gone" />
+        <div data-row="second">Two</div>
+      </RowList>
+    ));
+    const line = (row: string) =>
+      getComputedStyle(find(view.container, `[data-row=${row}]`), "::before").borderTopWidth !==
+        "0px" &&
+      getComputedStyle(find(view.container, `[data-row=${row}]`), "::before").content !== "none";
+    expect(["none", "first", "gone", "second"].map(line)).toEqual([false, false, false, true]);
+  });
+
+  it("P6 the last content rests above the room it keeps clear", async () => {
+    const view = render(() => <Tall width={500} clear={80} />);
+    await settle();
+    const body = find(view.container, "[data-slot=panel-body]");
+    body.scrollTop = body.scrollHeight;
+    await settle();
+    const end = box(view.getByRole("button", { name: "End" })).bottom;
+    expect(end).toBeLessThanOrEqual(box(body).bottom - 80);
+  });
+
+  it("P7 a row that asks keeps its plate, and the row after it has no line", () => {
+    const view = render(() => (
+      <Panel aria-label="Devices">
+        <RowList>
+          <AskRows>
+            <SectionRow asks>Let it in?</SectionRow>
+          </AskRows>
+          <div data-row="after">Hallway</div>
+          <div data-row="next">Kitchen</div>
+        </RowList>
+      </Panel>
+    ));
+    expect(paint(find(view.container, "[data-slot=ask-row]")).shadow).toBe(false);
+    const line = (row: string) =>
+      getComputedStyle(find(view.container, `[data-row=${row}]`), "::before").content;
+    expect(line("after")).toBe("none");
+    expect(line("next")).not.toBe("none");
+  });
+
+  it("P8 held rows take the room their heights name", () => {
+    const view = render(() => (
+      <Panel aria-label="Devices">
+        <SectionRowSkeletons heights={[52, 40]} />
+      </Panel>
+    ));
+    expect(box(find(view.container, "[data-slot=section-row-skeletons]")).height).toBeCloseTo(
+      92,
+      0,
+    );
+  });
+});

@@ -86,9 +86,9 @@ export const RISE_MOTION =
 export const TRAVEL_MOTION =
   "transition-[translate,clip-path] duration-(--duration-morph) ease-(--ease-expand)";
 
-/* A page that mounts already expanded: starting: plays the enter on mount, where RISE_MOTION needs an element already mounted. */
+/* An opaque sheet that mounts already expanded and slides over the page: starting: plays the enter on mount, where RISE_MOTION needs an element already mounted. */
 export const DRILL_MOTION =
-  "transition-[opacity,translate] data-[expanded]:duration-(--duration-expand) data-[expanded]:ease-(--ease-expand) data-[closed]:duration-(--duration-micro) data-[closed]:ease-(--ease-contract) data-[closed]:pointer-events-none data-[closed]:translate-x-[38%] rtl:data-[closed]:-translate-x-[38%] data-[closed]:opacity-0 starting:translate-x-[38%] rtl:starting:-translate-x-[38%] starting:opacity-0";
+  "transition-[translate] data-[expanded]:duration-(--duration-expand) data-[expanded]:ease-(--ease-expand) data-[closed]:duration-(--duration-micro) data-[closed]:ease-(--ease-contract) data-[closed]:pointer-events-none data-[closed]:translate-x-full rtl:data-[closed]:-translate-x-full starting:translate-x-full rtl:starting:-translate-x-full";
 
 /* The longest exit (delay plus duration) each door's data-[closed] classes run;
  * tests/lib/motion-exit.test.tsx holds these to the computed styles. */

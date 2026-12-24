@@ -1,0 +1,14 @@
+# Panel: behaviour contract
+
+Each line is one browser test in `tests/contracts/panel.contract.test.tsx`, named by its id. Tests read roles, names and `data-*` markers, never classes.
+
+| id | when | then |
+|---|---|---|
+| P1 | the body scrolls | the head stays where it is, and nothing in the document changes |
+| P2 | a row, a tile or a cell is drawn on the panel | it has no background, no edge and no shadow |
+| P3 | a dialog is opened from the panel | its rows keep the plate they have anywhere else |
+| P4 | a band holds two sections | from 42rem of panel they start level side by side; below it they stack, first then second |
+| P5 | a row in a list draws nothing | it leaves no line; the first row has none and each next one has one |
+| P6 | `clear` | the last content, scrolled to the end, rests above that room |
+| P7 | a `SectionRow asks` stands in `AskRows` at the head of a list | it keeps its plate, and the row after it has no line |
+| P8 | rows are held on the panel | each held row takes exactly the room its height names |

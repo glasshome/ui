@@ -1132,6 +1132,57 @@
   }
 }
 
+/* The thin lines of a panel. A part that draws nothing is skipped, so it leaves no line behind.
+ * The parent stands in :is() before :nth-child(), so no other element pays for the count. */
+@layer components {
+  [data-slot="panel-band"] {
+    padding-block: calc(var(--spacing) * 7);
+    row-gap: calc(var(--spacing) * 14);
+  }
+  :is([data-slot="panel-band"] > *):nth-child(n + 2 of :not(:empty, [hidden])) {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--spacing) * -7) 0 auto;
+      border-top: 1px solid var(--border);
+    }
+  }
+  [data-slot="panel-band"]:nth-child(1 of :not(:empty, [hidden])) {
+    padding-top: calc(var(--spacing) * 6);
+  }
+  [data-slot="panel-band"]:nth-child(n + 2 of :not(:empty, [hidden])) {
+    border-top: 1px solid var(--border);
+  }
+  @container panel (min-width: 42rem) {
+    [data-slot="panel-band"]:has(> :nth-child(2 of :not(:empty, [hidden]))) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: calc(var(--spacing) * 12);
+      align-items: start;
+    }
+    :is([data-slot="panel-band"] > *):nth-child(n)::before {
+      content: none;
+    }
+  }
+  /* Rows that ask for an answer keep their own edge, so the next one needs no line. */
+  :is([data-slot="row-list"] > *):nth-child(
+    n + 2 of :not(:empty, [hidden], [data-slot="ask-rows"])
+  ) {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: calc(var(--spacing) * 10) 0;
+      border-top: 1px solid var(--border);
+      pointer-events: none;
+    }
+  }
+  :is([data-slot="row-list"][data-plain] > *):nth-child(n)::before {
+    inset-inline-start: 0;
+  }
+}
+
 /* Dock paging from its slot count and its room alone: the first frame already
  * holds the whole-item strip, the bottom dot room and the dots, with no measure. */
 @layer components {

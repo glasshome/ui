@@ -1,14 +1,17 @@
-import { children, For, Repeat, Show, omit } from "solid-js";
+import { children, For, Repeat, Show, omit, useContext } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import {
   CARD_BLUR,
   CARD_SURFACE_BASE,
+  FLAT_ROW_INTERACTIVE,
   SECTION_ROW_INTERACTIVE,
   SECTION_ROW_SURFACE,
   SECTION_SURFACE,
 } from "../lib/card-classes.js";
+import { OnPanel } from "../lib/on-panel.js";
 import { ICON_PILL, ICON_PILL_TINT } from "../lib/pill-classes.js";
 import {
+  PANEL_ROW,
   SECTION_INNER_RADIUS,
   SECTION_OUTER_RADIUS,
   SECTION_PADDING,
@@ -108,23 +111,30 @@ export function SectionCard(props: SectionCardProps) {
   );
 }
 
-type SectionRowProps = ComponentProps<"div"> & { interactive?: boolean };
+type SectionRowProps = ComponentProps<"div"> & {
+  interactive?: boolean;
+  /** It waits for an answer now, so it keeps its surface on a panel. */
+  asks?: boolean;
+};
 
 export function SectionRow(props: SectionRowProps) {
   return <RowBox {...props} />;
 }
 
 function RowBox(props: SectionRowProps & { alone?: boolean }) {
-  const rest = omit(props, "class", "interactive", "alone");
+  const rest = omit(props, "class", "interactive", "alone", "asks");
+  const onPanel = useContext(OnPanel);
+  const flat = () => onPanel && !props.asks;
+  const plate = () =>
+    props.alone
+      ? `${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`
+      : `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS}`;
   return (
     <div
-      data-slot="section-row"
+      data-slot={props.asks ? "ask-row" : "section-row"}
       class={cn(
-        props.alone
-          ? `${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`
-          : `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS}`,
-        SECTION_PADDING,
-        props.interactive && SECTION_ROW_INTERACTIVE,
+        flat() ? PANEL_ROW : `${plate()} ${SECTION_PADDING}`,
+        props.interactive && (flat() ? FLAT_ROW_INTERACTIVE : SECTION_ROW_INTERACTIVE),
         props.class,
       )}
       {...rest}
@@ -275,6 +285,10 @@ const ICON_DIMENSIONS: Record<SectionIconSize, string> = {
   lg: "size-12 sm:size-14 [&>[data-slot=icon]]:text-[24px] sm:[&>[data-slot=icon]]:text-[28px]",
 };
 
+/* A row's icon on a panel: no plate, on the panel's edge. */
+const QUIET_ICON =
+  "text-muted-foreground flex size-7 shrink-0 items-center [&>[data-slot=icon]]:text-[20px]";
+
 export function SectionIcon(props: {
   icon?: string;
   children?: JSX.Element;
@@ -283,15 +297,22 @@ export function SectionIcon(props: {
   tone?: string;
   class?: string;
 }) {
-  const tone = () => props.tone ?? undefined;
+  const flat = useContext(OnPanel);
+  const size = () => props.size ?? "md";
+  const quiet = () => flat && size() === "sm";
+  const tone = () => (quiet() ? undefined : props.tone);
   const glyph = children(() => props.children);
   return (
     <span
       data-slot="section-icon"
       class={cn(
-        tone() ? ICON_PILL_TINT : `${ICON_PILL} text-foreground/80`,
-        SECTION_INNER_RADIUS,
-        ICON_DIMENSIONS[props.size ?? "md"],
+        quiet()
+          ? QUIET_ICON
+          : [
+              tone() ? ICON_PILL_TINT : `${ICON_PILL} text-foreground/80`,
+              SECTION_INNER_RADIUS,
+              ICON_DIMENSIONS[size()],
+            ],
         props.class,
       )}
       style={tone() ? { "--glass-tone": tone() } : undefined}
@@ -368,7 +389,9 @@ export function SectionMeta(props: { children: JSX.Element; class?: string }) {
   );
 }
 
-function SectionRowSkeleton(props: { class?: string; height?: number }) {
+/* On a panel a held row takes the room of the flat row it stands for, its plate 6px inside at both ends. */
+function SectionRowSkeleton(props: { height?: number }) {
+  const flat = useContext(OnPanel);
   return (
     <div
       data-slot="section-row-skeleton"
@@ -376,18 +399,27 @@ function SectionRowSkeleton(props: { class?: string; height?: number }) {
       class={cn(
         SECTION_ROW_SURFACE,
         SECTION_INNER_RADIUS,
-        props.height === undefined && "h-14",
+        flat && "my-1.5",
+        props.height === undefined && (flat ? "h-11" : "h-14"),
         "animate-pulse [--glass-rim:0.15]",
-        props.class,
       )}
-      style={props.height === undefined ? undefined : { height: `${props.height}px` }}
+      style={
+        props.height === undefined
+          ? undefined
+          : { height: flat ? `calc(${props.height}px - var(--spacing) * 3)` : `${props.height}px` }
+      }
     />
   );
 }
 
 export function SectionRowSkeletons(props: { count?: number; heights?: number[] }) {
+  const flat = useContext(OnPanel);
   return (
-    <div data-slot="section-row-skeletons" class="flex flex-col gap-2" aria-busy="true">
+    <div
+      data-slot="section-row-skeletons"
+      class={cn("flex flex-col", !flat && "gap-2")}
+      aria-busy="true"
+    >
       <Show
         when={props.heights}
         fallback={<Repeat count={props.count ?? 3}>{() => <SectionRowSkeleton />}</Repeat>}

@@ -1,6 +1,7 @@
-import { cleanup } from "@solidjs/testing-library";
+import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
 import { findAll, findTarget } from "../../dev/harness/steps";
+import { Dock } from "../../src/solid";
 import { press } from "../press.js";
 import { mountScenario } from "../harness/mount";
 
@@ -49,5 +50,18 @@ describe("Dock contract", () => {
     await press(second);
     await scrolled;
     expect(second.getAttribute("aria-current")).toBe("true");
+  });
+
+  it("DK4 a steady bar blurs nothing behind it", () => {
+    const blurred = (steady: boolean) => {
+      const view = render(() => <Dock steady={steady} items={[]} />);
+      const filters = [...view.container.querySelectorAll("*")].map(
+        (el) => getComputedStyle(el).backdropFilter,
+      );
+      cleanup();
+      return filters.some((filter) => filter !== "none" && filter !== "");
+    };
+    expect(blurred(false)).toBe(true);
+    expect(blurred(true)).toBe(false);
   });
 });

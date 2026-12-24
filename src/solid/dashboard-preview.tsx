@@ -35,6 +35,10 @@ export interface DashboardPreviewTile {
 
 const span = (n: number, cell: number) => n * cell + (n - 1) * CELL.gap;
 
+/** Width over height of a preview of this many columns and rows, for what stands beside one. */
+export const dashboardPreviewRatio = (columns: number, rows: number) =>
+  span(columns, CELL.w) / span(rows, CELL.h);
+
 /** A box's motion, the shape of the grid's own tile motion. */
 export interface PreviewMotion {
   transform: string;

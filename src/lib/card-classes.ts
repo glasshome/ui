@@ -19,6 +19,10 @@ export const CARD_SURFACE = `${CARD_SURFACE_BASE} ${CARD_BLUR}`;
  * material's own clarity over what is left. */
 export const SECTION_SURFACE = `${CARD_KNOBS} [--glass-base:color-mix(in_srgb,var(--card)_80%,color-mix(in_srgb,var(--card)_var(--material-clarity),transparent))] ${CARD_BLUR}`;
 
+/* A surface that content scrolls under all the time: the card at 94% and no blur, which would be
+ * drawn again on every frame of the scroll. */
+export const CARD_SURFACE_STEADY = `${CARD_KNOBS} [--glass-base:color-mix(in_srgb,var(--card)_94%,transparent)]`;
+
 /* Opaque fill, no blur: for busy/dark backgrounds and transform-animated
  * contexts where backdrop-blur can't run. */
 export const CARD_SURFACE_OPAQUE = CARD_KNOBS;
@@ -46,3 +50,8 @@ export const CARD_INTERACTIVE =
 /* A row that activates as a whole. Two focus selectors, one look: the row may
  * be focusable itself, or hold an absolutely-positioned overlay button. */
 export const SECTION_ROW_INTERACTIVE = `${CARD_INTERACTIVE} ${PRESS_DIP} outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50`;
+
+/* The same press on a panel, where a row has no plate: hover, press and focus draw a rounded wash
+ * that reaches past the row's words, so the words keep the panel's edge. */
+export const FLAT_ROW_INTERACTIVE =
+  "relative cursor-pointer touch-manipulation outline-none after:pointer-events-none after:absolute after:-inset-x-2 after:inset-y-0 after:rounded-lg hover:after:bg-foreground/5 active:after:bg-foreground/10 focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50 focus-visible:after:ring-inset has-[:focus-visible]:after:ring-[3px] has-[:focus-visible]:after:ring-ring/50 has-[:focus-visible]:after:ring-inset";

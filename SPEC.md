@@ -217,7 +217,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | where a catalog item comes from (official, community, built in) | `<SourceMarks official builtIn>`, in a tile through `<PreviewTile marks>` | a `badge-check` icon or a "Built in" byline by hand |
 | the icon a dock item will wear, or an empty place in the dock | `<IconPicker variant="slot">`, `<SlotButton dashed label>`: the dock's own slot shape (`DOCK_SLOT_SHAPE`) | a round or square button sized by hand beside an input |
 | picking one of a short row of places or kinds, a glyph over a name, tap again to clear | `<GlyphTileGroup>` + `<GlyphTile badge name>`: a row on a phone, wrapping from `sm`; `name` is the full accessible name behind a short word, `dimmed` + `describedBy` grey several groups under one line elsewhere. `fill` makes one sunk track whose options share the width, each option painting its own pick, so a track costs no observer. `<AreaPicker>` stays the searchable popover for a long list | a `ToggleGroup` of chips with an icon inside each segment |
-| the people and devices of a home, each opening its own detail | `<Face name mark onPress>` per person (`mark="crown"` for who runs the home, `"waiting"` for one not joined yet, `"own-look"` for one who picked a look of their own, each also said in words), `<Face dashed icon="lucide:plus" onPress>` last to add; a `ListRow` per device with its icon, name and arrow, and one with a plus last; a device waiting to be let in is a `SectionRow` with its name over Refuse and Let in | a waiting device told apart by a badge alone |
+| the people and devices of a home, each opening its own detail | `<Face name mark onPress>` per person (`mark="crown"` for who runs the home, `"waiting"` for one not joined yet, `"own-look"` for one who picked a look of their own, each also said in words), `<AddItem shape="face">` last to add; a `ListRow` per device with its icon, name and arrow, and an `<AddItem shape="row">` last; a device waiting to be let in is a `SectionRow asks` in `AskRows` with its name over Refuse and Let in | a waiting device told apart by a badge alone |
 | turning people and screens on or off, some always on (who sees it) | `<FaceToggleGroup lockedIds>` + `<FaceToggle kind>`: an avatar over a name, a locked face reads on and says it always sees it | a `Switch` per person in a list |
 | one colour out of a few | `<SwatchPicker>` (+ a picker as its child) | round buttons by hand |
 | an editor that leaves the page live behind it | `<DockedPanel>` + its Header, Body, Footer | a modal with its scrim hidden |
@@ -229,10 +229,12 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | position inside a multi-step flow | `<StepIndicator count index>` | a hand-rolled row of dots |
 | tinted text alone | `glassToneText(tone)` | ad-hoc color-mix |
 | a metallic tier chip | `<TierBadge>` | gradients by hand |
-| a grid of things, each with its name under its icon, a ring when one waits to be updated, paused and marked when a rule holds it | `<IconCell icon name ring pressLabel onPress mark paused busy>`; `picture` takes the icon's place in a fixed 5:4 box and is never cropped; `square` for a grid of square pictures; a cell with a plus and the word Add, last, is the way to more | a button, a ring and a caption laid out by hand |
+| a grid of things, each with its name under its icon, a ring when one waits to be updated, paused and marked when a rule holds it | `<IconCell icon name ring pressLabel onPress mark paused busy>`; `picture` takes the icon's place in a fixed 5:4 box and is never cropped; `square` for a grid of square pictures; an `<AddItem shape="cell">`, last, is the way to more | a button, a ring and a caption laid out by hand |
 | a storage or count against a cap, with a limit the person drags | `<LimitMeter label icon used limit max maxLabel step format onLimit busy>`: the limit is a handle on the bar that shows the use, and `maxLabel` names the bar's end; commits once at release or key release, `busy` while the write runs. A finger edits only by sliding the handle sideways, so a swipe over it scrolls the page | a `Slider` over a `Progress`, a commit on every move |
 | a stored picture that no widget uses | `<MediaTile markUnused>`: the picture clear, the word Unused and the red bin each on a small plate in the page's colour | an opacity class on a tile from the app |
-| a page of sections on a wallpaper | `<SectionCard steady>` for each, `<ListRow alone>` for a row that is a section by itself; inside, items are `<SectionRow>` | a second background, border or radius on a section or an item |
+| a page that has a list beside it (a settings page) | `<Panel>` > `<PanelPage>` > `<PanelHead>` + `<PanelBody>`, one `<PanelBand>` per line of sections (one or two), `<PanelSection title state line action narrow>` in it; `<PanelAnchor media>` where a person or a thing is the title; `<RowList>` for rows, whose thin lines skip a row that draws nothing. Rows, cells and tiles are flat by themselves on it and keep their plates in a dialog opened from it; `<AskRows>` with `<SectionRow asks>` in it, first in a list, keeps its plates because they wait for an answer. `sheet` fills a phone's screen, `clear` is the room a dock covers | a card per section, a plate per row, a border drawn by the app |
+| the way to add one more, last in a set | `<AddItem shape="face\|cell\|wide\|square\|row" label name onPress busy ratio>`: one dashed outline and one plus, its word where the neighbours have their names | a dashed box by hand, a solid plus button in the section's head |
+| a page of sections on a wallpaper, with no list beside it | `<SectionCard steady>` for each, `<ListRow alone>` for a row that is a section by itself; inside, items are `<SectionRow>` | a second background, border or radius on a section or an item |
 | a setting that is on or off | `<SwitchRow>`: label and switch stay within 30rem of each other however wide the section is | a switch pushed to the far edge of a wide card |
 | a tier plate beside a tile's word (Make, Pro) | `<IconTile plate={<TierBadge …>}>` | a badge placed over the tile by hand |
 | a row's trailing value, whatever it is (a 0, a `Show`, a `Loading`) | `<ListRow meta>`: any JSX, an empty meta takes no room, and where both do not fit it wraps between its words before the name is shortened | a `meta` guarded by hand so a 0 vanishes |
@@ -243,7 +245,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | a press-and-hold | `createHold({ onHold, onArm, onDisarm })`, its `down`, `move`, `up`, `cancel` on the pointer handlers (it spends the press and its release) | a `setTimeout` beside a `pointerdown`; `HOLD_MS` or `spendLongPress` by hand |
 | copying text or an image | `<CopyButton>`, `useCopyText()`, `copyText()` / `copyImage()` (from the click; text still loading goes in as a promise) | `navigator.clipboard`, `document.execCommand("copy")` |
 | a built-in wallpaper | a row in dash's background registry (`features/background/background-registry.ts`) | a wallpaper in ui |
-| the app's navigation dock on any viewport edge, with paging and an arrival glow for newcomers | `<Dock placement="bottom\|left\|right" arrivedIds>`; a side edge pages vertically with the dots behind the icons on the outer side, taking no width; while editing, a six-dot grip at the start of the dock (top of a side dock, left end of a bottom one) carries it to another edge | a second dock component for the side, a glow keyframe in the app |
+| the app's navigation dock on any viewport edge, with paging and an arrival glow for newcomers | `<Dock placement="bottom\|left\|right" arrivedIds>`; a side edge pages vertically with the dots behind the icons on the outer side, taking no width; while editing, a six-dot grip at the start of the dock (top of a side dock, left end of a bottom one) carries it to another edge; `steady` on a page whose text scrolls under it: a fuller fill and no blur | a second dock component for the side, a glow keyframe in the app |
 | editing the dock in place: remove badges, an add slot, drag to reorder, carry the dock to another edge | `<Dock editing onRemove onAdd onReorder onMovePlacement>` and `DockItem.removable`; reorder reports the full id order once on release (Alt+arrows move the focused item) | a separate edit screen, drag handlers or a jiggle keyframe in the app |
 | tools beside the dock while a mode is on, or a control that belongs to the dock but is no item | `<Dock companion companionOpen>`: a second glass unit that grows out of the dock, above a bottom dock and under a side dock (so a side dock keeps its width), and adds to its measured size; `<Dock lead>`: inside the glass before the strip, never paged away | a bar positioned against `--dock-height` in the app, a chip that pages with the items |
 | a segmented pick in a column | `<ToggleGroup orientation="vertical">` | a column of buttons with a hand-drawn selection |
@@ -279,10 +281,19 @@ answer; every rule here makes that hunt shorter.
    (`--muted-foreground`, no fill); a changed or active one earns the tone. One
    accent per view. To lift one thing, quiet what surrounds it.
 5. **Glass means a unit.** A glass surface says "this floats on its own". Page
-   sections are cards; inside a surface that is already glass (dialog, sheet,
-   popover, card), group with `SectionGroup`, `FieldSet` and `Separator`, and
-   stop at one bordered row layer (`SectionRow`, `OptionCard`). A `Card` or
-   `SectionCard` never goes inside another glass surface.
+   sections are cards; a page that has a list beside it is one `Panel`, its
+   sections flat and parted by space and thin lines. Inside a surface that is
+   already glass (dialog, sheet, popover, card), group with `SectionGroup`,
+   `FieldSet` and `Separator`, and stop at one bordered row layer (`SectionRow`,
+   `OptionCard`). A `Card` or `SectionCard` never goes inside another glass
+   surface.
+6. **Every section has an anchor.** The eye lands on a title, a picture with
+   its name, or a person, at the section's left edge; the state stands right
+   beside it and the button where the content ends. A page has two left edges
+   at most, and the space between sections is at least twice the space between
+   a title and what it names.
+7. **A dashed outline means Add.** `AddItem` stands last in its set, in the
+   shape of its neighbours; nothing else on a page is dashed.
 
 ## Dialog anatomy
 
@@ -355,7 +366,7 @@ Motion is one system, not per-component flair. The rules are held by
 
 `TRAVEL_MOTION`: a mounted surface that follows its subject from place to place, transitioning translate and clip-path (the spotlight's hole and bubble as the target changes).
 
-`DRILL_MOTION`: a page that drills in from the inline end (right in LTR, left in RTL) on translate and opacity. It enters on mount (`starting:`), unlike `RISE_MOTION`, which needs an element already mounted. It leaves the same path faster; closed is a resting style, reduced motion zeroes it through the duration tokens.
+`DRILL_MOTION`: a page that drills in from the inline end (right in LTR, left in RTL) on translate alone, opaque the whole way, so the page under it never shows through. It enters on mount (`starting:`), unlike `RISE_MOTION`, which needs an element already mounted. It leaves the same path faster; closed is a resting style, reduced motion zeroes it through the duration tokens.
 
 `VEIL_MOTION`: a cover, or a page swapped in place, fades in once on opacity over `--duration-state` and rests; nothing runs after, and reduced motion turns it off.
 

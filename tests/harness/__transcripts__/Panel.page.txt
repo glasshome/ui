@@ -1,0 +1,2 @@
+document
+button, Open Hallway | dialog, Hallway, modal

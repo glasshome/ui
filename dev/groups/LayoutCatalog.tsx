@@ -1,6 +1,7 @@
 import { createMemo, For, Loading, onCleanup } from "solid-js";
 import { startMotionWindow } from "../../src/index.js";
 import {
+  AskRows,
   Badge,
   Button,
   Carousel,
@@ -12,6 +13,14 @@ import {
   ListRow,
   ListTriad,
   Overlay,
+  Panel,
+  PanelAnchor,
+  PanelBand,
+  PanelBody,
+  PanelHead,
+  PanelPage,
+  PanelSection,
+  RowList,
   ScrollArea,
   SectionCard,
   SectionIcon,
@@ -68,6 +77,38 @@ export function LayoutCatalog() {
             meta={<span>12</span>}
           />
         </div>
+      </Specimen>
+
+      <Specimen name="Panel" span={3}>
+        <Panel class="h-80 w-full" aria-label="Home">
+          <PanelPage>
+            <PanelHead>
+              <h3 class="text-2xl font-bold">Home</h3>
+            </PanelHead>
+            <PanelBody>
+              <PanelBand>
+                <PanelSection narrow>
+                  <PanelAnchor media={<SectionIcon icon="lucide:house" />} title="Maple Street" />
+                </PanelSection>
+                <PanelSection title="Devices" state={<SectionMeta>All here</SectionMeta>} narrow>
+                  <RowList>
+                    <AskRows>
+                      <SectionRow asks>Kitchen tablet waits to be let in</SectionRow>
+                    </AskRows>
+                    <ListRow
+                      leading={<SectionIcon icon="lucide:tablet" size="sm" />}
+                      title="Hallway"
+                    />
+                    <ListRow
+                      leading={<SectionIcon icon="lucide:tablet" size="sm" />}
+                      title="Kitchen"
+                    />
+                  </RowList>
+                </PanelSection>
+              </PanelBand>
+            </PanelBody>
+          </PanelPage>
+        </Panel>
       </Specimen>
 
       <Specimen name="SectionRow" span={3}>

@@ -50,6 +50,7 @@ export {
   type DashboardPreviewDock,
   type DashboardPreviewPlay,
   type DashboardPreviewTile,
+  dashboardPreviewRatio,
   type PreviewMotion,
 } from "./dashboard-preview.js";
 export {
@@ -274,6 +275,18 @@ export { GroupCard } from "./group-card.js";
 export { LimitMeter } from "./limit-meter.js";
 export { IconCell } from "./icon-cell.js";
 export { IconTile } from "./icon-tile.js";
+export { AddItem } from "./add-item.js";
+export {
+  AskRows,
+  Panel,
+  PanelAnchor,
+  PanelBand,
+  PanelBody,
+  PanelHead,
+  PanelPage,
+  PanelSection,
+  RowList,
+} from "./panel.js";
 export { Spinner } from "./spinner.js";
 export { Spotlight } from "./spotlight.js";
 export { StaleVeil } from "./stale-veil.js";
