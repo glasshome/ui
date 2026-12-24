@@ -71,7 +71,13 @@ describe("Dock contract", () => {
     if (!bar) throw new Error("no bar");
     const probe = document.createElement("canvas").getContext("2d");
     if (!probe) throw new Error("no canvas");
-    probe.fillStyle = getComputedStyle(bar).getPropertyValue("--glass-base").trim();
+    // Two equal stops are the bar's own fill; a colour the canvas refuses leaves it clear.
+    const fill = /linear-gradient\((\w+\([^()]*\)), \1\)/.exec(
+      getComputedStyle(bar).backgroundImage,
+    )?.[1];
+    if (!fill) throw new Error("the bar draws no fill");
+    probe.fillStyle = "transparent";
+    probe.fillStyle = fill;
     probe.fillRect(0, 0, 1, 1);
     expect(probe.getImageData(0, 0, 1, 1).data[3]).toBe(255);
   });
