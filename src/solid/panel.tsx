@@ -158,7 +158,7 @@ export function PanelAnchor(props: PanelAnchorProps) {
 
 type PanelSectionProps = Omit<PanelAnchorProps, "title"> & {
   /** Left out where the content draws its own anchor, or is one row named by itself. */
-  title?: string;
+  title?: JSX.Element;
   /** Rows with a value or a control: the section ends where a column does, its action with it. */
   narrow?: boolean;
   class?: string;
