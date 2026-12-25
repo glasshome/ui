@@ -61,6 +61,54 @@
       }
     }
   },
+  "nothing-used": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "new scenario 2026-12-25: measured 16 on three runs plus 25% on elements restyled, since a timer can still race the drawn points"
+        },
+        "largestRecalc": {
+          "max": 16,
+          "reason": "new scenario 2026-12-25: measured on three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-25: measured on three runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1072,
+        "reason": "polls 2026-12-25: new scenario, measured 1056 (highest of three runs) +16"
+      }
+    }
+  },
+  "almost-full": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 24,
+          "reason": "new scenario 2026-12-25: measured 19 on three runs plus 25% on elements restyled, since a timer can still race the drawn points"
+        },
+        "largestRecalc": {
+          "max": 19,
+          "reason": "new scenario 2026-12-25: measured on three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-25: measured on three runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1090,
+        "reason": "polls 2026-12-25: new scenario, measured 1074 (highest of three runs) +16"
+      }
+    }
+  },
   "keyboard-step": {
     "steps": {
       "0": {

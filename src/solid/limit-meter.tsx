@@ -1,4 +1,4 @@
-import { type Component, createSignal, onSettled, Show } from "solid-js";
+import { type Component, createSignal, createUniqueId, onSettled, Show } from "solid-js";
 import { keepKeys } from "../lib/behavior/claims.js";
 import {
   alongTrack,
@@ -10,6 +10,7 @@ import {
 import { focusWithoutTracking } from "../lib/behavior/focus-scope.js";
 import { cn } from "../lib/utils.js";
 import { readingDirection } from "../lib/format.js";
+import { Badge } from "./badge.js";
 import { SectionIcon } from "./section-card.js";
 import { Spinner } from "./spinner.js";
 
@@ -19,8 +20,12 @@ interface LimitMeterProps {
   used: number;
   limit: number;
   max: number;
-  /** The word at the bar's end, such as Max: the full length is the most the limit can be. */
+  /** The word before the slider, such as Limit: it tells the limit from the use above it. */
+  limitLabel: string;
+  /** The word at the slider's end, such as Max: the most the limit can be. */
   maxLabel: string;
+  /** What the use has come to, such as Almost full: a badge by the label, and the bar's colour. */
+  state?: { label: string; tone: string };
   step: number;
   format: (n: number) => string;
   /** Called once when an edit ends: pointer release or key release. */
@@ -30,23 +35,22 @@ interface LimitMeterProps {
   class?: string;
 }
 
-/** Half the grip: at both ends of the scale it stays inside the bar. */
+/** Half the grip: at both ends of the scale it stays on the line. */
 const INSET = "var(--spacing) * 4.5";
 const TOWARDS_END = readingDirection === "rtl" ? -1 : 1;
 const ESCAPE_CLAIM = keepKeys(["Escape"]);
 const GLIDE = "transition-[translate] duration-(--duration-morph) ease-(--ease-morph)";
-/** An arrow to each side: the handle slides along the bar. */
+/** An arrow to each side: the handle slides along the line. */
 const GRIP_ARROWS =
   "bg-[conic-gradient(from_45deg_at_left,var(--background)_90deg,transparent_0),conic-gradient(from_225deg_at_right,var(--background)_90deg,transparent_0)] bg-[length:5px_10px] bg-[position:22%_50%,78%_50%] bg-no-repeat";
+/** The slider's line, thin and never filled, so it cannot be read as the use. */
+const LINE =
+  "before:bg-foreground/25 before:absolute before:inset-x-2.5 before:top-1/2 before:h-0.5 before:-translate-y-1/2 before:rounded-full";
 /** How far a finger travels before it is a drag or a scroll. */
 const SLOP_PX = 6;
 const byFinger = (e: PointerEvent) => e.pointerType === "touch";
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
-/** A layer as wide as the bar, drawn up to `fraction` of the scale. */
-const filledTo = (fraction: number) =>
-  `calc(${TOWARDS_END} * (${INSET} - 100% + ${fraction} * (100% - ${INSET} * 2))) 0`;
-
-/** How much of a cap is used, and the limit a person drags on the same bar. */
+/** How much of a limit is used, on a bar that is full at the limit, and under it the slider that sets the limit. */
 const LimitMeter: Component<LimitMeterProps> = (props) => {
   const [draft, setDraft] = createSignal<number>();
   const [dragging, setDragging] = createSignal(false);
@@ -71,13 +75,15 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
 
   const limit = () => clamp(draft() ?? props.limit, props.step, props.max);
   const share = (n: number) => (props.max > 0 ? clamp(n / props.max, 0, 1) : 0);
-  const over = () => props.used > limit();
+  const saved = () => clamp(props.limit, props.step, props.max);
+  const over = () => props.used > saved();
+  const usedShare = () => (saved() > 0 ? clamp(props.used / saved(), 0, 1) : 0);
+  const limitId = createUniqueId();
 
   const commit = () => {
     const next = draft();
     setDraft(undefined);
-    if (next !== undefined && next !== clamp(props.limit, props.step, props.max))
-      props.onLimit(next);
+    if (next !== undefined && next !== saved()) props.onLimit(next);
   };
 
   const range = createRange({
@@ -130,13 +136,15 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
     },
     end: (taken) => {
       const edited = editing && !cancelled && !taken;
-      setDragging(false);
       pressing = false;
       cancelled = false;
       editing = false;
       pressed = undefined;
       if (edited) commit();
       else if (taken) setDraft(undefined);
+      // After an edit the glide comes back a frame later, so the bar's own change restyles nothing else.
+      if (edited) requestAnimationFrame(() => setDragging(editing));
+      else setDragging(false);
     },
   });
 
@@ -159,7 +167,7 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
       data-state={over() ? "over" : "under"}
       data-max={props.maxLabel}
       class={cn(
-        "after:text-muted-foreground flex flex-wrap items-center gap-y-1.5 after:ms-2.5 after:-mb-2.5 after:text-xs after:leading-tight after:content-[attr(data-max)]",
+        "after:text-muted-foreground flex flex-wrap items-center gap-y-1.5 after:ms-2.5 after:text-xs after:leading-tight after:content-[attr(data-max)]",
         props.class,
       )}
     >
@@ -168,29 +176,53 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
       </Show>
       <span
         data-slot="limit-meter-label"
-        class="min-w-0 flex-1 truncate text-sm leading-tight font-semibold"
+        class="min-w-0 truncate text-sm leading-tight font-semibold"
       >
         {props.label}
       </span>
+      <Show when={props.state}>
+        {(state) => (
+          <Badge tone={state().tone} class="ms-2">
+            {state().label}
+          </Badge>
+        )}
+      </Show>
       <span
         data-slot="limit-meter-value"
-        class="text-muted-foreground ms-3 text-xs whitespace-nowrap tabular-nums"
+        class="text-muted-foreground ms-auto ps-3 text-xs whitespace-nowrap tabular-nums"
       >
         <span
           data-slot="limit-meter-used"
-          class={cn("text-sm font-semibold", over() ? "text-destructive" : "text-foreground")}
+          class={`text-sm font-semibold ${over() ? "text-destructive" : "text-foreground"}`}
         >
           {props.format(props.used)}
         </span>
         {" / "}
         {props.format(limit())}
       </span>
+      <span
+        data-slot="limit-meter-bar"
+        class="bg-foreground/15 h-2 flex-[1_0_100%] overflow-hidden rounded-full"
+      >
+        <span
+          data-slot="limit-meter-fill"
+          class={`block size-full rounded-full ${over() ? "bg-destructive" : "bg-foreground/70"}`}
+          style={{
+            translate: `${TOWARDS_END * (usedShare() - 1) * 100}% 0`,
+            "background-color": over() ? undefined : props.state?.tone,
+          }}
+        />
+      </span>
+      <span
+        id={limitId}
+        data-slot="limit-meter-limit-label"
+        class="text-muted-foreground me-2.5 text-xs leading-tight"
+      >
+        {props.limitLabel}
+      </span>
       <div
         data-slot="limit-meter-track"
-        class={cn(
-          "[container-type:inline-size] relative -mx-2.5 -mb-2.5 h-11 min-w-0 flex-[1_1_calc(100%-var(--spacing)*14)] touch-pan-y px-2.5 select-none",
-          !props.busy && "cursor-pointer",
-        )}
+        class={`[container-type:inline-size] relative -mx-2.5 -my-2.5 h-11 min-w-0 flex-1 touch-pan-y px-2.5 select-none ${LINE} ${props.busy ? "" : "cursor-pointer"}`}
         data-claim={DRAG_CLAIM}
         onPointerDown={(e) => {
           if (byFinger(e) && !onHandle(e)) return;
@@ -201,26 +233,13 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
         onPointerUp={drag.onPointerUp}
         onPointerCancel={drag.onPointerCancel}
       >
-        <span
-          data-slot="limit-meter-bar"
-          class="bg-foreground/15 absolute inset-x-2.5 top-4 h-3 overflow-hidden rounded-full"
-        >
-          <span
-            data-slot="limit-meter-fill"
-            class={cn(
-              "absolute inset-0 rounded-full",
-              GLIDE,
-              over() ? "bg-destructive" : "bg-foreground/70",
-            )}
-            style={{ translate: props.used > 0 ? filledTo(share(props.used)) : "-100% 0" }}
-          />
-        </span>
         <div
           ref={handle}
           role="slider"
           data-slot="limit-meter-limit"
           tabindex="0"
           aria-label={props.label}
+          aria-describedby={limitId}
           aria-orientation="horizontal"
           aria-valuemin={props.step}
           aria-valuemax={props.max}
@@ -228,10 +247,7 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
           aria-valuetext={props.format(limit())}
           aria-busy={props.busy ? "true" : undefined}
           data-claim={draft() === undefined ? RANGE_CLAIM : `${RANGE_CLAIM} ${ESCAPE_CLAIM}`}
-          class={cn(
-            "absolute start-0 top-0 grid h-11 w-14 place-items-center outline-none",
-            !dragging() && GLIDE,
-          )}
+          class={`absolute start-0 top-0 grid h-11 w-14 place-items-center outline-none ${dragging() ? "" : GLIDE}`}
           style={{
             translate: `calc(${TOWARDS_END * share(limit())} * (100cqw - ${INSET} * 2)) 0`,
           }}
@@ -249,11 +265,7 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
           <span
             data-slot="limit-meter-grip"
             data-ring={ringed() ? "" : undefined}
-            class={cn(
-              "bg-foreground grid h-6 w-9 place-items-center rounded-full shadow-md",
-              !props.busy && GRIP_ARROWS,
-              ringed() ? "ring-ring/50 ring-[3px]" : "ring-background ring-2",
-            )}
+            class={`bg-foreground grid h-6 w-9 place-items-center rounded-full shadow-md ${props.busy ? "" : GRIP_ARROWS} ${ringed() ? "ring-ring/50 ring-[3px]" : "ring-background ring-2"}`}
           >
             <Show when={props.busy}>
               <Spinner class="text-background size-4 in-[.reduce-motion]:animate-none motion-reduce:animate-none" />

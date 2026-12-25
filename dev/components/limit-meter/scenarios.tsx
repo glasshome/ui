@@ -2,13 +2,21 @@ import { createSignal } from "solid-js";
 import { LimitMeter } from "../../../src/solid";
 import { defineScenarios } from "../../harness/types";
 
-const Meter = (props: { used: number; initialLimit: number; max?: number; busy?: boolean }) => {
+const Meter = (props: {
+  used: number;
+  initialLimit: number;
+  max?: number;
+  busy?: boolean;
+  state?: { label: string; tone: string };
+}) => {
   const [limit, setLimit] = createSignal(props.initialLimit);
   const [commits, setCommits] = createSignal(0);
   return (
     <div class="p-6" data-limit={limit()} data-commits={commits()}>
       <LimitMeter
+        limitLabel="Limit"
         maxLabel="Max"
+        state={props.state}
         label="Files"
         icon="lucide:folder"
         used={props.used}
@@ -33,7 +41,7 @@ export default defineScenarios({
   scenarios: [
     {
       id: "under-limit",
-      title: "35 of 100 used, the limit at 60; dragging the handle moves it",
+      title: "35 used of a limit at 60; dragging the handle moves it",
       render: () => <Meter used={35} initialLimit={60} />,
       steps: [{ drag: { ...slider, by: { x: 40, y: 0 }, stepMs: 16 } }],
     },
@@ -41,6 +49,22 @@ export default defineScenarios({
       id: "over-limit",
       title: "80 used past a limit at 50: the fill and the used value turn destructive",
       render: () => <Meter used={80} initialLimit={50} />,
+    },
+    {
+      id: "nothing-used",
+      title: "Nothing used: the bar is empty, and the limit stands on a line of its own",
+      render: () => <Meter used={0} initialLimit={60} />,
+    },
+    {
+      id: "almost-full",
+      title: "57 of 60 used: a badge says so and the bar takes its colour",
+      render: () => (
+        <Meter
+          used={57}
+          initialLimit={60}
+          state={{ label: "Almost full", tone: "var(--warning)" }}
+        />
+      ),
     },
     {
       id: "keyboard-step",

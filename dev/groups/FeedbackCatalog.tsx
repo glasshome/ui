@@ -99,6 +99,7 @@ export function FeedbackCatalog() {
       <Specimen name="LimitMeter" span={2}>
         <div class="grid gap-10 p-4 sm:grid-cols-2">
           <LimitMeter
+            limitLabel="Limit"
             maxLabel="Max"
             label="Space"
             icon="lucide:hard-drive"
@@ -110,6 +111,7 @@ export function FeedbackCatalog() {
             onLimit={() => {}}
           />
           <LimitMeter
+            limitLabel="Limit"
             maxLabel="Max"
             label="Files"
             icon="lucide:folder"
