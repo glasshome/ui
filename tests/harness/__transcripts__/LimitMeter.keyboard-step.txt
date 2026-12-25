@@ -1,4 +1,4 @@
 document
-slider, Files, orientated horizontally, max value 100, min value 5, current value 60 GB
+slider, Files, Limit, orientated horizontally, max value 100, min value 5, current value 60 GB
 
 
