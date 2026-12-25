@@ -4,6 +4,11 @@ import { type Accessor, createEffect } from "solid-js";
  * the selected segment stays in view and a clipped edge fades out, so the row
  * reads as "more this way" instead of ending mid-label. */
 
+/** A row that scrolls sideways by itself, with no bar and its items' starts as resting points. */
+export const SCROLL_ROW =
+  // structural-ok: hides the bar where scrollbar-width is missing (WebKit before 18.2)
+  "overflow-x-auto overscroll-x-contain snap-x snap-proximity py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+
 /** Fades whichever edge the track writes as clipped. */
 export const SCROLL_TRACK_FADE =
   "data-[clip-end]:[mask-image:linear-gradient(to_right,black_85%,transparent)] data-[clip-start]:[mask-image:linear-gradient(to_left,black_85%,transparent)] data-[clip-start]:data-[clip-end]:[mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]";

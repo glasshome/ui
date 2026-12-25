@@ -2,7 +2,7 @@ import { children, createContext, createSignal, Show, untrack } from "solid-js";
 import { useRequired } from "../lib/context.js";
 import { type JSX } from "@solidjs/web";
 import { FIELD_CHROME } from "../lib/input-classes.js";
-import { SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
+import { SCROLL_ROW, SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
 import { createToggleItem, createToggleSet, type ToggleSet } from "../lib/toggle-set.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
@@ -58,7 +58,7 @@ export function GlyphTileGroup(props: {
           "transition-opacity duration-(--duration-expand) data-[dimmed]:opacity-50",
           fill
             ? `${FIELD_CHROME} grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-1 rounded-2xl p-1`
-            : `flex snap-x snap-proximity [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain py-0.5 [&::-webkit-scrollbar]:hidden ${SCROLL_TRACK_FADE} sm:flex-wrap sm:overflow-visible`,
+            : `flex gap-2 ${SCROLL_ROW} ${SCROLL_TRACK_FADE} sm:flex-wrap sm:overflow-visible`,
           props.class,
         )}
         onKeyDown={(event) => set.collection.onKeyDown(event)}

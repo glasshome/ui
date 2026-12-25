@@ -1,6 +1,6 @@
 import { type JSX } from "@solidjs/web";
 import { children, createSignal, Show } from "solid-js";
-import { SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
+import { SCROLL_ROW, SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
 import { SECTION_INNER_RADIUS } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
@@ -36,7 +36,7 @@ const SM_COLUMNS = {
 
 /* A row of fixed-width tiles below `sm`, faded where it is clipped; a grid from `sm` up.
  * The caller bleeds the row to its container's edge with a negative margin and matching padding. */
-const SCROLL_ROW = `relative flex flex-row overflow-x-auto overscroll-x-contain snap-x snap-proximity py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${SCROLL_TRACK_FADE} sm:grid sm:overflow-visible [&>*]:w-39 [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-auto`;
+const TILE_ROW = `relative flex flex-row ${SCROLL_ROW} ${SCROLL_TRACK_FADE} sm:grid sm:overflow-visible [&>*]:w-39 [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-auto`;
 
 export function PreviewTileGroup(props: {
   value: string | null;
@@ -60,7 +60,7 @@ export function PreviewTileGroup(props: {
       data-slot="preview-tile-group"
       class={cn(
         props.scroll
-          ? `gap-2 ${SCROLL_ROW} ${SM_COLUMNS[props.columns ?? 2]} sm:gap-x-3 sm:gap-y-4`
+          ? `gap-2 ${TILE_ROW} ${SM_COLUMNS[props.columns ?? 2]} sm:gap-x-3 sm:gap-y-4`
           : `grid gap-2.5 ${COLUMNS[props.columns ?? 2]}`,
         props.class,
       )}
