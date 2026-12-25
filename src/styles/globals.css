@@ -769,6 +769,10 @@
         0 0 / 120px 120px repeat;
     mask-clip: border-box, border-box, no-clip;
   }
+  /* A card's focus ring stands inside the drawn line, which would otherwise swallow it. */
+  [data-slot="group-card-link"]:focus-visible {
+    outline-offset: -8px;
+  }
 }
 
 /* A mode's rim: the masked ring of .glass-edge-gradient, but the gradient orbits,
