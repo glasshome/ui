@@ -18,6 +18,7 @@ function mount() {
           used={35}
           limit={limit()}
           max={100}
+          limitLabel="Limit"
           maxLabel="Max"
           step={5}
           format={(n) => `${n} GB`}

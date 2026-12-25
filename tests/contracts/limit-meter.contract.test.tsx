@@ -41,17 +41,18 @@ const focusHandle = async (handle: () => HTMLElement) => {
 };
 
 describe("LimitMeter contract", () => {
-  it("LM1 the fill ends at used over max of the scale, between half a handle at either end", async () => {
-    const end = async (id: string) => {
-      const { part, scale: read } = await mount(id);
+  // test-change-ok the bar shows the use of the limit alone, since a limit drawn on it read as a use
+  it("LM1 the bar is the use: empty at 0, filled to used over limit, full past it", async () => {
+    const filled = async (id: string) => {
+      const { part } = await mount(id);
       const bar = part("limit-meter-bar").getBoundingClientRect();
       const at = part("limit-meter-fill").getBoundingClientRect().right - bar.left;
-      const scale = read();
       cleanup();
-      return (at - (bar.width - scale) / 2) / scale;
+      return at / bar.width;
     };
-    expect(await end("under-limit")).toBeCloseTo(0.35, 2);
-    expect(await end("over-limit")).toBeCloseTo(0.8, 2);
+    expect(await filled("nothing-used")).toBeCloseTo(0, 2);
+    expect(await filled("under-limit")).toBeCloseTo(35 / 60, 2);
+    expect(await filled("over-limit")).toBeCloseTo(1, 2);
   });
 
   it("LM2 the limit is a slider named by label, ranged step to max, worded by format", async () => {
@@ -141,16 +142,27 @@ describe("LimitMeter contract", () => {
     expect(handle().getAttribute("aria-valuenow")).toBe("5");
   });
 
-  it("LM9 fill and handle glide on the morph token, and stand still under reduced motion", async () => {
+  // test-change-ok the bar shows the saved limit and steps to it; only the handle moves under a hand
+  it("LM9 the handle glides on the morph token, and stands still under reduced motion", async () => {
     const { part } = await mount("under-limit");
-    const glide = () =>
-      ["limit-meter-fill", "limit-meter-limit"].map(
-        (slot) => getComputedStyle(part(slot)).transitionDuration,
-      );
-    expect(glide().every((d) => d !== "0s")).toBe(true);
+    const glide = () => getComputedStyle(part("limit-meter-limit")).transitionDuration;
+    expect(glide()).not.toBe("0s");
     await commands.emulateMedia({ reducedMotion: "reduce" });
     await settle();
-    expect(glide()).toEqual(["0s", "0s"]);
+    expect(glide()).toBe("0s");
+  });
+
+  it("LM22 the bar keeps to the saved limit while a key is down, and moves at its release", async () => {
+    const { handle, part } = await mount("keyboard-step");
+    const filled = () => part("limit-meter-fill").getBoundingClientRect().right;
+    const before = filled();
+    await focusHandle(handle);
+    await userEvent.keyboard("{ArrowUp>}");
+    await settle();
+    expect(filled()).toBe(before);
+    await userEvent.keyboard("{/ArrowUp}");
+    await settle();
+    expect(filled()).toBeLessThan(before);
   });
 
   it("LM10 tabbing onto the limit shows the focus ring, a pointer press does not", async () => {
@@ -203,14 +215,22 @@ describe("LimitMeter contract", () => {
     expect(arrows).toHaveLength(2);
   });
 
-  it("LM18 the bar's end is named", async () => {
-    const { part } = await mount("under-limit");
+  // test-change-ok the slider has a line of its own, named at both ends
+  it("LM18 the slider's line stands between its name and the word for its end", async () => {
+    const { handle, part } = await mount("under-limit");
+    const named = part("limit-meter-limit-label");
+    expect(named.textContent).toBe("Limit");
+    expect(handle().getAttribute("aria-describedby")).toBe(named.id);
+    const track = part("limit-meter-track").getBoundingClientRect();
+    const line = getComputedStyle(part("limit-meter-track"), "::before");
+    const left = track.left + Number.parseFloat(line.left);
+    const right = track.right - Number.parseFloat(line.right);
+    expect(left).toBeGreaterThan(named.getBoundingClientRect().right);
     const end = getComputedStyle(part("limit-meter"), "::after");
     expect(end.content).toBe('"Max"');
-    const bar = part("limit-meter-bar").getBoundingClientRect();
     const root = part("limit-meter").getBoundingClientRect();
-    expect(root.right - bar.right).toBeGreaterThan(Number.parseFloat(end.width));
-    expect(root.right - bar.right).toBeLessThan(60);
+    expect(root.right - right).toBeGreaterThan(Number.parseFloat(end.width));
+    expect(root.right - right).toBeLessThan(60);
   });
 
   it("LM20 a pen edits as a mouse does: a press on the track and a drag, each called once at release", async () => {
@@ -237,21 +257,31 @@ describe("LimitMeter contract", () => {
     expect([readout("limit"), readout("commits")]).toEqual([75, 2]);
   });
 
+  // test-change-ok the handle no longer crosses the use, so it is held clear of it
   for (const theme of ["light", "dark"])
-    it(`LM19 a gap keeps the handle apart from the use, ${theme}`, async () => {
+    it(`LM19 the limit cannot be read as the use, ${theme}`, async () => {
       document.documentElement.classList.toggle("dark", theme === "dark");
-      for (const id of ["under-limit", "over-limit"]) {
+      for (const id of ["nothing-used", "under-limit", "almost-full", "over-limit"]) {
         const { part } = await mount(id);
-        const grip = getComputedStyle(part("limit-meter-grip"));
-        const gap = /([a-z]+\([^)]*\)) 0px 0px 0px 2px/.exec(grip.boxShadow)?.[1];
-        if (!gap) throw new Error(`no gap around the grip: ${grip.boxShadow}`);
-        const page = getComputedStyle(document.body).backgroundColor;
-        const bar = getComputedStyle(part("limit-meter-bar")).backgroundColor;
-        const fill = getComputedStyle(part("limit-meter-fill")).backgroundColor;
-        const between = painted(page, bar, gap);
-        expect(contrast(between, painted(page, bar, fill)), id).toBeGreaterThanOrEqual(3);
-        expect(contrast(between, painted(grip.backgroundColor)), id).toBeGreaterThanOrEqual(3);
+        const grip = part("limit-meter-grip");
+        const bar = part("limit-meter-bar").getBoundingClientRect();
+        expect(grip.getBoundingClientRect().top, id).toBeGreaterThan(bar.bottom);
+        const page = painted(getComputedStyle(document.body).backgroundColor);
+        const drawn = painted(getComputedStyle(grip).backgroundColor);
+        expect(contrast(page, drawn), id).toBeGreaterThanOrEqual(3);
         cleanup();
       }
     });
+
+  it("LM21 the state's word stands by the label and tones the bar", async () => {
+    const { part } = await mount("almost-full");
+    const root = part("limit-meter");
+    expect(root.textContent).toContain("Almost full");
+    const fill = () => getComputedStyle(part("limit-meter-fill")).backgroundColor;
+    const almost = fill();
+    cleanup();
+    const under = await mount("under-limit");
+    expect(under.part("limit-meter").textContent).not.toContain("full");
+    expect(getComputedStyle(under.part("limit-meter-fill")).backgroundColor).not.toBe(almost);
+  });
 });

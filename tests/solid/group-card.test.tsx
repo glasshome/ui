@@ -1,13 +1,31 @@
 /* GroupCard: one link over a picture, with interactive parts that keep their own taps. */
 import { cleanup, render, screen } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import { press } from "../press.js";
 import { GroupCard } from "../../src/solid/group-card.js";
+import { resolveMaterial } from "../../src/tokens/material.js";
 
 afterEach(() => {
   cleanup();
   window.location.hash = "";
 });
+
+/** The colours of the rings a card shows, whatever element or pseudo draws them. */
+function rings(name: string) {
+  const card = screen.getByRole("link", { name }).closest('[data-slot="group-card"]');
+  if (!card) throw new Error(`no card for ${name}`);
+  const styles = [card, ...card.querySelectorAll("*")].flatMap((el) =>
+    [undefined, "::before", "::after"].map((pseudo) => getComputedStyle(el, pseudo)),
+  );
+  const shadows = styles.flatMap(({ boxShadow }) =>
+    [...boxShadow.matchAll(/([a-z]+\([^)]*\)) 0px 0px 0px 3px inset/g)].map(([, colour]) => colour),
+  );
+  const outlines = styles
+    .filter((style) => style.outlineStyle === "solid" && style.outlineWidth === "3px")
+    .map((style) => style.outlineColor);
+  return [...shadows, ...outlines].filter((colour) => colour !== "rgba(0, 0, 0, 0)");
+}
 
 const picture = () => <div data-testid="picture" />;
 
@@ -19,6 +37,7 @@ describe("GroupCard", () => {
     expect(screen.getAllByRole("link")).toHaveLength(1);
   });
 
+  // test-change-ok the ring is on the link, since Chalkboard draws on the card's pseudos
   it("current sets aria-current and the ring", () => {
     render(() => (
       <>
@@ -26,14 +45,35 @@ describe("GroupCard", () => {
         <GroupCard href="#b" label="Look" picture={picture()} />
       </>
     ));
-    const ring = (name: string) => {
-      const card = screen.getByRole("link", { name }).closest('[data-slot="group-card"]');
-      return getComputedStyle(card as Element, "::after").boxShadow;
-    };
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "Look" }).hasAttribute("aria-current")).toBe(false);
-    expect(ring("Home")).not.toBe(ring("Look"));
+    expect(rings("Home")).toHaveLength(1);
+    expect(rings("Look")).toHaveLength(0);
   });
+
+  for (const preset of ["frosted", "chalk", "neon", "paper"] as const)
+    it(`${preset}: open and focused each draw a ring, and both draw two`, async () => {
+      const vars = resolveMaterial({ v: 1, preset }, "dynamic", "dark");
+      render(() => (
+        <div class="grid w-60 gap-4" style={vars}>
+          <GroupCard href="#a" label="Open" picture={picture()} current />
+          <GroupCard href="#b" label="Closed" picture={picture()} />
+        </div>
+      ));
+      const [open] = rings("Open");
+      expect([rings("Open").length, rings("Closed").length]).toEqual([1, 0]);
+
+      await userEvent.keyboard("{Tab}");
+      expect(document.activeElement?.textContent).toBe("Open");
+      expect(rings("Open")).toHaveLength(2);
+      const focus = rings("Open").find((colour) => colour !== open);
+      expect(focus).toBeDefined();
+
+      await userEvent.keyboard("{Tab}");
+      expect(document.activeElement?.textContent).toBe("Closed");
+      expect(rings("Open")).toEqual([open]);
+      expect(rings("Closed")).toEqual([focus]);
+    });
 
   it("a button inside children receives its own click and does not navigate", async () => {
     let taps = 0;

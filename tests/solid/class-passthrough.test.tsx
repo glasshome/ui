@@ -370,6 +370,7 @@ const CASES: Record<string, () => JSX.Element> = {
       used={1}
       limit={2}
       max={4}
+      limitLabel="Limit"
       maxLabel="Max"
       step={1}
       format={String}

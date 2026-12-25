@@ -239,6 +239,7 @@ const FIXTURES: Record<string, Fixture> = {
       used: 1,
       limit: 2,
       max: 4,
+      limitLabel: "Limit",
       maxLabel: "Max",
       step: 1,
       format: String,
