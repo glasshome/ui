@@ -23,6 +23,7 @@ export {
   SECTION_ROW_SURFACE,
   TRACK_SURFACE,
 } from "./lib/card-classes.js";
+export { CATALOG_COLUMNS } from "./lib/catalog-classes.js";
 export { copyImage, copyText } from "./lib/clipboard.js";
 export {
   type ConditionProblem,

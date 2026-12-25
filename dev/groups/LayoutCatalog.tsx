@@ -8,8 +8,11 @@ import {
   CarouselContent,
   CarouselDots,
   CarouselItem,
+  CatalogItem,
+  CatalogItemSkeleton,
   FactRow,
   GroupCard,
+  HeroItem,
   ListRow,
   ListTriad,
   Overlay,
@@ -28,8 +31,10 @@ import {
   SectionRow,
   SectionRowSkeletons,
   SectionTitle,
+  Shelf,
   Spinner,
 } from "../../src/solid";
+import { Official, Picture, Pro, SAMPLES, WALLPAPER } from "../catalog-pictures";
 import { Axis, CatalogGroup, Specimen } from "../CatalogKit";
 import { SnowyWall } from "../components/ambient-scene/scenarios";
 
@@ -75,6 +80,53 @@ export function LayoutCatalog() {
             class="col-span-2"
             picture={<div class="bg-primary/25" />}
             meta={<span>12</span>}
+          />
+        </div>
+      </Specimen>
+
+      <Specimen name="CatalogItem" span={2}>
+        <div class="grid w-full max-w-md grid-cols-2 gap-3">
+          <CatalogItem
+            name="Weather"
+            icon="lucide:cloud-sun"
+            hue={212}
+            by={<Official />}
+            badge={<Pro />}
+            picture={<Picture of="weather" />}
+            onOpen={() => {}}
+          />
+          <CatalogItemSkeleton />
+        </div>
+      </Specimen>
+
+      <Specimen name="Shelf" span={3}>
+        <Shelf title="For your lights" action={{ label: "See all", onPress: () => {} }}>
+          <For each={SAMPLES}>
+            {(sample) => (
+              <CatalogItem
+                name={sample.name}
+                icon={sample.icon}
+                hue={sample.hue}
+                by={<Official />}
+                picture={<Picture of={sample.picture} />}
+                onOpen={() => {}}
+              />
+            )}
+          </For>
+        </Shelf>
+      </Specimen>
+
+      <Specimen name="HeroItem" span={2}>
+        <div class="w-full max-w-md">
+          <HeroItem
+            name="Weather"
+            icon="lucide:cloud-sun"
+            hue={212}
+            line="The sky outside, hour by hour"
+            badge={<Pro />}
+            picture={<Picture of="weather" />}
+            wallpaper={<img src={WALLPAPER} alt="" />}
+            onOpen={() => {}}
           />
         </div>
       </Specimen>

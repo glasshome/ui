@@ -146,16 +146,13 @@ export const pen: BrowserCommand<[action: keyof typeof PEN, x: number, y: number
   });
 };
 
-/** A real wheel turn of `deltaY` pixels over a point of the test frame's viewport. */
-export const wheel: BrowserCommand<[x: number, y: number, deltaY: number]> = async (
-  ctx,
-  x,
-  y,
-  deltaY,
-) => {
+/** A real wheel turn of `deltaY` pixels, and `deltaX` sideways, over a point of the test frame's viewport. */
+export const wheel: BrowserCommand<
+  [x: number, y: number, deltaY: number, deltaX?: number]
+> = async (ctx, x, y, deltaY, deltaX = 0) => {
   const at = await toPage(ctx, x, y);
   await ctx.page.mouse.move(at.x, at.y);
-  await ctx.page.mouse.wheel(0, deltaY);
+  await ctx.page.mouse.wheel(deltaX, deltaY);
 };
 
 /** An IME composition running in the focused control, so the next key is one `isComposing` marks. */

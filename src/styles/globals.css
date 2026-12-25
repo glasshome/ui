@@ -773,6 +773,9 @@
   [data-slot="group-card-link"]:focus-visible {
     outline-offset: -8px;
   }
+  [data-slot="catalog-item-button"]:focus-visible ~ [data-slot="catalog-item-picture"] {
+    outline-offset: -8px;
+  }
 }
 
 /* A mode's rim: the masked ring of .glass-edge-gradient, but the gradient orbits,

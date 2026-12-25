@@ -32,6 +32,7 @@ export {
   RangeToggle,
   StackedBar,
 } from "./charts.js";
+export { CatalogItem, type CatalogItemProps, CatalogItemSkeleton } from "./catalog-item.js";
 export { Checkbox } from "./checkbox.js";
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.js";
 export { ColorDisc, TemperatureBar } from "./color-disc.js";
@@ -143,6 +144,7 @@ export {
   FieldSubGroup,
   FieldTitle,
 } from "./field.js";
+export { HeroItem, type HeroItemProps } from "./hero-item.js";
 export { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card.js";
 // One door for icons: an inline <svg> fed by the host's icon source.
 export { Icon, type IconData, type IconProps, type IconSource, provideIcons } from "./icon.js";
@@ -253,6 +255,7 @@ export {
   SectionEmpty,
   SwitchRow,
 } from "./settings-row.js";
+export { Shelf, type ShelfProps } from "./shelf.js";
 export { Skeleton } from "./skeleton.js";
 export { SlotButton, type SlotButtonProps } from "./slot-button.js";
 export { Slider } from "./slider.js";

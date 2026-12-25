@@ -1,0 +1,224 @@
+import { cleanup, render } from "@solidjs/testing-library";
+import { createSignal, For } from "solid-js";
+import { afterEach, describe, expect, it, onTestFinished } from "vitest";
+import { commands, page, userEvent } from "vitest/browser";
+import { LONG_NAME } from "../../dev/catalog-pictures";
+import { CatalogItem, CatalogItemSkeleton, HeroItem, Shelf } from "../../src/solid";
+import { settle } from "../harness/mount";
+import { press } from "../press";
+import { setViewportWidth } from "../viewport";
+
+afterEach(cleanup);
+
+const NAMES = ["Weather", "Clock", "Light", "Music", "Energy", "Heating", "Lock", "Blinds"];
+const nothing = () => {};
+
+interface Setup {
+  width: number;
+  lines?: 1 | 3;
+  names?: string[];
+  loading?: boolean;
+}
+
+function Row(props: Setup) {
+  const shape = () => (props.lines === 3 ? "rank" : "item");
+  return (
+    <div style={{ width: `${props.width}px` }}>
+      <Shelf
+        title="For your lights"
+        lines={props.lines}
+        loading={props.loading}
+        skeleton={<For each={NAMES}>{() => <CatalogItemSkeleton shape={shape()} />}</For>}
+      >
+        <For each={props.names ?? NAMES}>
+          {(name) => (
+            <CatalogItem
+              shape={shape()}
+              name={name}
+              icon="lucide:clock"
+              by="by mira"
+              onOpen={nothing}
+            />
+          )}
+        </For>
+      </Shelf>
+    </div>
+  );
+}
+
+async function wide() {
+  await setViewportWidth(1400);
+  onTestFinished(() => setViewportWidth(1024));
+}
+
+function track(): HTMLElement {
+  const found = document.querySelector<HTMLElement>('[data-slot="shelf-track"]');
+  if (!found) throw new Error("no shelf-track");
+  return found;
+}
+
+/** Whole columns in view, and how much of the next one shows. */
+function columns() {
+  const view = track().getBoundingClientRect();
+  const boxes = [...track().children].map((item) => item.getBoundingClientRect());
+  const lefts = [...new Set(boxes.map((box) => Math.round(box.left)))];
+  const width = boxes[0]?.width ?? 0;
+  const whole = lefts.filter((left) => left + width <= view.right + 1).length;
+  return { whole, peek: view.right - (lefts[whole] ?? view.right), lefts, boxes };
+}
+
+const region = () => page.getByRole("region", { name: "For your lights" }).element();
+
+describe("Shelf contract", () => {
+  it("C1 the shelf is a region named by its heading, its state beside it", () => {
+    render(() => (
+      <Shelf title="Updates" state={<span data-testid="state">3 waiting</span>}>
+        <CatalogItem name="Clock" icon="lucide:clock" onOpen={nothing} />
+      </Shelf>
+    ));
+    const updates = page.getByRole("region", { name: "Updates", exact: true });
+    const title = updates
+      .getByRole("heading", { name: "Updates" })
+      .element()
+      .getBoundingClientRect();
+    const state = updates.getByTestId("state").element().getBoundingClientRect();
+    expect(state.left).toBeGreaterThan(title.left);
+    expect(state.top).toBeLessThan(title.bottom);
+    expect(state.bottom).toBeGreaterThan(title.top);
+  });
+
+  it("C2 the action is one button, described by the shelf's title", async () => {
+    let presses = 0;
+    render(() => (
+      <Shelf title="Updates" action={{ label: "See all", onPress: () => presses++ }}>
+        <CatalogItem name="Clock" icon="lucide:clock" onOpen={nothing} />
+      </Shelf>
+    ));
+    const action = page.getByRole("button", { name: "See all", exact: true });
+    await expect.element(action).toHaveAccessibleDescription("Updates");
+    await press(action.element());
+    expect(presses).toBe(1);
+  });
+
+  it("C3 two, four and five whole items show, and a part of the next", async () => {
+    await wide();
+    for (const [width, whole] of [
+      [358, 2],
+      [700, 4],
+      [1200, 5],
+    ] as const) {
+      render(() => <Row width={width} />);
+      const seen = columns();
+      expect(seen.whole).toBe(whole);
+      expect(seen.peek).toBeGreaterThanOrEqual(16);
+      cleanup();
+    }
+  });
+
+  it("C4 three lines stack three items to a column, the next column peeking in", async () => {
+    await wide();
+    for (const [width, whole] of [
+      [358, 1],
+      [700, 2],
+      [1200, 3],
+    ] as const) {
+      render(() => <Row width={width} lines={3} names={[...NAMES, "Fan", "Door", "Car", "Bin"]} />);
+      const seen = columns();
+      const first = seen.boxes.slice(0, 3);
+      expect(new Set(first.map((box) => Math.round(box.left))).size).toBe(1);
+      expect(new Set(first.map((box) => Math.round(box.top))).size).toBe(3);
+      expect(seen.lefts).toHaveLength(4);
+      expect(seen.whole).toBe(whole);
+      expect(seen.peek).toBeGreaterThanOrEqual(16);
+      cleanup();
+    }
+  });
+
+  it("C5 Tab reaches every item and brings it whole into view", async () => {
+    render(() => <Row width={358} />);
+    for (const name of NAMES) {
+      await userEvent.keyboard("{Tab}");
+      await settle();
+      const item = page.getByRole("button", { name, exact: true }).element();
+      expect(document.activeElement).toBe(item);
+      const [box, view] = [item.getBoundingClientRect(), track().getBoundingClientRect()];
+      expect(box.left).toBeGreaterThanOrEqual(view.left - 1);
+      expect(box.right).toBeLessThanOrEqual(view.right + 1);
+    }
+  });
+
+  it("C6 a wheel scrolls the shelf and nothing is written to it", async () => {
+    render(() => <Row width={358} />);
+    await settle();
+    const writes: MutationRecord[] = [];
+    const observer = new MutationObserver((records) => writes.push(...records));
+    observer.observe(region(), {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["class", "style", "data-clip-start", "data-clip-end"],
+    });
+    onTestFinished(() => observer.disconnect());
+    const box = track().getBoundingClientRect();
+    await commands.wheel(box.left + 40, box.top + 40, 0, 300);
+    await settle();
+    expect(track().scrollLeft).toBeGreaterThan(0);
+    expect([...writes, ...observer.takeRecords()]).toEqual([]);
+  });
+
+  it("C7 the shelf is exactly as high loading as loaded, whatever the names", async () => {
+    await wide();
+    for (const lines of [1, 3] as const) {
+      for (const width of [358, 700, 1200]) {
+        for (const names of [NAMES, [LONG_NAME, ...NAMES]]) {
+          const [loading, setLoading] = createSignal(true);
+          render(() => <Row width={width} lines={lines} names={names} loading={loading()} />);
+          const before = region().getBoundingClientRect().height;
+          setLoading(false);
+          await settle();
+          expect(region().getBoundingClientRect().height).toBe(before);
+          expect(page.getByRole("button", { name: names[0], exact: true }).elements()).toHaveLength(
+            1,
+          );
+          cleanup();
+        }
+      }
+    }
+  });
+
+  it("C8 a loading shelf is busy and Tab passes it by", async () => {
+    render(() => (
+      <>
+        <Row width={358} loading />
+        <button type="button">After</button>
+      </>
+    ));
+    expect(region().getAttribute("aria-busy")).toBe("true");
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(page.getByRole("button", { name: "After" }).element());
+  });
+
+  it("C9 heroes stand one to a phone and two from 40rem, the next peeking in", async () => {
+    await wide();
+    for (const [width, whole] of [
+      [358, 1],
+      [900, 2],
+    ] as const) {
+      render(() => (
+        <div style={{ width: `${width}px` }}>
+          <Shelf title="Featured">
+            <For each={NAMES}>
+              {(name) => (
+                <HeroItem name={name} icon="lucide:clock" line="The time" onOpen={nothing} />
+              )}
+            </For>
+          </Shelf>
+        </div>
+      ));
+      const seen = columns();
+      expect(seen.whole).toBe(whole);
+      expect(seen.peek).toBeGreaterThanOrEqual(16);
+      cleanup();
+    }
+  });
+});

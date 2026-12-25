@@ -130,7 +130,7 @@ declare module "vitest/browser" {
     ): Promise<void>;
     pen(action: "down" | "move" | "up", x: number, y: number): Promise<void>;
     touch(action: "down" | "move" | "up" | "cancel", x: number, y: number): Promise<void>;
-    wheel(x: number, y: number, deltaY: number): Promise<void>;
+    wheel(x: number, y: number, deltaY: number, deltaX?: number): Promise<void>;
     compose(on: boolean): Promise<void>;
     axTree(): Promise<string>;
   }

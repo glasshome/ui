@@ -1,0 +1,78 @@
+{
+  "items": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 118,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 47,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 7,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 69,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 14,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1422,
+        "reason": "polls 2026-12-25: new scenario, highest of three runs (1406) +16"
+      }
+    }
+  },
+  "rank": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 75,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 38,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 4,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 74,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 15,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1310,
+        "reason": "polls 2026-12-25: new scenario, highest of three runs (1294) +16"
+      }
+    }
+  }
+}
