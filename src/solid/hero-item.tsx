@@ -10,7 +10,7 @@ import { Icon } from "./icon.js";
 export type HeroItemProps = Omit<CatalogItemProps, "rank" | "shape"> & {
   /** One short sentence: what it does. */
   line?: string;
-  /** Covers the whole item; without one the hue does. */
+  /** Covers the whole item; without one the hue does. It stands bare where there is no picture. */
   wallpaper?: JSX.Element;
 };
 
@@ -19,11 +19,13 @@ const HERO =
 const WALL = "absolute inset-0 -z-10 [&_img]:size-full [&_img]:object-cover [&>*]:size-full";
 const DRAWING =
   "size-full drop-shadow-[0_18px_26px_rgb(0_0_0/0.45)] transition-glass duration-(--duration-expand) group-hover/hero-item:scale-[1.03] data-[failed]:invisible [&_img]:size-full [&_img]:object-contain [&>*]:size-full";
-/* Eased, and dark in both modes: it carries light words over any wallpaper. */
+/* Eased, and dark in both modes. It is dark enough where the words start, however many lines they take, to
+ * carry them over a white wallpaper: the fade is as long as the padding above them. */
 const FOOT =
-  "absolute inset-x-0 bottom-0 flex items-center gap-3 bg-[linear-gradient(to_bottom,transparent,rgb(8_10_16/0.05)_10%,rgb(8_10_16/0.2)_25%,rgb(8_10_16/0.42)_42%,rgb(8_10_16/0.62)_62%,rgb(8_10_16/0.78))] px-4 pt-12 pb-4";
+  "absolute inset-x-0 bottom-0 flex items-center gap-3 bg-[linear-gradient(to_bottom,transparent,rgb(8_10_16/0.04)_calc(var(--spacing)*2),rgb(8_10_16/0.14)_calc(var(--spacing)*4),rgb(8_10_16/0.3)_calc(var(--spacing)*6),rgb(8_10_16/0.46)_calc(var(--spacing)*8),rgb(8_10_16/0.56)_calc(var(--spacing)*10),rgb(8_10_16/0.62)_calc(var(--spacing)*12),rgb(8_10_16/0.78))] px-4 pt-12 pb-4";
+/* A white ring with a dark line inside it, so one of the two shows on any wallpaper. */
 const COVER =
-  "absolute inset-0 cursor-pointer rounded-[inherit] ring-1 ring-white/20 outline-none ring-inset focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-white focus-visible:outline-solid";
+  "absolute inset-0 cursor-pointer rounded-[inherit] ring-1 ring-white/20 outline-none ring-inset focus-visible:ring-[5px] focus-visible:ring-black/60 focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-white focus-visible:outline-solid";
 
 /** One featured widget, large: its picture on a wallpaper, its name and what it does along the foot. The whole item is one button. */
 export function HeroItem(props: HeroItemProps) {
@@ -62,14 +64,6 @@ export function HeroItem(props: HeroItemProps) {
             class={DRAWING}
           >
             {picture()}
-          </span>
-        </Show>
-        <Show when={failed() || !picture()}>
-          <span
-            data-slot="hero-item-icon"
-            class="absolute grid aspect-[5/4] h-full place-items-center rounded-lg bg-[color-mix(in_oklab,var(--catalog-tone)_35%,oklch(0.24_0.02_250))]"
-          >
-            <Icon icon={props.icon} class="size-14" />
           </span>
         </Show>
       </span>

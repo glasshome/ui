@@ -30,8 +30,9 @@ const TRACK = cn(
 );
 /* A long name ends in an ellipsis here, so the row is as high loading as loaded; a grid gives it a second line. */
 const ONE_LINE = "[&_[data-slot=catalog-item-name]]:line-clamp-1";
+/* On a phone the peek reaches the next picture: a number alone would read as the row's own count. */
 const THREE_LINES =
-  "grid-rows-3 [--catalog-columns:1] [--catalog-gap:1rem] @min-[40rem]:[--catalog-columns:2] @min-[72rem]:[--catalog-columns:3] [&>:not(:nth-child(3n+1))>[data-slot=catalog-item-words]]:border-t-foreground/10";
+  "grid-rows-3 [--catalog-columns:1] [--catalog-gap:1rem] [--shelf-peek:3.5rem] @min-[40rem]:[--catalog-columns:2] @min-[60rem]:[--catalog-columns:3] @min-[72rem]:[--catalog-columns:3] [&>:not(:nth-child(3n+1))>[data-slot=catalog-item-words]]:border-t-foreground/10";
 
 /* The browser leaves an item that peeks in where it is when Tab lands on it, so the row brings it whole.
  * On the key's release, which only the keyboard sends: a press must not move the item under the finger. */

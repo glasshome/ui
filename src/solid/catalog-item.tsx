@@ -49,7 +49,7 @@ const PICTURE_PRESS =
   "transition-glass duration-(--duration-expand) group-active/catalog-item:scale-[0.97] group-active/catalog-item:duration-(--duration-micro) peer-focus-visible/catalog-item:outline-[3px] peer-focus-visible/catalog-item:-outline-offset-3 peer-focus-visible/catalog-item:outline-ring peer-focus-visible/catalog-item:outline-solid";
 /* The hue is mixed into the fill itself, so a material that takes no tint still shows it. */
 const HUE =
-  "[--glass-base:color-mix(in_oklab,var(--catalog-tone)_var(--catalog-mix),color-mix(in_srgb,var(--card)_var(--material-clarity),transparent))] [--catalog-mix:24%] data-[empty]:[--catalog-mix:34%]";
+  "[--glass-base:color-mix(in_oklab,var(--catalog-tone)_var(--catalog-mix),color-mix(in_srgb,var(--card)_var(--material-clarity),transparent))] [--catalog-mix:24%]";
 
 const DRAWING =
   "absolute transition-glass duration-(--duration-expand) group-hover/catalog-item:scale-[1.04] data-[failed]:invisible [&_img]:size-full [&_img]:object-contain [&>*]:size-full";
@@ -107,7 +107,6 @@ export function CatalogItem(props: CatalogItemProps) {
       <span
         ref={watch}
         data-slot="catalog-item-picture"
-        data-empty={empty() ? "" : undefined}
         aria-hidden="true"
         class={cn(PICTURE, PICTURE_SHAPE[shape()], PICTURE_PRESS, HUE)}
         style={{ "--catalog-tone": hueTone(props.hue) }}
@@ -164,7 +163,14 @@ const BONE = "bg-foreground/10";
 const BAR = `h-3 self-center ${BONE}`;
 
 /** The place of an item that is on its way, as high as the item with its name on one line. */
-export function CatalogItemSkeleton(props: { shape?: Shape | "hero"; class?: string }) {
+export function CatalogItemSkeleton(props: {
+  shape?: Shape | "hero";
+  /** `false` where the items name no maker. */
+  by?: boolean;
+  /** `false` where the ranked rows have no number. */
+  rank?: boolean;
+  class?: string;
+}) {
   return (
     <Show
       when={props.shape !== "hero"}
@@ -183,12 +189,17 @@ export function CatalogItemSkeleton(props: { shape?: Shape | "hero"; class?: str
         </span>
       }
     >
-      <ItemSkeleton shape={props.shape === "rank" ? "rank" : "item"} class={props.class} />
+      <ItemSkeleton
+        shape={props.shape === "rank" ? "rank" : "item"}
+        by={props.by}
+        rank={props.rank}
+        class={props.class}
+      />
     </Show>
   );
 }
 
-function ItemSkeleton(props: { shape: Shape; class?: string }) {
+function ItemSkeleton(props: { shape: Shape; by?: boolean; rank?: boolean; class?: string }) {
   return (
     <span
       data-slot="catalog-item-skeleton"
@@ -196,7 +207,7 @@ function ItemSkeleton(props: { shape: Shape; class?: string }) {
       aria-hidden="true"
       class={cn("w-full min-w-0", SHAPE[props.shape], props.class)}
     >
-      <Show when={props.shape === "rank"}>
+      <Show when={props.shape === "rank" && props.rank !== false}>
         <span class="w-4 shrink-0" />
       </Show>
       <Skeleton class={cn("shrink-0", BONE, PICTURE_SHAPE[props.shape])} />
@@ -204,7 +215,7 @@ function ItemSkeleton(props: { shape: Shape; class?: string }) {
         <span class="flex h-[1.25rem]">
           <Skeleton class={cn(BAR, "w-[64%]")} />
         </span>
-        <span class="col-start-1 flex h-[1rem]">
+        <span class={props.by === false ? "hidden" : "col-start-1 flex h-[1rem]"}>
           <Skeleton class={cn(BAR, "w-[42%]")} />
         </span>
       </span>

@@ -54,7 +54,7 @@ export const Official = (): JSX.Element => (
   </>
 );
 
-export const Pro = () => <TierBadge tier="pro">PRO</TierBadge>;
+export const Pro = () => <TierBadge tier="pro">Pro</TierBadge>;
 
 export interface Sample {
   key: string;

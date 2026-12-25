@@ -38,6 +38,28 @@ describe("CatalogItem materials", () => {
     }
   });
 
+  it("tints an item without a picture as faintly as one with it", () => {
+    for (const preset of PRESETS) {
+      const fills = [false, true].map((drawn) => {
+        render(() => (
+          <div style={{ width: "200px", ...resolveMaterial({ v: 1, preset }, "dynamic", "dark") }}>
+            <CatalogItem
+              name="Clock"
+              icon="lucide:clock"
+              hue={220}
+              picture={drawn ? <span /> : undefined}
+              onOpen={() => {}}
+            />
+          </div>
+        ));
+        const fill = picture().backgroundImage;
+        cleanup();
+        return fill;
+      });
+      expect(fills[0], preset).toBe(fills[1]);
+    }
+  });
+
   it("blurs nothing behind it on any material", () => {
     for (const preset of PRESETS) {
       show(preset, 220);
