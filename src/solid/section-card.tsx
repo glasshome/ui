@@ -14,6 +14,7 @@ import {
   SECTION_OUTER_RADIUS,
   SECTION_PADDING,
 } from "../lib/section-tokens.js";
+import { PULSE_STILLS } from "../lib/motion-classes.js";
 import { SECTION_TITLE } from "../lib/page-classes.js";
 import { cn } from "../lib/utils.js";
 import { CountPill } from "./count-pill.js";
@@ -317,9 +318,10 @@ export function SectionIcon(props: {
   );
 }
 
-export function SectionTitle(props: { children: JSX.Element; class?: string }) {
+export function SectionTitle(props: { children: JSX.Element; id?: string; class?: string }) {
   return (
     <h2
+      id={props.id}
       data-slot="section-title"
       class={cn(`${SECTION_TITLE} line-clamp-2 text-balance [overflow-wrap:anywhere]`, props.class)}
     >
@@ -392,6 +394,7 @@ function SectionRowSkeleton(props: { height?: number }) {
         flat && "my-1.5",
         props.height === undefined && (flat ? "h-11" : "h-14"),
         "animate-pulse [--glass-rim:0.15]",
+        PULSE_STILLS,
       )}
       style={
         props.height === undefined

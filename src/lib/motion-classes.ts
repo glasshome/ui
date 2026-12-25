@@ -105,3 +105,6 @@ export const MOTION_EXIT_MS: Record<
   disclosure: 200,
   drill: 120,
 };
+
+/* Beside `animate-pulse`: what stands in for content on its way keeps still under reduced motion. */
+export const PULSE_STILLS = "in-[.reduce-motion]:animate-none motion-reduce:animate-none";
