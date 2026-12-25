@@ -29,7 +29,7 @@ type GroupCardProps = {
 const CARD = `${SECTION_SURFACE} ${CARD_INTERACTIVE} ${PRESS_DIP} ${SECTION_OUTER_RADIUS} ${SECTION_PADDING} relative isolate flex flex-col overflow-hidden [contain:layout_style_paint]`;
 /** On the link, since a material may draw on the card's pseudos. The open ring is a shadow and focus an outline, so an open card shows both. */
 const LINK =
-  "focus-visible:outline-ring/50 absolute inset-0 z-10 rounded-[inherit] outline-none ring-inset focus-visible:outline-[3px] focus-visible:outline-solid";
+  "focus-visible:outline-ring/50 absolute inset-0 z-10 rounded-[inherit] outline-none ring-(--material-accent) ring-inset focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-solid aria-[current=page]:ring-[3px] aria-[current=page]:focus-visible:-outline-offset-8";
 const PICTURE = `${SECTION_INNER_RADIUS} relative overflow-hidden [&>*]:size-full [&>img]:object-cover`;
 
 /** One navigation card of a settings home: a picture, interactive parts, the group's name bottom left, a quiet fact bottom right. */
@@ -57,7 +57,7 @@ export function GroupCard(props: GroupCardProps) {
         data-slot="group-card-link"
         href={props.href}
         aria-current={props.current ? "page" : undefined}
-        class={`${LINK} ${props.current ? "ring-[3px] ring-(--material-accent) focus-visible:-outline-offset-8" : "focus-visible:-outline-offset-3"}`}
+        class={LINK}
       >
         <span class="sr-only">{props.label}</span>
       </a>
