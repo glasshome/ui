@@ -24,6 +24,8 @@ export function visualMatrix(finger: boolean) {
       await page.viewport(w, h);
       // The last scenario's pointer would otherwise hover whatever this one draws under it.
       await commands.mouse("move", w - 1, h - 1);
+      // A focus ring shows by whether a key or the mouse came last, and the last scenario's would count.
+      await commands.mouse("press", w - 1, h - 1);
       document.documentElement.classList.toggle("dark", theme === "dark");
       render(() => (
         <div class="bg-background text-foreground min-h-screen">
