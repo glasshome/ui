@@ -31,9 +31,10 @@ function Row(props: Setup) {
         skeleton={<For each={NAMES}>{() => <CatalogItemSkeleton shape={shape()} />}</For>}
       >
         <For each={props.names ?? NAMES}>
-          {(name) => (
+          {(name, index) => (
             <CatalogItem
               shape={shape()}
+              rank={props.lines === 3 ? index() + 1 : undefined}
               name={name}
               icon="lucide:clock"
               by="by mira"
@@ -120,6 +121,7 @@ describe("Shelf contract", () => {
     for (const [width, whole] of [
       [358, 1],
       [700, 2],
+      [1124, 3],
       [1200, 3],
     ] as const) {
       render(() => <Row width={width} lines={3} names={[...NAMES, "Fan", "Door", "Car", "Bin"]} />);
@@ -220,5 +222,45 @@ describe("Shelf contract", () => {
       expect(seen.peek).toBeGreaterThanOrEqual(16);
       cleanup();
     }
+  });
+
+  it("C10 without makers or numbers the skeleton says so and the shelf keeps its height", async () => {
+    for (const lines of [1, 3] as const) {
+      const [loading, setLoading] = createSignal(true);
+      const shape = lines === 3 ? "rank" : "item";
+      render(() => (
+        <div style={{ width: "358px" }}>
+          <Shelf
+            title="For your lights"
+            lines={lines}
+            loading={loading()}
+            skeleton={
+              <For each={NAMES}>
+                {() => <CatalogItemSkeleton shape={shape} by={false} rank={false} />}
+              </For>
+            }
+          >
+            <For each={NAMES}>
+              {(name) => (
+                <CatalogItem shape={shape} name={name} icon="lucide:clock" onOpen={nothing} />
+              )}
+            </For>
+          </Shelf>
+        </div>
+      ));
+      const before = region().getBoundingClientRect().height;
+      setLoading(false);
+      await settle();
+      expect(region().getBoundingClientRect().height).toBe(before);
+      cleanup();
+    }
+  });
+
+  it("C11 on a phone the part of the next ranked column reaches its picture", () => {
+    render(() => <Row width={358} lines={3} />);
+    const picture = track().children[3]?.querySelector('[data-slot="catalog-item-picture"]');
+    if (!picture) throw new Error("no fourth picture");
+    const seen = track().getBoundingClientRect().right - picture.getBoundingClientRect().left;
+    expect(seen).toBeGreaterThanOrEqual(16);
   });
 });

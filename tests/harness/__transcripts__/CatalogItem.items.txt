@@ -1,2 +1,2 @@
 document
-button, Weather, PRO by GlassHome Official
+button, Weather, Pro by GlassHome Official

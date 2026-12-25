@@ -38,7 +38,7 @@ describe("CatalogItem contract", () => {
     const run = (...steps: Step[]) => runSteps(() => [document], steps, input, settle);
     const out = () => document.querySelector("[data-out]")?.textContent;
     const button = page.getByRole("button", { name: "Weather", exact: true });
-    await expect.element(button).toHaveAccessibleDescription(/PRO.*by GlassHome/);
+    await expect.element(button).toHaveAccessibleDescription(/Pro.*by GlassHome/);
     await run({ press: { role: "button", name: "Weather" } });
     expect(out()).toBe("Weather");
     await run({ press: { role: "button", name: "Front door" } }, { key: "Enter" });
@@ -110,7 +110,7 @@ describe("CatalogItem contract", () => {
             name={LONG_NAME}
             icon="lucide:clock"
             by="by mira"
-            badge="PRO"
+            badge="Pro"
             onOpen={() => {}}
           />
         ));
@@ -210,6 +210,33 @@ describe("CatalogItem contract", () => {
         expect(skeleton.getAttribute("aria-hidden")).toBe("true");
         expect(skeleton.querySelector(CONTROLS)).toBeNull();
         cleanup();
+      }
+    }
+  });
+
+  it("C11 a skeleton without a maker or a number stands where such an item stands", () => {
+    for (const shape of SHAPES) {
+      for (const by of [true, false]) {
+        for (const rank of shape === "rank" ? [true, false] : [false]) {
+          inWidth(292, () => (
+            <>
+              <CatalogItem
+                shape={shape}
+                rank={rank ? 1 : undefined}
+                name="Clock"
+                icon="lucide:clock"
+                by={by ? "by mira" : undefined}
+                onOpen={() => {}}
+              />
+              <CatalogItemSkeleton shape={shape} by={by} rank={rank} />
+            </>
+          ));
+          expect(rect("-skeleton").height).toBe(rect("").height);
+          const bone = part("-skeleton").querySelector('[data-slot="skeleton"]');
+          expect(bone?.getBoundingClientRect().left).toBe(rect("-picture").left);
+          expect(rect("-skeleton").left).toBe(rect("").left);
+          cleanup();
+        }
       }
     }
   });

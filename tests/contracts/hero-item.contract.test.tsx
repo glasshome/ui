@@ -1,10 +1,12 @@
 import { cleanup, render } from "@solidjs/testing-library";
+import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { LONG_NAME } from "../../dev/catalog-pictures";
 import { runSteps } from "../../dev/harness/steps";
 import type { Step } from "../../dev/harness/types";
 import { CatalogItemSkeleton, HeroItem } from "../../src/solid";
+import { contrast, painted } from "../harness/contrast";
 import { input } from "../harness/input";
 import { mountScenario, settle } from "../harness/mount";
 
@@ -17,7 +19,35 @@ function part(name: string): HTMLElement {
 }
 
 const rect = (name: string) => part(name).getBoundingClientRect();
-const icon = () => document.querySelector('[data-slot="hero-item-icon"]');
+const icons = () => part("hero-item").querySelectorAll("svg");
+const WHITE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'%3E%3Crect width='16' height='9' fill='white'/%3E%3C/svg%3E";
+
+/** The pixels a page drew inside `box`, one per CSS pixel of height, `x` from the viewport's left. */
+async function column(x: number, box: DOMRect): Promise<[number, number, number][]> {
+  const hero = part("hero-item");
+  const base64 = await page.screenshot({ element: hero, save: false });
+  const shot = new Image();
+  shot.src = `data:image/png;base64,${base64}`;
+  await shot.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = shot.width;
+  canvas.height = shot.height;
+  const pen = canvas.getContext("2d");
+  if (!pen) throw new Error("no 2d canvas");
+  pen.drawImage(shot, 0, 0);
+  const frame = hero.getBoundingClientRect();
+  const scale = shot.width / frame.width;
+  return Array.from({ length: Math.floor(box.height) }, (_, row) => {
+    const [r = 0, g = 0, b = 0] = pen.getImageData(
+      Math.round((x - frame.left) * scale),
+      Math.round((box.top - frame.top + row + 0.5) * scale),
+      1,
+      1,
+    ).data;
+    return [r, g, b];
+  });
+}
 
 describe("HeroItem contract", () => {
   it("C1 the hero is one button named by its name and described by its line", async () => {
@@ -45,20 +75,25 @@ describe("HeroItem contract", () => {
     expect(Number.parseFloat(ring.outlineOffset)).toBeLessThanOrEqual(-width);
   });
 
-  it("C3 the icon stands in for a picture that failed or was never there", async () => {
+  it("C3 a hero shows its icon once, and leaves its ground bare where the picture failed or is missing", async () => {
+    const [src, setSrc] = createSignal("data:image/png;base64,AA==");
     render(() => (
       <HeroItem
         name="Clock"
         icon="lucide:clock"
         line="The time"
-        picture={<img src="data:image/png;base64,AA==" alt="" />}
+        picture={<img src={src()} alt="" />}
         onOpen={() => {}}
       />
     ));
-    await expect.poll(icon).not.toBeNull();
+    const shown = () => getComputedStyle(part("hero-item-drawing")).visibility;
+    await expect.poll(shown).toBe("hidden");
+    expect(icons()).toHaveLength(1);
+    setSrc(WHITE);
+    await expect.poll(shown).toBe("visible");
     cleanup();
     render(() => <HeroItem name="Clock" icon="lucide:clock" line="The time" onOpen={() => {}} />);
-    expect(icon()).not.toBeNull();
+    expect(icons()).toHaveLength(1);
   });
 
   it("C4 a 60 character name takes two lines and stays inside the hero", () => {
@@ -68,7 +103,7 @@ describe("HeroItem contract", () => {
           name={LONG_NAME}
           icon="lucide:clock"
           line={LONG_NAME}
-          badge="PRO"
+          badge="Pro"
           onOpen={() => {}}
         />
       </div>
@@ -97,5 +132,49 @@ describe("HeroItem contract", () => {
       expect(rect("catalog-item-skeleton").height).toBe(rect("hero-item").height);
       cleanup();
     }
+  });
+
+  for (const theme of ["light", "dark"]) {
+    it(`C6 name and line read over a white wallpaper, ${theme}`, async () => {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      for (const name of ["Clock", LONG_NAME]) {
+        render(() => (
+          <div style={{ width: "306px" }}>
+            <HeroItem
+              name={name}
+              icon="lucide:clock"
+              line="The time"
+              by="by mira"
+              wallpaper={<img src={WHITE} alt="" />}
+              onOpen={() => {}}
+            />
+          </div>
+        ));
+        await settle();
+        for (const slot of ["hero-item-name", "hero-item-line", "hero-item-by"]) {
+          const [box, color] = [rect(slot), getComputedStyle(part(slot)).color];
+          const beside = await column(box.right + 6, box);
+          const worst = Math.min(
+            ...beside.map((rgb) => {
+              const ground = `rgb(${rgb.join(" ")})`;
+              return contrast(painted(ground, color), painted(ground));
+            }),
+          );
+          expect(worst, `${slot} of ${name}`).toBeGreaterThanOrEqual(4.5);
+        }
+        cleanup();
+      }
+    });
+  }
+
+  it("C7 the ring has a dark line inside its white one", async () => {
+    render(() => <HeroItem name="Clock" icon="lucide:clock" onOpen={() => {}} />);
+    await userEvent.keyboard("{Tab}");
+    await settle();
+    const ring = getComputedStyle(part("hero-item-button"));
+    const [, color = "", spread = ""] =
+      /((?:rgb|oklab|oklch|color)a?\([^)]*\)) 0px 0px 0px (\d+)px inset/.exec(ring.boxShadow) ?? [];
+    expect(Number(spread)).toBeGreaterThan(Number.parseFloat(ring.outlineWidth));
+    expect(contrast(painted(ring.outlineColor), painted("white", color))).toBeGreaterThanOrEqual(3);
   });
 });
