@@ -117,4 +117,22 @@ describe("ConnectionLine contract", () => {
     expect(properties).toContain("background-color");
     expect(getComputedStyle(half).scale).not.toBe("none");
   });
+
+  it("CL9 a whole line has no nick where its halves meet", async () => {
+    for (const state of ["connected", "connecting"] as const) {
+      const { scope } = await mountScenario("ConnectionLine", state);
+      const [left, right] = [
+        ...rootOf(scope).querySelectorAll('[data-slot="connection-line-half"]'),
+      ].map((half) => getComputedStyle(half));
+      expect([left?.borderTopRightRadius, left?.borderBottomRightRadius], state).toEqual([
+        "0px",
+        "0px",
+      ]);
+      expect([right?.borderTopLeftRadius, right?.borderBottomLeftRadius], state).toEqual([
+        "0px",
+        "0px",
+      ]);
+      cleanup();
+    }
+  });
 });

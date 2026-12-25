@@ -35,8 +35,10 @@ function Parts(props: {
 }) {
   const half = () =>
     cn(
-      "h-full flex-1 rounded-xs transition-[scale,background-color] duration-(--duration-morph) ease-(--ease-morph)",
-      props.state === "broken" ? "bg-destructive scale-x-[.72]" : "bg-(--material-accent)",
+      "h-full flex-1 transition-[scale,background-color] duration-(--duration-morph) ease-(--ease-morph)",
+      props.state === "broken"
+        ? "bg-destructive scale-x-[.72] rounded-xs"
+        : "bg-(--material-accent)",
     );
   return (
     <>
@@ -46,8 +48,8 @@ function Parts(props: {
         data-slot="connection-line-wire"
         class="relative mx-1.5 flex h-[3px] flex-1 overflow-x-clip"
       >
-        <span data-slot="connection-line-half" class={cn(half(), "origin-left")} />
-        <span data-slot="connection-line-half" class={cn(half(), "origin-right")} />
+        <span data-slot="connection-line-half" class={cn("origin-left rounded-l-xs", half())} />
+        <span data-slot="connection-line-half" class={cn("origin-right rounded-r-xs", half())} />
         <Show when={props.state === "connecting"}>
           <span
             data-slot="connection-line-glint"

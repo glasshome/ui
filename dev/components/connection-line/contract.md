@@ -12,3 +12,4 @@ Each line is one browser test in `tests/contracts/connection-line.contract.test.
 | CL6 | under `prefers-reduced-motion` | the glint has no animation |
 | CL7 | mounted, pressable or not | `aria-describedby` names a description holding both end labels ("GlassHome, Home Assistant"); no element carries a `title` attribute |
 | CL8 | `broken` | the halves transition `scale` and `background-color`, so the pull-back glides; their scale is not `none` |
+| CL9 | `connected` or `connecting` | the halves meet square, so the resting line shows no nick in its middle |
