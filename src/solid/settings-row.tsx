@@ -105,8 +105,12 @@ export function SwitchRow(props: {
 }) {
   const flat = useOnPanel();
   const id = createUniqueId();
+  const descriptionId = `${id}-description`;
   const reasonId = `${id}-reason`;
   const reason = children(() => props.reason);
+  const describedBy = () =>
+    [props.description && descriptionId, reason() && reasonId].filter(Boolean).join(" ") ||
+    undefined;
   const dimmed =
     "transition-opacity duration-(--duration-expand) group-data-[dimmed]/field:opacity-50";
   const label = (
@@ -141,7 +145,9 @@ export function SwitchRow(props: {
           {label}
           <Show when={props.description}>
             {(description) => (
-              <FieldDescription class={cn("text-xs", dimmed)}>{description()}</FieldDescription>
+              <FieldDescription id={descriptionId} class={cn("text-xs", dimmed)}>
+                {description()}
+              </FieldDescription>
             )}
           </Show>
           <Show when={reason()}>
@@ -160,7 +166,7 @@ export function SwitchRow(props: {
         busy={props.busy}
         onChange={props.onChange}
         aria-label={props.label}
-        aria-describedby={reason() ? reasonId : undefined}
+        aria-describedby={describedBy()}
         class={dimmed}
       />
     </Field>

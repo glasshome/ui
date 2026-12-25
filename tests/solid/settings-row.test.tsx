@@ -59,6 +59,22 @@ describe("SwitchRow", () => {
     expect(toggle(container).getAttribute("aria-label")).toBe("Show in Dock");
   });
 
+  for (const [given, props] of [
+    ["both lines", { description: "Every Monday.", reason: "You need Pro" }],
+    ["the description", { description: "Every Monday." }],
+    ["the reason", { reason: "You need Pro" }],
+    ["nothing", {}],
+  ] as const)
+    it(`a screen reader hears ${given} with the switch`, () => {
+      const { container } = render(() => (
+        <SwitchRow label="Weekly digest" {...props} checked onChange={() => {}} />
+      ));
+      const ids = toggle(container).getAttribute("aria-describedby")?.split(" ") ?? [];
+      expect(ids.map((id) => document.getElementById(id)?.textContent)).toEqual(
+        Object.values(props),
+      );
+    });
+
   it("toggles when the label text is clicked", async () => {
     const [checked, setChecked] = createSignal(false);
     const { container } = render(() => (
