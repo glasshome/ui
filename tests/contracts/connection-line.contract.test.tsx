@@ -42,11 +42,7 @@ describe("ConnectionLine contract", () => {
   });
 
   it("CL4 connected runs one pass of the glint and then draws nothing, connecting loops it faster", async () => {
-    const timings: Record<string, number> = {};
-    for (const [state, passes] of [
-      ["connected", 1],
-      ["connecting", Infinity],
-    ] as const) {
+    const glintIn = async (state: "connected" | "connecting") => {
       const started: Animation[] = [];
       const note = (e: Event) => {
         const el = e.target as Element;
@@ -56,26 +52,30 @@ describe("ConnectionLine contract", () => {
       const { scope } = await mountScenario("ConnectionLine", state);
       document.removeEventListener("animationstart", note);
       expect(started, state).toHaveLength(1);
-      const effect = started[0]?.effect as KeyframeEffect;
-      expect(effect.getComputedTiming().iterations, state).toBe(passes);
+      const animation = started[0] as Animation;
+      const effect = animation.effect as KeyframeEffect;
       const props = new Set(effect.getKeyframes().flatMap((k) => Object.keys(k)));
       for (const key of ["offset", "computedOffset", "easing", "composite"]) props.delete(key);
       expect([...props]).toEqual(["transform"]);
-      timings[state] = Number(effect.getComputedTiming().duration);
-      const line = rootOf(scope);
-      const el = glint(line) as Element;
-      if (state === "connecting") expect(started[0]?.playState).toBe("running");
-      else {
-        await started[0]?.finished;
-        expect(el.getAnimations()).toHaveLength(0);
-        const wire = line.querySelector('[data-slot="connection-line-wire"]') as Element;
-        expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(
-          wire.getBoundingClientRect().left + 0.5,
-        );
-      }
-      cleanup();
-    }
-    expect(timings.connecting).toBeLessThan(timings.connected ?? 0);
+      const { iterations, duration } = effect.getComputedTiming();
+      return { animation, line: rootOf(scope), iterations, duration: Number(duration) };
+    };
+
+    const connected = await glintIn("connected");
+    expect(connected.iterations).toBe(1);
+    await connected.animation.finished;
+    const el = glint(connected.line) as Element;
+    expect(el.getAnimations()).toHaveLength(0);
+    const wire = connected.line.querySelector('[data-slot="connection-line-wire"]') as Element;
+    expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(
+      wire.getBoundingClientRect().left + 0.5,
+    );
+    cleanup();
+
+    const connecting = await glintIn("connecting");
+    expect(connecting.iterations).toBe(Infinity);
+    expect(connecting.animation.playState).toBe("running");
+    expect(connecting.duration).toBeLessThan(connected.duration);
   });
 
   it("CL5 broken has no glint", async () => {
