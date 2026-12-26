@@ -8,6 +8,7 @@ import { spanHeight, spanWidth } from "../../src/lib/stage-scale";
 import { type StageMode, type StageSize, WidgetStage } from "../../src/solid";
 import { contrast, painted } from "../harness/contrast";
 import { mountScenario, settle } from "../harness/mount";
+import { pixels } from "../harness/pixels";
 
 afterEach(() => {
   cleanup();
@@ -189,55 +190,102 @@ describe("WidgetStage contract", () => {
       holds(width - 40);
       await page.viewport(1024, 768);
     });
+  });
 
-    describe.each([
-      ["white", "light"],
-      ["white", "dark"],
-      ["black", "light"],
-      ["black", "dark"],
-    ])("over a %s wallpaper in a %s theme", (ground, theme) => {
-      it("C8 the words read", async () => {
-        document.documentElement.classList.toggle("dark", theme === "dark");
-        render(() => (
-          <Stage width={390} ground={ground} sizes={[size(2, 2, "Colour"), size(1, 1)]} />
-        ));
-        await settle();
-        const label = part("widget-stage-label");
-        const inks = [...label.querySelectorAll("span")].map((el) => getComputedStyle(el).color);
-        expect(inks).toHaveLength(2);
-        const box = rect(label);
-        const read = await pixels(part("widget-stage"));
-        const ground4 = read(box.left + 6, (box.top + box.bottom) / 2);
-        for (const ink of inks) {
-          const [r, g, b] = ground4;
-          expect(contrast(painted(`rgb(${r} ${g} ${b})`, ink), ground4)).toBeGreaterThanOrEqual(
-            4.5,
-          );
-        }
-        const button = rect(part("widget-stage-mode"));
-        const plate = read(button.left + 8, (button.top + button.bottom) / 2);
-        const icon = painted(getComputedStyle(part("widget-stage-mode")).color);
-        expect(contrast(icon, plate)).toBeGreaterThanOrEqual(4.5);
-      });
-    });
-
-    it("C9 the dots and the button are 44 px targets inside a 360 px stage", async () => {
-      const six = Array.from({ length: 6 }, (_, i) => size((i % 4) + 1, 1));
-      render(() => <Stage width={360} sizes={six} />);
+  describe.each([
+    ["white", "light"],
+    ["white", "dark"],
+    ["black", "light"],
+    ["black", "dark"],
+  ])("over a %s wallpaper in a %s theme", (ground, theme) => {
+    it("C8 the words read", async () => {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      render(() => (
+        <Stage width={390} ground={ground} sizes={[size(2, 2, "Colour"), size(1, 1)]} />
+      ));
       await settle();
-      const stage = rect(part("widget-stage"));
-      const targets = [...tabs(), part("widget-stage-mode")];
-      expect(targets).toHaveLength(7);
-      for (const target of targets) {
-        const box = rect(target);
-        expect(box.width).toBeGreaterThanOrEqual(44);
-        expect(box.height).toBeGreaterThanOrEqual(44);
-        expect(box.left).toBeGreaterThanOrEqual(stage.left);
-        expect(box.right).toBeLessThanOrEqual(stage.right);
-        expect(box.bottom).toBeLessThanOrEqual(stage.bottom);
-        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + 3);
-        expect(target.contains(hit)).toBe(true);
+      const label = part("widget-stage-label");
+      const inks = [...label.querySelectorAll("span")].map((el) => getComputedStyle(el).color);
+      expect(inks).toHaveLength(2);
+      const box = rect(label);
+      const read = await pixels(part("widget-stage"));
+      const ground4 = read(box.left + 6, (box.top + box.bottom) / 2);
+      for (const ink of inks) {
+        const [r, g, b] = ground4;
+        expect(contrast(painted(`rgb(${r} ${g} ${b})`, ink), ground4)).toBeGreaterThanOrEqual(4.5);
       }
+      const button = rect(part("widget-stage-mode"));
+      const plate = read(button.left + 8, (button.top + button.bottom) / 2);
+      const icon = painted(getComputedStyle(part("widget-stage-mode")).color);
+      expect(contrast(icon, plate)).toBeGreaterThanOrEqual(4.5);
+    });
+  });
+
+  it("C9 the dots and the button are 44 px targets inside a 360 px stage", async () => {
+    const six = Array.from({ length: 6 }, (_, i) => size((i % 4) + 1, 1));
+    render(() => <Stage width={360} sizes={six} />);
+    await settle();
+    const stage = rect(part("widget-stage"));
+    const targets = [...tabs(), part("widget-stage-mode")];
+    expect(targets).toHaveLength(7);
+    for (const target of targets) {
+      const box = rect(target);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.left).toBeGreaterThanOrEqual(stage.left);
+      expect(box.right).toBeLessThanOrEqual(stage.right);
+      expect(box.bottom).toBeLessThanOrEqual(stage.bottom);
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + 3);
+      expect(target.contains(hit)).toBe(true);
+    }
+  });
+
+  describe.each([
+    [639, 16, 1.2],
+    [640, 16, 1.7],
+    [799, 20, 1.2],
+    [800, 20, 1.7],
+  ])("in a stage %i px wide with a root of %i px", (width, root, cap) => {
+    it("C12 a small widget stands at the cap, the larger one from 40rem", async () => {
+      await page.viewport(1024, 900);
+      render(() => (
+        <>
+          <style>{`html { font-size: ${root}px }`}</style>
+          <Stage width={width} height={820} sizes={[size(2, 1)]} />
+        </>
+      ));
+      await settle();
+      expect(rect(part("widget-stage-picture")).width).toBeCloseTo(spanWidth(2) * cap, 0);
+    });
+  });
+
+  describe.each(["white", "black"])("over a %s wallpaper", (ground) => {
+    it("C13 the focus ring shows round a dot and round the button", async () => {
+      render(() => <Stage width={390} ground={ground} sizes={[size(1, 1), size(1, 1)]} />);
+      await settle();
+      const wall = painted(ground);
+      await userEvent.keyboard("{Tab}");
+      await settle();
+      const button = part("widget-stage-mode");
+      expect(document.activeElement).toBe(button);
+      const plate = rect(button);
+      const middle = (plate.top + plate.bottom) / 2;
+      const onButton = await pixels(part("widget-stage"));
+      const [ring, inside] = [onButton(plate.left + 1, middle), onButton(plate.left + 6, middle)];
+      expect(contrast(ring, inside)).toBeGreaterThanOrEqual(3);
+
+      await userEvent.keyboard("{Tab}");
+      await settle();
+      const dot = tabs()[0];
+      if (!dot) throw new Error("no dot");
+      expect(document.activeElement).toBe(dot);
+      const mark = Number.parseFloat(getComputedStyle(dot, "::before").height);
+      const box = rect(dot);
+      const [x, edge] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2 - mark / 2];
+      const onDot = await pixels(part("widget-stage"));
+      const [white, dark] = [onDot(x, edge - 5), onDot(x, edge - 7)];
+      expect(contrast(white, dark)).toBeGreaterThanOrEqual(3);
+      expect(Math.max(contrast(white, wall), contrast(dark, wall))).toBeGreaterThanOrEqual(3);
     });
   });
 
@@ -259,29 +307,3 @@ describe("WidgetStage contract", () => {
     expect(rect(cells).right).toBeLessThan(rect(part("widget-stage")).right);
   });
 });
-
-/** Reads the drawn pixel at a point of the viewport inside `el`. */
-async function pixels(
-  el: HTMLElement,
-): Promise<(x: number, y: number) => [number, number, number]> {
-  const shot = new Image();
-  shot.src = `data:image/png;base64,${await page.screenshot({ element: el, save: false })}`;
-  await shot.decode();
-  const canvas = document.createElement("canvas");
-  canvas.width = shot.width;
-  canvas.height = shot.height;
-  const pen = canvas.getContext("2d");
-  if (!pen) throw new Error("no 2d canvas");
-  pen.drawImage(shot, 0, 0);
-  const frame = rect(el);
-  const scale = shot.width / frame.width;
-  return (x, y) => {
-    const [r = 0, g = 0, b = 0] = pen.getImageData(
-      Math.round((x - frame.left) * scale),
-      Math.round((y - frame.top) * scale),
-      1,
-      1,
-    ).data;
-    return [r, g, b];
-  };
-}

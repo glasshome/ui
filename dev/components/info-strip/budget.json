@@ -18,8 +18,32 @@
     },
     "guest": {
       "workPolls": {
-        "max": 876,
-        "reason": "polls 2026-12-26: new scenario, highest of three runs (860) +16"
+        "max": 901,
+        "reason": "polls 2026-12-26: the strip follows its own overflow, highest of three runs (885) +16"
+      }
+    }
+  },
+  "long": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 6,
+          "reason": "2026-12-26 new scenario; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 3,
+          "reason": "2026-12-26 new scenario; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "2026-12-26 new scenario; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 908,
+        "reason": "polls 2026-12-26: new scenario, highest of three runs (892) +16"
       }
     }
   }

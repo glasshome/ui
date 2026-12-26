@@ -169,7 +169,7 @@ const FIXTURES: Record<string, Fixture> = {
   CarouselItem: { wrap: inCarousel },
   CollapsibleContent: { wrap: inCollapsible },
   CreatorRow: { props: { name: "mira" } },
-  InfoStrip: { props: { items: [] } },
+  InfoStrip: { props: { "aria-label": "Facts", items: [] } },
   WidgetStage: {
     props: { sizes: [] },
     notSlots: { picture: "a field of a size, built once per size" },

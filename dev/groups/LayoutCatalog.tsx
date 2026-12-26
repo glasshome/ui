@@ -166,6 +166,7 @@ export function LayoutCatalog() {
 
       <Specimen name="InfoStrip" span={2}>
         <InfoStrip
+          aria-label="Facts"
           items={[
             { label: "Installed", value: "4.5k times" },
             { label: "Sizes", value: "2×2 to 4×4" },

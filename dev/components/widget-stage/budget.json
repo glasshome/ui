@@ -7,8 +7,8 @@
           "reason": "2026-12-26 new component; max of 3 drive runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 78,
-          "reason": "2026-12-26 new component; max of 3 drive runs, exact"
+          "max": 79,
+          "reason": "2026-12-26 one more element: the span that measures a rem; max of 3 drive runs, exact"
         },
         "layouts": {
           "max": 8,
@@ -21,8 +21,8 @@
           "reason": "2026-12-26 new component; max of 3 drive runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 75,
-          "reason": "2026-12-26 new component; max of 3 drive runs, exact"
+          "max": 76,
+          "reason": "2026-12-26 one more element: the span that measures a rem; max of 3 drive runs, exact"
         },
         "layouts": {
           "max": 1,
@@ -60,8 +60,8 @@
           "reason": "2026-12-26 new component; max of 3 drive runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 28,
-          "reason": "2026-12-26 new component; max of 3 drive runs, exact"
+          "max": 29,
+          "reason": "2026-12-26 one more element: the span that measures a rem; max of 3 drive runs, exact"
         },
         "layouts": {
           "max": 6,

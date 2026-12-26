@@ -22,17 +22,21 @@ export type WidgetStageProps = Omit<ComponentProps<"div">, "children" | "onChang
   /** Covers the stage: the home's own wallpaper, for the mode shown. */
   wallpaper?: JSX.Element;
   mode?: StageMode;
-  /** Draws the day and night button, and takes the mode it leads to. */
-  onModeChange?: (mode: StageMode) => void;
-  /** Names that button by what a press does next. */
-  modeLabel?: string;
   /** Names a dot, counted from 1. */
   dotsLabel?: (index: number, count: number) => string;
-};
+} & (
+    | {
+        /** Draws the day and night button, and takes the mode it leads to. */
+        onModeChange: (mode: StageMode) => void;
+        /** Names that button by what a press does next. */
+        modeLabel: string;
+      }
+    | { onModeChange?: undefined; modeLabel?: undefined }
+  );
 
-/* The button's inset, its 44 px and as much under it. */
-const BUTTONS = 68;
-const WIDE = 640;
+/* In rem: the button's inset, its height and as much under it; and the width from which a stage is a wide one. */
+const BUTTONS = 4.25;
+const WIDE = 40;
 const CAP = { narrow: 1.2, wide: 1.7 };
 /* A phone's stage, until the real one is measured. */
 const UNMEASURED = { width: 390, height: 400 };
@@ -103,20 +107,29 @@ export function WidgetStage(props: WidgetStageProps) {
     "class",
   );
   const [box, setBox] = createSignal(UNMEASURED);
+  const [rem, setRem] = createSignal(16);
   const [index, setIndex] = createSignal(0);
   let content: HTMLDivElement | undefined;
+  let oneRem: HTMLSpanElement | undefined;
   onSettled(() => {
-    if (!content) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const { width, height } = entry.contentRect;
-      setBox({ width, height });
+    if (!content || !oneRem) return;
+    const observer = new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries) {
+        const { width, height } = contentRect;
+        if (target === oneRem) setRem(width);
+        else setBox({ width, height });
+      }
     });
     observer.observe(content);
+    observer.observe(oneRem);
     return () => observer.disconnect();
   });
   const scale = () =>
-    stageScale(props.sizes, { ...box(), top: BUTTONS }, box().width < WIDE ? CAP.narrow : CAP.wide);
+    stageScale(
+      props.sizes,
+      { ...box(), top: BUTTONS * rem() },
+      box().width < WIDE * rem() ? CAP.narrow : CAP.wide,
+    );
   const shown = () => props.sizes[Math.min(index(), props.sizes.length - 1)];
   const night = () => props.mode === "night";
   return (
@@ -136,6 +149,7 @@ export function WidgetStage(props: WidgetStageProps) {
         )}
       </Show>
       <div ref={content} class="absolute inset-0">
+        <span ref={oneRem} class="invisible absolute size-[1rem]" />
         <CarouselContent class="h-full">
           <For each={props.sizes} keyed={false}>
             {(size) => (

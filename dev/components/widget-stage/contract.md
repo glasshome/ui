@@ -15,3 +15,5 @@ Each line is one browser test in `tests/contracts/widget-stage.contract.test.tsx
 | C9 | at 360 px | every dot and the day and night button are 44 px targets, and the dots stay inside the stage |
 | C10 | at rest | nothing moves and nothing blurs what is behind it |
 | C11 | a 60 character label | the words end in an ellipsis with the cells whole beside them |
+| C12 | one small size, just under 40rem and at 40rem, with a root of 16 px and of 20 px | its picture stands at 1.2 times its size under 40rem and at 1.7 times from there |
+| C13 | keyboard focus on a dot and on the button, over a white and a black wallpaper | the ring shows at 3:1 or better against what lies beside it |

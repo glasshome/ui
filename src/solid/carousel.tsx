@@ -386,7 +386,7 @@ const CarouselItem: Component<ComponentProps<"div">> = (props) => {
 type CarouselDotsProps = ComponentProps<"div"> & {
   /** Names a dot, counted from 1; "Go to slide 2" when left out. */
   dotLabel?: (index: number, count: number) => string;
-  /** The dots lie on a picture: white with a dark edge, each a 44 px target. */
+  /** The dots lie on a picture: white with a dark edge, each a target 44 px high and up to 44 px wide, never under 24. */
   onPicture?: boolean;
 };
 

@@ -12,11 +12,9 @@ import {
   PreviewDock,
 } from "./dashboard-preview-dock.js";
 import { Icon } from "./icon.js";
+import { spanHeight, spanWidth, STAGE_CELL } from "../lib/stage-scale.js";
 
 export type { DashboardPreviewDock } from "./dashboard-preview-dock.js";
-
-/** Dash's lattice: the grid a widget render is shot on. */
-const CELL = { w: 90, h: 70, gap: 16 } as const;
 
 export interface DashboardPreviewTile {
   key: string;
@@ -33,11 +31,9 @@ export interface DashboardPreviewTile {
   description?: string;
 }
 
-const span = (n: number, cell: number) => n * cell + (n - 1) * CELL.gap;
-
 /** Width over height of a preview of this many columns and rows, for what stands beside one. */
 export const dashboardPreviewRatio = (columns: number, rows: number) =>
-  span(columns, CELL.w) / span(rows, CELL.h);
+  spanWidth(columns) / spanHeight(rows);
 
 /** A box's motion, the shape of the grid's own tile motion. */
 export interface PreviewMotion {
@@ -142,8 +138,8 @@ export function DashboardPreview(props: {
     const used = Math.max(1, ...props.tiles.map((t) => t.y + t.h));
     return props.maxRows ? Math.min(used, props.maxRows) : used;
   };
-  const width = () => span(props.columns, CELL.w);
-  const height = () => span(rows(), CELL.h);
+  const width = () => spanWidth(props.columns);
+  const height = () => spanHeight(rows());
   const pct = (value: number, of: number) => `${(value / of) * 100}%`;
   const unit = () => `calc(100cqw / ${width()})`;
   const framed = () => props.dock !== undefined || walled();
@@ -160,10 +156,10 @@ export function DashboardPreview(props: {
   };
   const lastTile = () => props.tiles.at(-1);
   const place = (tile: DashboardPreviewTile) => ({
-    left: pct(tile.x * (CELL.w + CELL.gap), width()),
-    top: pct(tile.y * (CELL.h + CELL.gap), height()),
-    width: pct(span(tile.w, CELL.w), width()),
-    height: pct(span(tile.h, CELL.h), height()),
+    left: pct(tile.x * (STAGE_CELL.width + STAGE_CELL.gap), width()),
+    top: pct(tile.y * (STAGE_CELL.height + STAGE_CELL.gap), height()),
+    width: pct(spanWidth(tile.w), width()),
+    height: pct(spanHeight(tile.h), height()),
   });
 
   createEffect(
@@ -237,7 +233,7 @@ export function DashboardPreview(props: {
                       sizes={
                         tile.srcset
                           ? // ui-text-ok: a CSS length for sizes
-                            `calc(${props.boardWidth ?? "100vw"} * ${(span(tile.w, CELL.w) / width()).toFixed(4)})`
+                            `calc(${props.boardWidth ?? "100vw"} * ${(spanWidth(tile.w) / width()).toFixed(4)})`
                           : undefined
                       }
                       alt={tile.label}
@@ -332,8 +328,7 @@ const NAMED_FROM = "@max-[520px]:hidden";
 
 function IconTile(props: { tile: DashboardPreviewTile }) {
   const roomy = () => props.tile.w >= 2 && props.tile.h >= 2;
-  const fitted = () =>
-    Math.min(span(props.tile.w, CELL.w), span(props.tile.h, CELL.h)) * GLYPH_SHARE;
+  const fitted = () => Math.min(spanWidth(props.tile.w), spanHeight(props.tile.h)) * GLYPH_SHARE;
   return (
     <div
       data-slot="dashboard-preview-icon-tile"

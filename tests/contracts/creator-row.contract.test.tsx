@@ -1,4 +1,5 @@
 import { cleanup, render } from "@solidjs/testing-library";
+import { Show } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { LONG_NAME } from "../../dev/catalog-pictures";
@@ -117,6 +118,31 @@ describe("CreatorRow contract", () => {
       render(() => <Row width={width} name="mira" facts="1 widget" />);
       expect(rect(part("creator-row")).height).toBe(rect(part("avatar")).height);
     });
+  });
+
+  it("C7 an avatar and actions that turn out empty count as left out", () => {
+    render(() => (
+      <div style={{ width: "328px" }}>
+        <CreatorRow
+          name="mira"
+          facts="1 widget"
+          avatar={
+            <>
+              <Show when={false}>picture</Show>
+              <Show when={false}>letters</Show>
+            </>
+          }
+          actions={
+            <>
+              <Show when={false}>help</Show>
+              <Show when={false}>tip</Show>
+            </>
+          }
+        />
+      </div>
+    ));
+    expect(rect(part("creator-row")).height).toBe(rect(part("avatar")).height);
+    expect(part("avatar").textContent).toBe("M");
   });
 
   it("C6 without an avatar the name's first letter stands, unspoken", () => {

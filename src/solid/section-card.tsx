@@ -7,6 +7,7 @@ import {
   SECTION_ROW_SURFACE,
   SECTION_SURFACE,
 } from "../lib/card-classes.js";
+import { drawsSomething } from "../lib/draws-something.js";
 import { useOnPanel } from "../lib/on-panel.js";
 import { ICON_PILL, ICON_PILL_TINT } from "../lib/pill-classes.js";
 import {
@@ -45,7 +46,7 @@ export function SectionCard(props: SectionCardProps) {
     props.icon != null || title() != null || action() != null || props.count != null;
   // A header-only card must not pay the section gap for an empty body slot.
   const body = children(() => props.children);
-  const hasBody = () => body.toArray().some((child) => child != null && child !== false);
+  const hasBody = () => drawsSomething(body);
 
   return (
     <section

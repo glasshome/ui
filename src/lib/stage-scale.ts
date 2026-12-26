@@ -1,4 +1,4 @@
-/** A dashboard's cell and the gap between two, in px at scale 1. */
+/** A dashboard's cell and the gap between two, in px at scale 1: the lattice a widget render is shot on. */
 export const STAGE_CELL = { width: 90, height: 70, gap: 16 } as const;
 
 export const spanWidth = (cells: number) => cells * STAGE_CELL.width + (cells - 1) * STAGE_CELL.gap;

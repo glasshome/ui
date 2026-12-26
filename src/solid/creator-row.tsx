@@ -1,5 +1,6 @@
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { children, omit, Show } from "solid-js";
+import { drawsSomething } from "../lib/draws-something.js";
 import { cn } from "../lib/utils.js";
 import { Avatar, AvatarFallback } from "./avatar.js";
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "./item.js";
@@ -29,7 +30,7 @@ export function CreatorRow(props: CreatorRowProps) {
         <ItemMedia>
           <Avatar class="size-13">
             <Show
-              when={avatar()}
+              when={drawsSomething(avatar)}
               fallback={
                 <AvatarFallback aria-hidden="true" class="text-lg">
                   {firstLetter(props.name)}
@@ -59,7 +60,7 @@ export function CreatorRow(props: CreatorRowProps) {
             </span>
           </Show>
         </ItemContent>
-        <Show when={actions()}>
+        <Show when={drawsSomething(actions)}>
           <ItemActions class="basis-full flex-wrap *:flex-auto @min-[40rem]:basis-auto @min-[40rem]:flex-nowrap @min-[40rem]:*:flex-none">
             {actions()}
           </ItemActions>
