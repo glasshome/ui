@@ -5,6 +5,12 @@ export const spanWidth = (cells: number) => cells * STAGE_CELL.width + (cells - 
 export const spanHeight = (cells: number) =>
   cells * STAGE_CELL.height + (cells - 1) * STAGE_CELL.gap;
 
+const MOST_CELLS = 1000;
+
+/** Whole cells to draw for a length of any number: at least one, and no more than any stage tells apart. */
+export const stageCells = (length: number) =>
+  Number.isFinite(length) ? Math.min(MOST_CELLS, Math.max(1, Math.trunc(length))) : 1;
+
 /* Room kept clear: beside the corner buttons, above and below a picture between them, at the sides of one under them. */
 const BESIDE_BUTTONS = 124;
 const OVER_AND_UNDER = 116;
@@ -22,7 +28,10 @@ export function stageScale(
 ): number {
   if (sizes.length === 0) return 1;
   const { width, height, top } = box;
-  const spans = sizes.map(({ w, h }) => ({ w: spanWidth(w), h: spanHeight(h) }));
+  const spans = sizes.map(({ w, h }) => ({
+    w: spanWidth(stageCells(w)),
+    h: spanHeight(stageCells(h)),
+  }));
   const calm = spans.map((s) => Math.min((width * 0.84) / s.w, (height * 0.56) / s.h));
   const floor = (0.4 * width) / Math.min(...spans.map((s) => s.w));
   const fits = spans.map((s) =>

@@ -289,6 +289,33 @@ describe("WidgetStage contract", () => {
     });
   });
 
+  describe.each([
+    [100_000, 100_000],
+    [1, 100_000],
+    [Number.NaN, Number.POSITIVE_INFINITY],
+    [0, -4],
+  ])("given a size of %d by %d", (w, h) => {
+    it("C14 the stage draws the cells that can be seen, and its picture stays inside", async () => {
+      render(() => <Stage width={390} sizes={[size(w, h)]} />);
+      await settle();
+      expect(all("widget-stage-cell").length).toBeLessThan(400);
+      for (const cell of all("widget-stage-cell")) {
+        expect(rect(cell).width).toBeGreaterThanOrEqual(1);
+        expect(rect(cell).height).toBeGreaterThanOrEqual(1);
+      }
+      const [stage, picture] = [
+        rect(part("widget-stage")),
+        rect(part("widget-stage-picture", slide())),
+      ];
+      expect(picture.width).toBeGreaterThan(0);
+      expect(picture.left).toBeGreaterThanOrEqual(stage.left);
+      expect(picture.right).toBeLessThanOrEqual(stage.right);
+      expect(picture.top).toBeGreaterThanOrEqual(stage.top);
+      expect(picture.bottom).toBeLessThanOrEqual(stage.bottom);
+      expect(said()).toMatch(/^\d+ × \d+$/);
+    });
+  });
+
   it("C10 nothing moves at rest and nothing blurs what is behind it", async () => {
     await mountScenario("WidgetStage", "sizes");
     expect(document.getAnimations()).toHaveLength(0);

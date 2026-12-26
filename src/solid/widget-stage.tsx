@@ -1,6 +1,6 @@
 import { type ComponentProps, type JSX } from "@solidjs/web";
-import { createSignal, For, omit, onSettled, Show } from "solid-js";
-import { STAGE_CELL, spanHeight, spanWidth, stageScale } from "../lib/stage-scale.js";
+import { createMemo, createSignal, For, omit, onSettled, Show } from "solid-js";
+import { STAGE_CELL, spanHeight, spanWidth, stageCells, stageScale } from "../lib/stage-scale.js";
 import { cn } from "../lib/utils.js";
 import { Button } from "./button.js";
 import { Carousel, CarouselContent, CarouselDots, CarouselItem } from "./carousel.js";
@@ -38,6 +38,8 @@ export type WidgetStageProps = Omit<ComponentProps<"div">, "children" | "onChang
 const BUTTONS = 4.25;
 const WIDE = 40;
 const CAP = { narrow: 1.2, wide: 1.7 };
+/* In px as drawn: a smaller cell is a smudge, and there can be any number of them. */
+const SMALLEST_CELL = 2;
 /* A phone's stage, until the real one is measured. */
 const UNMEASURED = { width: 390, height: 400 };
 
@@ -55,18 +57,21 @@ const ON_WALL = "bg-[rgb(10_12_18/0.66)] text-white";
 const MODE = `absolute end-3 top-3 z-10 rounded-full ${ON_WALL} hover:bg-[rgb(10_12_18/0.8)] hover:text-white dark:hover:bg-[rgb(10_12_18/0.8)] ring-1 ring-white/20 ring-inset focus-visible:ring-[3px] focus-visible:ring-white`;
 
 const px = (length: number) => `calc(var(--stage-scale) * ${length}px)`;
-const cellsText = (size: StageSize) => `${size.w} × ${size.h}`;
+const cellsText = (size: StageSize) => `${stageCells(size.w)} × ${stageCells(size.h)}`;
 const sizeName = (size: StageSize) => [size.label, cellsText(size)].filter(Boolean).join(" ");
 
 /** The cells round a widget of `w` by `h`, as grid places; the ones under it are left out. */
 function ring(w: number, h: number): { column: number; row: number }[] {
-  const places = Array.from({ length: (w + 2) * (h + 2) }, (_, i) => ({
-    column: (i % (w + 2)) + 1,
-    row: Math.floor(i / (w + 2)) + 1,
-  }));
-  return places.filter(
-    ({ column, row }) => column === 1 || column === w + 2 || row === 1 || row === h + 2,
-  );
+  const across = Array.from({ length: w + 2 }, (_, i) => i + 1);
+  const down = Array.from({ length: h }, (_, i) => i + 2);
+  return [
+    ...across.map((column) => ({ column, row: 1 })),
+    ...down.flatMap((row) => [
+      { column: 1, row },
+      { column: w + 2, row },
+    ]),
+    ...across.map((column) => ({ column, row: h + 2 })),
+  ];
 }
 
 function Lattice(props: { w: number; h: number }) {
@@ -124,12 +129,13 @@ export function WidgetStage(props: WidgetStageProps) {
     observer.observe(oneRem);
     return () => observer.disconnect();
   });
-  const scale = () =>
+  const scale = createMemo(() =>
     stageScale(
       props.sizes,
       { ...box(), top: BUTTONS * rem() },
       box().width < WIDE * rem() ? CAP.narrow : CAP.wide,
-    );
+    ),
+  );
   const shown = () => props.sizes[Math.min(index(), props.sizes.length - 1)];
   const night = () => props.mode === "night";
   return (
@@ -157,11 +163,16 @@ export function WidgetStage(props: WidgetStageProps) {
                 aria-label={sizeName(size())}
                 class="relative flex items-center justify-center"
               >
-                <Lattice w={size().w} h={size().h} />
+                <Show when={scale() * STAGE_CELL.height >= SMALLEST_CELL}>
+                  <Lattice w={stageCells(size().w)} h={stageCells(size().h)} />
+                </Show>
                 <div
                   data-slot="widget-stage-picture"
                   class={PICTURE}
-                  style={{ width: px(spanWidth(size().w)), height: px(spanHeight(size().h)) }}
+                  style={{
+                    width: px(spanWidth(stageCells(size().w))),
+                    height: px(spanHeight(stageCells(size().h))),
+                  }}
                 >
                   {size().picture}
                 </div>

@@ -58,4 +58,17 @@ describe("stageScale", () => {
     expect(stageScale([], PHONE, 1.2)).toBe(1);
     expect(stageScale([{ w: 2, h: 2 }], { width: 0, height: 0, top: 68 }, 1.2)).toBe(0);
   });
+
+  it.each([
+    [0, 0],
+    [Number.NaN, 2],
+    [2, Number.POSITIVE_INFINITY],
+    [-3, 2],
+    [100_000, 100_000],
+    [1e308, 1e308],
+  ])("a size of %d by %d gives a scale that can be drawn", (w, h) => {
+    const scale = stageScale([{ w, h }], PHONE, 1.2);
+    expect(scale).toBeGreaterThan(0);
+    expect(scale).toBeLessThanOrEqual(1.2);
+  });
 });
