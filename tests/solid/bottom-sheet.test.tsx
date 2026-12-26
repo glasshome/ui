@@ -194,3 +194,40 @@ describe("BottomSheet body", () => {
     await expect.poll(() => body?.hasAttribute("data-scrolled")).toBe(false);
   });
 });
+
+describe("BottomSheet over another", () => {
+  it("the one opened last lies on top, wherever each stands in the page", async () => {
+    const [first, setFirst] = createSignal(false);
+    const [second, setSecond] = createSignal(false);
+    const sheet = (name: string, open: () => boolean) => (
+      <BottomSheet open={open()}>
+        <BottomSheetPortal>
+          <BottomSheetOverlay />
+          <BottomSheetContent aria-label={name}>
+            <p style={{ height: "200px" }}>{name}</p>
+          </BottomSheetContent>
+        </BottomSheetPortal>
+      </BottomSheet>
+    );
+    render(() => (
+      <>
+        {sheet("first", first)}
+        {sheet("second", second)}
+      </>
+    ));
+    const onTop = () =>
+      document
+        .elementFromPoint(innerWidth / 2, innerHeight - 40)
+        ?.closest('[data-slot="bottom-sheet-content"]')
+        ?.getAttribute("aria-label");
+    setSecond(true);
+    flush();
+    await expect.poll(onTop).toBe("second");
+    setFirst(true);
+    flush();
+    await expect.poll(onTop).toBe("first");
+    setFirst(false);
+    flush();
+    await expect.poll(onTop).toBe("second");
+  });
+});
