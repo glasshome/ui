@@ -10,6 +10,8 @@ const PAST = 240;
 const SHORT = 60;
 const A_MOMENT = 60;
 
+// Each exit is paused before it is looked at: settle waits a running one out.
+
 describe.each(MOTIONS)("a sheet dragged shut asks its owner, motion %s", (motion) => {
   it("B13 refused, the sheet comes back to its open place and can be dragged again", async () => {
     const sheet = await askingSheet("mouse", motion);
@@ -39,6 +41,12 @@ describe.each(MOTIONS)("a sheet dragged shut asks its owner, motion %s", (motion
     expect(sheet.leaves()).toEqual(
       motion === "reduce" ? { from: sheet.height, to: "off" } : { from: PAST, to: "off" },
     );
+    const leave = sheet.move();
+    leave?.pause();
+    await settle();
+    expect(sheet.present()).toBe(true);
+    expect(sheet.state()).toBe("closing");
+    leave?.play();
     await sheet.pass(MOTION_EXIT_MS.sheet);
     await settle();
     expect(sheet.present()).toBe(false);
@@ -49,7 +57,12 @@ describe.each(MOTIONS)("a sheet dragged shut asks its owner, motion %s", (motion
     await sheet.hold(SHORT);
     sheet.answer();
     expect(sheet.state()).toBe("closing");
+    const leave = sheet.move();
+    leave?.pause();
     await sheet.release(SHORT);
+    expect(sheet.present()).toBe(true);
+    expect(sheet.state()).toBe("closing");
+    leave?.play();
     expect(sheet.asked).toEqual([]);
     await sheet.pass(MOTION_EXIT_MS.sheet);
     await settle();
@@ -74,7 +87,12 @@ describe("a sheet on its way back", () => {
     sheet.answer();
     expect(sheet.state()).toBe("closing");
     expect(sheet.leaves()).toEqual({ from: turn, to: "off" });
+    const leave = sheet.move();
+    leave?.pause();
     await settle();
+    expect(sheet.present()).toBe(true);
+    expect(sheet.state()).toBe("closing");
+    leave?.play();
     await sheet.pass(MOTION_EXIT_MS.sheet);
     await settle();
     expect(sheet.present()).toBe(false);
