@@ -101,6 +101,16 @@ describe("Shelf contract", () => {
     expect(presses).toBe(1);
   });
 
+  it("C2 the action carries its key", async () => {
+    render(() => (
+      <Shelf title="Updates" action={{ label: "See all", itemKey: "all", onPress: nothing }}>
+        <CatalogItem name="Clock" icon="lucide:clock" onOpen={nothing} />
+      </Shelf>
+    ));
+    const action = page.getByRole("button", { name: "See all", exact: true });
+    await expect.element(action).toHaveAttribute("data-item-key", "all");
+  });
+
   it("C3 two, four and five whole items show, and a part of the next", async () => {
     await wide();
     for (const [width, whole] of [

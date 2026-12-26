@@ -5,7 +5,7 @@ Each line is one browser test in `tests/contracts/shelf.contract.test.tsx`, name
 | id | when | then |
 |---|---|---|
 | C1 | mounted | a `region` named by its title, which is a heading; `state` stands beside the title |
-| C2 | `action` | one `button` named by its label and described by the title; pressing runs `onPress` |
+| C2 | `action` | one `button` named by its label and described by the title; pressing runs `onPress`; `itemKey` stands on it as `data-item-key` |
 | C3 | 358, 700 and 1200 px wide | two, four and five whole items, then a part of the next one |
 | C4 | `lines={3}` | three items to a column, one, two (from 40rem) and three (from 60rem) whole columns, then a part of the next one |
 | C5 | Tab past the last whole item | every item takes focus in turn and is scrolled whole into view |

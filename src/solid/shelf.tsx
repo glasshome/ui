@@ -11,7 +11,12 @@ export type ShelfProps = {
   /** Beside the title: a count, a `Badge`. */
   state?: JSX.Element;
   /** At the end of the title's line: the way to all of them. */
-  action?: { label: string; onPress: () => void };
+  action?: {
+    label: string;
+    onPress: () => void;
+    /** Written as `data-item-key`, so a page can find the button again. */
+    itemKey?: string;
+  };
   /** Three stacks three ranked items to a column. */
   lines?: 1 | 3;
   /** Draws `skeleton` in the items' place. */
@@ -65,6 +70,7 @@ export function Shelf(props: ShelfProps) {
             <button
               type="button"
               data-slot="shelf-action"
+              data-item-key={action().itemKey}
               aria-describedby={id}
               onClick={() => action().onPress()}
               class="text-primary-tint-foreground transition-glass focus-visible:ring-ring/50 relative ms-auto flex shrink-0 items-center gap-0.5 rounded-sm text-sm font-semibold outline-none after:absolute after:-inset-3 focus-visible:ring-[3px] active:scale-[0.97]"

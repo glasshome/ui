@@ -18,6 +18,7 @@ export {
 export { AreaPicker } from "./area-picker.js";
 export { Avatar, AvatarFallback, AvatarImage } from "./avatar.js";
 export { Badge, TierBadge } from "./badge.js";
+export { SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
 export { TIER_PRESETS, type TierName } from "../lib/tier-badge.js";
 export { Button, ButtonWell } from "./button.js";
 export { ButtonGroup } from "./button-group.js";
