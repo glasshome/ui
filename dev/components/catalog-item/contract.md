@@ -16,3 +16,4 @@ Each line is one browser test in `tests/contracts/catalog-item.contract.test.tsx
 | C10 | a tall or a wide picture | the box keeps its shape and the picture lies whole inside it |
 | C11 | `CatalogItemSkeleton` with `by={false}` or `rank={false}` | as high as such an item, its picture at the same place |
 | C12 | a maker too long for the item, either shape | one line that ends in an ellipsis, the mark whole beside it |
+| C13 | a badge beside a name whose longest word does not fit next to it | the badge stands under the name, and no word is broken; one that fits stays beside it |

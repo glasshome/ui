@@ -270,4 +270,31 @@ describe("CatalogItem contract", () => {
       cleanup();
     }
   });
+
+  it("C13 a badge never breaks a word of the name: beside it where the word fits, under it where not", () => {
+    const WORDS = ["Energiebilanz", "Interruptor", "Binary Sensor", "Clock"];
+    for (const name of WORDS) {
+      for (const width of [120, 156, 166, 266]) {
+        inWidth(width, () => (
+          <CatalogItem
+            name={name}
+            icon="lucide:clock"
+            by="by GlassHome"
+            badge={<span style={{ width: "72px" }}>Actualiza</span>}
+            onOpen={() => {}}
+          />
+        ));
+        const words = part("-name");
+        expect(words.scrollWidth).toBeLessThanOrEqual(words.clientWidth);
+        expect(lines(words)).toBeLessThanOrEqual(name.split(" ").length);
+        const [item, label, badge, by] = [rect(""), rect("-name"), rect("-badge"), rect("-by")];
+        const beside = badge.left >= label.right && badge.top < label.bottom;
+        const under = badge.top >= label.bottom && badge.bottom <= by.top;
+        const fits = name === "Clock" && width >= 156;
+        expect(beside || (under && !fits)).toBe(true);
+        expect(badge.right).toBeLessThanOrEqual(item.right);
+        cleanup();
+      }
+    }
+  });
 });

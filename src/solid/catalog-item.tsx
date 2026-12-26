@@ -59,14 +59,24 @@ const DRAWING_SHAPE: Record<Shape, string> = {
   rank: "inset-1.5 drop-shadow-[0_3px_5px_rgb(0_0_0/0.3)]",
 };
 
-const WORDS = "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start gap-y-0.5 px-0.5";
+const WORDS = "min-w-0 content-start gap-y-0.5 px-0.5";
 const WORDS_SHAPE: Record<Shape, string> = {
-  item: "",
-  rank: "min-h-18 flex-1 content-center border-y border-transparent",
+  item: "flex flex-wrap gap-x-2",
+  rank: "grid min-h-18 flex-1 grid-cols-[minmax(0,1fr)_auto] content-center border-y border-transparent",
 };
 const NAME = "text-foreground line-clamp-2 text-sm font-semibold break-words";
+/* As wide as its longest word at the least, so a badge that would break it goes under the name. */
+const NAME_SHAPE: Record<Shape, string> = { item: "w-min max-w-full grow", rank: "" };
+const BY_SHAPE: Record<Shape, string> = {
+  item: "basis-full",
+  rank: "col-start-1 col-end-3 @min-[40rem]:col-end-2",
+};
+const BADGE_SHAPE: Record<Shape, string> = {
+  item: "",
+  rank: "col-start-2 row-start-1 ms-2 @min-[40rem]:row-span-2 @min-[40rem]:self-center",
+};
 const BY =
-  "text-muted-foreground col-start-1 col-end-3 flex min-h-[1rem] min-w-0 items-center gap-1 text-xs [&>:not(:first-child)]:shrink-0";
+  "text-muted-foreground flex min-h-[1rem] min-w-0 items-center gap-1 text-xs [&>:not(:first-child)]:shrink-0";
 
 /** One widget in a list: its picture, its name, who made it. The whole item is one button. */
 export function CatalogItem(props: CatalogItemProps) {
@@ -131,27 +141,24 @@ export function CatalogItem(props: CatalogItemProps) {
         </Show>
       </span>
       <span data-slot="catalog-item-words" class={cn(WORDS, WORDS_SHAPE[shape()])}>
-        <span data-slot="catalog-item-name" aria-hidden="true" class={NAME}>
+        <span
+          data-slot="catalog-item-name"
+          aria-hidden="true"
+          class={cn(NAME, NAME_SHAPE[shape()])}
+        >
           {props.name}
         </span>
         <Show when={badge()}>
           <span
             id={`${id}-badge`}
             data-slot="catalog-item-badge"
-            class={cn(
-              "col-start-2 row-start-1 ms-2 flex h-[1.25rem] items-center",
-              shape() === "rank" && "@min-[40rem]:row-span-2 @min-[40rem]:self-center",
-            )}
+            class={cn("flex h-[1.25rem] items-center", BADGE_SHAPE[shape()])}
           >
             {badge()}
           </span>
         </Show>
         <Show when={by()}>
-          <span
-            id={`${id}-by`}
-            data-slot="catalog-item-by"
-            class={cn(BY, shape() === "rank" && "@min-[40rem]:col-end-2")}
-          >
+          <span id={`${id}-by`} data-slot="catalog-item-by" class={cn(BY, BY_SHAPE[shape()])}>
             <MakerWords slot="catalog-item-by-words" parts={by.toArray()} />
           </span>
         </Show>
@@ -214,10 +221,10 @@ function ItemSkeleton(props: { shape: Shape; by?: boolean; rank?: boolean; class
       </Show>
       <Skeleton class={cn("shrink-0", BONE, PICTURE_SHAPE[props.shape])} />
       <span data-slot="catalog-item-words" class={cn(WORDS, WORDS_SHAPE[props.shape])}>
-        <span class="flex h-[1.25rem]">
+        <span class="flex h-[1.25rem] basis-full">
           <Skeleton class={cn(BAR, "w-[64%]")} />
         </span>
-        <span class={props.by === false ? "hidden" : "col-start-1 flex h-[1rem]"}>
+        <span class={props.by === false ? "hidden" : "col-start-1 flex h-[1rem] basis-full"}>
           <Skeleton class={cn(BAR, "w-[42%]")} />
         </span>
       </span>

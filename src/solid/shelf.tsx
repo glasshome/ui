@@ -28,8 +28,9 @@ const TRACK = cn(
   SCROLL_ROW,
   "relative mx-[calc(-1*var(--shelf-bleed,0px))] scroll-px-(--shelf-bleed,0px) auto-cols-[calc((100cqi+var(--shelf-bleed,0px)-var(--shelf-peek)-var(--catalog-columns)*var(--catalog-gap))/var(--catalog-columns))] grid-flow-col grid-cols-none gap-y-0 px-(--shelf-bleed,0px) [--shelf-peek:1.5rem] *:snap-start has-[>[data-shape=hero]]:[--catalog-columns:1] @min-[40rem]:[--shelf-peek:2.5rem] @min-[40rem]:has-[>[data-shape=hero]]:[--catalog-columns:2]",
 );
-/* A long name ends in an ellipsis here, so the row is as high loading as loaded; a grid gives it a second line. */
-const ONE_LINE = "[&_[data-slot=catalog-item-name]]:line-clamp-1";
+/* A long name ends in an ellipsis here, beside its badge, so the row is as high loading as loaded; a grid gives it a second line. */
+const ONE_LINE =
+  "[&_[data-slot=catalog-item-name]]:line-clamp-1 [&_[data-slot=catalog-item-name]]:w-0";
 /* On a phone the peek reaches the next picture: a number alone would read as the row's own count. */
 const THREE_LINES =
   "grid-rows-3 [--catalog-columns:1] [--catalog-gap:1rem] [--shelf-peek:3.5rem] @min-[40rem]:[--catalog-columns:2] @min-[60rem]:[--catalog-columns:3] @min-[72rem]:[--catalog-columns:3] [&>:not(:nth-child(3n+1))>[data-slot=catalog-item-words]]:border-t-foreground/10";
