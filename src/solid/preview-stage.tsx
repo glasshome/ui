@@ -46,8 +46,18 @@ export function PreviewStage(props: PreviewStageProps) {
   onSettled(() => {
     const el = room;
     if (!el) return;
-    const observer = new ResizeObserver(() => {
-      setScrolls(el.scrollHeight > el.clientHeight + 1);
+    const heights = new Map<Element, number>();
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { target, contentRect, borderBoxSize } = entry;
+        heights.set(
+          target,
+          target === el ? contentRect.height : (borderBoxSize[0]?.blockSize ?? 0),
+        );
+      }
+      let drawn = 0;
+      for (const child of el.children) drawn += heights.get(child) ?? 0;
+      setScrolls(drawn > (heights.get(el) ?? 0) + 1);
     });
     observer.observe(el);
     for (const child of el.children) observer.observe(child);
