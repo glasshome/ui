@@ -2,10 +2,10 @@
 import type { CompiledCatalog } from "@glasshome/widget-contract/i18n-format";
 
 const catalog: CompiledCatalog = {
-  "ui.area-picker.clear-many": ["Effacer les zones"],
-  "ui.area-picker.clear-one": ["Effacer la zone"],
+  "ui.area-picker.clear-many": ["Effacer les pièces"],
+  "ui.area-picker.clear-one": ["Effacer la pièce"],
   "ui.area-picker.missing": ["n’existe plus"],
-  "ui.area-picker.none": ["Aucune zone trouvée"],
+  "ui.area-picker.none": ["Aucune pièce trouvée"],
   "ui.area-picker.rooms": [
     {
       plural: "count",
@@ -25,10 +25,10 @@ const catalog: CompiledCatalog = {
       },
     },
   ],
-  "ui.area-picker.search": ["Rechercher des zones"],
-  "ui.area-picker.search-placeholder": ["Rechercher des zones..."],
-  "ui.area-picker.select-many": ["Sélectionner des zones..."],
-  "ui.area-picker.select-one": ["Sélectionner une zone..."],
+  "ui.area-picker.search": ["Rechercher des pièces"],
+  "ui.area-picker.search-placeholder": ["Rechercher des pièces..."],
+  "ui.area-picker.select-many": ["Sélectionner des pièces..."],
+  "ui.area-picker.select-one": ["Sélectionner une pièce..."],
   "ui.carousel.go-to-slide": [
     "Aller à la diapositive ",
     {
@@ -61,7 +61,7 @@ const catalog: CompiledCatalog = {
   "ui.copy-button.copied": ["Copié !"],
   "ui.copy-button.copied-toast": ["Copié dans le presse-papiers"],
   "ui.copy-button.copy": ["Copier dans le presse-papiers"],
-  "ui.copy-button.failed-hint": ["Sélectionnez-le et copiez-le manuellement."],
+  "ui.copy-button.failed-hint": ["Sélectionne-le et copie-le à la main."],
   "ui.copy-button.failed-toast": ["Impossible de copier"],
   "ui.data-table.clear-search": ["Effacer la recherche"],
   "ui.data-table.loading": ["Chargement…"],
@@ -164,7 +164,7 @@ const catalog: CompiledCatalog = {
     {
       arg: "domain",
     },
-    " trouvée dans votre foyer",
+    " trouvée dans ta maison",
   ],
   "ui.entity-selector.only-diagnostic": [
     "Seules des entités ",
@@ -186,20 +186,20 @@ const catalog: CompiledCatalog = {
       arg: "domain",
     },
   ],
-  "ui.entity-selector.search-placeholder": ["Rechercher par nom, pièce ou ID…"],
+  "ui.entity-selector.search-placeholder": ["Rechercher par nom, pièce ou ID..."],
   "ui.entity-selector.select-many": [
     "Sélectionner des entités ",
     {
       arg: "domain",
     },
-    "…",
+    "...",
   ],
   "ui.entity-selector.select-one": [
     "Sélectionner une entité ",
     {
       arg: "domain",
     },
-    "…",
+    "...",
   ],
   "ui.entity-selector.sheet": [
     "Sélectionner des entités ",
@@ -222,12 +222,12 @@ const catalog: CompiledCatalog = {
   "ui.icon-picker.label": ["Icône"],
   "ui.icon-picker.none": ["Aucune icône trouvée"],
   "ui.icon-picker.search": ["Rechercher des icônes"],
-  "ui.icon-picker.search-placeholder": ["Rechercher des icônes…"],
+  "ui.icon-picker.search-placeholder": ["Rechercher des icônes..."],
   "ui.icon-picker.searching": ["Recherche en cours…"],
   "ui.image-picker.broken": ["Image indisponible"],
   "ui.image-picker.built-in": ["Intégrée"],
   "ui.image-picker.choose": ["Choisir une image"],
-  "ui.image-picker.clear": ["Effacer l’image"],
+  "ui.image-picker.clear": ["Retirer l’image"],
   "ui.image-picker.delete": ["Supprimer"],
   "ui.image-picker.delete-line": [
     {
@@ -251,7 +251,7 @@ const catalog: CompiledCatalog = {
   ],
   "ui.image-picker.delete-title": ["Supprimer l’image ?"],
   "ui.image-picker.empty": ["Aucune image pour l’instant"],
-  "ui.image-picker.empty-hint": ["Importez-en une pour l’utiliser ici."],
+  "ui.image-picker.empty-hint": ["Ajoute-en une pour l’utiliser ici."],
   "ui.image-picker.index-failed": ["Images indisponibles"],
   "ui.image-picker.page": [
     "Page ",
@@ -263,11 +263,11 @@ const catalog: CompiledCatalog = {
       arg: "count",
     },
   ],
-  "ui.image-picker.retry": ["Réessayer"],
+  "ui.image-picker.retry": ["Réessaie"],
   "ui.image-picker.selected": ["Image sélectionnée"],
-  "ui.image-picker.unavailable": ["L’importation d’images n’est pas disponible ici."],
-  "ui.image-picker.upload": ["Importer"],
-  "ui.image-picker.uploading": ["Importation en cours…"],
+  "ui.image-picker.unavailable": ["L’envoi d’images n’est pas disponible ici."],
+  "ui.image-picker.upload": ["Envoyer"],
+  "ui.image-picker.uploading": ["Envoi en cours…"],
   "ui.image-picker.usage": [
     {
       arg: "used",
@@ -280,11 +280,10 @@ const catalog: CompiledCatalog = {
     {
       arg: "files",
     },
-    " sur ",
+    " images sur ",
     {
       arg: "limitFiles",
     },
-    " images",
   ],
   "ui.image-picker.use": [
     "Utiliser ",
@@ -299,7 +298,7 @@ const catalog: CompiledCatalog = {
     },
   ],
   "ui.media-tile.stored": [
-    "Enregistré ",
+    "Enregistrée ",
     {
       arg: "id",
     },
@@ -308,20 +307,20 @@ const catalog: CompiledCatalog = {
   "ui.media.file-too-large": ["Ce fichier est trop volumineux pour être envoyé."],
   "ui.media.image-too-large": ["Les dimensions de cette image sont trop grandes."],
   "ui.media.index-failed": [
-    "Impossible d’afficher vos photos. Le tableau de bord a peut-être perdu le serveur.",
+    "Tes photos n’ont pas pu être listées. Le dashboard a peut-être perdu le serveur.",
   ],
   "ui.media.index-no-household": [
-    "Aucun foyer n’est actif, donc vos photos ne peuvent pas être affichées pour le moment.",
+    "Aucun foyer n’est actif, donc tes photos ne peuvent pas être listées pour le moment.",
   ],
   "ui.media.no-household": [
     "Aucun foyer n’est actif, donc les photos ne peuvent pas être enregistrées pour le moment.",
   ],
   "ui.media.not-an-image": ["Ce fichier n’est pas une image."],
   "ui.media.quota-bytes": [
-    "Votre espace de stockage pour les photos est plein. Supprimez une photo pour libérer de la place.",
+    "Tu n’as plus de place pour les photos. Supprime une photo pour libérer de l’espace.",
   ],
   "ui.media.quota-bytes-used": [
-    "Vous avez utilisé ",
+    "Tu as utilisé ",
     {
       arg: "used",
     },
@@ -329,13 +328,13 @@ const catalog: CompiledCatalog = {
     {
       arg: "limit",
     },
-    " de l’espace de stockage pour les photos. Supprimez une photo pour libérer de la place.",
+    " de l’espace photo. Supprime une photo pour libérer de l’espace.",
   ],
   "ui.media.quota-files": [
-    "Vous avez atteint la limite de photos. Supprimez-en une pour en ajouter une autre.",
+    "Tu as atteint la limite de photos. Supprimes-en une pour en ajouter une autre.",
   ],
   "ui.media.quota-files-used": [
-    "Vous avez enregistré ",
+    "Tu as enregistré ",
     {
       arg: "files",
     },
@@ -343,15 +342,15 @@ const catalog: CompiledCatalog = {
     {
       arg: "limit",
     },
-    ". Supprimez-en une pour en ajouter une autre.",
+    ". Supprimes-en une pour en ajouter une autre.",
   ],
   "ui.media.server-full": [
-    "L’espace de stockage des photos du tableau de bord est plein. La personne qui gère ce tableau de bord doit libérer de la place sur le serveur.",
+    "L’espace de stockage photo du dashboard est plein. La personne qui gère ce dashboard doit libérer de la place sur le serveur.",
   ],
   "ui.media.upload-failed": [
-    "Cela n’a pas fonctionné. Réessayez, et reconnectez-vous si l’erreur persiste.",
+    "Ça n’a pas marché. Réessaie, et reconnecte-toi si ça continue d’échouer.",
   ],
-  "ui.media.upload-rate": ["Trop d’envois à la fois. Patientez un instant et réessayez."],
+  "ui.media.upload-rate": ["Trop d’envois à la fois. Attends un instant et réessaie."],
   "ui.number-field.decrement": ["Diminuer"],
   "ui.number-field.increment": ["Augmenter"],
   "ui.option-card.options": [
@@ -370,7 +369,7 @@ const catalog: CompiledCatalog = {
   "ui.schema-form.add-item": ["Ajouter un élément"],
   "ui.schema-form.disabled": ["Désactivé"],
   "ui.schema-form.enabled": ["Activé"],
-  "ui.schema-form.errors": ["Vérifiez ces paramètres"],
+  "ui.schema-form.errors": ["Vérifie ces réglages"],
   "ui.schema-form.item": [
     "Élément ",
     {
@@ -378,7 +377,7 @@ const catalog: CompiledCatalog = {
     },
   ],
   "ui.schema-form.min-items": [
-    "Ajoutez au moins ",
+    "Ajoute au moins ",
     {
       plural: "count",
       branches: {
@@ -398,7 +397,7 @@ const catalog: CompiledCatalog = {
     },
     ".",
   ],
-  "ui.schema-form.more": ["Plus de paramètres"],
+  "ui.schema-form.more": ["Plus de réglages"],
   "ui.schema-form.remove": [
     "Retirer ",
     {
@@ -406,17 +405,17 @@ const catalog: CompiledCatalog = {
     },
   ],
   "ui.schema-form.reorder": [
-    "Réorganiser ",
+    "Réordonner ",
     {
       arg: "name",
     },
   ],
-  "ui.schema-form.string-list-placeholder": ["Saisissez puis appuyez sur Entrée pour ajouter"],
+  "ui.schema-form.string-list-placeholder": ["Tape et appuie sur Entrée pour ajouter"],
   "ui.schema-form.unknown": [
-    "Ce paramètre nécessite une version plus récente du tableau de bord pour être modifié ici.",
+    "Ce réglage nécessite une version plus récente du dashboard pour être modifié ici.",
   ],
   "ui.settings-row.add": ["Ajouter"],
-  "ui.source-marks.built-in": ["Intégré"],
+  "ui.source-marks.built-in": ["Intégrée"],
   "ui.spinner.label": ["Chargement"],
   "ui.step-indicator.position": [
     "Étape ",
