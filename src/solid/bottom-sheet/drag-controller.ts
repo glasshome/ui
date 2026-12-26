@@ -1,6 +1,7 @@
 import { holdClaim } from "../../lib/behavior/claims.js";
 import { hasNoDragAncestor, scrollerAhead, shouldDrag } from "./arbitration.js";
 import {
+  ANSWER_MS,
   CLOSE_DISTANCE_RATIO,
   CLOSE_VELOCITY_PX_PER_MS,
   DEAD_ZONE_PX,
@@ -13,6 +14,15 @@ import { VelocityTracker } from "./velocity.js";
 
 const TRANSITION_CSS = `transform ${TRANSITION_MS}ms ${EASE}`;
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Sends a sheet that a drag or its way back has moved off the screen from where it stands. */
+export function leaveFromHere(el: HTMLElement): void {
+  if (!el.style.transform) return;
+  el.style.transition = reducedMotion() ? "none" : TRANSITION_CSS;
+  el.style.animation = "none";
+  el.style.transform = "translate3d(0, 100%, 0)";
+}
+
 const FLING_DECAY_PER_MS = 0.998;
 const FLING_STOP_PX_PER_MS = 0.02;
 // theme.css gives an unscrolled body touch-action none where pan-down is unsupported; unscrolled means scrollTop 0.
@@ -53,6 +63,7 @@ export function attachDrag(opts: DragOptions): DragHandle {
   let scroller: Element | null = null;
   let fling = 0;
   let releaseClaim: (() => void) | undefined;
+  let answer: ReturnType<typeof setTimeout> | undefined;
 
   // Held from the move, since a widget in a Worker hears the release only after its click has gone.
   const claimReleaseClick = (moved: boolean) => {
@@ -67,6 +78,8 @@ export function attachDrag(opts: DragOptions): DragHandle {
     const s = getState();
     return s === "open" || s === "pressing";
   };
+
+  const ownerClosed = () => getState() === "closing" || getState() === "closed";
 
   // Written in the move itself: pointermove is already frame-aligned, and a guest's rAF costs a second trip through the realm.
   const follow = (value: number) => {
@@ -152,7 +165,7 @@ export function attachDrag(opts: DragOptions): DragHandle {
 
   const onPointerMove = (e: PointerEvent) => {
     if (e.pointerId !== pointerId) return;
-    if (dragAborted) return;
+    if (dragAborted || ownerClosed()) return;
     const totalDy = e.clientY - startY;
     const totalDx = e.clientX - startX;
     lastTotalDy = totalDy;
@@ -191,10 +204,11 @@ export function attachDrag(opts: DragOptions): DragHandle {
   };
 
   const settleClose = () => {
-    el.style.transition = reducedMotion() ? "none" : TRANSITION_CSS;
-    el.style.animation = "none";
-    el.style.transform = "translate3d(0, 100%, 0)";
     requestClose();
+    clearTimeout(answer);
+    answer = setTimeout(() => {
+      if (getState() === "dragging") settleSnap();
+    }, ANSWER_MS);
   };
 
   const settleSnap = () => {
@@ -254,7 +268,7 @@ export function attachDrag(opts: DragOptions): DragHandle {
 
     if (!wasDragging) {
       cleanupDrag();
-      setState("open");
+      if (!ownerClosed()) setState("open");
       return;
     }
 
@@ -267,6 +281,7 @@ export function attachDrag(opts: DragOptions): DragHandle {
     else claimReleaseClick(false);
 
     cleanupDrag();
+    if (ownerClosed()) return;
     if (shouldClose) settleClose();
     else settleSnap();
   };
@@ -277,6 +292,7 @@ export function attachDrag(opts: DragOptions): DragHandle {
     const wasDragging = movedPastDeadZone;
     claimReleaseClick(false);
     cleanupDrag();
+    if (ownerClosed()) return;
     if (wasDragging) settleSnap();
     else setState("open");
   };
@@ -299,6 +315,7 @@ export function attachDrag(opts: DragOptions): DragHandle {
       el.removeEventListener("pointercancel", onPointerCancel);
       el.removeEventListener("touchmove", onTouchMove);
       stopFling();
+      clearTimeout(answer);
       claimReleaseClick(false);
       cleanupDrag();
     },

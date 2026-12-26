@@ -35,7 +35,7 @@ import {
   ModalLabelsProvider,
   useModalLabels,
 } from "../dialog-parts.js";
-import { attachDrag } from "./drag-controller.js";
+import { attachDrag, leaveFromHere } from "./drag-controller.js";
 import { createDismiss } from "../../lib/behavior/dismiss.js";
 import { createFocusScope, type InitialFocus } from "../../lib/behavior/focus-scope.js";
 import { createHideOutside } from "../../lib/behavior/hide-outside.js";
@@ -54,10 +54,12 @@ interface BottomSheetContextValue {
   releaseContentRef: (el: HTMLDivElement) => void;
 }
 
+// A sheet that turns round cancels the move it was on, which ends nothing.
 const isSheetMotion = (e: MotionEvent) =>
-  "animationName" in e
+  !e.type.endsWith("cancel") &&
+  ("animationName" in e
     ? e.animationName === "bs-slide-up" || e.animationName === "bs-slide-down"
-    : e.propertyName === "transform";
+    : e.propertyName === "transform");
 
 const BottomSheetContext = createContext<BottomSheetContextValue>();
 
@@ -213,6 +215,7 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
     if (s !== "opening" && s !== "closing" && s !== "snapping") return;
     const node = el;
     if (!node) return;
+    if (s === "closing") leaveFromHere(node);
     return watchMotion(
       node,
       MOTION_EXIT_MS.sheet,
