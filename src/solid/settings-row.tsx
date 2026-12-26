@@ -184,6 +184,8 @@ export function ActionRow(props: {
   reason?: JSX.Element;
   /** Show a chevron: the press opens something. */
   opens?: boolean;
+  /** Written as `data-item-key`, so a page can find the row again. */
+  itemKey?: string;
   busy?: boolean;
   class?: string;
   onPress: () => void;
@@ -195,6 +197,7 @@ export function ActionRow(props: {
     <button
       type="button"
       data-slot="action-row"
+      data-item-key={props.itemKey}
       aria-busy={props.busy ? "true" : undefined}
       aria-disabled={reason() ? "true" : undefined}
       onClick={() => {

@@ -174,6 +174,13 @@ describe("SwitchRow", () => {
 });
 
 describe("ActionRow", () => {
+  it("carries the key a page finds it by", () => {
+    const { container } = render(() => (
+      <ActionRow label="Floor lamp" itemKey="device:1" opens onPress={() => {}} />
+    ));
+    expect(container.querySelector('[data-item-key="device:1"]')?.textContent).toBe("Floor lamp");
+  });
+
   it("presses, and a reason or busy row presses nothing", async () => {
     let pressed = 0;
     const { container } = render(() => (
