@@ -13,10 +13,12 @@ export const SCROLL_ROW =
 export const SCROLL_TRACK_FADE =
   "data-[clip-end]:[mask-image:linear-gradient(to_right,black_85%,transparent)] data-[clip-start]:[mask-image:linear-gradient(to_left,black_85%,transparent)] data-[clip-start]:data-[clip-end]:[mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]";
 
-function writeClip(list: HTMLElement): void {
+/** Marks the ends that are clipped; true when either is. */
+function writeClip(list: HTMLElement): boolean {
   const end = list.scrollWidth - list.clientWidth - list.scrollLeft;
-  list.toggleAttribute("data-clip-start", list.scrollLeft > 1);
-  list.toggleAttribute("data-clip-end", end > 1);
+  const before = list.toggleAttribute("data-clip-start", list.scrollLeft > 1);
+  const after = list.toggleAttribute("data-clip-end", end > 1);
+  return before || after;
 }
 
 /** Marks the clipped ends of `list` for `SCROLL_TRACK_FADE` as it scrolls, resizes or draws other
@@ -31,8 +33,8 @@ export function trackClip(
     ([el]) => {
       if (!el) return;
       const clip = () => {
-        writeClip(el);
-        onOverflow?.(el.scrollWidth - el.clientWidth > 1);
+        const clipped = writeClip(el);
+        onOverflow?.(clipped);
       };
       const resize = new ResizeObserver(clip);
       resize.observe(el);
