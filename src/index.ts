@@ -89,3 +89,4 @@ export {
 } from "./lib/section-tokens.js";
 export { THUMB_CLASS } from "./lib/thumb-classes.js";
 export { cn } from "./lib/utils.js";
+export { stageScale } from "./lib/stage-scale.js";

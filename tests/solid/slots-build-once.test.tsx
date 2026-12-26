@@ -168,6 +168,12 @@ const FIXTURES: Record<string, Fixture> = {
   CarouselDots: { wrap: inCarousel },
   CarouselItem: { wrap: inCarousel },
   CollapsibleContent: { wrap: inCollapsible },
+  CreatorRow: { props: { name: "mira" } },
+  InfoStrip: { props: { items: [] } },
+  WidgetStage: {
+    props: { sizes: [] },
+    notSlots: { picture: "a field of a size, built once per size" },
+  },
   CollapsibleTrigger: { wrap: inCollapsible },
   ContextMenuContent: { wrap: inContextMenu },
   ContextMenuItem: { wrap: inContextContent },

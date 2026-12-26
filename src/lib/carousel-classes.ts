@@ -42,3 +42,8 @@ export const CAROUSEL_DOTS = "flex items-center justify-center gap-2";
 export function carouselDot(active: boolean) {
   return `${POSITION_BAR} ${active ? `w-6 ${POSITION_BAR_LIT}` : "w-2.5 hover:[--glass-light:0.12]"}`;
 }
+
+/* Over a picture a dot is a mark inside a full touch target, white with a dark edge so it shows on any wallpaper. */
+export const CAROUSEL_DOTS_ON_PICTURE = "flex items-center justify-center";
+export const CAROUSEL_DOT_ON_PICTURE =
+  "grid h-11 w-11 min-w-6 shrink cursor-pointer place-items-center rounded-full outline-none before:h-1.5 before:w-1.5 before:rounded-full before:bg-white/75 before:shadow-[0_0_0_1.5px_rgb(8_10_16/0.6)] before:transition-[width,background-color] before:duration-(--duration-state) before:content-[''] focus-visible:before:outline-2 focus-visible:before:outline-offset-4 focus-visible:before:outline-white data-[active]:before:w-5 data-[active]:before:bg-white";

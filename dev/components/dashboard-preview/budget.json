@@ -46,8 +46,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1850,
-        "reason": "polls 2026-12-21: measured 1834 (highest of five runs), 1821 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
+        "max": 1869,
+        "reason": "polls 2026-12-26: measured 1853 (highest of four runs) +16; 1842 without this day's ui changes, 1851 with the three parts of a widget's page and the Carousel's dots on a picture, 1853 with the tone filled buttons hold in dimmed materials; earlier, polls 2026-12-21: measured 1834 (highest of five runs), 1821 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
       }
     }
   },

@@ -10,9 +10,12 @@ import {
   CarouselItem,
   CatalogItem,
   CatalogItemSkeleton,
+  CreatorRow,
   FactRow,
   GroupCard,
   HeroItem,
+  Icon,
+  InfoStrip,
   ListRow,
   ListTriad,
   Overlay,
@@ -33,8 +36,11 @@ import {
   SectionTitle,
   Shelf,
   Spinner,
+  WidgetStage,
+  WidgetTrustBadge,
 } from "../../src/solid";
 import { Official, Picture, Pro, SAMPLES, WALLPAPER } from "../catalog-pictures";
+import { STAGE_SIZES } from "../stage-pictures";
 import { Axis, CatalogGroup, Specimen } from "../CatalogKit";
 import { SnowyWall } from "../components/ambient-scene/scenarios";
 
@@ -129,6 +135,43 @@ export function LayoutCatalog() {
             onOpen={() => {}}
           />
         </div>
+      </Specimen>
+
+      <Specimen name="WidgetStage" span={3}>
+        <WidgetStage
+          class="w-full rounded-lg"
+          aria-label="Sizes"
+          sizes={STAGE_SIZES}
+          wallpaper={<img src={WALLPAPER} alt="" />}
+          mode="night"
+          onModeChange={() => {}}
+          modeLabel="See it by day"
+          dotsLabel={(index, count) => `Size ${index} of ${count}`}
+        />
+      </Specimen>
+
+      <Specimen name="CreatorRow" span={2}>
+        <CreatorRow
+          name="GlassHome"
+          mark={<WidgetTrustBadge isOfficial />}
+          facts="21 widgets, in 35.3k homes"
+          actions={
+            <Button variant="outline" size="touch">
+              <Icon icon="lucide:message-circle" />
+              Ask for help
+            </Button>
+          }
+        />
+      </Specimen>
+
+      <Specimen name="InfoStrip" span={2}>
+        <InfoStrip
+          items={[
+            { label: "Installed", value: "4.5k times" },
+            { label: "Sizes", value: "2×2 to 4×4" },
+            { label: "Download", value: "77 KB" },
+          ]}
+        />
       </Specimen>
 
       <Specimen name="Panel" span={3}>

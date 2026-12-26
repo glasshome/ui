@@ -100,6 +100,9 @@ const RangeToggle = withClass(solid.RangeToggle);
 const StackedBar = withClass(solid.StackedBar);
 
 const CASES: Record<string, () => JSX.Element> = {
+  CreatorRow: () => <solid.CreatorRow class="probe" name="mira" />,
+  InfoStrip: () => <solid.InfoStrip class="probe" items={[{ label: "Sizes", value: "2×2" }]} />,
+  WidgetStage: () => <solid.WidgetStage class="probe" sizes={[]} />,
   BarList: () => <BarList class="probe" items={[{ label: "Lamp", value: 2 }]} />,
   EntitySelector: () => (
     <solid.EntityDataContext value={stubEntityData}>

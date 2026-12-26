@@ -34,6 +34,7 @@ export {
   StackedBar,
 } from "./charts.js";
 export { CatalogItem, type CatalogItemProps, CatalogItemSkeleton } from "./catalog-item.js";
+export { CreatorRow, type CreatorRowProps } from "./creator-row.js";
 export { Checkbox } from "./checkbox.js";
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.js";
 export { ColorDisc, TemperatureBar } from "./color-disc.js";
@@ -151,6 +152,7 @@ export { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card.js";
 export { Icon, type IconData, type IconProps, type IconSource, provideIcons } from "./icon.js";
 export { IconPicker, type IconPickerProps } from "./icon-picker.js";
 export { Chip, ChipAdd } from "./chip.js";
+export { InfoStrip, type InfoStripProps } from "./info-strip.js";
 export { InlineText } from "./inline-text.js";
 export { Input } from "./input.js";
 export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group.js";
@@ -305,6 +307,12 @@ export { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
 export { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.js";
 export { FollowTooltip, type FollowPoint, type FollowTooltipProps } from "./follow-tooltip.js";
 export { trusted } from "./icon-nodes.js";
+export {
+  type StageMode,
+  type StageSize,
+  WidgetStage,
+  type WidgetStageProps,
+} from "./widget-stage.js";
 export { WidgetIdentity, WidgetMeta, type WidgetSummary } from "./widget-identity.js";
 export { SourceMarks } from "./source-marks.js";
 export { WidgetTrustBadge } from "./widget-trust-badge.js";

@@ -16,7 +16,9 @@ import { focusedIn, focusWithoutTracking } from "../lib/behavior/focus-scope.js"
 import { useRequired } from "../lib/context.js";
 import { type ComponentProps } from "@solidjs/web";
 import {
+  CAROUSEL_DOT_ON_PICTURE,
   CAROUSEL_DOTS,
+  CAROUSEL_DOTS_ON_PICTURE,
   CAROUSEL_VIEWPORT,
   type CarouselTransition,
   carouselDot,
@@ -381,9 +383,16 @@ const CarouselItem: Component<ComponentProps<"div">> = (props) => {
   );
 };
 
+type CarouselDotsProps = ComponentProps<"div"> & {
+  /** Names a dot, counted from 1; "Go to slide 2" when left out. */
+  dotLabel?: (index: number, count: number) => string;
+  /** The dots lie on a picture: white with a dark edge, each a 44 px target. */
+  onPicture?: boolean;
+};
+
 /** Slide indicators, a tab per slide. Stays in sync with drag, autoplay, and prev/next alike. */
-const CarouselDots: Component<ComponentProps<"div">> = (props) => {
-  const rest = omit(props, "class");
+const CarouselDots: Component<CarouselDotsProps> = (props) => {
+  const rest = omit(props, "class", "dotLabel", "onPicture");
   const { selected, slideCount, scrollTo } = useCarousel();
   const text = useUiText();
   let row: HTMLDivElement | undefined;
@@ -401,7 +410,7 @@ const CarouselDots: Component<ComponentProps<"div">> = (props) => {
     <div
       ref={row}
       role="tablist"
-      class={cn(CAROUSEL_DOTS, props.class)}
+      class={cn(props.onPicture ? CAROUSEL_DOTS_ON_PICTURE : CAROUSEL_DOTS, props.class)}
       data-slot="carousel-dots"
       {...rest}
     >
@@ -412,10 +421,13 @@ const CarouselDots: Component<ComponentProps<"div">> = (props) => {
             role="tab"
             data-slot="carousel-dot"
             data-active={selected() === i ? "" : undefined}
-            aria-label={text("ui.carousel.go-to-slide", { index: i + 1 })}
+            aria-label={
+              props.dotLabel?.(i + 1, slideCount()) ??
+              text("ui.carousel.go-to-slide", { index: i + 1 })
+            }
             aria-selected={selected() === i ? "true" : "false"}
             tabindex={selected() === i ? 0 : -1}
-            class={carouselDot(selected() === i)}
+            class={props.onPicture ? CAROUSEL_DOT_ON_PICTURE : carouselDot(selected() === i)}
             onClick={() => scrollTo(i)}
           />
         )}
