@@ -177,4 +177,53 @@ describe("HeroItem contract", () => {
     expect(Number(spread)).toBeGreaterThan(Number.parseFloat(ring.outlineWidth));
     expect(contrast(painted(ring.outlineColor), painted("white", color))).toBeGreaterThanOrEqual(3);
   });
+
+  it("C8 the foot neither dims nor covers the picture, however small the hero and long its words", async () => {
+    for (const [name, by] of [
+      ["Clock", undefined],
+      [LONG_NAME, "by mira"],
+    ] as const) {
+      render(() => (
+        <div style={{ width: "640px", "container-type": "inline-size" }}>
+          <div style={{ width: "284px" }}>
+            <HeroItem
+              name={name}
+              icon="lucide:clock"
+              line="The time"
+              by={by}
+              picture={<img src={WHITE} width="16" height="9" alt="" />}
+              onOpen={() => {}}
+            />
+          </div>
+        </div>
+      ));
+      await settle();
+      const picture = rect("hero-item-picture");
+      expect(picture.height).toBeGreaterThan(24);
+      expect(picture.bottom).toBeLessThanOrEqual(rect("hero-item-name").top);
+      const drawn = await column(picture.left + picture.width / 2, picture);
+      expect(drawn.at(-3), name).toEqual([255, 255, 255]);
+      cleanup();
+    }
+  });
+
+  it("C9 without a wallpaper or a picture the hero stands on its hue", async () => {
+    const grounds: string[] = [];
+    for (const hue of [42, 262]) {
+      render(() => <HeroItem name="Clock" icon="lucide:clock" hue={hue} onOpen={() => {}} />);
+      await settle();
+      const hero = part("hero-item");
+      expect(hero.querySelector('[data-slot="hero-item-wallpaper"], img')).toBeNull();
+      const [top] = await column(
+        rect("hero-item").left + 40,
+        new DOMRect(0, rect("hero-item").top + 20, 1, 1),
+      );
+      const ground = `rgb(${top?.join(" ")})`;
+      expect(painted(ground)).toEqual(painted(getComputedStyle(hero).backgroundColor));
+      expect(contrast(painted(ground), painted("white"))).toBeGreaterThanOrEqual(4.5);
+      grounds.push(ground);
+      cleanup();
+    }
+    expect(grounds[0]).not.toBe(grounds[1]);
+  });
 });

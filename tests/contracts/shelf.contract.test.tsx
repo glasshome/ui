@@ -2,8 +2,8 @@ import { cleanup, render } from "@solidjs/testing-library";
 import { createSignal, For } from "solid-js";
 import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
-import { LONG_NAME } from "../../dev/catalog-pictures";
-import { CatalogItem, CatalogItemSkeleton, HeroItem, Shelf } from "../../src/solid";
+import { LONG_NAME, Official } from "../../dev/catalog-pictures";
+import { Badge, CatalogItem, CatalogItemSkeleton, HeroItem, Shelf } from "../../src/solid";
 import { settle } from "../harness/mount";
 import { press } from "../press";
 import { setViewportWidth } from "../viewport";
@@ -262,5 +262,77 @@ describe("Shelf contract", () => {
     if (!picture) throw new Error("no fourth picture");
     const seen = track().getBoundingClientRect().right - picture.getBoundingClientRect().left;
     expect(seen).toBeGreaterThanOrEqual(16);
+  });
+
+  it("C12 on every phone a long badge leaves the maker its own line, whole, its mark on it", () => {
+    for (const screen of [360, 375, 390, 393]) {
+      for (const badge of ["Aktualisieren", "Mettre à jour"]) {
+        render(() => (
+          <div style={{ width: `${screen - 32}px` }}>
+            <Shelf title="Popular" lines={3}>
+              <CatalogItem
+                shape="rank"
+                rank={1}
+                name="Weather"
+                icon="lucide:clock"
+                by={<Official />}
+                badge={<Badge>{badge}</Badge>}
+                onOpen={nothing}
+              />
+            </Shelf>
+          </div>
+        ));
+        const at = (slot: string) => {
+          const found = track().querySelector(`[data-slot="catalog-item${slot}"]`);
+          if (!found) throw new Error(`no catalog-item${slot}`);
+          return found;
+        };
+        const [item, name, by, word] = [at(""), at("-name"), at("-by"), at("-badge")].map((el) =>
+          el.getBoundingClientRect(),
+        );
+        const mark = at("-by").querySelector("svg")?.getBoundingClientRect();
+        const maker = at("-by-words");
+        if (!item || !name || !by || !word || !mark) throw new Error("a part is missing");
+        const where = `${badge} at ${screen}`;
+        expect(by.height, where).toBe(16);
+        expect(maker.scrollWidth, where).toBeLessThanOrEqual(maker.clientWidth);
+        expect(mark.top, where).toBeGreaterThanOrEqual(by.top);
+        expect(mark.bottom, where).toBeLessThanOrEqual(by.bottom);
+        expect(mark.left - maker.getBoundingClientRect().right, where).toBeLessThanOrEqual(8);
+        expect(word.right, where).toBeLessThanOrEqual(item.right);
+        expect(word.bottom, where).toBeLessThanOrEqual(by.top);
+        expect(name.right, where).toBeLessThanOrEqual(word.left);
+        cleanup();
+      }
+    }
+  });
+
+  it("C13 a ranked row's maker stands under its name at every width, with a badge or without", async () => {
+    await wide();
+    for (const width of [328, 700, 1124]) {
+      for (const badge of [undefined, "Pro"]) {
+        render(() => (
+          <div style={{ width: `${width}px` }}>
+            <Shelf title="Popular" lines={3}>
+              <CatalogItem
+                shape="rank"
+                name="Clock"
+                icon="lucide:clock"
+                by="by mira"
+                badge={badge}
+                onOpen={nothing}
+              />
+            </Shelf>
+          </div>
+        ));
+        const [name, by] = ["-name", "-by"].map((slot) =>
+          track().querySelector(`[data-slot="catalog-item${slot}"]`)?.getBoundingClientRect(),
+        );
+        if (!name || !by) throw new Error("a part is missing");
+        expect(by.top).toBeGreaterThanOrEqual(name.bottom);
+        expect(by.left).toBe(name.left);
+        cleanup();
+      }
+    }
   });
 });

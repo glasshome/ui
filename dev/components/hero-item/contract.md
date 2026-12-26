@@ -11,3 +11,5 @@ Each line is one browser test in `tests/contracts/hero-item.contract.test.tsx`, 
 | C5 | `CatalogItemSkeleton shape="hero"` | the hero's exact height |
 | C6 | a white wallpaper, a name of one line or two, both themes | name, line and maker read at 4.5:1 or better |
 | C7 | focused by keyboard | a dark line lies inside the white ring |
+| C8 | a small hero, short words or long | the picture ends above the words and nothing darkens it |
+| C9 | no `wallpaper`, no `picture` | the hero stands on its hue |

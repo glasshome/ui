@@ -6,6 +6,7 @@ import { createPictureState } from "../lib/picture-state.js";
 import { cn } from "../lib/utils.js";
 import type { CatalogItemProps } from "./catalog-item.js";
 import { Icon } from "./icon.js";
+import { MakerWords } from "./maker-words.js";
 
 export type HeroItemProps = Omit<CatalogItemProps, "rank" | "shape"> & {
   /** One short sentence: what it does. */
@@ -19,10 +20,12 @@ const HERO =
 const WALL = "absolute inset-0 -z-10 [&_img]:size-full [&_img]:object-cover [&>*]:size-full";
 const DRAWING =
   "size-full drop-shadow-[0_18px_26px_rgb(0_0_0/0.45)] transition-glass duration-(--duration-expand) group-hover/hero-item:scale-[1.03] data-[failed]:invisible [&_img]:size-full [&_img]:object-contain [&>*]:size-full";
-/* Eased, and dark in both modes. It is dark enough where the words start, however many lines they take, to
- * carry them over a white wallpaper: the fade is as long as the padding above them. */
-const FOOT =
-  "absolute inset-x-0 bottom-0 flex items-center gap-3 bg-[linear-gradient(to_bottom,transparent,rgb(8_10_16/0.04)_calc(var(--spacing)*2),rgb(8_10_16/0.14)_calc(var(--spacing)*4),rgb(8_10_16/0.3)_calc(var(--spacing)*6),rgb(8_10_16/0.46)_calc(var(--spacing)*8),rgb(8_10_16/0.56)_calc(var(--spacing)*10),rgb(8_10_16/0.62)_calc(var(--spacing)*12),rgb(8_10_16/0.78))] px-4 pt-12 pb-4";
+/* The words take what they need and the picture ends above them. */
+const STAGE = "absolute inset-0 grid grid-cols-1 grid-rows-[8fr_minmax(0,54fr)_38fr]";
+/* Dark enough by the top of the words, one line or more, to carry them over a white wallpaper. */
+const SHADE =
+  "before:absolute before:inset-x-0 before:-top-10 before:bottom-0 before:-z-10 before:bg-[linear-gradient(to_bottom,transparent,rgb(8_10_16/0.04)_calc(var(--spacing)*2),rgb(8_10_16/0.14)_calc(var(--spacing)*4),rgb(8_10_16/0.3)_calc(var(--spacing)*6),rgb(8_10_16/0.46)_calc(var(--spacing)*8),rgb(8_10_16/0.56)_calc(var(--spacing)*10),rgb(8_10_16/0.62)_calc(var(--spacing)*12),rgb(8_10_16/0.78))]";
+const FOOT = `relative row-start-3 flex items-center gap-3 self-end px-4 pt-2 pb-4 ${SHADE}`;
 /* A white ring with a dark line inside it, so one of the two shows on any wallpaper. */
 const COVER =
   "absolute inset-0 cursor-pointer rounded-[inherit] ring-1 ring-white/20 outline-none ring-inset focus-visible:ring-[5px] focus-visible:ring-black/60 focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-white focus-visible:outline-solid";
@@ -51,62 +54,64 @@ export function HeroItem(props: HeroItemProps) {
           {wallpaper()}
         </span>
       </Show>
-      <span
-        ref={watch}
-        data-slot="hero-item-picture"
-        aria-hidden="true"
-        class="absolute inset-x-[11%] top-[8%] bottom-[38%] flex items-center justify-center"
-      >
-        <Show when={picture()}>
-          <span
-            data-slot="hero-item-drawing"
-            data-failed={failed() ? "" : undefined}
-            class={DRAWING}
-          >
-            {picture()}
-          </span>
-        </Show>
-      </span>
-      <span data-slot="hero-item-foot" class={FOOT}>
+      <span class={STAGE}>
         <span
-          data-slot="hero-item-well"
+          ref={watch}
+          data-slot="hero-item-picture"
           aria-hidden="true"
-          class="grid size-10 shrink-0 place-items-center rounded-[max(0px,calc(var(--radius)-var(--spacing)*3))] bg-white/18 ring-1 ring-white/22 ring-inset"
+          class="row-start-2 mx-[11%] flex min-h-0 items-center justify-center"
         >
-          <Icon icon={props.icon} width={22} height={22} />
+          <Show when={picture()}>
+            <span
+              data-slot="hero-item-drawing"
+              data-failed={failed() ? "" : undefined}
+              class={DRAWING}
+            >
+              {picture()}
+            </span>
+          </Show>
         </span>
-        <span class="flex min-w-0 flex-1 flex-col">
+        <span data-slot="hero-item-foot" class={FOOT}>
           <span
-            data-slot="hero-item-name"
+            data-slot="hero-item-well"
             aria-hidden="true"
-            class="line-clamp-2 text-lg leading-6 font-semibold tracking-tight break-words"
+            class="grid size-10 shrink-0 place-items-center rounded-[max(0px,calc(var(--radius)-var(--spacing)*3))] bg-white/18 ring-1 ring-white/22 ring-inset"
           >
-            {props.name}
+            <Icon icon={props.icon} width={22} height={22} />
           </span>
-          <Show when={props.line}>
+          <span class="flex min-w-0 flex-1 flex-col">
             <span
-              id={`${id}-line`}
-              data-slot="hero-item-line"
-              class="truncate text-sm leading-5 text-white/80"
+              data-slot="hero-item-name"
+              aria-hidden="true"
+              class="line-clamp-2 text-lg leading-6 font-semibold tracking-tight break-words"
             >
-              {props.line}
+              {props.name}
             </span>
-          </Show>
-          <Show when={by()}>
-            <span
-              id={`${id}-by`}
-              data-slot="hero-item-by"
-              class="flex items-center gap-1 text-xs text-white/80"
-            >
-              {by()}
+            <Show when={props.line}>
+              <span
+                id={`${id}-line`}
+                data-slot="hero-item-line"
+                class="truncate text-sm leading-5 text-white/80"
+              >
+                {props.line}
+              </span>
+            </Show>
+            <Show when={by()}>
+              <span
+                id={`${id}-by`}
+                data-slot="hero-item-by"
+                class="flex items-center gap-1 text-xs text-white/80 [&>:not(:first-child)]:shrink-0"
+              >
+                <MakerWords slot="hero-item-by-words" parts={by.toArray()} />
+              </span>
+            </Show>
+          </span>
+          <Show when={badge()}>
+            <span id={`${id}-badge`} data-slot="hero-item-badge" class="flex shrink-0 items-center">
+              {badge()}
             </span>
           </Show>
         </span>
-        <Show when={badge()}>
-          <span id={`${id}-badge`} data-slot="hero-item-badge" class="flex shrink-0 items-center">
-            {badge()}
-          </span>
-        </Show>
       </span>
       <button
         type="button"

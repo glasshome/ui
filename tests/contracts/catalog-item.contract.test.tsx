@@ -6,7 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import { LONG_NAME, PICTURES } from "../../dev/catalog-pictures";
 import { runSteps } from "../../dev/harness/steps";
 import type { Step } from "../../dev/harness/types";
-import { CatalogItem, CatalogItemSkeleton } from "../../src/solid";
+import { CatalogItem, CatalogItemSkeleton, WidgetTrustBadge } from "../../src/solid";
 import { input } from "../harness/input";
 import { mountScenario, settle } from "../harness/mount";
 
@@ -238,6 +238,36 @@ describe("CatalogItem contract", () => {
           cleanup();
         }
       }
+    }
+  });
+
+  it("C12 a maker too long for the item ends in an ellipsis, its mark still beside it", () => {
+    for (const shape of SHAPES) {
+      inWidth(shape === "item" ? 166 : 272, () => (
+        <CatalogItem
+          shape={shape}
+          rank={1}
+          name="Clock"
+          icon="lucide:clock"
+          by={
+            <>
+              by {LONG_NAME} <WidgetTrustBadge isOfficial />
+            </>
+          }
+          onOpen={() => {}}
+        />
+      ));
+      const words = part("-by-words");
+      const mark = part("-by").querySelector("svg")?.getBoundingClientRect();
+      if (!mark) throw new Error("no mark");
+      expect(rect("-by").height).toBe(16);
+      expect(words.textContent).toBe(`by ${LONG_NAME} `);
+      expect(words.scrollWidth).toBeGreaterThan(words.clientWidth);
+      expect(getComputedStyle(words).textOverflow).toBe("ellipsis");
+      expect(mark.width).toBe(14);
+      expect(mark.left).toBeGreaterThanOrEqual(words.getBoundingClientRect().right);
+      expect(mark.right).toBeLessThanOrEqual(rect("").right);
+      cleanup();
     }
   });
 });

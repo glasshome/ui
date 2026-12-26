@@ -21,8 +21,8 @@
           "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 16,
-          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+          "max": 18,
+          "reason": "2026-12-26 the picture and the words share a grid, so the picture ends above the words; max of 3 drive runs, exact"
         },
         "layouts": {
           "max": 1,

@@ -15,3 +15,5 @@ Each line is one browser test in `tests/contracts/shelf.contract.test.tsx`, name
 | C9 | `HeroItem`s in it | one whole hero and a part of the next on a phone, two from 40rem |
 | C10 | items without `by` or `rank`, `CatalogItemSkeleton` told so | the shelf keeps its exact height |
 | C11 | `lines={3}` on a phone | the part of the next column reaches its picture |
+| C12 | `lines={3}` on a 360 to 393 px phone, a long badge word | the badge stands on the name's line; the maker keeps one line, whole, its mark on it |
+| C13 | `lines={3}`, any width, a badge or none | the maker stands under the name |

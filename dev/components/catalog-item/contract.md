@@ -15,3 +15,4 @@ Each line is one browser test in `tests/contracts/catalog-item.contract.test.tsx
 | C9 | `CatalogItemSkeleton`, either shape | as high as an item with a one line name and a `by`; no control, hidden from assistive tech |
 | C10 | a tall or a wide picture | the box keeps its shape and the picture lies whole inside it |
 | C11 | `CatalogItemSkeleton` with `by={false}` or `rank={false}` | as high as such an item, its picture at the same place |
+| C12 | a maker too long for the item, either shape | one line that ends in an ellipsis, the mark whole beside it |

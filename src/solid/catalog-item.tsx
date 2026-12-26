@@ -6,6 +6,7 @@ import { createPictureState } from "../lib/picture-state.js";
 import { SECTION_INNER_RADIUS } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
+import { MakerWords } from "./maker-words.js";
 import { Skeleton } from "./skeleton.js";
 
 type Shape = "item" | "rank";
@@ -14,7 +15,7 @@ export type CatalogItemProps = {
   name: string;
   /** Stands in where there is no picture, or it fails to load. */
   icon: string;
-  /** Who made it, with its mark: a quiet line under the name. */
+  /** Who made it, with its mark: one quiet line under the name. Plain words are cut short, the mark never. */
   by?: JSX.Element;
   /** Beside the name, such as a `TierBadge`. */
   badge?: JSX.Element;
@@ -64,7 +65,8 @@ const WORDS_SHAPE: Record<Shape, string> = {
   rank: "min-h-18 flex-1 content-center border-y border-transparent",
 };
 const NAME = "text-foreground line-clamp-2 text-sm font-semibold break-words";
-const BY = "text-muted-foreground col-start-1 flex min-h-[1rem] min-w-0 items-center gap-1 text-xs";
+const BY =
+  "text-muted-foreground col-start-1 col-end-3 flex min-h-[1rem] min-w-0 items-center gap-1 text-xs [&>:not(:first-child)]:shrink-0";
 
 /** One widget in a list: its picture, its name, who made it. The whole item is one button. */
 export function CatalogItem(props: CatalogItemProps) {
@@ -138,7 +140,7 @@ export function CatalogItem(props: CatalogItemProps) {
             data-slot="catalog-item-badge"
             class={cn(
               "col-start-2 row-start-1 ms-2 flex h-[1.25rem] items-center",
-              shape() === "rank" && "row-span-2 self-center",
+              shape() === "rank" && "@min-[40rem]:row-span-2 @min-[40rem]:self-center",
             )}
           >
             {badge()}
@@ -148,9 +150,9 @@ export function CatalogItem(props: CatalogItemProps) {
           <span
             id={`${id}-by`}
             data-slot="catalog-item-by"
-            class={cn(BY, shape() === "item" && "col-end-3")}
+            class={cn(BY, shape() === "rank" && "@min-[40rem]:col-end-2")}
           >
-            {by()}
+            <MakerWords slot="catalog-item-by-words" parts={by.toArray()} />
           </span>
         </Show>
       </span>

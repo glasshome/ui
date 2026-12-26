@@ -32,8 +32,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1714,
-        "reason": "polls 2026-12-25: new scenario, highest of three runs (1698) +16"
+        "max": 1750,
+        "reason": "polls 2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; highest of three runs (1734) +16"
       }
     }
   },
@@ -83,8 +83,8 @@
           "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 13,
-          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+          "max": 14,
+          "reason": "2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; max of 3 drive runs, exact"
         },
         "layouts": {
           "max": 2,
@@ -94,8 +94,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1785,
-        "reason": "polls 2026-12-25: new scenario, highest of three runs (1769) +16"
+        "max": 1824,
+        "reason": "polls 2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; highest of three runs (1808) +16"
       }
     }
   }
