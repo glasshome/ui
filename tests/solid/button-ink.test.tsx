@@ -7,6 +7,7 @@ import { CARD_SURFACE } from "../../src";
 import { Button } from "../../src/solid";
 import {
   getPreset,
+  type Material,
   MATERIAL_PRESETS,
   type MaterialPresetId,
   resolveMaterial,
@@ -23,11 +24,14 @@ afterEach(() => {
 type Mode = "dark" | "light";
 const AA = 4.5;
 const FILLED = ["default", "destructive", "secondary"] as const;
-const GLASS: MaterialPresetId = "frosted";
+const GLASS: Material = { v: 1, preset: "frosted" };
+/* A creator's own Glass, one step of the tint dial under full. */
+const NEARLY_FULL: Material = { v: 1, preset: "frosted", dials: { tint: 0.99 } };
 const isId = (id: string): id is MaterialPresetId => Object.hasOwn(MATERIAL_PRESETS, id);
 const DIMMED = Object.keys(MATERIAL_PRESETS)
   .filter(isId)
-  .filter((id) => id !== GLASS);
+  .filter((id) => id !== GLASS.preset)
+  .map((preset): Material => ({ v: 1, preset }));
 
 function theme(id: string): ThemePreset {
   const found = getPreset(id);
@@ -35,7 +39,7 @@ function theme(id: string): ThemePreset {
   return found;
 }
 
-function mount(preset: ThemePreset, mode: Mode, materials: MaterialPresetId[]): HTMLElement {
+function mount(preset: ThemePreset, mode: Mode, materials: Material[]): HTMLElement {
   document.documentElement.classList.toggle("dark", mode === "dark");
   const vars = Object.fromEntries(
     Object.entries(preset.colors[mode]).map(([name, value]) => [
@@ -50,8 +54,8 @@ function mount(preset: ThemePreset, mode: Mode, materials: MaterialPresetId[]): 
       style={{ ...vars, background: "var(--background)" }}
     >
       <For each={materials}>
-        {(id) => (
-          <div style={resolveMaterial({ v: 1, preset: id }, "dynamic", mode)}>
+        {(material) => (
+          <div style={resolveMaterial(material, "dynamic", mode)}>
             <For each={["page", "card"]}>
               {(on) => (
                 <div class={`flex gap-3 p-3 ${on === "card" ? CARD_SURFACE : ""}`}>
@@ -59,7 +63,7 @@ function mount(preset: ThemePreset, mode: Mode, materials: MaterialPresetId[]): 
                     {(variant) => (
                       <Button
                         variant={variant}
-                        data-case={`${preset.id} ${mode}, ${id} ${variant} on a ${on}`}
+                        data-case={`${preset.id} ${mode}, ${material.preset} ${variant} on a ${on}`}
                       >
                         <span class="invisible">Install widget</span>
                       </Button>
@@ -125,7 +129,16 @@ describe.each(["dark", "light"] as const)("a filled button's words in a %s theme
     },
   );
 
-  it("read in Glass under its own theme", async () => {
+  it.each(THEME_PRESETS.map((preset) => preset.id))(
+    "read in a material whose tint is just under full, under %s",
+    async (id) => {
+      const read = await weakest(mount(theme(id), mode, [NEARLY_FULL]));
+      expect(read.size).toBe(2 * FILLED.length);
+      expect(under(read)).toEqual([]);
+    },
+  );
+
+  it("read in Glass under Midnight Glass, the one theme this covers", async () => {
     const read = await weakest(mount(theme("midnight-glass"), mode, [GLASS]));
     expect(read.size).toBe(2 * FILLED.length);
     expect(under(read)).toEqual([]);
