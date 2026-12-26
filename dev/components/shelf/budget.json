@@ -32,8 +32,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1750,
-        "reason": "polls 2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; highest of three runs (1734) +16"
+        "max": 1777,
+        "reason": "polls 2026-12-26 an item takes `fill`, a picture that covers its box; highest of three runs (1761) +16"
       }
     }
   },
@@ -94,8 +94,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1824,
-        "reason": "polls 2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; highest of three runs (1808) +16"
+        "max": 1842,
+        "reason": "polls 2026-12-26 an item takes `fill`, a picture that covers its box; highest of three runs (1826) +16"
       }
     }
   }

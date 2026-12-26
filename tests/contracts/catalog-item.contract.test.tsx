@@ -297,4 +297,27 @@ describe("CatalogItem contract", () => {
       }
     }
   });
+
+  it("C14 a filling picture covers the box, is cut at its corners and stays inside on hover", async () => {
+    inWidth(180, () => (
+      <CatalogItem
+        fill
+        name="Harbour"
+        icon="lucide:palette"
+        picture={<div data-fill-probe="" />}
+        onOpen={() => {}}
+      />
+    ));
+    const [box, drawing] = [part("-picture"), part("-drawing")];
+    const covers = drawing.getBoundingClientRect();
+    expect(covers.width).toBeCloseTo(box.clientWidth, 0);
+    expect(covers.height).toBeCloseTo(box.clientHeight, 0);
+    expect(getComputedStyle(drawing).borderRadius).toBe(
+      getComputedStyle(part("-picture")).borderRadius,
+    );
+    expect(getComputedStyle(drawing).overflow).toBe("hidden");
+    await page.getByRole("button", { name: "Harbour" }).hover();
+    await settle();
+    expect(part("-drawing").getBoundingClientRect().width).toBeCloseTo(box.clientWidth, 0);
+  });
 });

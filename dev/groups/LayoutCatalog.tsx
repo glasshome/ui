@@ -19,6 +19,7 @@ import {
   ListRow,
   ListTriad,
   Overlay,
+  DashboardPreview,
   Panel,
   PanelAnchor,
   PanelBand,
@@ -26,6 +27,7 @@ import {
   PanelHead,
   PanelPage,
   PanelSection,
+  PreviewStage,
   RowList,
   ScrollArea,
   SectionCard,
@@ -43,6 +45,13 @@ import { Official, Picture, Pro, SAMPLES, WALLPAPER } from "../catalog-pictures"
 import { STAGE_SIZES } from "../stage-pictures";
 import { Axis, CatalogGroup, Specimen } from "../CatalogKit";
 import { SnowyWall } from "../components/ambient-scene/scenarios";
+
+const BOARD = [
+  { key: "clock", x: 0, y: 0, w: 6, h: 3, icon: "lucide:clock", label: "Clock" },
+  { key: "weather", x: 6, y: 0, w: 6, h: 3, icon: "lucide:cloud-sun", label: "Weather" },
+  { key: "media", x: 0, y: 3, w: 8, h: 5, icon: "lucide:music", label: "Media" },
+  { key: "light", x: 8, y: 3, w: 4, h: 5, icon: "lucide:lightbulb", label: "Light" },
+];
 
 function LetItSnow() {
   let stop: (() => void) | undefined;
@@ -148,6 +157,21 @@ export function LayoutCatalog() {
           modeLabel="See it by day"
           dotsLabel={(index, count) => `Size ${index} of ${count}`}
         />
+      </Specimen>
+
+      <Specimen name="PreviewStage" span={3}>
+        <PreviewStage
+          class="w-full rounded-lg"
+          aria-label="Evening at home"
+          wallpaper={<img src={WALLPAPER} alt="" />}
+          mode="night"
+          onModeChange={() => {}}
+          modeLabel="See it by day"
+        >
+          <div class="w-[min(100cqw,150cqh)]">
+            <DashboardPreview columns={12} rows={8} tiles={BOARD} mode="night" still />
+          </div>
+        </PreviewStage>
       </Specimen>
 
       <Specimen name="CreatorRow" span={2}>

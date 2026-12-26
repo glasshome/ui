@@ -23,6 +23,8 @@ export type CatalogItemProps = {
   hue?: number;
   /** Drawn whole. An `<img>` that fails gives way to the icon. */
   picture?: JSX.Element;
+  /** The picture covers its box to the edges: a wallpaper, a whole dashboard. */
+  fill?: boolean;
   onOpen: () => void;
   /** Written as `data-item-key`, so a page can find the item again. */
   itemKey?: string;
@@ -52,8 +54,11 @@ const PICTURE_PRESS =
 const HUE =
   "[--glass-base:color-mix(in_oklab,var(--catalog-tone)_var(--catalog-mix),color-mix(in_srgb,var(--card)_var(--material-clarity),transparent))] [--catalog-mix:24%]";
 
-const DRAWING =
-  "absolute transition-glass duration-(--duration-expand) group-hover/catalog-item:scale-[1.04] data-[failed]:invisible [&_img]:size-full [&_img]:object-contain [&>*]:size-full";
+const DRAWING = "absolute data-[failed]:invisible [&>*]:size-full";
+const WHOLE =
+  "transition-glass duration-(--duration-expand) group-hover/catalog-item:scale-[1.04] [&_img]:size-full [&_img]:object-contain";
+const COVERS =
+  "inset-0 overflow-hidden rounded-[inherit] [&>*]:transition-glass [&>*]:duration-(--duration-expand) group-hover/catalog-item:[&>*]:scale-[1.04]";
 const DRAWING_SHAPE: Record<Shape, string> = {
   item: "inset-x-[9%] inset-y-[9%] drop-shadow-[0_8px_12px_rgb(0_0_0/0.3)]",
   rank: "inset-1.5 drop-shadow-[0_3px_5px_rgb(0_0_0/0.3)]",
@@ -127,7 +132,8 @@ export function CatalogItem(props: CatalogItemProps) {
           <span
             data-slot="catalog-item-drawing"
             data-failed={failed() ? "" : undefined}
-            class={cn(DRAWING, DRAWING_SHAPE[shape()])}
+            data-fill={props.fill ? "" : undefined}
+            class={cn(DRAWING, props.fill ? COVERS : [WHOLE, DRAWING_SHAPE[shape()]])}
           >
             {picture()}
           </span>

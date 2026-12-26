@@ -104,6 +104,11 @@ const CASES: Record<string, () => JSX.Element> = {
   InfoStrip: () => (
     <solid.InfoStrip class="probe" aria-label="Facts" items={[{ label: "Sizes", value: "2×2" }]} />
   ),
+  PreviewStage: () => (
+    <solid.PreviewStage class="probe" aria-label="Preview">
+      <span />
+    </solid.PreviewStage>
+  ),
   WidgetStage: () => <solid.WidgetStage class="probe" sizes={[]} />,
   BarList: () => <BarList class="probe" items={[{ label: "Lamp", value: 2 }]} />,
   EntitySelector: () => (

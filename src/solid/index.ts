@@ -222,6 +222,7 @@ export { PickerSearch, type PickerSearchProps } from "./picker-search.js";
 export { PickerTrigger, type PickerTriggerProps } from "./picker-trigger.js";
 export { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 export { PortalMountContext } from "./portal-mount.js";
+export { PreviewStage, type PreviewStageProps } from "./preview-stage.js";
 export { PreviewTile, PreviewTileAction, PreviewTileGroup } from "./preview-tile.js";
 export { Progress } from "./progress.js";
 export { RadioGroup, RadioGroupItem } from "./radio-group.js";
