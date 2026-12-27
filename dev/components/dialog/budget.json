@@ -21,12 +21,12 @@
           "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 28,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+          "max": 30,
+          "reason": "2026-12-27: was 28; the focus trap's edges stand beside the panel while it is mounted, so they are styled with it in one pass, where opening used to add them in a second pass and a second layout"
         },
         "layouts": {
-          "max": 4,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-12-27: was 4; measured 1 in three runs once the focus trap's edges stopped coming and going with the panel"
         }
       }
     },
@@ -59,12 +59,12 @@
           "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 28,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+          "max": 30,
+          "reason": "2026-12-27: was 28; the focus trap's edges stand beside the panel while it is mounted, so they are styled with it in one pass, where opening used to add them in a second pass and a second layout"
         },
         "layouts": {
-          "max": 4,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-12-27: was 4; measured 1 in three runs once the focus trap's edges stopped coming and going with the panel"
         }
       },
       "2": {
@@ -112,12 +112,12 @@
           "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 28,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+          "max": 30,
+          "reason": "2026-12-27: was 28; the focus trap's edges stand beside the panel while it is mounted, so they are styled with it in one pass, where opening used to add them in a second pass and a second layout"
         },
         "layouts": {
-          "max": 4,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-12-27: was 4; measured 1 in three runs once the focus trap's edges stopped coming and going with the panel"
         }
       },
       "2": {
@@ -171,12 +171,12 @@
           "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 35,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+          "max": 37,
+          "reason": "2026-12-27: was 35; the focus trap's edges stand beside the panel while it is mounted, so they are styled with it in one pass, where opening used to add them in a second pass and a second layout"
         },
         "layouts": {
-          "max": 4,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-12-27: was 4; measured 1 in three runs once the focus trap's edges stopped coming and going with the panel"
         }
       },
       "2": {
@@ -238,12 +238,12 @@
           "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs plus 25% on elements restyled"
         },
         "largestRecalc": {
-          "max": 28,
-          "reason": "rebaseline 2026-11-20 after the drive began drawing each animation at four fixed points with the clock held; max of 5 T50 runs"
+          "max": 30,
+          "reason": "2026-12-27: was 28; the focus trap's edges stand beside the panel while it is mounted, so they are styled with it in one pass, where opening used to add them in a second pass and a second layout"
         },
         "layouts": {
-          "max": 4,
-          "reason": "rebaseline 2026-11-19 after the row stagger left and the drive stopped polling getAnimations() per frame; max of 3 T50 runs"
+          "max": 1,
+          "reason": "2026-12-27: was 4; measured 1 in three runs once the focus trap's edges stopped coming and going with the panel"
         }
       },
       "2": {

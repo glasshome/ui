@@ -76,6 +76,7 @@ export {
 } from "./lib/overlay-classes.js";
 export { CHIP, ICON_PILL, ICON_PILL_TINT } from "./lib/pill-classes.js";
 export { POSITION_BAR, POSITION_BAR_LIT } from "./lib/position-bar-classes.js";
+export { publishScrollbarGutter } from "./lib/scrollbar-gutter.js";
 export {
   SECTION_INNER_RADIUS,
   SECTION_OUTER_RADIUS,
