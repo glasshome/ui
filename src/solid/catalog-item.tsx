@@ -196,10 +196,10 @@ export function CatalogItemSkeleton(props: {
           aria-hidden="true"
           class={cn(HERO_BOX, props.class)}
         >
-          <Skeleton class={cn("absolute inset-0 rounded-[inherit]", BONE)} />
+          <Skeleton class={`absolute inset-0 rounded-[inherit] ${BONE}`} />
           <span class="absolute inset-x-4 bottom-4 flex flex-col gap-2">
-            <Skeleton class={cn("h-4 w-[48%]", BONE)} />
-            <Skeleton class={cn("h-3 w-[72%]", BONE)} />
+            <Skeleton class={`h-4 w-[48%] ${BONE}`} />
+            <Skeleton class={`h-3 w-[72%] ${BONE}`} />
           </span>
         </span>
       }
@@ -225,13 +225,13 @@ function ItemSkeleton(props: { shape: Shape; by?: boolean; rank?: boolean; class
       <Show when={props.shape === "rank" && props.rank !== false}>
         <span class="w-4 shrink-0" />
       </Show>
-      <Skeleton class={cn("shrink-0", BONE, PICTURE_SHAPE[props.shape])} />
+      <Skeleton class={`shrink-0 ${BONE} ${PICTURE_SHAPE[props.shape]}`} />
       <span data-slot="catalog-item-words" class={cn(WORDS, WORDS_SHAPE[props.shape])}>
         <span class="flex h-[1.25rem] basis-full">
-          <Skeleton class={cn(BAR, "w-[64%]")} />
+          <Skeleton class={`${BAR} w-[64%]`} />
         </span>
         <span class={props.by === false ? "hidden" : "col-start-1 flex h-[1rem] basis-full"}>
-          <Skeleton class={cn(BAR, "w-[42%]")} />
+          <Skeleton class={`${BAR} w-[42%]`} />
         </span>
       </span>
     </span>

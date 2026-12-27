@@ -45,6 +45,8 @@ const MARKS: Record<FaceMark, { icon: string; class: string }> = {
 const DISC = "relative flex-none rounded-full";
 const MARK =
   "ring-background absolute -top-1 -right-1 grid size-[42%] min-h-4 min-w-4 place-items-center rounded-full ring-2";
+const FRAME = "flex touch-manipulation flex-col items-center gap-1.5 text-xs";
+const PRESS_FRAME = `${FRAME} focus-visible:ring-ring/50 rounded-lg outline-none focus-visible:ring-[3px] active:scale-[0.97]`;
 const DEFAULT_SIZE = 40;
 const OVERLAP = "-ml-2 first:ml-0";
 const OVERLAP_RING = "ring-background ring-2";
@@ -111,12 +113,11 @@ function FramedFace(props: FaceProps) {
         when={glassOf(props)}
         fallback={
           <span
-            class={cn(
-              "grid size-full place-items-center rounded-full font-semibold",
+            class={`grid size-full place-items-center rounded-full font-semibold ${
               props.dashed
                 ? "text-muted-foreground shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--foreground)_35%,transparent)]"
-                : "text-neutral-950",
-            )}
+                : "text-neutral-950"
+            }`}
             style={{ "font-size": `${fontSizeOf(props)}px`, "background-color": props.color }}
           >
             <FaceContent {...props} />
@@ -161,7 +162,8 @@ function FramedFace(props: FaceProps) {
       </Show>
     </>
   );
-  const frame = "flex touch-manipulation flex-col items-center gap-1.5 text-xs";
+  const framed = (frame: string) =>
+    overlap || props.class ? cn(frame, overlap && OVERLAP, props.class) : frame;
   return (
     <Show
       when={props.onPress}
@@ -169,7 +171,7 @@ function FramedFace(props: FaceProps) {
         <span
           data-slot="face"
           aria-hidden={props.dashed ? "true" : undefined}
-          class={cn(frame, overlap && OVERLAP, props.class)}
+          class={framed(FRAME)}
         >
           {body()}
         </span>
@@ -181,12 +183,7 @@ function FramedFace(props: FaceProps) {
         aria-label={props.dashed ? props.name : undefined}
         aria-describedby={caption() ? captionId : undefined}
         onClick={() => props.onPress?.()}
-        class={cn(
-          frame,
-          "focus-visible:ring-ring/50 rounded-lg outline-none focus-visible:ring-[3px] active:scale-[0.97]",
-          overlap && OVERLAP,
-          props.class,
-        )}
+        class={framed(PRESS_FRAME)}
       >
         {body()}
       </button>
