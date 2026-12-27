@@ -66,6 +66,28 @@ describe("holdWhileScrolling", () => {
     }
   });
 
+  it("leaves the page alone while a modal covers it", async () => {
+    const unfill = tallPage();
+    const root = document.createElement("div");
+    root.dataset.page = "";
+    root.dataset.covered = "";
+    document.body.append(root);
+    const stop = holdWhileScrolling(document);
+    try {
+      const ended = new Promise((done) =>
+        document.addEventListener("scrollend", done, { once: true }),
+      );
+      await commands.wheel(10, 10, 600);
+      await ended;
+      expect(window.scrollY).toBeGreaterThan(0);
+      expect(moving()).toBe(false);
+    } finally {
+      stop();
+      root.remove();
+      unfill();
+    }
+  });
+
   it("lets go of the page when it stops listening mid-scroll", async () => {
     const unfill = tallPage();
     const stop = holdWhileScrolling(document);

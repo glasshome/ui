@@ -362,13 +362,14 @@ Motion is one system, not per-component flair. The rules are held by
    An open modal pauses all of it under itself: once its open animation ends,
    `coverPage()` sets `data-covered` on the app's `[data-page]` root (never
    `html`), and a sealed widget's modal reaches it through the realm. An app
-   without a `[data-page]` root gets no pause.
+   without a `[data-page]` root gets no pause. A scroll under that mark is the
+   modal's own, so `holdWhileScrolling` leaves the page's frost as it is.
 
 `HOLD_MOTION`: hold progress. A fill grows out of the touch while held, dissolves once the hold fires, and drains back faster if let go early (holding the dock to change modes).
 
 `DOCK_ARRIVE_MOTION`: a newcomer in the dock glows in the accent once and leaves nothing behind (`--duration-arrive`, zeroed under reduced motion).
 
-`DOCK_EDIT_MOTION`: in dock edit mode every item sways a hair, neighbours out of step, rotate only; the item under a finger stands still (`--duration-jiggle`, zeroed under reduced motion, where the remove badges and the dashed add slot still mark the mode).
+`DOCK_EDIT_MOTION`: in dock edit mode every item sways a hair, neighbours out of step, rotate only; the item under a finger stands still, and so does every item under an open modal (`--duration-jiggle`, zeroed under reduced motion, where the remove badges and the dashed add slot still mark the mode).
 
 `RISE_MOTION`: `MODAL_MOTION`'s twin for a surface that stays mounted; its closed state is a resting style, since a mount door's exit ends and leaves the element showing.
 

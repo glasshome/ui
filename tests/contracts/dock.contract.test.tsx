@@ -1,4 +1,5 @@
 import { cleanup, render } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { findAll, findTarget } from "../../dev/harness/steps";
 import { Dock } from "../../src/solid";
@@ -80,5 +81,25 @@ describe("Dock contract", () => {
     probe.fillStyle = fill;
     probe.fillRect(0, 0, 1, 1);
     expect(probe.getImageData(0, 0, 1, 1).data[3]).toBe(255);
+  });
+
+  it("DK6 a modal over the page stills the sway of edit mode", () => {
+    const [covered, setCovered] = createSignal(false);
+    const view = render(() => (
+      <div data-page="" data-covered={covered() ? "" : undefined}>
+        <Dock editing items={[{ id: "a", icon: "lucide:house", label: "Board 1" }]} />
+      </div>
+    ));
+    const states = () =>
+      new Set(
+        view.container
+          .getAnimations({ subtree: true })
+          .filter((a) => a.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY)
+          .map((a) => a.playState),
+      );
+    expect(states()).toEqual(new Set(["running"]));
+    setCovered(true);
+    flush();
+    expect(states()).toEqual(new Set(["paused"]));
   });
 });
