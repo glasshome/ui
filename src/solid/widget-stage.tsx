@@ -52,18 +52,16 @@ const px = (length: number) => `calc(var(--stage-scale) * ${length}px)`;
 const cellsText = (size: StageSize) => `${stageCells(size.w)} × ${stageCells(size.h)}`;
 const sizeName = (size: StageSize) => [size.label, cellsText(size)].filter(Boolean).join(" ");
 
-/** The cells round a widget of `w` by `h`, as grid places; the ones under it are left out. */
-function ring(w: number, h: number): { column: number; row: number }[] {
-  const across = Array.from({ length: w + 2 }, (_, i) => i + 1);
-  const down = Array.from({ length: h }, (_, i) => i + 2);
-  return [
-    ...across.map((column) => ({ column, row: 1 })),
-    ...down.flatMap((row) => [
-      { column: 1, row },
-      { column: w + 2, row },
-    ]),
-    ...across.map((column) => ({ column, row: h + 2 })),
-  ];
+/** The cells round a widget of `w` by `h`, as grid areas; the ones under it are left out. */
+function ring(w: number, h: number): string[] {
+  const areas: string[] = [];
+  for (let row = 1; row <= h + 2; row++) {
+    const edge = row === 1 || row === h + 2;
+    for (let column = 1; column <= w + 2; column += edge ? 1 : w + 1) {
+      areas.push(`${row} / ${column}`);
+    }
+  }
+  return areas;
 }
 
 function Lattice(props: { w: number; h: number }) {
@@ -79,12 +77,8 @@ function Lattice(props: { w: number; h: number }) {
       }}
     >
       <For each={ring(props.w, props.h)}>
-        {(place) => (
-          <span
-            data-slot="widget-stage-cell"
-            class={CELL}
-            style={{ "grid-area": `${place.row} / ${place.column}` }}
-          />
+        {(area) => (
+          <span data-slot="widget-stage-cell" class={CELL} style={{ "grid-area": area }} />
         )}
       </For>
     </div>
@@ -103,8 +97,7 @@ export function WidgetStage(props: WidgetStageProps) {
     "dotsLabel",
     "class",
   );
-  const [measured, setMeasured] = createSignal<typeof UNMEASURED>();
-  const box = () => measured() ?? UNMEASURED;
+  const [box, setBox] = createSignal(UNMEASURED);
   const [rem, setRem] = createSignal(16);
   const [index, setIndex] = createSignal(0);
   let content: HTMLDivElement | undefined;
@@ -115,7 +108,7 @@ export function WidgetStage(props: WidgetStageProps) {
       for (const { target, contentRect } of entries) {
         const { width, height } = contentRect;
         if (target === oneRem) setRem(width);
-        else setMeasured({ width, height });
+        else setBox({ width, height });
       }
     });
     observer.observe(content);
@@ -135,7 +128,7 @@ export function WidgetStage(props: WidgetStageProps) {
       data-slot="widget-stage"
       data-mode={props.mode ?? "day"}
       class={cn(STAGE, props.class)}
-      style={{ "--stage-scale": measured() ? scale() : 0 }}
+      style={{ "--stage-scale": box() === UNMEASURED ? 0 : scale() }}
       onChange={setIndex}
       {...rest}
     >
