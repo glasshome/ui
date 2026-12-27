@@ -22,6 +22,19 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.5.0](https://github.com/glasshome/ui/compare/v2.4.3...v2.5.0) (2026-12-27)
+
+
+### Features
+
+* **theme:** publishScrollbarGutter states the scrollbar's width before the first sheet opens ([8803bc8](https://github.com/glasshome/ui/commit/8803bc83b93bd3a03f4d28ab38ff0f1d4e26a75c))
+
+
+### Bug Fixes
+
+* **focus:** opening a dialog lays the page out once ([aa67ee4](https://github.com/glasshome/ui/commit/aa67ee46b69616ada3edba8f353e6e84bcf9509d))
+* **focus:** the trap's edges stand beside the panel while it is mounted, so opening and closing add no node ([dd988cf](https://github.com/glasshome/ui/commit/dd988cf6a90ebf2f1ea50643c7c2d16d2a8057b9))
+
 ## [2.4.3](https://github.com/glasshome/ui/compare/v2.4.2...v2.4.3) (2026-12-26)
 
 
