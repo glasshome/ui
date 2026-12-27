@@ -2,7 +2,7 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { For } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { CARD_SURFACE } from "../../src";
 import { Button } from "../../src/solid";
 import {
@@ -39,7 +39,12 @@ function theme(id: string): ThemePreset {
   return found;
 }
 
-function mount(preset: ThemePreset, mode: Mode, materials: Material[]): HTMLElement {
+function mount(
+  preset: ThemePreset,
+  mode: Mode,
+  materials: Material[],
+  wall = "var(--background)",
+): HTMLElement {
   document.documentElement.classList.toggle("dark", mode === "dark");
   const vars = Object.fromEntries(
     Object.entries(preset.colors[mode]).map(([name, value]) => [
@@ -48,11 +53,7 @@ function mount(preset: ThemePreset, mode: Mode, materials: Material[]): HTMLElem
     ]),
   );
   render(() => (
-    <div
-      data-sheet=""
-      class="flex flex-col gap-3 p-3"
-      style={{ ...vars, background: "var(--background)" }}
-    >
+    <div data-sheet="" class="flex flex-col gap-3 p-3" style={{ ...vars, background: wall }}>
       <For each={materials}>
         {(material) => (
           <div style={resolveMaterial(material, "dynamic", mode)}>
@@ -138,11 +139,55 @@ describe.each(["dark", "light"] as const)("a filled button's words in a %s theme
     },
   );
 
-  it("read in Glass under Midnight Glass, the one theme this covers", async () => {
-    const read = await weakest(mount(theme("midnight-glass"), mode, [GLASS]));
+  it.each(THEME_PRESETS.map((preset) => preset.id))("read in Glass, under %s", async (id) => {
+    const read = await weakest(mount(theme(id), mode, [GLASS]));
     expect(read.size).toBe(2 * FILLED.length);
     expect(under(read)).toEqual([]);
   });
+});
+
+const moved = () => Promise.all(document.getAnimations().map((a) => a.finished));
+
+describe.each(["white", "black"])("a filled button's words over a %s wallpaper", (wall) => {
+  it.each(THEME_PRESETS.map((preset) => preset.id))(
+    "read in every material, under dark %s",
+    async (id) => {
+      const read = await weakest(mount(theme(id), "dark", [GLASS, ...DIMMED], wall));
+      expect(read.size).toBe((DIMMED.length + 1) * 2 * FILLED.length);
+      expect(under(read)).toEqual([]);
+    },
+  );
+
+  it.each(THEME_PRESETS.map((preset) => preset.id))(
+    "read in Glass under the pointer, pressed and in focus, under dark %s",
+    async (id) => {
+      const sheet = mount(theme(id), "dark", [GLASS], wall);
+      const weak: string[] = [];
+      for (const button of sheet.querySelectorAll<HTMLElement>("[data-case]")) {
+        const name = button.dataset.case ?? "";
+        const box = button.getBoundingClientRect();
+        const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+        const check = async (state: string) => {
+          await moved();
+          const ratio = (await weakest(sheet)).get(name) ?? 0;
+          if (ratio < AA) weak.push(`${name}, ${state}: ${ratio.toFixed(2)}`);
+        };
+        await commands.mouse("move", ...at);
+        expect(button.matches(":hover")).toBe(true);
+        await check("hover");
+        await commands.mouse("down", ...at);
+        expect(button.matches(":active")).toBe(true);
+        await check("pressed");
+        await commands.mouse("up", ...at);
+        await commands.mouse("move", 1, 1);
+        await userEvent.keyboard("{Shift}");
+        button.focus();
+        expect(button.matches(":focus-visible")).toBe(true);
+        await check("focus");
+      }
+      expect(weak).toEqual([]);
+    },
+  );
 });
 
 it("a dimmed button under the pointer still reads, on the lightest accent", async () => {
@@ -151,7 +196,7 @@ it("a dimmed button under the pointer still reads, on the lightest accent", asyn
   expect(buttons).toHaveLength(DIMMED.length);
   for (const button of buttons) {
     await userEvent.hover(button);
-    await Promise.all(document.getAnimations().map((a) => a.finished));
+    await moved();
     const name = button.dataset.case ?? "";
     expect((await weakest(sheet)).get(name), name).toBeGreaterThanOrEqual(AA);
   }
