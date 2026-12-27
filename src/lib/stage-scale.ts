@@ -13,7 +13,7 @@ export const stageCells = (length: number) =>
 
 /* Room kept clear: beside the corner buttons, above and below a picture between them, at the sides of one under them. */
 const BESIDE_BUTTONS = 124;
-const OVER_AND_UNDER = 116;
+const OVER_AND_UNDER = 132;
 const SIDES = 32;
 
 /**

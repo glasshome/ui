@@ -45,6 +45,12 @@ describe("stageScale", () => {
     expect(scale * spanHeight(8)).toBeLessThanOrEqual(box.height - 116);
   });
 
+  it("on a low, wide stage the picture ends 8 px over the 58 px of its label and dots", () => {
+    const box = { width: 814, height: 192, top: 68 };
+    const scale = stageScale([{ w: 2, h: 2 }], box, 1.7);
+    expect((box.height - scale * spanHeight(2)) / 2).toBeCloseTo(58 + 8, 6);
+  });
+
   it("the order of the sizes changes nothing", () => {
     const sizes = [
       { w: 2, h: 2 },
