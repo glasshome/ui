@@ -270,7 +270,8 @@ export function createModalParts(slot: string): ModalParts {
     let observer: IntersectionObserver | undefined;
     const watchTop = () => {
       const box = el;
-      if (!box || !top || observer) return;
+      // Only a sheet reads it, so a dialog scrolls without a write.
+      if (!box?.closest(".bs-content") || !top || observer) return;
       observer = new IntersectionObserver(
         (entries) => {
           const entry = entries[entries.length - 1];

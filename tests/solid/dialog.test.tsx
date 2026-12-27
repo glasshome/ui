@@ -869,3 +869,32 @@ describe("Page cover", () => {
     await expect.poll(() => root.hasAttribute("data-covered")).toBe(false);
   });
 });
+
+describe("Dialog body", () => {
+  it("scrolls without a write to the page", async () => {
+    render(() => (
+      <Dialog open>
+        <DialogContent aria-label="Long">
+          <DialogBody>
+            <div style={{ height: "3000px", flex: "none" }}>tall</div>
+          </DialogBody>
+        </DialogContent>
+      </Dialog>
+    ));
+    const body = panel().querySelector<HTMLElement>('[data-slot="dialog-body"]');
+    if (!body) throw new Error("no dialog body");
+    const ended = new Promise((done) => body.addEventListener("scrollend", done, { once: true }));
+    body.scrollTo({ top: 400 });
+    await ended;
+    const seen = new Promise<void>((done) => {
+      const observer = new IntersectionObserver(() => {
+        observer.disconnect();
+        done();
+      });
+      observer.observe(body);
+    });
+    await seen;
+    expect(body.scrollTop).toBe(400);
+    expect(body.hasAttribute("data-scrolled")).toBe(false);
+  });
+});
