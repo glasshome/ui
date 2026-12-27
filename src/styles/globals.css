@@ -453,6 +453,53 @@
   display: none;
 }
 
+/* --fill-light: the most light a tone may carry so white words read on its wash; it falls as tint and wash style paint more of it. */
+:where(.glass-fill) {
+  --_fill-wash: calc(var(--fill-wash, 0.62) * var(--material-tint));
+  --_fill-white-glow: calc(
+    var(--_material-inner-glow) * var(--_material-inner-glow) *
+      (1 - var(--_material-inner-glow-hue))
+  );
+  --_fill-shine: calc(0.076 * var(--_material-sheen) + 0.38 * var(--_fill-white-glow));
+  /* How far the wash has faded by the first letter: ink lays one flat fill, a strong wash hardly fades. */
+  --_fill-fades: calc(
+    0.22 * (1 - min(1, 1000 * var(--_material-ink-level))) *
+      clamp(0, (0.9 - var(--_fill-wash)) * 5, 1)
+  );
+  /* What the far end keeps of the wash: past full tint the colour fills the button instead of growing lighter. */
+  --_fill-far: calc(
+    1 / var(--_material-wash-split) + (1 - 1 / var(--_material-wash-split)) *
+      clamp(0, var(--material-tint) - 1, 1)
+  );
+  --_fill-near: clamp(
+    0.01,
+    min(1, var(--_fill-wash)) * (1 - var(--_fill-fades)) +
+      min(1, var(--_fill-wash) * var(--_fill-far)) * var(--_fill-fades) + 0.3 *
+      var(--_material-inner-glow) * var(--_material-inner-glow-hue) + var(--_material-glow-in),
+    1
+  );
+  /* 0.453 grey is where white reaches 4.5:1 with a hair to spare; 0.19 is the lightest dark card under it. */
+  --fill-light: pow(
+    (0.245 + max(0, (0.453 - var(--_fill-shine)) / (1 - var(--_fill-shine)) - 0.19) /
+        var(--_fill-near)) /
+      1.055,
+    2.4
+  );
+}
+@supports (color: light-dark(red, red)) {
+  :where(.glass-fill) {
+    --_fill-capped: oklch(from var(--fill-from) min(l, var(--fill-l)) c h);
+    /* What the screen shows of it: a clipped channel is lighter than the colour asked for. */
+    --_fill-shown: color(
+      from var(--_fill-capped) srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)
+    );
+    --fill-tone: color(
+      from var(--_fill-shown) xyz-d65 calc(x * min(1, var(--fill-light) / y))
+        calc(y * min(1, var(--fill-light) / y)) calc(z * min(1, var(--fill-light) / y))
+    );
+  }
+}
+
 /* The ONE glass formula. Neutral by default (--glass-tone transparent makes
  * every tone term inert); add .glass-tint for the tinted badge/alert look and
  * .glass-sink for a recessed field. Tone mixes are srgb: oklch drags a tone
@@ -550,6 +597,9 @@
     var(--_glass-glow-in-shadow),
     var(--_glass-inner-glow-shadow),
     var(--_glass-inset-shadow);
+}
+.dark :where(.glass-fill) {
+  --glass-wash-2: calc(var(--glass-wash) * var(--_fill-far));
 }
 @container style(--_material-sheen: 0) {
   :where(.glass) {
@@ -654,6 +704,16 @@
   @container style(--_material-two-tone: 1) {
     :where(.glass) {
       --glass-tone-2: oklch(from var(--glass-tone) l c calc(h + 60));
+    }
+    .dark :where(.glass-fill) {
+      --_fill-turned: oklch(from var(--glass-tone) l c calc(h + 60));
+      --_fill-turned-shown: color(
+        from var(--_fill-turned) srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)
+      );
+      --glass-tone-2: color(
+        from var(--_fill-turned-shown) xyz-d65 calc(x * min(1, var(--fill-light) / y))
+          calc(y * min(1, var(--fill-light) / y)) calc(z * min(1, var(--fill-light) / y))
+      );
     }
   }
 }
