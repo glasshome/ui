@@ -874,10 +874,7 @@ describe("kept modal contract", () => {
     const { panel, scrim, added } = await reopen("dialog", "Climate");
     expect(content()).toBe(panel);
     expect(document.querySelector('[data-slot="dialog-overlay"]')).toBe(scrim);
-    expect(added.filter((node) => panel.contains(node) || scrim?.contains(node))).toEqual([]);
-    expect(added.filter((node) => !(node instanceof Element && node.matches(EDGE_STOP)))).toEqual(
-      [],
-    );
+    expect(added).toEqual([]);
   });
 
   it("DK7 a kept ResponsiveDialog reopens on the same panel and scrim", async () => {

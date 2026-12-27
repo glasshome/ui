@@ -127,10 +127,46 @@ function initialTarget(container: HTMLElement, initial: InitialFocus): HTMLEleme
 // A deactivation restores after a microtask, so a scope that activates in the same tick can inherit the target.
 let pendingRestore: { target: Element | null } | undefined;
 
+interface Edges {
+  arm(onFocus: (backward: boolean) => void): void;
+  disarm(): void;
+  has(node: EventTarget | null): boolean;
+  place(): void;
+  remove(): void;
+}
+
 // Tab stops beside the container: the browser's own order reaches them, so focus wraps without leaving the page and without hearing the key.
+// They come and go with the container, since adding them as a panel opens or closes lays the page out again.
+function edgesOf(container: HTMLElement): Edges {
+  let reached: ((backward: boolean) => void) | undefined;
+  const before = edge(container, () => reached?.(true));
+  const after = edge(container, () => reached?.(false));
+  return {
+    arm(onFocus) {
+      reached = onFocus;
+      before.tabIndex = 0;
+      after.tabIndex = 0;
+    },
+    disarm() {
+      reached = undefined;
+      // A tabindex of -1 would still take the focus a press on bare content hands out.
+      before.removeAttribute("tabindex");
+      after.removeAttribute("tabindex");
+    },
+    has: (node) => node === before || node === after,
+    place() {
+      if (container.previousSibling !== before) container.before(before);
+      if (container.nextSibling !== after) container.after(after);
+    },
+    remove() {
+      before.remove();
+      after.remove();
+    },
+  };
+}
+
 function edge(container: HTMLElement, onFocus: () => void): HTMLSpanElement {
   const span = container.ownerDocument.createElement("span");
-  span.tabIndex = 0;
   span.setAttribute("aria-hidden", "true");
   Object.assign(span.style, {
     position: "fixed",
@@ -152,6 +188,21 @@ export function createFocusScope(options: FocusScopeOptions): FocusScope {
     | { container: HTMLElement; trapped: boolean; release: () => void; untrap: () => void }
     | undefined;
   onCleanup(() => held?.release());
+
+  let edges: Edges | undefined;
+  createEffect(
+    () => (options.trapped() ? options.container() : undefined),
+    (container) => {
+      if (!container) return;
+      const own = edgesOf(container);
+      edges = own;
+      own.place();
+      return () => {
+        own.remove();
+        if (edges === own) edges = undefined;
+      };
+    },
+  );
 
   const activate = (
     container: HTMLElement,
@@ -186,11 +237,10 @@ export function createFocusScope(options: FocusScopeOptions): FocusScope {
       if (backward) candidates.reverse();
       focusFirstThatTakes(candidates, container);
     };
-    const before = edge(container, () => toCandidate(true));
-    const after = edge(container, () => toCandidate(false));
+    const stops = trapped ? edges : undefined;
     const onFocusOut = (event: FocusEvent) => {
       const next = event.relatedTarget;
-      if (next === before || next === after) return;
+      if (stops?.has(next)) return;
       if (next instanceof Node && (container.contains(next) || isAbove(next))) return;
       if (next !== null) {
         toCandidate(tab?.shift ?? false);
@@ -210,14 +260,13 @@ export function createFocusScope(options: FocusScopeOptions): FocusScope {
       container.addEventListener("keydown", onKeyDown);
       container.addEventListener("keyup", onKeyUp);
       container.addEventListener("focusout", onFocusOut);
-      container.before(before);
-      container.after(after);
+      stops?.place();
+      stops?.arm(toCandidate);
     }
 
     const untrap = () => {
       trapping = false;
-      before.remove();
-      after.remove();
+      stops?.disarm();
       container.removeEventListener("keydown", onKeyDown);
       container.removeEventListener("keyup", onKeyUp);
       container.removeEventListener("focusout", onFocusOut);
