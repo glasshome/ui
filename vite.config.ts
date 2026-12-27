@@ -1,6 +1,12 @@
 import { defineConfig } from "vite";
 import solid from "@solidjs/vite-plugin";
 
+/** npm leaves a folder named node_modules out of the tarball, so bundled packages stand under another name. */
+const distName = (name: string) =>
+  name
+    .replace(/^.*?(?:node_modules|packages\/public)\//, "bundled/")
+    .replaceAll("node_modules", "bundled");
+
 export default defineConfig({
   plugins: [solid()],
   build: {
@@ -19,7 +25,10 @@ export default defineConfig({
     rollupOptions: {
       external: ["vitest", "solid-js", "@solidjs/web"],
       output: {
-        entryFileNames: "[name].js",
+        // One file per module: in one flat file a bundler keeps the top-level statements of every part it drops.
+        preserveModules: true,
+        preserveModulesRoot: "src",
+        entryFileNames: ({ name }) => `${distName(name)}.js`,
       },
     },
     target: "es2022",
