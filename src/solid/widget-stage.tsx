@@ -37,8 +37,8 @@ const WIDE = 40;
 const CAP = { narrow: 1.2, wide: 1.7 };
 /* In px as drawn: a smaller cell is a smudge, and there can be any number of them. */
 const SMALLEST_CELL = 2;
-/* No room until the stage is measured, so nothing is drawn at a size that is not its own. */
-const UNMEASURED = { width: 0, height: 0 };
+/* A phone's stage: which cells to build before the real one is measured. */
+const UNMEASURED = { width: 390, height: 400 };
 
 const STAGE = "group/widget-stage isolate h-100 overflow-hidden";
 const LATTICE =
@@ -103,7 +103,8 @@ export function WidgetStage(props: WidgetStageProps) {
     "dotsLabel",
     "class",
   );
-  const [box, setBox] = createSignal(UNMEASURED);
+  const [measured, setMeasured] = createSignal<typeof UNMEASURED>();
+  const box = () => measured() ?? UNMEASURED;
   const [rem, setRem] = createSignal(16);
   const [index, setIndex] = createSignal(0);
   let content: HTMLDivElement | undefined;
@@ -114,7 +115,7 @@ export function WidgetStage(props: WidgetStageProps) {
       for (const { target, contentRect } of entries) {
         const { width, height } = contentRect;
         if (target === oneRem) setRem(width);
-        else setBox({ width, height });
+        else setMeasured({ width, height });
       }
     });
     observer.observe(content);
@@ -134,7 +135,7 @@ export function WidgetStage(props: WidgetStageProps) {
       data-slot="widget-stage"
       data-mode={props.mode ?? "day"}
       class={cn(STAGE, props.class)}
-      style={{ "--stage-scale": scale() }}
+      style={{ "--stage-scale": measured() ? scale() : 0 }}
       onChange={setIndex}
       {...rest}
     >
