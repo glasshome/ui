@@ -316,6 +316,15 @@ describe("WidgetStage contract", () => {
     });
   });
 
+  it("C15 a picture has no size until its stage is measured, so its first drawn size is its own", async () => {
+    render(() => <Stage width={360} sizes={[size(4, 1)]} />);
+    const first = rect(part("widget-stage-picture")).width;
+    await settle();
+    const own = rect(part("widget-stage-picture")).width;
+    expect(own).toBeGreaterThan(100);
+    expect([0, own]).toContain(first);
+  });
+
   it("C10 nothing moves at rest and nothing blurs what is behind it", async () => {
     await mountScenario("WidgetStage", "sizes");
     expect(document.getAnimations()).toHaveLength(0);

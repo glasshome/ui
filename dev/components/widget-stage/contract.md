@@ -18,3 +18,4 @@ Each line is one browser test in `tests/contracts/widget-stage.contract.test.tsx
 | C12 | one small size, just under 40rem and at 40rem, with a root of 16 px and of 20 px | its picture stands at 1.2 times its size under 40rem and at 1.7 times from there |
 | C13 | keyboard focus on a dot and on the button, over a white and a black wallpaper | the ring shows at 3:1 or better against what lies beside it |
 | C14 | a size of zero, less than zero, NaN, infinity or 100000 cells | the stage draws at most the cells large enough to see, whatever the numbers; its picture stays inside it and its words name whole cells |
+| C15 | before the stage is measured | the picture has no size, so the first size it is drawn at is its own |

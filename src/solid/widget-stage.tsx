@@ -37,8 +37,8 @@ const WIDE = 40;
 const CAP = { narrow: 1.2, wide: 1.7 };
 /* In px as drawn: a smaller cell is a smudge, and there can be any number of them. */
 const SMALLEST_CELL = 2;
-/* A phone's stage, until the real one is measured. */
-const UNMEASURED = { width: 390, height: 400 };
+/* No room until the stage is measured, so nothing is drawn at a size that is not its own. */
+const UNMEASURED = { width: 0, height: 0 };
 
 const STAGE = "group/widget-stage isolate h-100 overflow-hidden";
 const LATTICE =
