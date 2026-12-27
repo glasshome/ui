@@ -39,11 +39,17 @@ function theme(id: string): ThemePreset {
   return found;
 }
 
+const dialled = ({ dials }: Material) =>
+  Object.entries(dials ?? {})
+    .map(([term, value]) => ` ${term} ${value}`)
+    .join("");
+
 function mount(
   preset: ThemePreset,
   mode: Mode,
   materials: Material[],
   wall = "var(--background)",
+  words = "Install widget",
 ): HTMLElement {
   document.documentElement.classList.toggle("dark", mode === "dark");
   const vars = Object.fromEntries(
@@ -64,9 +70,9 @@ function mount(
                     {(variant) => (
                       <Button
                         variant={variant}
-                        data-case={`${preset.id} ${mode}, ${material.preset} ${variant} on a ${on}`}
+                        data-case={`${preset.id} ${mode}, ${material.preset}${dialled(material)} ${variant} on a ${on}`}
                       >
-                        <span class="invisible">Install widget</span>
+                        <span class="invisible">{words}</span>
                       </Button>
                     )}
                   </For>
@@ -83,8 +89,8 @@ function mount(
   return sheet;
 }
 
-/** The weakest contrast of each button's words against the pixels behind them. */
-async function weakest(sheet: HTMLElement): Promise<Map<string, number>> {
+/** The pixels behind each button's words. */
+async function behind(sheet: HTMLElement): Promise<Map<HTMLElement, Uint8ClampedArray>> {
   const shot = new Image();
   shot.src = `data:image/png;base64,${await page.screenshot({ element: sheet, save: false })}`;
   await shot.decode();
@@ -96,16 +102,25 @@ async function weakest(sheet: HTMLElement): Promise<Map<string, number>> {
   pen.drawImage(shot, 0, 0);
   const frame = sheet.getBoundingClientRect();
   const scale = shot.width / frame.width;
-  const read = new Map<string, number>();
+  const read = new Map<HTMLElement, Uint8ClampedArray>();
   for (const button of sheet.querySelectorAll<HTMLElement>("[data-case]")) {
     const words = button.querySelector("span")?.getBoundingClientRect() ?? new DOMRect();
-    const ink = painted(getComputedStyle(button).color);
     const { data } = pen.getImageData(
       Math.round((words.left - frame.left) * scale),
       Math.round((words.top - frame.top) * scale),
       Math.round(words.width * scale),
       Math.round(words.height * scale),
     );
+    read.set(button, data);
+  }
+  return read;
+}
+
+/** The weakest contrast of each button's words against the pixels behind them. */
+async function weakest(sheet: HTMLElement): Promise<Map<string, number>> {
+  const read = new Map<string, number>();
+  for (const [button, data] of await behind(sheet)) {
+    const ink = painted(getComputedStyle(button).color);
     let low = Number.POSITIVE_INFINITY;
     for (let i = 0; i < data.length; i += 4) {
       low = Math.min(low, contrast(ink, [data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0]));
@@ -148,6 +163,34 @@ describe.each(["dark", "light"] as const)("a filled button's words in a %s theme
 
 const moved = () => Promise.all(document.getAnimations().map((a) => a.finished));
 
+/** What falls short under the pointer, pressed or in focus. */
+async function weakInUse(sheet: HTMLElement): Promise<string[]> {
+  const weak: string[] = [];
+  for (const button of sheet.querySelectorAll<HTMLElement>("[data-case]")) {
+    const name = button.dataset.case ?? "";
+    const box = button.getBoundingClientRect();
+    const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+    const check = async (state: string) => {
+      await moved();
+      const ratio = (await weakest(sheet)).get(name) ?? 0;
+      if (ratio < AA) weak.push(`${name}, ${state}: ${ratio.toFixed(2)}`);
+    };
+    await commands.mouse("move", ...at);
+    expect(button.matches(":hover")).toBe(true);
+    await check("hover");
+    await commands.mouse("down", ...at);
+    expect(button.matches(":active")).toBe(true);
+    await check("pressed");
+    await commands.mouse("up", ...at);
+    await commands.mouse("move", 1, 1);
+    await userEvent.keyboard("{Shift}");
+    button.focus();
+    expect(button.matches(":focus-visible")).toBe(true);
+    await check("focus");
+  }
+  return weak;
+}
+
 describe.each(["white", "black"])("a filled button's words over a %s wallpaper", (wall) => {
   it.each(THEME_PRESETS.map((preset) => preset.id))(
     "read in every material, under dark %s",
@@ -162,30 +205,7 @@ describe.each(["white", "black"])("a filled button's words over a %s wallpaper",
     "read in Glass under the pointer, pressed and in focus, under dark %s",
     async (id) => {
       const sheet = mount(theme(id), "dark", [GLASS], wall);
-      const weak: string[] = [];
-      for (const button of sheet.querySelectorAll<HTMLElement>("[data-case]")) {
-        const name = button.dataset.case ?? "";
-        const box = button.getBoundingClientRect();
-        const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
-        const check = async (state: string) => {
-          await moved();
-          const ratio = (await weakest(sheet)).get(name) ?? 0;
-          if (ratio < AA) weak.push(`${name}, ${state}: ${ratio.toFixed(2)}`);
-        };
-        await commands.mouse("move", ...at);
-        expect(button.matches(":hover")).toBe(true);
-        await check("hover");
-        await commands.mouse("down", ...at);
-        expect(button.matches(":active")).toBe(true);
-        await check("pressed");
-        await commands.mouse("up", ...at);
-        await commands.mouse("move", 1, 1);
-        await userEvent.keyboard("{Shift}");
-        button.focus();
-        expect(button.matches(":focus-visible")).toBe(true);
-        await check("focus");
-      }
-      expect(weak).toEqual([]);
+      expect(await weakInUse(sheet)).toEqual([]);
     },
   );
 });
@@ -201,3 +221,84 @@ it("a dimmed button under the pointer still reads, on the lightest accent", asyn
     expect((await weakest(sheet)).get(name), name).toBeGreaterThanOrEqual(AA);
   }
 });
+
+/* Each end of what the studio's tint and wash offer, and a step between them. */
+const TINTED: NonNullable<Material["dials"]>[] = [
+  { tint: 0 },
+  { washStyle: "flat" },
+  { tint: 1.5 },
+  { tint: 2 },
+  { tint: 2, washAngle: 315 },
+  { tint: 2, washStyle: "flat" },
+  { tint: 2, washStyle: "two-tone" },
+];
+const MADE = Object.keys(MATERIAL_PRESETS)
+  .filter(isId)
+  .flatMap((preset) => TINTED.map((dials): Material => ({ v: 1, preset, dials })));
+const HARD = {
+  yellow: "oklch(0.97 0.21 110)",
+  white: "oklch(1 0 0)",
+  "pure blue": "oklch(0.452 0.313 264.05)",
+  "pure green": "oklch(0.866 0.295 142.5)",
+};
+/* The longest words a button carries start nearest the strong end of the wash. */
+const LONG = "Allow what this widget asks for";
+
+/** The theme with the two colours its buttons wear replaced by one. */
+function wearing(id: string, accent: string): ThemePreset {
+  const { colors, ...preset } = theme(id);
+  const dark = { ...colors.dark, primary: accent, accent };
+  return { ...preset, colors: { ...colors, dark } };
+}
+const WORN: [string, ThemePreset][] = [
+  ...THEME_PRESETS.map((preset): [string, ThemePreset] => [preset.id, preset]),
+  ...["midnight-glass", "chalkboard"].flatMap((id) =>
+    Object.entries(HARD).map(([name, accent]): [string, ThemePreset] => [
+      `${id} in ${name}`,
+      wearing(id, accent),
+    ]),
+  ),
+];
+
+describe.each(["white", "black"])("a creator's filled button over a %s wallpaper", (wall) => {
+  it.each(WORN)("reads at every tint and wash, under dark %s", async (_, preset) => {
+    await page.viewport(1000, 5200);
+    const read = await weakest(mount(preset, "dark", MADE, wall, LONG));
+    expect(read.size).toBe(MADE.length * 2 * FILLED.length);
+    expect(under(read)).toEqual([]);
+  });
+
+  it.each(WORN)(
+    "reads under the pointer, pressed and in focus at full flat tint, under dark %s",
+    async (_, preset) => {
+      const full: Material = { v: 1, preset: "frosted", dials: { tint: 2, washStyle: "flat" } };
+      expect(await weakInUse(mount(preset, "dark", [full], wall, LONG))).toEqual([]);
+    },
+  );
+});
+
+it.each(THEME_PRESETS)(
+  "tint past one still shows on every button, under dark $id",
+  async (preset) => {
+    const [one, two] = [1, 2].map((tint): Material => ({
+      v: 1,
+      preset: "frosted",
+      dials: { tint },
+    }));
+    if (!one || !two) throw new Error("no materials");
+    const pixels = [...(await behind(mount(preset, "dark", [one, two]))).values()];
+    const mean = (data: Uint8ClampedArray) =>
+      [0, 1, 2].map((c) => {
+        let sum = 0;
+        for (let i = c; i < data.length; i += 4) sum += data[i] ?? 0;
+        return (sum * 4) / data.length;
+      });
+    const half = pixels.length / 2;
+    const moves = pixels.slice(0, half).map((some, i) => {
+      const full = mean(pixels[half + i] ?? some);
+      return Math.max(...mean(some).map((c, k) => Math.abs(c - (full[k] ?? 0))));
+    });
+    expect(moves).toHaveLength(2 * FILLED.length);
+    expect(Math.min(...moves)).toBeGreaterThan(12);
+  },
+);
