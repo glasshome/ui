@@ -7,6 +7,7 @@ import {
   AA,
   behind,
   FILLED,
+  GROUNDS,
   LONG,
   mount,
   moved,
@@ -66,11 +67,11 @@ describe.each(["white", "black"])("a filled button's words over a %s wallpaper",
     },
   );
 
-  it.each(THEME_PRESETS.map((preset) => preset.id))(
-    "read in Glass under the pointer, pressed and in focus, under dark %s",
-    async (id) => {
+  it.each(THEME_PRESETS.flatMap(({ id }) => GROUNDS.map((on) => ({ id, on }))))(
+    "read in Glass under the pointer, pressed and in focus, on a $on, under dark $id",
+    async ({ id, on }) => {
       const sheet = mount(theme(id), "dark", [GLASS], wall);
-      expect(await weakInUse(sheet)).toEqual([]);
+      expect(await weakInUse(sheet, on)).toEqual([]);
     },
   );
 });
@@ -131,11 +132,11 @@ describe.each(["white", "black"])("a creator's filled button over a %s wallpaper
     expect(under(read)).toEqual([]);
   });
 
-  it.each(WORN)(
-    "reads under the pointer, pressed and in focus at full flat tint, under dark %s",
-    async (_, preset) => {
+  it.each(WORN.flatMap(([name, preset]) => GROUNDS.map((on) => ({ name, preset, on }))))(
+    "reads under the pointer, pressed and in focus at full flat tint, on a $on, under dark $name",
+    async ({ preset, on }) => {
       const full: Material = { v: 1, preset: "frosted", dials: { tint: 2, washStyle: "flat" } };
-      expect(await weakInUse(mount(preset, "dark", [full], wall, LONG))).toEqual([]);
+      expect(await weakInUse(mount(preset, "dark", [full], wall, LONG), on)).toEqual([]);
     },
   );
 });

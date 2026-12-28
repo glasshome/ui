@@ -19,6 +19,8 @@ export type Mode = "dark" | "light";
 export const AA = 4.5;
 export const FILLED = ["default", "destructive", "secondary"] as const;
 const isId = (id: string): id is MaterialPresetId => Object.hasOwn(MATERIAL_PRESETS, id);
+export const GROUNDS = ["page", "card"] as const;
+type Ground = (typeof GROUNDS)[number];
 export const PRESET_IDS = Object.keys(MATERIAL_PRESETS).filter(isId);
 /* The longest words a button carries start nearest the strong end of the wash. */
 export const LONG = "Allow what this widget asks for";
@@ -28,6 +30,14 @@ export function theme(id: string): ThemePreset {
   if (!found) throw new Error(`no theme ${id}`);
   return found;
 }
+
+export const themeVars = (preset: ThemePreset, mode: Mode) =>
+  Object.fromEntries(
+    Object.entries(preset.colors[mode]).map(([name, value]) => [
+      `--${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+      String(value),
+    ]),
+  );
 
 const dialled = ({ dials }: Material) =>
   Object.entries(dials ?? {})
@@ -43,21 +53,19 @@ export function mount(
   sizes: ButtonSize[] = ["md"],
 ): HTMLElement {
   document.documentElement.classList.toggle("dark", mode === "dark");
-  const vars = Object.fromEntries(
-    Object.entries(preset.colors[mode]).map(([name, value]) => [
-      `--${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
-      String(value),
-    ]),
-  );
   render(() => (
-    <div data-sheet="" class="flex flex-col gap-3 p-3" style={{ ...vars, background: wall }}>
+    <div
+      data-sheet=""
+      class="flex flex-col gap-3 p-3"
+      style={{ ...themeVars(preset, mode), background: wall }}
+    >
       <For each={materials}>
         {(material) => (
           <div
             class="flex flex-col gap-12 pb-12"
             style={resolveMaterial(material, "dynamic", mode)}
           >
-            <For each={["page", "card"]}>
+            <For each={GROUNDS}>
               {(on) => (
                 <div class={`flex gap-3 p-3 ${on === "card" ? CARD_SURFACE : ""}`}>
                   <For each={FILLED.flatMap((variant) => sizes.map((size) => ({ variant, size })))}>
@@ -137,16 +145,20 @@ export const under = (read: Map<string, number>) =>
 /** Once the buttons have come to rest. */
 export const moved = () => Promise.all(document.getAnimations().map((a) => a.finished));
 
-/** What falls short under the pointer, pressed or in focus. */
-export async function weakInUse(sheet: HTMLElement): Promise<string[]> {
+/** What falls short under the pointer, pressed or in focus, on the page, on a card or on both. */
+export async function weakInUse(sheet: HTMLElement, on?: Ground): Promise<string[]> {
   const weak: string[] = [];
-  for (const button of sheet.querySelectorAll<HTMLElement>("[data-case]")) {
+  const buttons = sheet.querySelectorAll<HTMLElement>(on ? `[data-case$=" ${on}"]` : "[data-case]");
+  if (buttons.length === 0) throw new Error("no button to try");
+  for (const button of buttons) {
     const name = button.dataset.case ?? "";
     const box = button.getBoundingClientRect();
     const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+    // Its own row: a picture of the whole sheet for each state is most of the cost.
+    const row = button.parentElement ?? sheet;
     const check = async (state: string) => {
       await moved();
-      const ratio = (await weakest(sheet)).get(name) ?? 0;
+      const ratio = (await weakest(row)).get(name) ?? 0;
       if (ratio < AA) weak.push(`${name}, ${state}: ${ratio.toFixed(2)}`);
     };
     await commands.mouse("move", ...at);

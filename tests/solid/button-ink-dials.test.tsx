@@ -91,18 +91,33 @@ async function readsIn(id: string, materials: Material[], wall: string): Promise
   return under(read);
 }
 
-/* The lightest dark card, over the wallpaper that shines through it the most. */
-it.each(PRESET_IDS)("a filled button reads at both ends of every dial, in %s", async (preset) => {
-  const materials = ALONE.map((dials) => made(preset, dials));
-  expect(await readsIn("chalkboard", materials, "white")).toEqual([]);
-});
+/* A sheet of every dial at once is most of a slow runner's time for one test. */
+const PART = 8;
+const inParts = (dials: Dials[]) =>
+  PRESET_IDS.flatMap((preset) =>
+    Array.from({ length: Math.ceil(dials.length / PART) }, (_, i) => ({
+      preset,
+      part: i + 1,
+      materials: dials.slice(i * PART, (i + 1) * PART).map((some) => made(preset, some)),
+    })),
+  );
 
-it.each(PRESET_IDS)("a filled button reads with its lights combined, in %s", async (preset) => {
-  const materials = TOGETHER.map((dials) => made(preset, dials));
-  expect(await readsIn("chalkboard", materials, "white")).toEqual([]);
-  cleanup();
-  expect(await readsIn("midnight-glass", materials, "black")).toEqual([]);
-});
+/* The lightest dark card, over the wallpaper that shines through it the most. */
+it.each(inParts(ALONE))(
+  "a filled button reads at both ends of every dial, in $preset, part $part",
+  async ({ materials }) => {
+    expect(await readsIn("chalkboard", materials, "white")).toEqual([]);
+  },
+);
+
+it.each(inParts(TOGETHER))(
+  "a filled button reads with its lights combined, in $preset, part $part",
+  async ({ materials }) => {
+    expect(await readsIn("chalkboard", materials, "white")).toEqual([]);
+    cleanup();
+    expect(await readsIn("midnight-glass", materials, "black")).toEqual([]);
+  },
+);
 
 it.each(THEME_PRESETS.map(({ id }, i): [string, number] => [id, 1000 + i]))(
   "a filled button reads in any mix of dials, under dark %s, seed %i",

@@ -30,7 +30,7 @@ export const MATERIALS: [name: string, Material][] = [
   ["a raised face", { v: 1, preset: "frosted", dials: { face: "raised" } }],
 ];
 
-type Control = { name: string; view: () => JSX.Element; owner: string };
+export type Control = { name: string; view: () => JSX.Element; owner: string };
 
 export const BUTTONS: Control[] = (
   ["default", "destructive", "secondary", "outline", "outline-destructive"] as const
