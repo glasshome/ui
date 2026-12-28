@@ -15,13 +15,11 @@ export async function pixels(
   pen.drawImage(shot, 0, 0);
   const frame = el.getBoundingClientRect();
   const scale = shot.width / frame.width;
+  const { data, width } = pen.getImageData(0, 0, shot.width, shot.height);
   return (x, y) => {
-    const [r = 0, g = 0, b = 0] = pen.getImageData(
-      Math.round((x - frame.left) * scale),
-      Math.round((y - frame.top) * scale),
-      1,
-      1,
-    ).data;
-    return [r, g, b];
+    const column = Math.round((x - frame.left) * scale);
+    if (column < 0 || column >= width) return [0, 0, 0];
+    const at = (Math.round((y - frame.top) * scale) * width + column) * 4;
+    return [data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0];
   };
 }
