@@ -28,7 +28,7 @@ export function SlotButton(props: SlotButtonProps) {
         data-slot="slot-button-face"
         class={cn(
           DOCK_SLOT_SHAPE,
-          "transition-glass group-focus-visible/slot-button:ring-ring/50 shrink-0 duration-200 group-focus-visible/slot-button:ring-[3px] group-active/slot-button:scale-[0.97]",
+          "transition-glass group-focus-visible/slot-button:ring-ring shrink-0 duration-200 group-focus-visible/slot-button:ring-[3px] group-active/slot-button:scale-[0.97]",
           props.dashed
             ? "text-muted-foreground border-foreground/30 group-hover/slot-button:text-foreground group-hover/slot-button:border-foreground/60 border-2 border-dashed"
             : `${FIELD_CHROME} text-foreground`,

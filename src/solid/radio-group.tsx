@@ -306,8 +306,8 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
               "transition-glass relative flex aspect-square size-7 shrink-0 items-center justify-center overflow-hidden rounded-full duration-(--duration-expand) ease-out active:scale-90",
               FIELD_CHROME,
               (checked() || resting()) &&
-                "[.peer:focus-visible~label_&]:ring-ring/50 [.peer:focus-visible~label_&]:ring-[3px]",
-              "data-[invalid]:ring-destructive/20 data-[disabled]:opacity-40 data-[invalid]:[--glass-edge:var(--destructive)]",
+                "[.peer:focus-visible~label_&]:ring-ring [.peer:focus-visible~label_&]:ring-[3px]",
+              "data-[invalid]:ring-destructive data-[disabled]:opacity-40 data-[invalid]:[--glass-edge:var(--destructive)]",
             )}
           >
             {/* Gradient backgrounds can't transition; the glass rides an inner element

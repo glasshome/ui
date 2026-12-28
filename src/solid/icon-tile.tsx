@@ -33,7 +33,7 @@ const FLAT = `${TILE} ${PANEL_ROW} gap-5 [&>[data-slot=icon]]:text-muted-foregro
 const ON =
   "[--glass-base:color-mix(in_oklab,var(--material-accent)_18%,var(--card))] [--glass-edge:var(--material-accent)] [&>[data-slot=icon]]:text-(--material-accent)";
 
-const PRESSED = `${PRESS_DIP} focus-visible:ring-ring/50 cursor-pointer touch-manipulation outline-none focus-visible:ring-[3px]`;
+const PRESSED = `${PRESS_DIP} focus-visible:ring-ring cursor-pointer touch-manipulation outline-none focus-visible:ring-[3px]`;
 
 /** One item with an icon and a word, on the item surface. With `onPress` the whole tile is one button named by its label. */
 export function IconTile(props: IconTileProps) {

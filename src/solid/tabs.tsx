@@ -419,7 +419,7 @@ const TabsContent: Component<TabsContentProps> = (props) => {
     get class() {
       return cn(
         SETTLE_MOTION,
-        "focus-visible:border-ring focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]",
+        "focus-visible:border-ring focus-visible:ring-ring outline-none focus-visible:ring-[3px]",
         props.class,
       );
     },

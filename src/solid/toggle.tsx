@@ -17,7 +17,7 @@ const toggleVariants: (props?: {
   size?: ToggleSize;
   class?: string;
 }) => string = cva({
-  base: `${SEGMENT_ITEM} aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 border border-transparent [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
+  base: `${SEGMENT_ITEM} aria-invalid:border-destructive aria-invalid:ring-destructive border border-transparent [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
   variants: {
     variant: {
       default: "bg-transparent",

@@ -139,7 +139,7 @@ export function ConnectionLine(props: {
           data-state={props.state}
           class={cn(
             chrome(),
-            "focus-visible:ring-ring/50 cursor-pointer touch-manipulation focus-visible:ring-[3px]",
+            "focus-visible:ring-ring cursor-pointer touch-manipulation focus-visible:ring-[3px]",
           )}
           onClick={() => onPress()()}
         >

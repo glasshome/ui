@@ -96,7 +96,7 @@ export function ChipAdd(props: ChipAddProps) {
     <label
       data-slot="chip-add"
       class={cn(
-        "group text-muted-foreground border-border has-focus-visible:ring-ring/50 relative isolate inline-flex h-11 w-32 max-w-full min-w-0 cursor-text items-center gap-2 rounded-full border border-dashed pl-3.5 text-sm focus-within:w-72 focus-within:border-transparent has-focus-visible:ring-[3px]",
+        "group text-muted-foreground border-border has-focus-visible:ring-ring relative isolate inline-flex h-11 w-32 max-w-full min-w-0 cursor-text items-center gap-2 rounded-full border border-dashed pl-3.5 text-sm focus-within:w-72 focus-within:border-transparent has-focus-visible:ring-[3px]",
         props.class,
       )}
     >

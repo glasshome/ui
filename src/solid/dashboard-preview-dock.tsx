@@ -164,7 +164,7 @@ function createDockGesture(gesture: Gesture) {
 }
 
 const INTERACTIVE_LOOK =
-  "focus-visible:ring-ring/50 cursor-grab touch-none outline-none select-none focus-visible:ring-[3px]";
+  "focus-visible:ring-ring cursor-grab touch-none outline-none select-none focus-visible:ring-[3px]";
 
 const accessOf = (interactive: boolean, label: string | undefined) =>
   interactive

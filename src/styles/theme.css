@@ -425,7 +425,7 @@ html[data-motion="live"] [data-motion-reader] {
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground relative m-0 min-h-screen min-w-[320px];

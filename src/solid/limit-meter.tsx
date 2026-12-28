@@ -265,7 +265,7 @@ const LimitMeter: Component<LimitMeterProps> = (props) => {
           <span
             data-slot="limit-meter-grip"
             data-ring={ringed() ? "" : undefined}
-            class={`bg-foreground grid h-6 w-9 place-items-center rounded-full shadow-md ${props.busy ? "" : GRIP_ARROWS} ${ringed() ? "ring-ring/50 ring-[3px]" : "ring-background ring-2"}`}
+            class={`bg-foreground grid h-6 w-9 place-items-center rounded-full shadow-md ${props.busy ? "" : GRIP_ARROWS} ${ringed() ? "ring-ring ring-[3px]" : "ring-background ring-2"}`}
           >
             <Show when={props.busy}>
               <Spinner class="text-background size-4 in-[.reduce-motion]:animate-none motion-reduce:animate-none" />

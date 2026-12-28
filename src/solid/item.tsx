@@ -17,7 +17,7 @@ const ItemGroup: Component<ComponentProps<"ul">> = (props) => {
 };
 
 const itemVariants = cva({
-  base: "group/item focus-visible:border-ring focus-visible:ring-ring/50 [a]:hover:bg-muted/50 flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:ring-[3px] [a]:transition-colors",
+  base: "group/item focus-visible:border-ring focus-visible:ring-ring [a]:hover:bg-muted/50 flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:ring-[3px] [a]:transition-colors",
   variants: {
     variant: {
       // Item is structure, not a surface (that is <Card>). Plain treatments only.

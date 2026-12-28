@@ -60,7 +60,7 @@ export function AddItem(props: AddItemProps) {
         if (!props.busy) props.onPress();
       }}
       class={cn(
-        "group/add-item focus-visible:ring-ring/50 cursor-pointer touch-manipulation outline-none focus-visible:ring-[3px] aria-busy:cursor-progress",
+        "group/add-item focus-visible:ring-ring cursor-pointer touch-manipulation outline-none focus-visible:ring-[3px] aria-busy:cursor-progress",
         FRAME[props.shape],
         props.class,
       )}

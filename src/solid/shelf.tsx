@@ -73,7 +73,7 @@ export function Shelf(props: ShelfProps) {
               data-item-key={action().itemKey}
               aria-describedby={id}
               onClick={() => action().onPress()}
-              class="text-primary-tint-foreground transition-glass focus-visible:ring-ring/50 relative ms-auto flex shrink-0 items-center gap-0.5 rounded-sm text-sm font-semibold outline-none after:absolute after:-inset-3 focus-visible:ring-[3px] active:scale-[0.97]"
+              class="text-primary-tint-foreground transition-glass focus-visible:ring-ring relative ms-auto flex shrink-0 items-center gap-0.5 rounded-sm text-sm font-semibold outline-none after:absolute after:-inset-3 focus-visible:ring-[3px] active:scale-[0.97]"
             >
               {action().label}
               <Icon icon="lucide:chevron-right" width={16} height={16} aria-hidden="true" />

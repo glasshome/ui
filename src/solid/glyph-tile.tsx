@@ -103,7 +103,7 @@ export function GlyphTile(props: {
       aria-label={props.name}
       data-slot="glyph-tile"
       class={cn(
-        "transition-glass group/glyph-tile focus-visible:ring-ring/50 relative flex shrink-0 touch-manipulation snap-start flex-col items-center justify-center gap-1.5 px-1 text-xs font-medium duration-(--duration-expand) outline-none focus-visible:ring-[3px] active:scale-[0.97]",
+        "transition-glass group/glyph-tile focus-visible:ring-ring relative flex shrink-0 touch-manipulation snap-start flex-col items-center justify-center gap-1.5 px-1 text-xs font-medium duration-(--duration-expand) outline-none focus-visible:ring-[3px] active:scale-[0.97]",
         fill
           ? "text-foreground/80 data-[pressed]:text-foreground isolate h-11 w-auto gap-1 rounded-xl duration-(--duration-state)"
           : `${FIELD_CHROME} text-foreground h-17 w-22 rounded-2xl data-[pressed]:[--glass-base:color-mix(in_oklab,var(--primary)_16%,var(--input))] data-[pressed]:[--glass-edge:var(--primary)]`,

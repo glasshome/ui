@@ -25,10 +25,9 @@ export const CONTROL_ON =
 /* Focus on a glass element: border utilities are no-ops there, so the edge
  * moves through the knob and the ring paints outside. */
 export const FOCUS_RING =
-  "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:[--glass-edge:var(--ring)]";
+  "outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:[--glass-edge:var(--ring)]";
 
-const INVALID_RING =
-  "aria-invalid:[--glass-edge:var(--destructive)] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40";
+const INVALID_RING = "aria-invalid:[--glass-edge:var(--destructive)] aria-invalid:ring-destructive";
 
 /* The three control heights every field, trigger and button shares. */
 export const CONTROL_H = {

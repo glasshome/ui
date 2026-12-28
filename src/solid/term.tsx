@@ -22,7 +22,7 @@ export function Term(props: { term: TermDefinition; children?: JSX.Element; clas
       <PopoverTrigger
         data-slot="term"
         class={cn(
-          "decoration-muted-foreground/60 hover:decoration-foreground cursor-help underline decoration-dotted underline-offset-4 outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--material-accent)]",
+          "decoration-muted-foreground/60 hover:decoration-foreground focus-visible:ring-ring cursor-help underline decoration-dotted underline-offset-4 outline-none focus-visible:rounded-sm focus-visible:ring-[3px]",
           props.class,
         )}
       >

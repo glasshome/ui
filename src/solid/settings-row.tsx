@@ -207,7 +207,7 @@ export function ActionRow(props: {
         "flex w-full items-center gap-3 text-start",
         flat
           ? `${PANEL_COLUMN} ${PANEL_ROW} ${FLAT_ROW_INTERACTIVE}`
-          : "focus-visible:ring-ring/50 min-h-11 touch-manipulation rounded-lg py-2 outline-none focus-visible:ring-[3px]",
+          : "focus-visible:ring-ring min-h-11 touch-manipulation rounded-lg py-2 outline-none focus-visible:ring-[3px]",
         props.class,
       )}
     >

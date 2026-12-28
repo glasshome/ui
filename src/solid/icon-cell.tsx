@@ -132,7 +132,7 @@ export function IconCell(props: IconCellProps) {
             if (!props.busy) props.onPress?.();
           }}
           class={cn(
-            "active:bg-foreground/10 focus-visible:ring-ring/50 absolute cursor-pointer touch-manipulation outline-none focus-visible:ring-[3px] aria-busy:cursor-progress",
+            "active:bg-foreground/10 focus-visible:ring-ring absolute cursor-pointer touch-manipulation outline-none focus-visible:ring-[3px] aria-busy:cursor-progress",
             flat ? `${FLAT_EDGE} hover:bg-foreground/5` : EDGE,
           )}
         />

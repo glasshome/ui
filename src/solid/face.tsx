@@ -46,7 +46,7 @@ const DISC = "relative flex-none rounded-full";
 const MARK =
   "ring-background absolute -top-1 -right-1 grid size-[42%] min-h-4 min-w-4 place-items-center rounded-full ring-2";
 const FRAME = "flex touch-manipulation flex-col items-center gap-1.5 text-xs";
-const PRESS_FRAME = `${FRAME} focus-visible:ring-ring/50 rounded-lg outline-none focus-visible:ring-[3px] active:scale-[0.97]`;
+const PRESS_FRAME = `${FRAME} focus-visible:ring-ring rounded-lg outline-none focus-visible:ring-[3px] active:scale-[0.97]`;
 const DEFAULT_SIZE = 40;
 const OVERLAP = "-ml-2 first:ml-0";
 const OVERLAP_RING = "ring-background ring-2";

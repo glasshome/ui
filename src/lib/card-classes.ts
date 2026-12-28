@@ -45,9 +45,9 @@ export const CARD_INTERACTIVE =
 
 /* A row that activates as a whole. Two focus selectors, one look: the row may
  * be focusable itself, or hold an absolutely-positioned overlay button. */
-export const SECTION_ROW_INTERACTIVE = `${CARD_INTERACTIVE} ${PRESS_DIP} outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50`;
+export const SECTION_ROW_INTERACTIVE = `${CARD_INTERACTIVE} ${PRESS_DIP} outline-none focus-visible:ring-[3px] focus-visible:ring-ring has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring`;
 
 /* The same press on a panel, where a row has no plate: hover, press and focus draw a rounded wash
  * that reaches past the row's words, so the words keep the panel's edge. */
 export const FLAT_ROW_INTERACTIVE =
-  "relative cursor-pointer touch-manipulation outline-none after:pointer-events-none after:absolute after:-inset-x-2 after:inset-y-0 after:rounded-lg hover:after:bg-foreground/5 active:after:bg-foreground/10 focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50 focus-visible:after:ring-inset has-[:focus-visible]:after:ring-[3px] has-[:focus-visible]:after:ring-ring/50 has-[:focus-visible]:after:ring-inset";
+  "relative cursor-pointer touch-manipulation outline-none after:pointer-events-none after:absolute after:-inset-x-2 after:inset-y-0 after:rounded-lg hover:after:bg-foreground/5 active:after:bg-foreground/10 focus-visible:after:ring-[3px] focus-visible:after:ring-ring focus-visible:after:ring-inset has-[:focus-visible]:after:ring-[3px] has-[:focus-visible]:after:ring-ring has-[:focus-visible]:after:ring-inset";

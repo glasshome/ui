@@ -107,7 +107,8 @@ uneven radii scaled from `--radius`; `::before` lays the fill with its own radii
 and a nudge, so it strays over and under the line, and `::after` draws the line
 (opacity = the level) with two faint offset passes.
 
-**The focus ring** is `ring-ring/50 ring-[3px]`, drawn by the formula: a rule
+**The focus ring** is `ring-[3px] ring-ring` (`ring-destructive` on a red or invalid
+control), always the full token: a fainter one falls under 3:1. The formula draws it: a rule
 outside the layers beats the ring utility's `box-shadow`, so every such rule that
 gives something focusable a shadow lists `var(--tw-ring-shadow, 0 0 #0000)`
 first. In Ink the ring goes round the stray fill, up to 9px past the surface.

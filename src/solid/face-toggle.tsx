@@ -14,7 +14,7 @@ const sameList = (a: readonly string[], b: readonly string[]) =>
 
 const GROUP = "flex flex-wrap gap-x-3 gap-y-2";
 const TOGGLE =
-  "group/face-toggle focus-visible:ring-ring/50 flex w-16 min-w-0 touch-manipulation flex-col items-center gap-1 rounded-lg py-0.5 text-xs font-medium outline-none focus-visible:ring-[3px] aria-disabled:cursor-default";
+  "group/face-toggle focus-visible:ring-ring flex w-16 min-w-0 touch-manipulation flex-col items-center gap-1 rounded-lg py-0.5 text-xs font-medium outline-none focus-visible:ring-[3px] aria-disabled:cursor-default";
 
 /** People and screens to turn on or off. Faces in `lockedIds` always count: shown on, never reported in `onChange`. */
 export function FaceToggleGroup(props: {

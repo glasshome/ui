@@ -11,7 +11,7 @@ export type InfoStripProps = Omit<ComponentProps<"div">, "children" | "aria-labe
 };
 
 /* `--shelf-bleed` is the page's own side padding: a row too long for the page runs out to its edge. */
-const STRIP = `mx-[calc(-1*var(--shelf-bleed,0px))] flex justify-between gap-x-5 px-(--shelf-bleed,0px) scroll-px-(--shelf-bleed,0px) ${SCROLL_ROW} ${SCROLL_TRACK_FADE} rounded-md ring-ring/50 outline-none ring-inset focus-visible:ring-[3px] @min-[40rem]:flex-wrap @min-[40rem]:justify-start @min-[40rem]:gap-x-14 @min-[40rem]:gap-y-4 @min-[40rem]:overflow-visible`;
+const STRIP = `mx-[calc(-1*var(--shelf-bleed,0px))] flex justify-between gap-x-5 px-(--shelf-bleed,0px) scroll-px-(--shelf-bleed,0px) ${SCROLL_ROW} ${SCROLL_TRACK_FADE} rounded-md ring-ring outline-none ring-inset focus-visible:ring-[3px] @min-[40rem]:flex-wrap @min-[40rem]:justify-start @min-[40rem]:gap-x-14 @min-[40rem]:gap-y-4 @min-[40rem]:overflow-visible`;
 
 /** A few facts side by side, a small label over each value; space alone sets them apart. */
 export function InfoStrip(props: InfoStripProps) {

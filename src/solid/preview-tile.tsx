@@ -25,7 +25,7 @@ const SHAPE = {
  * the face carries the picked state, the focus ring rides the same edge.
  * Rings are drawn inside the face, above the picture: an outer ring is cut off where a scroll area clips the grid. */
 const TILE_FACE =
-  "relative w-full overflow-hidden rounded-lg border border-border/60 transition-glass duration-200 group-active/preview-tile:scale-[0.97] group-data-[checked]/preview-tile:border-transparent after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-inset after:transition-glass group-data-[checked]/preview-tile:after:ring-2 group-data-[checked]/preview-tile:after:ring-primary group-has-[:focus-visible]/preview-tile:after:ring-[3px] group-has-[:focus-visible]/preview-tile:after:ring-ring/50";
+  "relative w-full overflow-hidden rounded-lg border border-border/60 transition-glass duration-200 group-active/preview-tile:scale-[0.97] group-data-[checked]/preview-tile:border-transparent after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-inset after:transition-glass group-data-[checked]/preview-tile:after:ring-2 group-data-[checked]/preview-tile:after:ring-primary group-has-[:focus-visible]/preview-tile:after:ring-[3px] group-has-[:focus-visible]/preview-tile:after:ring-ring group-data-[checked]/preview-tile:group-has-[:focus-visible]/preview-tile:after:ring-[5px] group-data-[checked]/preview-tile:group-has-[:focus-visible]/preview-tile:after:ring-ring";
 
 const SM_COLUMNS = {
   2: "sm:grid-cols-2",
@@ -94,7 +94,7 @@ export function PreviewTileAction(props: {
         data-slot="preview-tile-face"
         aria-hidden="true"
         class={cn(
-          "border-border transition-glass after:transition-glass group-focus-visible/preview-tile-action:after:ring-ring/50 relative w-full overflow-hidden rounded-lg border duration-200 group-active/preview-tile-action:scale-[0.97] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-inset group-focus-visible/preview-tile-action:after:ring-[3px]",
+          "border-border transition-glass after:transition-glass group-focus-visible/preview-tile-action:after:ring-ring relative w-full overflow-hidden rounded-lg border duration-200 group-active/preview-tile-action:scale-[0.97] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-inset group-focus-visible/preview-tile-action:after:ring-[3px]",
           picture()
             ? "border-border/60 group-hover/preview-tile-action:border-border"
             : "text-muted-foreground group-hover/preview-tile-action:text-foreground grid place-items-center border-dashed",
