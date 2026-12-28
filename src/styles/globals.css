@@ -364,6 +364,13 @@
       --_material-edge, --_material-sheen, --_material-shadow, --_material-edge-width,
       --_material-edge-ink, --_material-edge-accent, --material-glow, color, background-color,
       border-color, box-shadow, opacity, transform, translate, scale, width, height;
+    /* A glass surface's shadow moves with its knobs; listed itself, it would fade the focus ring on the main thread. */
+    --_glass-surface-transition:
+      --glass-tone, --glass-wash, --glass-light, --glass-shade, --glass-rim, --glass-lift,
+      --glass-glow, --glass-drop, --glass-text, --_material-depth, --material-tint,
+      --_material-edge, --_material-sheen, --_material-shadow, --_material-edge-width,
+      --_material-edge-ink, --_material-edge-accent, --material-glow, color, background-color,
+      border-color, opacity, transform, translate, scale, width, height;
     /* biome-ignore-end lint/correctness/noMissingVarFunction: see above */
   }
 }
@@ -371,6 +378,9 @@
 @layer utilities {
   .transition-glass {
     transition-property: var(--glass-transition);
+  }
+  .transition-glass:where(.glass) {
+    transition-property: var(--_glass-surface-transition, var(--glass-transition));
   }
 }
 
@@ -381,7 +391,7 @@
 		 * Layered, so a surface that names its own transition keeps it; such a
 		 * surface says transition-glass, never transition-all: Chromium's `all`
 		 * does not cover registered custom properties. */
-    transition-property: var(--glass-transition);
+    transition-property: var(--_glass-surface-transition, var(--glass-transition));
     transition-duration: var(--duration-state);
     transition-timing-function: var(--ease-emphasis);
     --glass-base: var(--card);

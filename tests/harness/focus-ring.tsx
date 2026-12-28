@@ -125,6 +125,15 @@ export const CONTROLS: Control[] = [
     ),
     owner: '[data-slot="section-row"]',
   },
+  {
+    name: "radio nobody picked",
+    view: () => (
+      <RadioGroup aria-label="Room">
+        <RadioGroupItem value="a">Hall</RadioGroupItem>
+      </RadioGroup>
+    ),
+    owner: '[data-slot="radio-group-item-control"]',
+  },
 ];
 
 /** One control a cell, with room for a ring round it. */

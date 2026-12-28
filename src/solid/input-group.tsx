@@ -14,7 +14,7 @@ const InputGroup: Component<ComponentProps<"div">> = (props) => {
       data-slot="input-group"
       role="group"
       class={cn(
-        `group/input-group relative flex w-full items-center rounded-md ${INPUT_SURFACE} transition-[color,box-shadow] outline-none`,
+        `group/input-group relative flex w-full items-center rounded-md ${INPUT_SURFACE} transition-[color] outline-none`,
         `${CONTROL_H.md} min-w-0 has-[>textarea]:h-auto`,
         "has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col",
         "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col",

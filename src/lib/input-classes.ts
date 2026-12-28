@@ -42,6 +42,6 @@ export const FIELD_TEXT = "text-base md:text-sm";
 
 /* Trigger-shaped fields (Select, pickers) compose from these; the text input
  * adds file:* and selection styling on top. */
-export const FIELD_CONTROL = `flex w-full min-w-0 rounded-md ${INPUT_SURFACE} px-3 ${FIELD_TEXT} transition-[color,box-shadow] placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING} ${INVALID_RING}`;
+export const FIELD_CONTROL = `flex w-full min-w-0 rounded-md ${INPUT_SURFACE} px-3 ${FIELD_TEXT} transition-[color] placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING} ${INVALID_RING}`;
 
 export const INPUT_CLASS = `${FIELD_CONTROL} ${CONTROL_H.md} py-1 selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:font-medium file:text-foreground file:text-sm`;
