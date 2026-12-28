@@ -761,12 +761,13 @@
         color-mix(in srgb, var(--material-accent) 65%, transparent);
     color: oklch(1 0 0);
   }
-  /* In the dark a filled button wears its own tone, held to where white words read. */
-  .dark [data-slot="button"]:where(.glass-fill) {
+  /* A filled button wears its own tone, held to where white words read. */
+  [data-slot="button"]:where(.glass-fill) {
+    --_raised-tone: var(--fill-tone, var(--glass-tone));
     background: linear-gradient(
       90deg,
-      color-mix(in srgb, var(--glass-tone), black 50%),
-      var(--glass-tone)
+      color-mix(in srgb, var(--_raised-tone), black 50%),
+      var(--_raised-tone)
     );
   }
 }

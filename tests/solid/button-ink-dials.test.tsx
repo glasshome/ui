@@ -9,7 +9,9 @@ import {
   type MaterialPresetId,
   type MaterialTerms,
   THEME_PRESETS,
+  type ThemePreset,
 } from "../../src/tokens";
+import { painted } from "../harness/contrast";
 import {
   behind,
   FILLED,
@@ -21,6 +23,7 @@ import {
   weakest,
   weakInUse,
 } from "../harness/filled-buttons";
+import { pixels } from "../harness/pixels";
 
 afterEach(() => {
   cleanup();
@@ -153,12 +156,12 @@ async function leastMove(from: Dials, to: Dials): Promise<number> {
     made("frosted", from),
     made("frosted", to),
   ]);
-  const pixels = [...(await behind(sheet)).values()];
-  const half = pixels.length / 2;
-  const moves = pixels.slice(0, half).map((some, i) => {
+  const grounds = [...(await behind(sheet)).values()];
+  const half = grounds.length / 2;
+  const moves = grounds.slice(0, half).map((some, i) => {
     let most = 0;
     for (const [at, value] of some.entries()) {
-      most = Math.max(most, Math.abs(value - (pixels[half + i]?.[at] ?? value)));
+      most = Math.max(most, Math.abs(value - (grounds[half + i]?.[at] ?? value)));
     }
     return most;
   });
@@ -173,4 +176,39 @@ it.each<[string, Dials, Dials]>([
   ["sheen", { sheen: 0 }, { sheen: 2 }],
 ])("a creator's %s still shows on every filled button", async (_, from, to) => {
   expect(await leastMove(from, to)).toBeGreaterThan(8);
+});
+
+const RAISED: Dials[] = [{ face: "raised" }, { face: "raised", accent: YELLOW }];
+const raisedInLight = (preset: ThemePreset) => {
+  const materials = RAISED.map((dials) => made("frosted", dials));
+  return mount(preset, "light", materials, "var(--background)", LONG, ["sm"]);
+};
+
+it.each(THEME_PRESETS)("a raised button's words read, under light $id", async (preset) => {
+  await page.viewport(1900, 800);
+  expect(under(await weakest(raisedInLight(preset)))).toEqual([]);
+});
+
+/** How much light a pixel's channels carry. */
+const light = (pixel: [number, number, number]) => pixel.map((value) => (value / 255) ** 2.2);
+
+it.each(THEME_PRESETS)("a raised button wears its own colour, under light $id", async (preset) => {
+  await page.viewport(1900, 800);
+  const sheet = raisedInLight(preset);
+  const at = await pixels(sheet);
+  const { destructive, accent } = preset.colors.light;
+  for (const [variant, token] of Object.entries({ destructive, secondary: accent })) {
+    const own = light(painted(token));
+    const buttons = sheet.querySelectorAll<HTMLElement>(`[data-case*=" ${variant} "]`);
+    expect(buttons).toHaveLength(RAISED.length * 2);
+    for (const button of buttons) {
+      const box = button.getBoundingClientRect();
+      // The strong end of the gradient, inside the rounded corner.
+      const drawn = light(at(box.right - 6, box.top + box.height / 2));
+      const dimmed = Math.max(...drawn) / Math.max(...own);
+      const off = Math.max(...drawn.map((value, i) => Math.abs(value - dimmed * (own[i] ?? 0))));
+      expect(off, `${button.dataset.case} in its own hue`).toBeLessThan(0.05);
+      expect(dimmed, `${button.dataset.case} no darker than its words need`).toBeGreaterThan(0.5);
+    }
+  }
 });
