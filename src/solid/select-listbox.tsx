@@ -270,7 +270,10 @@ const SelectContent: Component<SelectContentProps> = (props) => {
             aria-labelledby={ctx.listboxLabelledBy()}
             aria-multiselectable={ctx.multiple() ? "true" : undefined}
             aria-activedescendant={ctx.optionId(collection.highlighted())}
-            class={props.listboxClass}
+            class={cn(
+              "rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2",
+              props.listboxClass,
+            )}
             onKeyDown={onKeyDown}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
