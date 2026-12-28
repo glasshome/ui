@@ -107,6 +107,11 @@ uneven radii scaled from `--radius`; `::before` lays the fill with its own radii
 and a nudge, so it strays over and under the line, and `::after` draws the line
 (opacity = the level) with two faint offset passes.
 
+**The focus ring** is `ring-ring/50 ring-[3px]`, drawn by the formula: a rule
+outside the layers beats the ring utility's `box-shadow`, so every such rule that
+gives something focusable a shadow lists `var(--tw-ring-shadow, 0 0 #0000)`
+first. In Ink the ring goes round the stray fill, up to 9px past the surface.
+
 An item (`glass-item`, in `SECTION_ROW_SURFACE`) draws the same line on its own
 border and inset shadow, with no pseudos: a grid holds dozens of items, and each
 pseudo is one more element to restyle. A mask keeps the grain on the edge, clear

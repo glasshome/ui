@@ -297,7 +297,7 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
             class={cn(
               "transition-glass relative flex aspect-square size-7 shrink-0 items-center justify-center overflow-hidden rounded-full duration-(--duration-expand) ease-out active:scale-90",
               FIELD_CHROME,
-              "peer-focus-visible:ring-ring/50 peer-focus-visible:ring-[3px] peer-focus-visible:[--glass-edge:var(--ring)]",
+              "[.peer:focus-visible~label_&]:ring-ring/50 [.peer:focus-visible~label_&]:ring-[3px] [.peer:focus-visible~label_&]:[--glass-edge:var(--ring)]",
               "data-[invalid]:ring-destructive/20 data-[disabled]:opacity-40 data-[invalid]:[--glass-edge:var(--destructive)]",
             )}
           >

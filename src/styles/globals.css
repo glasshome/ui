@@ -132,6 +132,12 @@
   inherits: false;
   initial-value: 1;
 }
+/* How much of its white light a surface shows; a filled button holds it back for its words. */
+@property --_glass-shine {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 /* Frost slot: one host-supplied background layer, composited at the bottom of the glass
  * formula; unset falls back to `none`. inherits:false keeps it out of nested glass. */
 @property --glass-frost {
@@ -453,38 +459,79 @@
   display: none;
 }
 
-/* --fill-light: the most light a tone may carry so white words read on its wash; it falls as tint and wash style paint more of it. */
+/* --fill-light: the most light a tone may carry so white words read on it, worked out from each layer the
+ * formula paints over and under the tone. The words' box reaches 0.45 by 0.28 of the button from its middle. */
 :where(.glass-fill) {
+  --_fill-flat: calc(1 - var(--_material-face-raised));
   --_fill-wash: calc(var(--fill-wash, 0.62) * var(--material-tint));
-  --_fill-white-glow: calc(
-    var(--_material-inner-glow) * var(--_material-inner-glow) *
-      (1 - var(--_material-inner-glow-hue))
+  /* The sheen's middle, from the button's own, and how far it stays from the words. */
+  --_fill-sheen-x: calc(0.42 * var(--_material-light-sin) - 0.28 * var(--_material-light-cos));
+  --_fill-sheen-y: calc(0.42 * var(--_material-light-cos) + 0.28 * var(--_material-light-sin));
+  --_fill-sheen-off: hypot(
+    max(0, var(--_fill-sheen-x) - 0.45, -1 * var(--_fill-sheen-x) - 0.45),
+    max(0, var(--_fill-sheen-y) - 0.28, -1 * var(--_fill-sheen-y) - 0.28)
   );
-  --_fill-shine: calc(0.076 * var(--_material-sheen) + 0.38 * var(--_fill-white-glow));
-  /* How far the wash has faded by the first letter: ink lays one flat fill, a strong wash hardly fades. */
+  --_fill-sheen: calc(
+    var(--glass-light) * var(--_material-sheen) * (1 - var(--_fill-sheen-off) / 0.696) *
+      var(--_fill-flat)
+  );
+  /* 60% of the inner glow, of which 0.65 is left at the words' top. */
+  --_fill-glow: calc(
+    0.39 * var(--_material-inner-glow) * (1 - var(--_material-inner-glow-hue)) * var(--_fill-flat)
+  );
+  /* White takes a quarter of the light at most: past that no tone could show under it. */
+  --_fill-shine: min(1, 0.27 / max(0.01, 1 - (1 - var(--_fill-sheen)) * (1 - var(--_fill-glow))));
+  --_fill-over: calc(var(--_fill-glow) * var(--_fill-shine));
+  --_fill-lit: calc(
+    1 - (1 - var(--_fill-sheen) * var(--_fill-shine)) *
+      (1 - (0.02 * var(--_material-inset) + 0.004 * max(0, var(--_material-edge) - 1)) *
+        var(--_fill-flat)) *
+      (1 - var(--_fill-veil, 0))
+  );
+  /* 0.451 grey is where white reaches 4.5:1 with a hair to spare. The inset shades the words' top, a tall button's middle not. */
+  --_fill-room: min(
+    (0.451 - var(--_fill-over)) / (1 - var(--_fill-over)) /
+      (1 - 0.2 * var(--_material-inset) * var(--_material-inset) * var(--_fill-flat)),
+    (0.451 - 0.4 * var(--_fill-over)) / (1 - 0.4 * var(--_fill-over))
+  );
+  /* How far the wash has faded where the words are lightest, under the sheen or with none at their first letter: ink lays one flat fill, a strong wash hardly fades. */
   --_fill-fades: calc(
-    0.22 * (1 - min(1, 1000 * var(--_material-ink-level))) *
-      clamp(0, (0.9 - var(--_fill-wash)) * 5, 1)
+    clamp(
+        0,
+        0.5 + var(--_fill-sheen-x) * clamp(-1, 20 * sin(var(--_material-wash-angle)), 1),
+        0.07 + 0.15 * min(1, var(--_fill-sheen) / 0.07)
+      ) *
+      (1 - min(1, 1000 * var(--_material-ink-level))) * clamp(0, (0.9 - var(--_fill-wash)) * 5, 1)
   );
   /* What the far end keeps of the wash: past full tint the colour fills the button instead of growing lighter. */
   --_fill-far: calc(
     1 / var(--_material-wash-split) + (1 - 1 / var(--_material-wash-split)) *
       clamp(0, var(--material-tint) - 1, 1)
   );
-  --_fill-near: clamp(
+  /* The share of the words' ground the tone paints: its wash, and the glows that wear its hue. */
+  --_fill-near: max(
     0.01,
-    min(1, var(--_fill-wash)) * (1 - var(--_fill-fades)) +
-      min(1, var(--_fill-wash) * var(--_fill-far)) * var(--_fill-fades) + 0.3 *
-      var(--_material-inner-glow) * var(--_material-inner-glow-hue) + var(--_material-glow-in),
-    1
+    var(--_material-face-raised),
+    1 -
+      (1 - min(1, var(--_fill-wash)) * (1 - var(--_fill-fades)) -
+        min(1, var(--_fill-wash) * var(--_fill-far)) * var(--_fill-fades)) *
+      (1 - 0.4 * var(--_material-inner-glow) * var(--_material-inner-glow-hue) /
+        (1 - var(--_fill-sheen)) / (1 - var(--_fill-glow))) *
+      (1 - 0.4 * var(--_material-glow-in))
   );
-  /* 0.453 grey is where white reaches 4.5:1 with a hair to spare; 0.19 is the lightest dark card under it. */
+  /* 0.19 is the lightest dark card under it, with what a see-through one lets by. */
   --fill-light: pow(
-    (0.245 + max(0, (0.453 - var(--_fill-shine)) / (1 - var(--_fill-shine)) - 0.19) /
+    (0.245 + max(0, (var(--_fill-room) - var(--_fill-lit)) / (1 - var(--_fill-lit)) - 0.19) /
         var(--_fill-near)) /
       1.055,
     2.4
   );
+}
+/* A frosted card shines a little through the button on it. */
+@container not style(--_material-grain: none) {
+  :where(.glass-fill) {
+    --_fill-veil: 0.005;
+  }
 }
 @supports (color: light-dark(red, red)) {
   :where(.glass-fill) {
@@ -525,7 +572,7 @@
   /* One property per term, so a term the theme zeroes is swapped for nothing below. */
   --_glass-sheen-img: radial-gradient(
     var(--glass-sheen, 120% 120%) at var(--_material-sheen-at),
-    oklch(1 0 0 / calc(var(--glass-light) * var(--_material-sheen))),
+    oklch(1 0 0 / calc(var(--glass-light) * var(--_material-sheen) * var(--_glass-shine))),
     transparent 58%
   );
   --_glass-shade-img: radial-gradient(
@@ -546,7 +593,7 @@
     color-mix(
       in oklab,
       color-mix(in srgb, var(--_material-hue) calc(var(--_material-inner-glow-hue) * 100%), white)
-        calc(var(--_material-inner-glow) * 60%),
+        calc(var(--_material-inner-glow) * var(--_glass-shine) * 60%),
       transparent
     );
   --_glass-inset-shadow:
@@ -587,7 +634,9 @@
       )
     ),
     linear-gradient(var(--glass-base), var(--glass-base)), var(--glass-frost, none);
+  /* The ring first: this rule is outside the layers, so a ring utility's own shadow never lands here. */
   box-shadow:
+    var(--tw-ring-shadow, 0 0 #0000),
     var(--glass-rim-shine, 0 0 #0000),
     inset 0 -2px 4px color-mix(in srgb, var(--glass-tone) var(--glass-glow), transparent),
     0 1px 3px color-mix(in srgb, var(--glass-tone) var(--glass-drop), transparent),
@@ -600,6 +649,7 @@
 }
 .dark :where(.glass-fill) {
   --glass-wash-2: calc(var(--glass-wash) * var(--_fill-far));
+  --_glass-shine: var(--_fill-shine);
 }
 @container style(--_material-sheen: 0) {
   :where(.glass) {
@@ -647,7 +697,7 @@
   [data-slot="toggle-group"] {
     border-color: transparent;
     background: var(--material-control-track);
-    box-shadow: var(--material-pressed);
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--material-pressed);
   }
   [data-slot="switch"][data-checked],
   [data-slot="slider-fill"],
@@ -656,8 +706,10 @@
   [data-sliding-indicator] {
     border-color: transparent;
     background: var(--material-control-fill);
-    box-shadow: 0 0 calc(var(--material-glow) * 0.5)
-      color-mix(in srgb, var(--material-accent) 65%, transparent);
+    box-shadow:
+      var(--tw-ring-shadow, 0 0 #0000),
+      0 0 calc(var(--material-glow) * 0.5)
+        color-mix(in srgb, var(--material-accent) 65%, transparent);
     color: oklch(1 0 0);
   }
   [data-slot="tabs-trigger"][data-selected],
@@ -668,6 +720,7 @@
   [data-slot="slider-thumb"] {
     --thumb-face-off: var(--material-accent);
     box-shadow:
+      var(--tw-ring-shadow, 0 0 #0000),
       calc(
           2px * (var(--_material-light-cos) - var(--_material-light-sin)) * var(--_material-relief)
         )
@@ -686,16 +739,25 @@
   [data-slot="button"]:where(.glass-control):not(:where(.glass-tint)) {
     border-color: transparent;
     background: var(--material-control-knob);
-    box-shadow: var(--material-raised);
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--material-raised);
   }
   [data-slot="button"]:where(.glass-tint) {
     border-color: transparent;
     background: var(--material-control-fill);
     box-shadow:
+      var(--tw-ring-shadow, 0 0 #0000),
       var(--material-raised),
       0 0 calc(var(--material-glow) * 0.5)
         color-mix(in srgb, var(--material-accent) 65%, transparent);
     color: oklch(1 0 0);
+  }
+  /* In the dark a filled button wears its own tone, held to where white words read. */
+  .dark [data-slot="button"]:where(.glass-fill) {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--glass-tone), black 50%),
+      var(--glass-tone)
+    );
   }
 }
 
@@ -763,10 +825,15 @@
     contain: layout;
     background: none;
     border-color: transparent;
+    --_ink-ring: var(--tw-ring-shadow, 0 0 #0000);
     box-shadow: none;
     border-radius: calc(var(--ink-r) * 1.7) calc(var(--ink-r) * 0.5) calc(var(--ink-r) * 1.35)
       calc(var(--ink-r) * 0.65) / calc(var(--ink-r) * 0.55) calc(var(--ink-r) * 1.45)
       calc(var(--ink-r) * 0.7) calc(var(--ink-r) * 1.6);
+  }
+  /* A field has no pseudos and a clipped surface keeps its own inside, so these wear the ring themselves. */
+  :where(.glass):where(input, textarea, .overflow-hidden) {
+    box-shadow: var(--_ink-ring);
   }
   :where(.glass:not(.glass-item))::before,
   :where(.glass:not(.glass-item))::after {
@@ -786,6 +853,8 @@
     background:
       linear-gradient(color-mix(in srgb, var(--surface-tone) var(--surface-wash), transparent) 0 0),
       linear-gradient(var(--glass-base) 0 0);
+    /* Round the fill, which strays past the surface and would cover a ring on it. */
+    box-shadow: var(--_ink-ring);
   }
   /* Under the surface's content (a knob rides over its track's line); the widget shell lifts it. */
   :where(.glass:not(.glass-item))::after {
@@ -817,6 +886,7 @@
       linear-gradient(color-mix(in srgb, var(--surface-tone) var(--surface-wash), transparent) 0 0),
       linear-gradient(var(--glass-base) 0 0);
     box-shadow:
+      var(--tw-ring-shadow, 0 0 #0000),
       inset 0 0 0 2px var(--_ink-stroke),
       -2px 2px 0 -1.2px color-mix(in srgb, var(--_ink-stroke) 55%, transparent),
       2px -1.5px 0 -1.4px color-mix(in srgb, var(--_ink-stroke) 45%, transparent);
