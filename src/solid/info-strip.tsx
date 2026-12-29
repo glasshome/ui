@@ -32,17 +32,17 @@ export function InfoStrip(props: InfoStripProps) {
           class={cn(STRIP, props.class)}
           {...rest}
         >
-          <For each={filled()}>
+          <For each={filled()} keyed={(item) => item.label}>
             {(item) => (
               <div data-slot="info-strip-item" class="max-w-60 shrink-0 snap-start">
                 <div role="term" class="text-muted-foreground truncate text-xs">
-                  {item.label}
+                  {item().label}
                 </div>
                 <div
                   role="definition"
                   class="text-foreground truncate text-base font-semibold tabular-nums"
                 >
-                  {item.value}
+                  {item().value}
                 </div>
               </div>
             )}
