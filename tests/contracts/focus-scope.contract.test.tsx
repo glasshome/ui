@@ -496,6 +496,36 @@ describe("focus-scope contract", () => {
     expect(document.hasFocus()).toBe(true);
   });
 
+  it("FO17 activating and deactivating add no node and take none away", async () => {
+    const { setActive, box } = setup({
+      initialFocus: "first",
+      children: <button type="button">One</button>,
+    });
+    await settle();
+    const beside = () => [box.previousSibling, box.nextSibling];
+    const dormant = beside();
+    const refusesFocus = (edges: (ChildNode | null)[]) => {
+      for (const edge of edges) {
+        (edge as HTMLElement).focus();
+        expect(document.activeElement).not.toBe(edge);
+      }
+    };
+    refusesFocus(dormant);
+
+    setActive(true);
+    await settle();
+    expect(label()).toBe("One");
+    beside().forEach((edge, i) => expect(edge).toBe(dormant[i]));
+    await shiftTab();
+    await settle();
+    expect(label()).toBe("One");
+
+    setActive(false);
+    await settle();
+    beside().forEach((edge, i) => expect(edge).toBe(dormant[i]));
+    refusesFocus(dormant);
+  });
+
   it("FO16 focusedIn answers null for a root that does not hold focus", () => {
     const roots = ["one", "two"].map((id) => {
       const host = document.createElement("div");
