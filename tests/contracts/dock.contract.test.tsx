@@ -86,7 +86,7 @@ describe("Dock contract", () => {
   it("DK6 a modal over the page stills the sway of edit mode", () => {
     const [covered, setCovered] = createSignal(false);
     const view = render(() => (
-      <div data-page="" data-covered={covered() ? "" : undefined}>
+      <div data-page="" data-page-covered={covered() ? "" : undefined}>
         <Dock editing items={[{ id: "a", icon: "lucide:house", label: "Board 1" }]} />
       </div>
     ));

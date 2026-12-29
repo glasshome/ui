@@ -70,7 +70,7 @@ describe("holdWhileScrolling", () => {
     const unfill = tallPage();
     const root = document.createElement("div");
     root.dataset.page = "";
-    root.dataset.covered = "";
+    root.dataset.pageCovered = "";
     document.body.append(root);
     const stop = holdWhileScrolling(document);
     try {

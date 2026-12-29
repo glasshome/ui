@@ -141,11 +141,11 @@ describe("BottomSheet contract", () => {
         </BottomSheetPortal>
       </BottomSheet>
     ));
-    expect(page.hasAttribute("data-covered")).toBe(true);
+    expect(page.hasAttribute("data-page-covered")).toBe(true);
     setOpen(false);
     await settle();
     await vi.advanceTimersByTimeAsync(MOTION_EXIT_MS.sheet);
-    expect(page.hasAttribute("data-covered")).toBe(false);
+    expect(page.hasAttribute("data-page-covered")).toBe(false);
   });
 
   it("B11 a sheet opened from outside is in the DOM in the flush that opens it", () => {
