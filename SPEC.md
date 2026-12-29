@@ -366,7 +366,7 @@ Motion is one system, not per-component flair. The rules are held by
    as its mode is on, provided the mode itself is bounded (dash leaves edit mode
    after three idle minutes). `.glass-edge-orbit` is that rim.
    An open modal pauses all of it under itself: once its open animation ends,
-   `coverPage()` sets `data-covered` on the app's `[data-page]` root (never
+   `coverPage()` sets `data-page-covered` on the app's `[data-page]` root (never
    `html`), and a sealed widget's modal reaches it through the realm. An app
    without a `[data-page]` root gets no pause. A scroll under that mark is the
    modal's own, so `holdWhileScrolling` leaves the page's frost as it is.

@@ -19,8 +19,9 @@ function hide(element: Element) {
     held.count++;
     return;
   }
-  holds.set(element, { count: 1, prior: element.getAttribute("aria-hidden") });
-  element.setAttribute("aria-hidden", "true");
+  const prior = element.getAttribute("aria-hidden");
+  holds.set(element, { count: 1, prior });
+  if (prior !== "true") element.setAttribute("aria-hidden", "true");
 }
 
 function release(element: Element) {
@@ -28,7 +29,7 @@ function release(element: Element) {
   if (!held || --held.count > 0) return;
   holds.delete(element);
   if (held.prior === null) element.removeAttribute("aria-hidden");
-  else element.setAttribute("aria-hidden", held.prior);
+  else if (held.prior !== "true") element.setAttribute("aria-hidden", held.prior);
 }
 
 function branchOf(element: Element): Element {

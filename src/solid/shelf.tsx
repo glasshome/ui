@@ -1,5 +1,5 @@
 import { type JSX } from "@solidjs/web";
-import { children, createUniqueId, Show } from "solid-js";
+import { children, createMemo, createUniqueId, Show } from "solid-js";
 import { CATALOG_COLUMNS } from "../lib/catalog-classes.js";
 import { SCROLL_ROW } from "../lib/scroll-track.js";
 import { cn } from "../lib/utils.js";
@@ -51,6 +51,9 @@ function revealTabbed(event: KeyboardEvent): void {
 export function Shelf(props: ShelfProps) {
   const id = createUniqueId();
   const state = children(() => props.state);
+  const action = createMemo(() => props.action);
+  // A caller's new action object with the same key writes nothing.
+  const itemKey = createMemo(() => action()?.itemKey);
   return (
     <section
       data-slot="shelf"
@@ -65,17 +68,17 @@ export function Shelf(props: ShelfProps) {
             {state()}
           </span>
         </Show>
-        <Show when={props.action}>
-          {(action) => (
+        <Show when={action()}>
+          {(shown) => (
             <button
               type="button"
               data-slot="shelf-action"
-              data-item-key={action().itemKey}
+              data-item-key={itemKey()}
               aria-describedby={id}
-              onClick={() => action().onPress()}
+              onClick={() => shown().onPress()}
               class="text-primary-tint-foreground transition-glass focus-visible:ring-ring relative ms-auto flex shrink-0 items-center gap-0.5 rounded-sm text-sm font-semibold outline-none after:absolute after:-inset-3 focus-visible:ring-[3px] active:scale-[0.97]"
             >
-              {action().label}
+              {shown().label}
               <Icon icon="lucide:chevron-right" width={16} height={16} aria-hidden="true" />
             </button>
           )}

@@ -358,7 +358,7 @@ html[data-motion="live"] [data-motion-reader] {
   --motion-play: running;
 }
 
-[data-page][data-covered] [data-motion-reader] {
+[data-page][data-page-covered] [data-motion-reader] {
   --motion-ambient: 0;
   --motion-play: paused;
 }

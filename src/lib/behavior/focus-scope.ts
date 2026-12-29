@@ -158,9 +158,11 @@ function edgesOf(container: HTMLElement): Edges {
       if (container.previousSibling !== before) container.before(before);
       if (container.nextSibling !== after) container.after(after);
     },
+    // Once the panel has left the page its edges went with it, so only edges that outlive it are taken out.
     remove() {
-      before.remove();
-      after.remove();
+      queueMicrotask(() => {
+        for (const stop of [before, after]) if (stop.isConnected) stop.remove();
+      });
     },
   };
 }

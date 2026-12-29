@@ -4,19 +4,22 @@ import { MOTION_EXIT_MS } from "./motion-classes.js";
 /** On a modal's panel from the end of its open animation; the widget realm carries it out of a sealed widget. */
 export const COVERING_ATTR = "data-covering";
 
+// A bare `data-covered` would share its restyle with any widget sheet that uses the word.
+const COVERED_ATTR = "data-page-covered";
+
 let covers = 0;
 const pageRoot = () => document.querySelector("[data-page]");
 
 /** Pauses the page's ambient loops while a modal covers it: one attribute on the app's [data-page] root, never on html. Returns the release. */
 export function coverPage(): () => void {
   covers++;
-  if (covers === 1) pageRoot()?.setAttribute("data-covered", "");
+  if (covers === 1) pageRoot()?.setAttribute(COVERED_ATTR, "");
   let released = false;
   return () => {
     if (released) return;
     released = true;
     covers--;
-    if (covers === 0) pageRoot()?.removeAttribute("data-covered");
+    if (covers === 0) pageRoot()?.removeAttribute(COVERED_ATTR);
   };
 }
 

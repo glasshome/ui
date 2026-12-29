@@ -9,4 +9,4 @@ Each line is one browser test in `tests/contracts/dock.contract.test.tsx`, named
 | DK3 | a "Page" button is pressed | that page turns `aria-current` |
 | DK4 | `steady` | the bar has no backdrop filter; without it the bar has one |
 | DK5 | `steady` | the bar's fill is opaque, so nothing under it shows |
-| DK6 | `editing`, with a modal over the page (`[data-page][data-covered]`) | the items stop swaying |
+| DK6 | `editing`, with a modal over the page (`[data-page][data-page-covered]`) | the items stop swaying |

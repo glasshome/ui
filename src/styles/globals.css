@@ -960,10 +960,10 @@
   }
 }
 /* Ambient loops under an open modal re-blur its glass every frame (page-cover.ts); each selector ends in a class or attribute, as a trailing * restyles the whole page. */
-[data-page][data-covered] .glass-edge-orbit {
+[data-page][data-page-covered] .glass-edge-orbit {
   --_orbit-play: paused;
 }
-[data-page][data-covered] [data-slot="dock-cell"] {
+[data-page][data-page-covered] [data-slot="dock-cell"] {
   animation-play-state: paused;
 }
 
@@ -1521,7 +1521,7 @@ html[data-ambient="live"] [data-slot="ambient-scene"][data-plane="front"] {
 html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
   animation-play-state: running;
 }
-[data-page][data-covered] [data-slot="ambient-scene-layer"] {
+[data-page][data-page-covered] [data-slot="ambient-scene-layer"] {
   animation-play-state: paused;
 }
 /* Stays after the depth rules, which it ties on specificity; a still layer rests where the paused loop holds it at mount. */

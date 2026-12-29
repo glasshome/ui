@@ -1,6 +1,6 @@
 /* Shelf and a page's grid stand on the same columns, and a page's side padding is the shelf's to scroll through. */
 import { cleanup, render, screen } from "@solidjs/testing-library";
-import { For } from "solid-js";
+import { createSignal, flush, For } from "solid-js";
 import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { CATALOG_COLUMNS } from "../../src";
 import { CatalogItem, Shelf } from "../../src/solid";
@@ -59,5 +59,32 @@ describe("the catalog's columns", () => {
     expect(first?.left).toBe(title.left);
     expect(second?.right).toBeLessThan(page.right);
     expect(third?.left).toBeLessThan(page.right);
+  });
+});
+
+describe("the way to all of them", () => {
+  it("writes nothing when its page hands it the same action anew", async () => {
+    const act = () => ({ label: "See all", onPress: () => {}, itemKey: "see-all:lights" });
+    const [action, setAction] = createSignal(act());
+    render(() => (
+      <Shelf title="Lights" action={action()}>
+        <Items />
+      </Shelf>
+    ));
+    const button = screen.getByRole("button", { name: /^See all/ });
+    const observer = new MutationObserver(() => {});
+    observer.observe(button, {
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+    onTestFinished(() => observer.disconnect());
+    setAction(act());
+    flush();
+    expect(observer.takeRecords()).toEqual([]);
+    setAction({ ...act(), itemKey: "see-all:music" });
+    flush();
+    expect(button.dataset.itemKey).toBe("see-all:music");
   });
 });
