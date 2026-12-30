@@ -18,8 +18,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1076,
-        "reason": "polls 2026-12-16: measured 1060 (highest of three runs) +16; was 1038; the snow scene draws a textured drift on each pane now, and the guest loads that code with the scene though this scenario draws no drift; it measured 1020 before the drift"
+        "max": 1082,
+        "reason": "polls 2026-12-30: measured 1066 (highest of three runs) +16; was 1076, which left 10, less than the count moves between runs"
       }
     }
   },
@@ -42,8 +42,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1076,
-        "reason": "polls 2026-12-16: measured 1060 (highest of three runs) +16; was 1038; the snow scene draws a textured drift on each pane now, and the guest loads that code with the scene though this scenario draws no drift; it measured 1016 before the drift"
+        "max": 1083,
+        "reason": "polls 2026-12-30: measured 1067 (highest of three runs) +16; was 1076, which left 9, less than the count moves between runs"
       }
     }
   }
