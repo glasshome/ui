@@ -12,7 +12,7 @@ const ScrollArea: ParentComponent<ComponentProps<"div">> = (props) => {
     >
       <div
         data-slot="scroll-area-viewport"
-        class="focus-visible:ring-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:outline-1"
+        class="focus-visible:ring-ring size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:outline-1"
       >
         {props.children}
       </div>

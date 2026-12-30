@@ -90,6 +90,14 @@ export function DataCatalog() {
           <Badge tone="var(--accent)">Accent</Badge>
           <Badge tone="var(--muted-foreground)">Muted</Badge>
         </Axis>
+        <Axis of="fill">
+          <Badge tone="var(--material-accent)" fill>
+            1
+          </Badge>
+          <Badge tone="var(--material-accent)" fill>
+            12
+          </Badge>
+        </Axis>
       </Specimen>
 
       <Specimen name="TierBadge">

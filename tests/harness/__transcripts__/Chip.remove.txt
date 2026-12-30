@@ -1,0 +1,2 @@
+document
+button, Remove home.example.net

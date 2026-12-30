@@ -54,6 +54,7 @@ export function stateLabel(view: EntityViewLike, text: UiText) {
 
 export function matchesDeviceClass(view: EntityViewLike, wanted: string): boolean {
   if (view.deviceClass === wanted) return true;
+  if (!Object.hasOwn(DEVICE_CLASS_UNIT_FALLBACK, wanted)) return false;
   const units = DEVICE_CLASS_UNIT_FALLBACK[wanted];
   return units != null && view.unitOfMeasurement != null && units.includes(view.unitOfMeasurement);
 }
@@ -68,7 +69,8 @@ export function soleEntity(
   domain: string,
   deviceClass?: string,
 ): string | undefined {
-  const offered = (data.entityIdsByDomain()[domain] ?? [])
+  const byDomain = data.entityIdsByDomain();
+  const offered = (Object.hasOwn(byDomain, domain) ? (byDomain[domain] ?? []) : [])
     .map((id) => data.getEntityView(id))
     .filter(
       (view): view is EntityViewLike =>

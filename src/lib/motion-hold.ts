@@ -28,7 +28,10 @@ export function holdMotion(): () => void {
   };
 }
 
-/** Holds motion from the first scroll on `target` until no finger is down and it has been still for `settleMs`. */
+// What scrolls then is the modal. Read off the page, since the app and ./solid each carry a copy of this package's modules.
+const pageStandsCovered = () => document.querySelector("[data-page][data-page-covered]") !== null;
+
+/** Holds motion from the first scroll on `target`, while no modal covers the page, until no finger is down and it has been still for `settleMs`. */
 export function holdWhileScrolling(target: EventTarget, settleMs = SCROLL_SETTLE_MS): () => void {
   let release: (() => void) | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -42,6 +45,7 @@ export function holdWhileScrolling(target: EventTarget, settleMs = SCROLL_SETTLE
     if (release) timer = setTimeout(end, fingers === 0 ? settleMs : FINGER_STILL_MS);
   };
   const onScroll = () => {
+    if (!release && pageStandsCovered()) return;
     release ??= holdMotion();
     wait();
   };

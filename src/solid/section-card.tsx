@@ -1,17 +1,22 @@
-import { children, Repeat, Show, omit } from "solid-js";
+import { children, For, Repeat, Show, omit } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import {
   CARD_BLUR,
   CARD_SURFACE_BASE,
   SECTION_ROW_INTERACTIVE,
   SECTION_ROW_SURFACE,
+  SECTION_SURFACE,
 } from "../lib/card-classes.js";
+import { drawsSomething } from "../lib/draws-something.js";
+import { useOnPanel } from "../lib/on-panel.js";
 import { ICON_PILL, ICON_PILL_TINT } from "../lib/pill-classes.js";
 import {
   SECTION_INNER_RADIUS,
   SECTION_OUTER_RADIUS,
   SECTION_PADDING,
 } from "../lib/section-tokens.js";
+import { PULSE_STILLS } from "../lib/motion-classes.js";
+import { SECTION_TITLE } from "../lib/page-classes.js";
 import { cn } from "../lib/utils.js";
 import { CountPill } from "./count-pill.js";
 import { Icon } from "./icon.js";
@@ -25,6 +30,8 @@ type SectionCardProps = {
   toolbar?: JSX.Element;
   headerClass?: string;
   subtitleClass?: string;
+  /** Holds one tint over any wallpaper, with one gap at every width: for a page of sections over a picture. */
+  steady?: boolean;
   class?: string;
   children?: JSX.Element;
 };
@@ -39,17 +46,17 @@ export function SectionCard(props: SectionCardProps) {
     props.icon != null || title() != null || action() != null || props.count != null;
   // A header-only card must not pay the section gap for an empty body slot.
   const body = children(() => props.children);
-  const hasBody = () => body.toArray().some((child) => child != null && child !== false);
+  const hasBody = () => drawsSomething(body);
 
   return (
     <section
       data-slot="section-card"
       class={cn(
-        CARD_SURFACE_BASE,
-        CARD_BLUR,
+        props.steady ? SECTION_SURFACE : `${CARD_SURFACE_BASE} ${CARD_BLUR}`,
         SECTION_OUTER_RADIUS,
         SECTION_PADDING,
-        "transition-glass relative flex flex-col gap-3 overflow-hidden [contain:layout_style_paint] md:gap-4",
+        "transition-glass relative flex flex-col gap-3 overflow-hidden [contain:layout_style_paint]",
+        !props.steady && "md:gap-4",
         props.class,
       )}
     >
@@ -63,7 +70,10 @@ export function SectionCard(props: SectionCardProps) {
           </Show>
           <div
             data-slot="section-card-headings"
-            class="flex min-w-[min(100%,10rem)] flex-1 flex-col gap-0.5"
+            class={cn(
+              "flex flex-col gap-0.5",
+              props.steady ? "min-w-0 flex-auto" : "min-w-[min(100%,9rem)] flex-1",
+            )}
           >
             <div data-slot="section-card-headline" class="flex min-w-0 items-center gap-2 sm:gap-3">
               <Show when={title()}>
@@ -102,16 +112,30 @@ export function SectionCard(props: SectionCardProps) {
   );
 }
 
-export function SectionRow(props: ComponentProps<"div"> & { interactive?: boolean }) {
-  const rest = omit(props, "class", "interactive");
+type SectionRowProps = ComponentProps<"div"> & {
+  interactive?: boolean;
+  /** It waits for an answer now, so it keeps its surface on a panel. */
+  asks?: boolean;
+};
+
+export function SectionRow(props: SectionRowProps) {
+  return <RowBox {...props} />;
+}
+
+function RowBox(props: SectionRowProps & { alone?: boolean }) {
+  const rest = omit(props, "class", "interactive", "alone", "asks");
+  const panel = useOnPanel();
+  const flat = () => (props.asks ? null : panel);
+  const plate = () =>
+    props.alone
+      ? `${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`
+      : `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS}`;
   return (
     <div
-      data-slot="section-row"
+      data-slot={props.asks ? "ask-row" : "section-row"}
       class={cn(
-        SECTION_ROW_SURFACE,
-        SECTION_INNER_RADIUS,
-        SECTION_PADDING,
-        props.interactive && SECTION_ROW_INTERACTIVE,
+        flat()?.row ?? `${plate()} ${SECTION_PADDING}`,
+        props.interactive && (flat()?.pressRow ?? SECTION_ROW_INTERACTIVE),
         props.class,
       )}
       {...rest}
@@ -138,6 +162,10 @@ type ListRowProps = {
   openLabel?: string;
   /** Title and subtitle wrap to show a whole sentence instead of truncating. */
   wrap?: boolean;
+  /** The page the row links to is open: a ring, and `aria-current` on its link. */
+  current?: boolean;
+  /** The row stands by itself over the page, outside any section, and wears the section's surface. */
+  alone?: boolean;
   class?: string;
 };
 
@@ -158,6 +186,9 @@ export function FactRow(props: { label: JSX.Element; children: JSX.Element; clas
   );
 }
 
+const LIST_ROW_CURRENT =
+  "[--glass-edge:var(--material-accent)] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-2 after:ring-(--material-accent) after:ring-inset";
+
 /**
  * One item in a settings list. Fixed slots so every list reads the same
  * whatever it holds; the row itself, not a nested button, is what you press.
@@ -169,13 +200,23 @@ export function ListRow(props: ListRowProps) {
   const meta = children(() => props.meta);
   const actions = children(() => props.actions);
   return (
-    <SectionRow
+    <RowBox
+      alone={props.alone}
       interactive={opens()}
-      class={cn("@container/list-row relative flex items-center gap-3", props.class)}
+      data-current={props.current ? "" : undefined}
+      class={cn(
+        "@container/list-row relative flex items-center gap-3",
+        props.current && LIST_ROW_CURRENT,
+        props.class,
+      )}
     >
       <Show when={props.href}>
         {(href) => (
-          <a href={href()} class="absolute inset-0 rounded-[inherit] outline-none">
+          <a
+            href={href()}
+            aria-current={props.current ? "page" : undefined}
+            class="absolute inset-0 rounded-[inherit] outline-none"
+          >
             <span class="sr-only">{props.openLabel}</span>
           </a>
         )}
@@ -191,16 +232,12 @@ export function ListRow(props: ListRowProps) {
       <Show when={leading()}>
         <span class="flex shrink-0 items-center gap-2">{leading()}</span>
       </Show>
-      {/* Identity column. The floor is what gives the name priority: without
-			    it this is the only shrinkable child, so flex crushes it to an
-			    ellipsis and hands every spare pixel to meta. Sized to hold a name
-			    plus its badge. */}
-      <div class="min-w-[9rem] flex-1">
+      <div class={cn("min-w-[min(9rem,40%)]", props.wrap ? "flex-1" : "flex-auto")}>
         <div class="flex min-w-0 items-center gap-2">
           <p
             class={cn(
               "text-sm font-semibold",
-              props.wrap ? "leading-snug text-pretty" : "truncate leading-tight",
+              props.wrap ? "leading-snug text-pretty wrap-anywhere" : "truncate leading-tight",
             )}
           >
             {props.title}
@@ -208,18 +245,23 @@ export function ListRow(props: ListRowProps) {
           {props.badges}
         </div>
         <Show when={subtitle()}>
-          <p class={cn("text-muted-foreground mt-1 text-xs", !props.wrap && "truncate")}>
+          <p
+            class={cn(
+              "text-muted-foreground mt-1 w-0 min-w-full text-xs",
+              !props.wrap && "truncate",
+            )}
+          >
             {subtitle()}
           </p>
         </Show>
       </div>
-      {/* Trailing meta, centred across both identity lines. shrink-0, because
-			    a squeeze-driven wrap fires off whichever meta happens to be widest
-			    while the flex-1 identity column still holds unused slack. Meta that
-			    wants to reflow reads @container/list-row and says so itself. */}
-      <Show when={meta()}>
-        <div class="text-muted-foreground shrink-0 text-xs">{meta()}</div>
-      </Show>
+      {/* Too narrow for both, the meta wraps between its words first, then the name shortens to its floor; a name that wraps leaves the meta its line. */}
+      <div
+        data-slot="list-row-meta"
+        class="text-muted-foreground min-w-min shrink-999999 text-end text-xs leading-tight empty:hidden"
+      >
+        {meta()}
+      </div>
       <Show when={actions()}>
         <div class="relative flex shrink-0 items-center gap-1">{actions()}</div>
       </Show>
@@ -232,7 +274,7 @@ export function ListRow(props: ListRowProps) {
           aria-hidden="true"
         />
       </Show>
-    </SectionRow>
+    </RowBox>
   );
 }
 
@@ -252,15 +294,20 @@ export function SectionIcon(props: {
   tone?: string;
   class?: string;
 }) {
-  const tone = () => props.tone ?? undefined;
+  const panel = useOnPanel();
+  const size = () => props.size ?? "md";
+  const quiet = () => (size() === "sm" ? panel?.icon : undefined);
+  const tone = () => (quiet() ? undefined : props.tone);
   const glyph = children(() => props.children);
   return (
     <span
       data-slot="section-icon"
       class={cn(
-        tone() ? ICON_PILL_TINT : `${ICON_PILL} text-foreground/80`,
-        SECTION_INNER_RADIUS,
-        ICON_DIMENSIONS[props.size ?? "md"],
+        quiet() ?? [
+          tone() ? ICON_PILL_TINT : `${ICON_PILL} text-foreground/80`,
+          SECTION_INNER_RADIUS,
+          ICON_DIMENSIONS[size()],
+        ],
         props.class,
       )}
       style={tone() ? { "--glass-tone": tone() } : undefined}
@@ -272,14 +319,12 @@ export function SectionIcon(props: {
   );
 }
 
-export function SectionTitle(props: { children: JSX.Element; class?: string }) {
+export function SectionTitle(props: { children: JSX.Element; id?: string; class?: string }) {
   return (
     <h2
+      id={props.id}
       data-slot="section-title"
-      class={cn(
-        "text-foreground line-clamp-2 text-lg font-bold tracking-tight text-balance [overflow-wrap:anywhere] sm:text-xl",
-        props.class,
-      )}
+      class={cn(`${SECTION_TITLE} line-clamp-2 text-balance [overflow-wrap:anywhere]`, props.class)}
     >
       {props.children}
     </h2>
@@ -337,7 +382,9 @@ export function SectionMeta(props: { children: JSX.Element; class?: string }) {
   );
 }
 
-function SectionRowSkeleton(props: { class?: string }) {
+/* On a panel a held row takes the room of the flat row it stands for, its plate 6px inside at both ends. */
+function SectionRowSkeleton(props: { height?: number }) {
+  const flat = useOnPanel();
   return (
     <div
       data-slot="section-row-skeleton"
@@ -345,17 +392,38 @@ function SectionRowSkeleton(props: { class?: string }) {
       class={cn(
         SECTION_ROW_SURFACE,
         SECTION_INNER_RADIUS,
-        "h-14 animate-pulse [--glass-rim:0.15]",
-        props.class,
+        flat && "my-1.5",
+        props.height === undefined && (flat ? "h-11" : "h-14"),
+        "animate-pulse [--glass-rim:0.15]",
+        PULSE_STILLS,
       )}
+      style={
+        props.height === undefined
+          ? undefined
+          : { height: flat ? `calc(${props.height}px - var(--spacing) * 3)` : `${props.height}px` }
+      }
     />
   );
 }
 
-export function SectionRowSkeletons(props: { count?: number }) {
+export function SectionRowSkeletons(props: { count?: number; heights?: number[] }) {
+  const flat = useOnPanel();
   return (
-    <div data-slot="section-row-skeletons" class="flex flex-col gap-2" aria-busy="true">
-      <Repeat count={props.count ?? 3}>{() => <SectionRowSkeleton />}</Repeat>
+    <div
+      data-slot="section-row-skeletons"
+      class={cn("flex flex-col", !flat && "gap-2")}
+      aria-busy="true"
+    >
+      <Show
+        when={props.heights}
+        fallback={<Repeat count={props.count ?? 3}>{() => <SectionRowSkeleton />}</Repeat>}
+      >
+        {(heights) => (
+          <For each={heights().filter((height) => height > 0)}>
+            {(height) => <SectionRowSkeleton height={height} />}
+          </For>
+        )}
+      </Show>
     </div>
   );
 }

@@ -1,0 +1,6 @@
+document
+button, Dock
+polite: Left
+polite: Right
+polite: Bottom
+polite: Fixed

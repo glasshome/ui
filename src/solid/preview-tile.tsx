@@ -1,25 +1,42 @@
 import { type JSX } from "@solidjs/web";
 import { children, createSignal, Show } from "solid-js";
-import { SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
+import { SCROLL_ROW, SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
+import { SECTION_INNER_RADIUS } from "../lib/section-tokens.js";
 import { cn } from "../lib/utils.js";
 import { Icon } from "./icon.js";
 import { isItemActivation, RadioGroup, RadioGroupItem } from "./radio-group.js";
 
-const COLUMNS = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" } as const;
+const COLUMNS = {
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-4",
+  6: "grid-cols-6",
+} as const;
 
-const SHAPE = { film: "aspect-video", wide: "aspect-[16/10]", tile: "aspect-[5/4]" } as const;
+const SHAPE = {
+  film: "aspect-video",
+  wide: "aspect-[16/10]",
+  tile: "aspect-[5/4]",
+  /* A small landscape picture: the corner of an item in a section, since the wide corner is a circle at this size. The checked one also carries a check. */
+  picture: `aspect-[16/10] ${SECTION_INNER_RADIUS} group-data-[checked]/preview-tile:after:ring-(--material-accent)`,
+} as const;
 
 /* The face is the affordance: the radio control is suppressed and a ring on
  * the face carries the picked state, the focus ring rides the same edge.
  * Rings are drawn inside the face, above the picture: an outer ring is cut off where a scroll area clips the grid. */
 const TILE_FACE =
-  "relative w-full overflow-hidden rounded-lg border border-border/60 transition-glass duration-200 group-active/preview-tile:scale-[0.97] group-data-[checked]/preview-tile:border-transparent after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-inset after:transition-glass group-data-[checked]/preview-tile:after:ring-2 group-data-[checked]/preview-tile:after:ring-primary group-has-[:focus-visible]/preview-tile:after:ring-[3px] group-has-[:focus-visible]/preview-tile:after:ring-ring/50";
+  "relative w-full overflow-hidden rounded-lg border border-border/60 transition-glass duration-200 group-active/preview-tile:scale-[0.97] group-data-[checked]/preview-tile:border-transparent after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-inset after:transition-glass group-data-[checked]/preview-tile:after:ring-2 group-data-[checked]/preview-tile:after:ring-primary group-has-[:focus-visible]/preview-tile:after:ring-[3px] group-has-[:focus-visible]/preview-tile:after:ring-ring group-data-[checked]/preview-tile:group-has-[:focus-visible]/preview-tile:after:ring-[5px] group-data-[checked]/preview-tile:group-has-[:focus-visible]/preview-tile:after:ring-ring";
 
-const SM_COLUMNS = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4" } as const;
+const SM_COLUMNS = {
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-3",
+  4: "sm:grid-cols-4",
+  6: "sm:grid-cols-6",
+} as const;
 
 /* A row of fixed-width tiles below `sm`, faded where it is clipped; a grid from `sm` up.
  * The caller bleeds the row to its container's edge with a negative margin and matching padding. */
-const SCROLL_ROW = `relative flex flex-row overflow-x-auto overscroll-x-contain snap-x snap-proximity py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${SCROLL_TRACK_FADE} sm:grid sm:overflow-visible [&>*]:w-39 [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-auto`;
+const TILE_ROW = `relative flex flex-row ${SCROLL_ROW} ${SCROLL_TRACK_FADE} sm:grid sm:overflow-visible [&>*]:w-39 [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-auto`;
 
 export function PreviewTileGroup(props: {
   value: string | null;
@@ -43,7 +60,7 @@ export function PreviewTileGroup(props: {
       data-slot="preview-tile-group"
       class={cn(
         props.scroll
-          ? `gap-2 ${SCROLL_ROW} ${SM_COLUMNS[props.columns ?? 2]} sm:gap-x-3 sm:gap-y-4`
+          ? `gap-2 ${TILE_ROW} ${SM_COLUMNS[props.columns ?? 2]} sm:gap-x-3 sm:gap-y-4`
           : `grid gap-2.5 ${COLUMNS[props.columns ?? 2]}`,
         props.class,
       )}
@@ -77,7 +94,7 @@ export function PreviewTileAction(props: {
         data-slot="preview-tile-face"
         aria-hidden="true"
         class={cn(
-          "border-border transition-glass after:transition-glass group-focus-visible/preview-tile-action:after:ring-ring/50 relative w-full overflow-hidden rounded-lg border duration-200 group-active/preview-tile-action:scale-[0.97] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-inset group-focus-visible/preview-tile-action:after:ring-[3px]",
+          "border-border transition-glass after:transition-glass group-focus-visible/preview-tile-action:after:ring-ring relative w-full overflow-hidden rounded-lg border duration-200 group-active/preview-tile-action:scale-[0.97] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-inset group-focus-visible/preview-tile-action:after:ring-[3px]",
           picture()
             ? "border-border/60 group-hover/preview-tile-action:border-border"
             : "text-muted-foreground group-hover/preview-tile-action:text-foreground grid place-items-center border-dashed",
@@ -144,6 +161,14 @@ export function PreviewTile(props: {
         )}
       >
         {props.children}
+        <Show when={props.shape === "picture"}>
+          <span
+            data-slot="preview-tile-check"
+            class="text-primary-foreground absolute end-1.5 top-1.5 z-10 grid size-5 place-items-center rounded-full bg-(--material-accent) group-not-data-[checked]/preview-tile:invisible"
+          >
+            <Icon icon="lucide:check" width={12} height={12} />
+          </span>
+        </Show>
       </div>
       <Show when={props.caption ?? true} fallback={<span class="sr-only">{props.label}</span>}>
         <span
@@ -155,7 +180,13 @@ export function PreviewTile(props: {
               <Icon icon={icon()} width={12} height={12} aria-hidden="true" class="shrink-0" />
             )}
           </Show>
-          <span class="truncate">{props.label}</span>
+          <span
+            class={cn(
+              props.shape === "picture" ? "line-clamp-2 tracking-tight break-words" : "truncate",
+            )}
+          >
+            {props.label}
+          </span>
           {props.marks}
         </span>
         <Show when={props.meta}>

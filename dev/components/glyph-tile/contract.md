@@ -12,3 +12,8 @@ Each line is one browser test in `tests/contracts/glyph-tile.contract.test.tsx`,
 | GT6 | Tab from before the group | focus lands on the picked tile; a second Tab leaves the group |
 | GT7 | Enter or Space on a focused tile | the tile is picked, or cleared when it was picked |
 | GT8 | inside a closed shadow root | GT2 holds there too |
+| GT9 | `required`, the picked tile is pressed | `onChange` is not called and the tile stays pressed; another tile still moves the pick |
+| GT10 | `fill` | the tiles sit in one row, equal in width, and the group does not scroll |
+| GT11 | `reason` | the group is described by the line under it; tiles stay focusable and a press still reports its value |
+| GT12 | a tile has `name` | its `button` is named by `name` and still shows `label` |
+| GT13 | `dimmed` with `describedBy` | the group is greyed and described by the named line elsewhere; it draws no line of its own |

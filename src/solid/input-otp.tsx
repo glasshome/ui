@@ -150,8 +150,8 @@ const InputOTPSlot: Component<ComponentProps<"div"> & { index: number }> = (prop
         // Same constraint as the checkbox box: the theme's smallest radius token
         // fully rounds a cell this size, and a digit cell is not a dot.
         `relative flex ${CONTROL_H.md} w-9 items-center justify-center rounded-xs ${INPUT_SURFACE} transition-glass text-sm ${FOCUS_RING}`,
-        "data-[active=true]:ring-ring/50 data-[active=true]:z-10 data-[active=true]:ring-[3px] data-[active=true]:[--glass-edge:var(--ring)]",
-        "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:[--glass-edge:var(--destructive)]",
+        "data-[active=true]:ring-ring data-[active=true]:z-10 data-[active=true]:ring-[3px] data-[active=true]:[--glass-edge:var(--ring)]",
+        "aria-invalid:ring-destructive aria-invalid:[--glass-edge:var(--destructive)]",
         props.class,
       )}
       {...rest}

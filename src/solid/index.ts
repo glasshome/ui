@@ -18,6 +18,8 @@ export {
 export { AreaPicker } from "./area-picker.js";
 export { Avatar, AvatarFallback, AvatarImage } from "./avatar.js";
 export { Badge, TierBadge } from "./badge.js";
+export { SCROLL_TRACK_FADE, trackScroll } from "../lib/scroll-track.js";
+export { TIER_PRESETS, type TierName } from "../lib/tier-badge.js";
 export { Button, ButtonWell } from "./button.js";
 export { ButtonGroup } from "./button-group.js";
 export { Card } from "./card.js";
@@ -31,6 +33,8 @@ export {
   RangeToggle,
   StackedBar,
 } from "./charts.js";
+export { CatalogItem, type CatalogItemProps, CatalogItemSkeleton } from "./catalog-item.js";
+export { CreatorRow, type CreatorRowProps } from "./creator-row.js";
 export { Checkbox } from "./checkbox.js";
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.js";
 export { ColorDisc, TemperatureBar } from "./color-disc.js";
@@ -44,7 +48,14 @@ export {
 export { CopyButton } from "./copy-button.js";
 export { type CopyState, useCopyText } from "./use-copy-text.js";
 export { CountPill } from "./count-pill.js";
-export { DashboardPreview, type DashboardPreviewTile } from "./dashboard-preview.js";
+export {
+  DashboardPreview,
+  type DashboardPreviewDock,
+  type DashboardPreviewPlay,
+  type DashboardPreviewTile,
+  dashboardPreviewRatio,
+  type PreviewMotion,
+} from "./dashboard-preview.js";
 export {
   DataTableHead,
   DataTableRow,
@@ -75,6 +86,12 @@ export {
 } from "./dialog.js";
 export { useRequired } from "../lib/context.js";
 export { Layer, type LayerProps } from "../lib/behavior/layer.js";
+export {
+  createPresence,
+  type Presence,
+  type PresenceOptions,
+  type PresencePhase,
+} from "../lib/behavior/presence.js";
 export { ConfirmDialog, type ConfirmDialogProps } from "./confirm-dialog.js";
 export type { ModalHeadProps, ModalMedia, ModalSize } from "./dialog-parts.js";
 export type { DockIconButtonProps } from "./dock-item.js";
@@ -129,10 +146,14 @@ export {
   FieldSubGroup,
   FieldTitle,
 } from "./field.js";
+export { HeroItem, type HeroItemProps } from "./hero-item.js";
 export { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card.js";
 // One door for icons: an inline <svg> fed by the host's icon source.
 export { Icon, type IconData, type IconProps, type IconSource, provideIcons } from "./icon.js";
 export { IconPicker, type IconPickerProps } from "./icon-picker.js";
+export { Chip, ChipAdd } from "./chip.js";
+export { InfoStrip, type InfoStripProps } from "./info-strip.js";
+export { InlineText } from "./inline-text.js";
 export { Input } from "./input.js";
 export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group.js";
 export { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "./input-otp.js";
@@ -201,6 +222,7 @@ export { PickerSearch, type PickerSearchProps } from "./picker-search.js";
 export { PickerTrigger, type PickerTriggerProps } from "./picker-trigger.js";
 export { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 export { PortalMountContext } from "./portal-mount.js";
+export { PreviewStage, type PreviewStageProps } from "./preview-stage.js";
 export { PreviewTile, PreviewTileAction, PreviewTileGroup } from "./preview-tile.js";
 export { Progress } from "./progress.js";
 export { RadioGroup, RadioGroupItem } from "./radio-group.js";
@@ -230,12 +252,14 @@ export {
 export { Select, type SelectOption, type SelectProps } from "./select.js";
 export { Separator } from "./separator.js";
 export {
+  ActionRow,
   LabeledField,
   LabeledInput,
   SectionAddButton,
   SectionEmpty,
   SwitchRow,
 } from "./settings-row.js";
+export { Shelf, type ShelfProps } from "./shelf.js";
 export { Skeleton } from "./skeleton.js";
 export { SlotButton, type SlotButtonProps } from "./slot-button.js";
 export { Slider } from "./slider.js";
@@ -249,8 +273,27 @@ export {
   type ToasterProps,
   type ToastPosition,
 } from "./sonner.js";
+export { Face } from "./face.js";
 export { FaceToggle, FaceToggleGroup } from "./face-toggle.js";
+export { ConnectionLine } from "./connection-line.js";
+export { ListTriad } from "./list-triad.js";
 export { GlyphTile, GlyphTileGroup } from "./glyph-tile.js";
+export { GroupCard } from "./group-card.js";
+export { LimitMeter } from "./limit-meter.js";
+export { IconCell } from "./icon-cell.js";
+export { IconTile } from "./icon-tile.js";
+export { AddItem } from "./add-item.js";
+export {
+  AskRows,
+  Panel,
+  PanelAnchor,
+  PanelBand,
+  PanelBody,
+  PanelHead,
+  PanelPage,
+  PanelSection,
+  RowList,
+} from "./panel.js";
 export { Spinner } from "./spinner.js";
 export { Spotlight } from "./spotlight.js";
 export { StaleVeil } from "./stale-veil.js";
@@ -265,6 +308,12 @@ export { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
 export { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.js";
 export { FollowTooltip, type FollowPoint, type FollowTooltipProps } from "./follow-tooltip.js";
 export { trusted } from "./icon-nodes.js";
+export {
+  type StageMode,
+  type StageSize,
+  WidgetStage,
+  type WidgetStageProps,
+} from "./widget-stage.js";
 export { WidgetIdentity, WidgetMeta, type WidgetSummary } from "./widget-identity.js";
 export { SourceMarks } from "./source-marks.js";
 export { WidgetTrustBadge } from "./widget-trust-badge.js";

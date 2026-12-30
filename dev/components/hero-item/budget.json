@@ -1,0 +1,40 @@
+{
+  "featured": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 57,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 9,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 6,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 47,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 18,
+          "reason": "2026-12-26 the picture and the words share a grid, so the picture ends above the words; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1434,
+        "reason": "polls 2026-12-25: new scenario, highest of three runs (1418) +16"
+      }
+    }
+  }
+}

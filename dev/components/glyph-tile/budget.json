@@ -167,6 +167,132 @@
       }
     }
   },
+  "fill-five": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 58,
+          "reason": "new scenario 2026-12-20: measured 46 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 46,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1133,
+        "reason": "polls 2026-12-20: new scenario, measured 1117 (highest of three runs) +16"
+      }
+    }
+  },
+  "required": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 32,
+          "reason": "new scenario 2026-12-20: measured 25 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 25,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 19,
+          "reason": "new scenario 2026-12-20: measured 15 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 93,
+          "reason": "new scenario 2026-12-20: measured 74 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 14,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        }
+      }
+    },
+    "mainThreadMotion": [
+      "borderBottomColor",
+      "borderLeftColor",
+      "borderRightColor",
+      "borderTopColor"
+    ],
+    "guest": {
+      "workPolls": {
+        "max": 1148,
+        "reason": "polls 2026-12-20: new scenario, measured 1132 (highest of three runs) +16"
+      }
+    }
+  },
+  "reason": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 33,
+          "reason": "new scenario 2026-12-20: measured 26 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 26,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 92,
+          "reason": "new scenario 2026-12-20: measured 73 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 16,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "new scenario 2026-12-20: measured on three runs"
+        }
+      }
+    },
+    "mainThreadMotion": [
+      "borderBottomColor",
+      "borderLeftColor",
+      "borderRightColor",
+      "borderTopColor"
+    ],
+    "guest": {
+      "workPolls": {
+        "max": 1129,
+        "reason": "polls 2026-12-20: new scenario, measured 1113 (highest of three runs) +16"
+      }
+    }
+  },
   "in-shadow-root": {
     "steps": {
       "0": {

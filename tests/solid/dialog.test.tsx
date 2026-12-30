@@ -756,11 +756,11 @@ describe("Page cover", () => {
     const writes: { covered: boolean; animating: number }[] = [];
     const observer = new MutationObserver(() =>
       writes.push({
-        covered: root.hasAttribute("data-covered"),
+        covered: root.hasAttribute("data-page-covered"),
         animating: document.getAnimations().filter((a) => a.playState === "running").length,
       }),
     );
-    observer.observe(root, { attributes: true, attributeFilter: ["data-covered"] });
+    observer.observe(root, { attributes: true, attributeFilter: ["data-page-covered"] });
     afterTest(() => observer.disconnect());
     return { root, ambient, writes };
   };
@@ -778,12 +778,12 @@ describe("Page cover", () => {
     ));
     expect(ambient()).toBe("1");
     setOpen(true);
-    await expect.poll(() => root.hasAttribute("data-covered")).toBe(true);
+    await expect.poll(() => root.hasAttribute("data-page-covered")).toBe(true);
     expect(writes).toEqual([{ covered: true, animating: 0 }]);
     expect(ambient()).toBe("0");
     expect(document.documentElement.getAttributeNames()).toEqual(htmlBefore);
     setOpen(false);
-    await expect.poll(() => root.hasAttribute("data-covered")).toBe(false);
+    await expect.poll(() => root.hasAttribute("data-page-covered")).toBe(false);
     expect(writes).toEqual([
       { covered: true, animating: 0 },
       { covered: false, animating: 0 },
@@ -817,10 +817,10 @@ describe("Page cover", () => {
       </BottomSheet>
     ));
     setOpen(true);
-    await expect.poll(() => root.hasAttribute("data-covered")).toBe(true);
+    await expect.poll(() => root.hasAttribute("data-page-covered")).toBe(true);
     expect(writes.map((write) => write.covered)).toEqual([true]);
     setOpen(false);
-    await expect.poll(() => root.hasAttribute("data-covered")).toBe(false);
+    await expect.poll(() => root.hasAttribute("data-page-covered")).toBe(false);
     expect(writes.map((write) => write.covered)).toEqual([true, false]);
     expect(writes[1]?.animating).toBe(0);
   });
@@ -864,8 +864,37 @@ describe("Page cover", () => {
     await expect.poll(() => document.querySelectorAll("[data-covering]").length).toBe(2);
     setFirst(false);
     await expect.poll(() => document.querySelectorAll("[data-covering]").length).toBe(1);
-    expect(root.hasAttribute("data-covered")).toBe(true);
+    expect(root.hasAttribute("data-page-covered")).toBe(true);
     setSecond(false);
-    await expect.poll(() => root.hasAttribute("data-covered")).toBe(false);
+    await expect.poll(() => root.hasAttribute("data-page-covered")).toBe(false);
+  });
+});
+
+describe("Dialog body", () => {
+  it("scrolls without a write to the page", async () => {
+    render(() => (
+      <Dialog open>
+        <DialogContent aria-label="Long">
+          <DialogBody>
+            <div style={{ height: "3000px", flex: "none" }}>tall</div>
+          </DialogBody>
+        </DialogContent>
+      </Dialog>
+    ));
+    const body = panel().querySelector<HTMLElement>('[data-slot="dialog-body"]');
+    if (!body) throw new Error("no dialog body");
+    const ended = new Promise((done) => body.addEventListener("scrollend", done, { once: true }));
+    body.scrollTo({ top: 400 });
+    await ended;
+    const seen = new Promise<void>((done) => {
+      const observer = new IntersectionObserver(() => {
+        observer.disconnect();
+        done();
+      });
+      observer.observe(body);
+    });
+    await seen;
+    expect(body.scrollTop).toBe(400);
+    expect(body.hasAttribute("data-scrolled")).toBe(false);
   });
 });

@@ -3,6 +3,8 @@ import {
   AlertDescription,
   AlertTitle,
   Button,
+  ConnectionLine,
+  LimitMeter,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -70,6 +72,56 @@ export function FeedbackCatalog() {
             </div>
           </div>
           <Skeleton class="h-16 w-full" />
+        </div>
+      </Specimen>
+
+      <Specimen name="ConnectionLine" span={2}>
+        <div class="flex w-full max-w-sm flex-col gap-4">
+          {(["connected", "connecting", "broken"] as const).map((state) => (
+            <ConnectionLine
+              state={state}
+              start={{ icon: "lucide:house", label: "GlassHome" }}
+              end={{ icon: "mdi:home-assistant", label: "Home Assistant" }}
+              pressLabel={`Home Assistant, ${state}`}
+              onPress={() => {}}
+            />
+          ))}
+          <ConnectionLine
+            size="sm"
+            state="connected"
+            start={{ icon: "lucide:house", label: "GlassHome" }}
+            end={{ icon: "mdi:home-assistant", label: "Home Assistant" }}
+            pressLabel="Home Assistant, connected"
+          />
+        </div>
+      </Specimen>
+
+      <Specimen name="LimitMeter" span={2}>
+        <div class="grid gap-10 p-4 sm:grid-cols-2">
+          <LimitMeter
+            limitLabel="Limit"
+            maxLabel="Max"
+            label="Space"
+            icon="lucide:hard-drive"
+            used={35}
+            limit={60}
+            max={100}
+            step={5}
+            format={(n) => `${n} GB`}
+            onLimit={() => {}}
+          />
+          <LimitMeter
+            limitLabel="Limit"
+            maxLabel="Max"
+            label="Files"
+            icon="lucide:folder"
+            used={80}
+            limit={50}
+            max={100}
+            step={5}
+            format={(n) => `${n} GB`}
+            onLimit={() => {}}
+          />
         </div>
       </Specimen>
 

@@ -163,6 +163,73 @@ describe("anchored contract", () => {
     expect(part().style.getPropertyValue("--anchor-width")).toBe("120px");
   });
 
+  it("PO9b a part that matches its anchor's width follows an anchor resize without a ResizeObserver loop", async () => {
+    const errors: string[] = [];
+    const listen = (event: ErrorEvent) => errors.push(event.message);
+    window.addEventListener("error", listen);
+    const [anchor, setAnchor] = createSignal<HTMLElement>();
+    const [floating, setFloating] = createSignal<HTMLElement>();
+    render(() => {
+      createAnchored({ anchor, floating, open: () => true, matchAnchorWidth: true });
+      return (
+        <>
+          <button ref={setAnchor} type="button" style={{ width: "120px" }}>
+            Anchor
+          </button>
+          <div ref={setFloating} style={{ width: "fit-content" }}>
+            Part
+          </div>
+        </>
+      );
+    });
+    await settle();
+    const wide = anchor();
+    if (wide) wide.style.width = "260px";
+    await settle();
+    await new Promise<void>((done) =>
+      // per-frame the observer's notification lands in the frame after the write
+      requestAnimationFrame(() => requestAnimationFrame(() => done())),
+    );
+    window.removeEventListener("error", listen);
+    expect(Math.round(floating()?.getBoundingClientRect().width ?? 0)).toBe(260);
+    expect(errors.filter((message) => message.includes("ResizeObserver loop"))).toEqual([]);
+  });
+
+  it("PO9c a part that grows is placed again in the frame it grew in", async () => {
+    const [anchor, setAnchor] = createSignal<HTMLElement>();
+    const [floating, setFloating] = createSignal<HTMLElement>();
+    render(() => {
+      createAnchored({
+        anchor,
+        floating,
+        open: () => true,
+        side: () => "top",
+        align: () => "start",
+        offset: () => OFFSET,
+      });
+      return (
+        <>
+          <button ref={setAnchor} type="button" style={{ "margin-top": "300px" }}>
+            Anchor
+          </button>
+          <div ref={setFloating} style={{ width: "120px", height: "40px" }}>
+            Part
+          </div>
+        </>
+      );
+    });
+    await settle();
+    const part = floating() as HTMLElement;
+    part.style.height = "100px";
+    await new Promise<void>((done) =>
+      // per-frame the second frame reads after a same-frame placement, and before a deferred one
+      requestAnimationFrame(() => requestAnimationFrame(() => done())),
+    );
+    const gap =
+      (anchor() as HTMLElement).getBoundingClientRect().top - part.getBoundingClientRect().bottom;
+    expect(Math.round(gap)).toBe(OFFSET);
+  });
+
   it("PO10 places the part beside a box that has no element", async () => {
     const point = { left: 200, top: 150, width: 0, height: 0 };
     render(() => {

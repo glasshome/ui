@@ -30,7 +30,7 @@ export function MoreSettings(props: {
       <CollapsibleTrigger
         class={cn(
           "flex min-h-14 w-full items-center gap-3 rounded-[inherit] px-3 py-2.5 text-left outline-none",
-          "group-data-closed/more:hover:bg-foreground/[0.03] focus-visible:ring-ring/50 transition-colors duration-(--duration-micro) focus-visible:ring-[3px]",
+          "group-data-closed/more:hover:bg-foreground/[0.03] focus-visible:ring-ring transition-colors duration-(--duration-micro) focus-visible:ring-[3px]",
         )}
       >
         <SectionIcon icon="lucide:settings-2" size="sm" />

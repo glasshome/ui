@@ -13,7 +13,7 @@ import {
   untrack,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
-import { CARD_SURFACE } from "../lib/card-classes.js";
+import { CARD_SURFACE, CARD_SURFACE_OPAQUE } from "../lib/card-classes.js";
 import { DOCK_SLOT_RADIUS, DOCK_SLOT_SHAPE } from "../lib/dock-slot-classes.js";
 import { DOCK_EDIT_MOTION, HOLD_MOTION, PRESS_DIP } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
@@ -45,6 +45,8 @@ interface DockProps extends Omit<ComponentProps<"div">, "style"> {
   style?: JSX.CSSProperties;
   items: DockItem[];
   dockMode?: "floating" | "docked";
+  /** Content scrolls under the dock: a steadier fill that keeps the icons readable, and no backdrop blur. */
+  steady?: boolean;
   /** The viewport edge the dock sits on; a side edge pages its strip vertically. */
   placement?: DockPlacement;
   /** Items that just landed: each glows once, and the dock turns to the first one's page. */
@@ -79,6 +81,7 @@ const Dock: Component<DockProps> = (props) => {
     "items",
     "class",
     "dockMode",
+    "steady",
     "hold",
     "glow",
     "dragPoint",
@@ -96,6 +99,7 @@ const Dock: Component<DockProps> = (props) => {
   );
   const placement = () => props.placement ?? "bottom";
   const vertical = () => placement() !== "bottom";
+  const surface = () => [props.steady ? CARD_SURFACE_OPAQUE : CARD_SURFACE, "[--glass-lift:0.55]"];
   const gripShown = () => Boolean(props.editing && props.onMovePlacement);
   // The drain plays where the fill grew, so the point outlives the hold.
   let surfaceRef: HTMLDivElement | undefined;
@@ -380,8 +384,7 @@ const Dock: Component<DockProps> = (props) => {
           vertical() && "max-h-full min-h-0 flex-col",
           // A flush side dock runs the whole edge, less what the companion takes.
           vertical() && dockMode() === "docked" && "flex-1",
-          CARD_SURFACE,
-          "[--glass-lift:0.55]",
+          surface(),
           dockMode() === "floating"
             ? "rounded-xl"
             : { bottom: "rounded-t-xl", left: "rounded-r-xl", right: "rounded-l-xl" }[placement()],
@@ -580,8 +583,7 @@ const Dock: Component<DockProps> = (props) => {
                 class={cn(
                   "pointer-events-auto flex items-center gap-1 rounded-xl p-1.5",
                   vertical() ? "w-full flex-col" : "w-max",
-                  CARD_SURFACE,
-                  "[--glass-lift:0.55]",
+                  surface(),
                 )}
               >
                 {companion()}

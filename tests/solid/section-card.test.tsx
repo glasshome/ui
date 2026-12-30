@@ -2,11 +2,19 @@ import { cleanup, render } from "@solidjs/testing-library";
 import { Show } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { CARD_BLUR, CARD_INTERACTIVE, CARD_SURFACE_BASE } from "../../src/lib/card-classes.js";
+import {
+  CARD_BLUR,
+  CARD_INTERACTIVE,
+  CARD_SURFACE_BASE,
+  SECTION_ROW_SURFACE,
+  SECTION_SURFACE,
+} from "../../src/lib/card-classes.js";
+import { SECTION_INNER_RADIUS, SECTION_OUTER_RADIUS } from "../../src/lib/section-tokens.js";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../../src/solid/empty.js";
 import { PageHeader } from "../../src/solid/page-header.js";
 import {
   FactRow,
+  ListRow,
   SectionCard,
   SectionGroup,
   SectionIcon,
@@ -28,6 +36,40 @@ describe("SectionCard surface", () => {
   it("a page header wears the card surface with no injection", () => {
     const { container } = render(() => <PageHeader title="Home" />);
     expect(slot(container, "page-header").className).toContain(CARD_BLUR);
+  });
+});
+
+describe("SectionCard steady", () => {
+  it("a steady card and a row that stands alone wear one surface", () => {
+    const { container } = render(() => (
+      <>
+        <SectionCard steady title="Rooms">
+          x
+        </SectionCard>
+        <ListRow alone title="Language" />
+      </>
+    ));
+    for (const name of ["section-card", "section-row"])
+      for (const part of `${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`.split(" "))
+        expect(slot(container, name).classList.contains(part), `${name} ${part}`).toBe(true);
+  });
+});
+
+describe("one surface per row", () => {
+  it("a row that stands alone carries the section recipe and none of the item's", () => {
+    const { container } = render(() => <ListRow alone title="Language" />);
+    const row = slot(container, "section-row");
+    const own = new Set(`${SECTION_SURFACE} ${SECTION_OUTER_RADIUS}`.split(" "));
+    const item = `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS}`.split(" ");
+    expect(item.filter((part) => !own.has(part) && row.classList.contains(part))).toEqual([]);
+    expect(row.classList.contains("glass-item")).toBe(false);
+  });
+
+  it("a row inside a section is an item", () => {
+    const { container } = render(() => <ListRow title="Language" />);
+    const row = slot(container, "section-row");
+    for (const part of `${SECTION_ROW_SURFACE} ${SECTION_INNER_RADIUS}`.split(" "))
+      expect(row.classList.contains(part), part).toBe(true);
   });
 });
 
@@ -145,6 +187,25 @@ describe("section kit material", () => {
     const rows = container.querySelectorAll('[data-slot="section-row-skeleton"]');
     expect(rows.length).toBe(2);
     expect(rows[0]?.className).toContain("glass");
+  });
+
+  it("heights draw one skeleton per height, and win over count", () => {
+    const { container } = render(() => <SectionRowSkeletons count={5} heights={[56, 72, 40]} />);
+    const rows = [...container.querySelectorAll<HTMLElement>('[data-slot="section-row-skeleton"]')];
+    expect(rows.map((row) => row.style.height)).toEqual(["56px", "72px", "40px"]);
+  });
+
+  it("a zero height draws no skeleton, so it leaves no sliver or gap", () => {
+    const { container } = render(() => <SectionRowSkeletons heights={[0, 56, 0, 40]} />);
+    const rows = [...container.querySelectorAll<HTMLElement>('[data-slot="section-row-skeleton"]')];
+    expect(rows.map((row) => row.style.height)).toEqual(["56px", "40px"]);
+  });
+
+  it("without heights the skeletons keep the default row height", () => {
+    const { container } = render(() => <SectionRowSkeletons count={2} />);
+    const rows = [...container.querySelectorAll<HTMLElement>('[data-slot="section-row-skeleton"]')];
+    expect(rows.map((row) => row.getAttribute("style"))).toEqual([null, null]);
+    expect(rows[0]?.className).toMatch(/\bh-14 animate-pulse \[--glass-rim:0\.15\]/);
   });
 
   it("SectionIcon defaults to the neutral glass well", () => {

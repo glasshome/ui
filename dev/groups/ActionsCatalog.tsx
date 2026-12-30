@@ -28,6 +28,7 @@ export function ActionsCatalog() {
           <Button variant="default">Default</Button>
           <Button variant="destructive">Destructive</Button>
           <Button variant="outline">Outline</Button>
+          <Button variant="outline-destructive">Outline destructive</Button>
           <Button variant="secondary">Secondary</Button>
           <Button variant="ghost">Ghost</Button>
           <Button variant="link">Link</Button>
@@ -36,8 +37,15 @@ export function ActionsCatalog() {
           <Button size="sm">sm</Button>
           <Button size="md">md</Button>
           <Button size="lg">lg</Button>
+          <Button size="touch" variant="outline">
+            <Icon icon="lucide:log-out" />
+            touch
+          </Button>
           <Button size="icon" aria-label="settings">
             <Icon icon="lucide:settings" width={16} height={16} />
+          </Button>
+          <Button size="icon-lg" variant="outline" aria-label="back">
+            <Icon icon="lucide:chevron-left" />
           </Button>
           <Button size="xl">
             <ButtonWell icon="lucide:download" />

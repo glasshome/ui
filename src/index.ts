@@ -23,6 +23,7 @@ export {
   SECTION_ROW_SURFACE,
   TRACK_SURFACE,
 } from "./lib/card-classes.js";
+export { CATALOG_COLUMNS } from "./lib/catalog-classes.js";
 export { copyImage, copyText } from "./lib/clipboard.js";
 export {
   type ConditionProblem,
@@ -50,13 +51,17 @@ export {
 } from "./lib/input-classes.js";
 export { Z, Z_CLASS } from "./lib/layers.js";
 export {
+  DRILL_MOTION,
   FIELD_MOTION,
   MODAL_MOTION,
   MORPH_MOTION,
+  MOTION_EXIT_MS,
   PRESS_DIP,
   RISE_MOTION,
   SETTLE_MOTION,
   STALE_CONTENT,
+  VEIL_MOTION,
+  WASH_MOTION,
 } from "./lib/motion-classes.js";
 export { HOLD_GRACE_MS, HOLD_MS } from "./lib/hold-timing.js";
 export { MOTION_WINDOW_MS, openAmbientWindow, startMotionWindow } from "./lib/motion-window.js";
@@ -74,6 +79,7 @@ export {
   OVERLAY_SURFACE_OPAQUE,
   SCRIM_CLASS,
 } from "./lib/overlay-classes.js";
+export { PAGE_HEAD_VEIL, PAGE_TITLE, SECTION_TITLE } from "./lib/page-classes.js";
 export { CHIP, ICON_PILL, ICON_PILL_TINT } from "./lib/pill-classes.js";
 export { POSITION_BAR, POSITION_BAR_LIT } from "./lib/position-bar-classes.js";
 export { publishScrollbarGutter } from "./lib/scrollbar-gutter.js";
@@ -84,3 +90,4 @@ export {
 } from "./lib/section-tokens.js";
 export { THUMB_CLASS } from "./lib/thumb-classes.js";
 export { cn } from "./lib/utils.js";
+export { stageScale } from "./lib/stage-scale.js";

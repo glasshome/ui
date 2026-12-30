@@ -1,0 +1,40 @@
+{
+  "update": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 48,
+          "reason": "new scenario 2026-12-22: measured 38 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 38,
+          "reason": "new scenario 2026-12-22: measured largest recalc on three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-22: measured layouts on three runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 4,
+          "reason": "new scenario 2026-12-22: measured 3 plus 25% on elements restyled, since counts move with the T50 rate the host measures on three runs"
+        },
+        "largestRecalc": {
+          "max": 1,
+          "reason": "new scenario 2026-12-22: measured largest recalc on three runs"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "new scenario 2026-12-22: measured layouts on three runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1091,
+        "reason": "polls 2026-12-22: new scenario, measured 1075 (step 0 1052, step 1 23) on three identical runs +16"
+      }
+    }
+  }
+}

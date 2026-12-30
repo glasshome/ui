@@ -195,7 +195,7 @@ const Checkbox = (props: CheckboxProps) => {
           class={cn(
             "transition-glass box-border inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xs duration-(--duration-expand) ease-out group-active:scale-90",
             size().box,
-            "peer-focus-visible:ring-ring/50 peer-focus-visible:ring-[3px] peer-focus-visible:[--glass-edge:var(--ring)]",
+            "peer-focus-visible:ring-ring peer-focus-visible:ring-[3px] peer-focus-visible:[--glass-edge:var(--ring)]",
             checked()
               ? "glass glass-tint text-foreground [--glass-tone:var(--material-accent)]"
               : FIELD_CHROME,

@@ -14,8 +14,18 @@ import { SelectTrigger } from "../../src/solid/select.js";
 import { Toggle } from "../../src/solid/toggle.js";
 import { ToggleGroup, ToggleGroupItem } from "../../src/solid/toggle-group.js";
 
-type Variant = "default" | "destructive" | "secondary" | "outline" | "ghost" | "link" | undefined;
-type Size = "sm" | "md" | "lg" | "icon" | "xl" | "none" | undefined;
+// test-change-ok Button gains the outline-destructive variant
+type Variant =
+  | "default"
+  | "destructive"
+  | "secondary"
+  | "outline"
+  | "outline-destructive"
+  | "ghost"
+  | "link"
+  | undefined;
+// test-change-ok Button gains the touch size
+type Size = "sm" | "md" | "lg" | "touch" | "icon" | "icon-lg" | "xl" | "none" | undefined;
 
 it("Button states its axes without null", () => {
   expectTypeOf<ComponentProps<typeof Button>["variant"]>().toEqualTypeOf<Variant>();

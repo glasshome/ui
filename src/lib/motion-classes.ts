@@ -49,6 +49,10 @@ export const SETTLE_MOTION =
 export const VEIL_MOTION =
   "animate-in fade-in-0 duration-(--duration-state) ease-(--ease-emphasis) motion-reduce:animate-none in-[.reduce-motion]:animate-none";
 
+/* A row the person was sent to: a tone wash on --duration-state that ends clear; reduced motion turns it off. */
+export const WASH_MOTION =
+  "animate-wash motion-reduce:animate-none in-[.reduce-motion]:animate-none";
+
 /* The content a StaleVeil covers: black and white for as long as it is stale, no transition. */
 export const STALE_CONTENT = "grayscale";
 
@@ -82,10 +86,14 @@ export const RISE_MOTION =
 export const TRAVEL_MOTION =
   "transition-[translate,clip-path] duration-(--duration-morph) ease-(--ease-expand)";
 
+/* An opaque sheet that mounts already expanded and slides over the page: starting: plays the enter on mount, where RISE_MOTION needs an element already mounted. */
+export const DRILL_MOTION =
+  "transition-[translate] data-[expanded]:duration-(--duration-expand) data-[expanded]:ease-(--ease-expand) data-[closed]:duration-(--duration-micro) data-[closed]:ease-(--ease-contract) data-[closed]:pointer-events-none data-[closed]:translate-x-full rtl:data-[closed]:-translate-x-full starting:translate-x-full rtl:starting:-translate-x-full";
+
 /* The longest exit (delay plus duration) each door's data-[closed] classes run;
  * tests/lib/motion-exit.test.tsx holds these to the computed styles. */
 export const MOTION_EXIT_MS: Record<
-  "overlay" | "modal" | "anchored" | "scrim" | "field" | "sheet" | "disclosure",
+  "overlay" | "modal" | "anchored" | "scrim" | "field" | "sheet" | "disclosure" | "drill",
   number
 > = {
   overlay: 120,
@@ -95,4 +103,8 @@ export const MOTION_EXIT_MS: Record<
   field: 120,
   sheet: 500,
   disclosure: 200,
+  drill: 120,
 };
+
+/* Beside `animate-pulse`: what stands in for content on its way keeps still under reduced motion. */
+export const PULSE_STILLS = "in-[.reduce-motion]:animate-none motion-reduce:animate-none";

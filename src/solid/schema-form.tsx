@@ -510,7 +510,7 @@ function ListControl(props: FieldProps) {
                 {/* Invisible layer over the whole bar: clicking anywhere toggles;
 								    the action buttons sit above it and win their own clicks. */}
                 <CollapsibleTrigger
-                  class="focus-visible:ring-ring/50 absolute inset-0 rounded-[inherit] py-0 outline-none focus-visible:ring-[3px]"
+                  class="focus-visible:ring-ring absolute inset-0 rounded-[inherit] py-0 outline-none focus-visible:ring-[3px]"
                   aria-label={caption(item(), index)}
                 />
                 <Icon

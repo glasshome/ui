@@ -220,6 +220,8 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
     },
   );
   const [focused, setFocused] = createSignal(false);
+  // Focus still here a frame later: an arrow key has picked by then, so a ring for it restyles nothing twice.
+  const [resting, setResting] = createSignal(false);
   // Bound on the elements, since Solid's delegated handlers never reach inside a closed shadow root.
   createEffect(item, (node) => {
     if (!node) return;
@@ -278,8 +280,14 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
         onClick={(event) => {
           if (props.busy) event.preventDefault();
         }}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onFocus={() => {
+          setFocused(true);
+          requestAnimationFrame(() => setResting(focused()));
+        }}
+        onBlur={() => {
+          setFocused(false);
+          setResting(false);
+        }}
         onChange={change}
       />
       <label
@@ -297,8 +305,9 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
             class={cn(
               "transition-glass relative flex aspect-square size-7 shrink-0 items-center justify-center overflow-hidden rounded-full duration-(--duration-expand) ease-out active:scale-90",
               FIELD_CHROME,
-              "peer-focus-visible:ring-ring/50 peer-focus-visible:ring-[3px] peer-focus-visible:[--glass-edge:var(--ring)]",
-              "data-[invalid]:ring-destructive/20 data-[disabled]:opacity-40 data-[invalid]:[--glass-edge:var(--destructive)]",
+              (checked() || resting()) &&
+                "[.peer:focus-visible~label_&]:ring-ring [.peer:focus-visible~label_&]:ring-[3px]",
+              "data-[invalid]:ring-destructive data-[disabled]:opacity-40 data-[invalid]:[--glass-edge:var(--destructive)]",
             )}
           >
             {/* Gradient backgrounds can't transition; the glass rides an inner element

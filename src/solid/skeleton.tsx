@@ -1,5 +1,6 @@
 import { type Component, omit } from "solid-js";
 import { type ComponentProps } from "@solidjs/web";
+import { PULSE_STILLS } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
 
 const Skeleton: Component<ComponentProps<"div">> = (props) => {
@@ -7,7 +8,7 @@ const Skeleton: Component<ComponentProps<"div">> = (props) => {
   return (
     <div
       data-slot="skeleton"
-      class={cn("bg-muted animate-pulse rounded-md", props.class)}
+      class={cn("bg-muted animate-pulse rounded-md", PULSE_STILLS, props.class)}
       {...others}
     />
   );

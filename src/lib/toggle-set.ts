@@ -32,6 +32,8 @@ export function createToggleSet(options: {
   orientation?: Accessor<Orientation>;
   id?: Accessor<string | undefined>;
   disabledFocusable?: boolean;
+  /** A single-select set whose pick a second press keeps. */
+  required?: Accessor<boolean>;
 }): ToggleSet {
   const orientation = options.orientation ?? (() => "horizontal" as const);
   const fallbackId = `group-${createUniqueId()}`;
@@ -55,7 +57,8 @@ export function createToggleSet(options: {
       const pressed = current.includes(value);
       if (options.multiple()) {
         options.setValues(pressed ? current.filter((v) => v !== value) : [...current, value]);
-      } else options.setValues(pressed ? [] : [value]);
+      } else if (!pressed) options.setValues([value]);
+      else if (!options.required?.()) options.setValues([]);
     },
     collection,
     members,

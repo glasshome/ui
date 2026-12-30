@@ -1,0 +1,102 @@
+{
+  "items": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 160,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 13,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 16,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 8,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1777,
+        "reason": "polls 2026-12-26 an item takes `fill`, a picture that covers its box; highest of three runs (1761) +16"
+      }
+    }
+  },
+  "loading": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 95,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 36,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1495,
+        "reason": "polls 2026-12-25: new scenario, highest of three runs (1479) +16"
+      }
+    }
+  },
+  "ranked": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 160,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 13,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 16,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 59,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 14,
+          "reason": "2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1842,
+        "reason": "polls 2026-12-26 an item takes `fill`, a picture that covers its box; highest of three runs (1826) +16"
+      }
+    }
+  }
+}

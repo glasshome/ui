@@ -710,7 +710,7 @@ git commit -m "feat(gallery): settings and wizard screens" -- dev/screens dev/ro
 
 **Interfaces:**
 - Consumes: `DemoHost`, `DEMO_WIDGETS`, `DEMO_ENTITIES` from Task 4.
-- Produces: from `entity-modal-shape.tsx`, `export function ModalForm(props)` and `export function ListTriad(props)`.
+- Produces: from `entity-modal-shape.tsx`, `export function ModalForm(props)` and `export function EntityList(props)`.
 
 - [x] **Step 1: `dashboard-shape.tsx`**
 
@@ -718,7 +718,7 @@ A decorative wallpaper ground, a grid of `WidgetCard`s in both `layout="tile"` a
 
 - [x] **Step 2: `entity-modal-shape.tsx`**
 
-A `ResponsiveDialog` with a header carrying `media`, a `Body as="form" id="…"`, and a footer button with `form="…"`. Beside it, `ListTriad`: the same list in three states, loaded, `Empty` with its parts, and `SectionRowSkeletons`. Export `ModalForm` and `ListTriad`.
+A `ResponsiveDialog` with a header carrying `media`, a `Body as="form" id="…"`, and a footer button with `form="…"`. Beside it, `EntityList`: the same list in three states, loaded, `Empty` with its parts, and `SectionRowSkeletons`. Export `ModalForm` and `EntityList`.
 
 - [x] **Step 3: Verify in pixels, same as Task 9**
 
@@ -886,7 +886,7 @@ exports named sub-blocks; lift the block, not the page.
 | a settings page, sections and rows | `settings-shape.tsx` (`FieldGroup`, `DangerZone`) |
 | a wizard step | `wizard-shape.tsx` (`ChoiceStep`) |
 | a dashboard ground with widgets | `dashboard-shape.tsx` |
-| a modal with a form, a list's three states | `entity-modal-shape.tsx` (`ModalForm`, `ListTriad`) |
+| a modal with a form, a list's three states | `entity-modal-shape.tsx` (`ModalForm`, `EntityList`) |
 
 A screen documents the package, not dash. It will drift from dash's real
 settings page; it is not dash's spec.

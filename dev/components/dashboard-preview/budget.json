@@ -1,0 +1,287 @@
+{
+  "dock-tap": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 18,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 25,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 5,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1869,
+        "reason": "polls 2026-12-26: measured 1853 (highest of four runs) +16; 1842 without this day's ui changes, 1851 with the three parts of a widget's page and the Carousel's dots on a picture, 1853 with the tone filled buttons hold in dimmed materials; earlier, polls 2026-12-21: measured 1834 (highest of five runs), 1821 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
+      }
+    }
+  },
+  "dock-drag": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 44,
+          "reason": "2026-12-21 max of 3 drive runs plus 25%; was 37; a drag fades in the three drop-zone bars"
+        },
+        "largestRecalc": {
+          "max": 13,
+          "reason": "2026-12-21 max of 3 drive runs, exact; was 10; a drag fades in the three drop-zone bars"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1814,
+        "reason": "polls 2026-12-21: measured 1798 (highest of five runs), 1784 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
+      }
+    }
+  },
+  "dock-keys": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 0,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 18,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "3": {
+        "elementsRestyled": {
+          "max": 10,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "4": {
+        "elementsRestyled": {
+          "max": 10,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "5": {
+        "elementsRestyled": {
+          "max": 10,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 2,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1824,
+        "reason": "polls 2026-12-21: measured 1808 (highest of five runs, one in the whole file), 1774 with a2514b5's DashboardPreview and scenarios once keys land; was 1646 from lone runs whose keys never reached the frame (steps 0), and the lane now focuses the frame before a key step; the backdrop scenario's code adds 9 to each mount of this module and the backdrop and rows props 4 to 9; +16"
+      }
+    }
+  },
+  "replay": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 20,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 72,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 10,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "mainThreadMotion": ["--glass-light"],
+    "guest": {
+      "workPolls": {
+        "max": 1702,
+        "reason": "polls 2026-12-21: measured 1686 (highest of five runs), 1665 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
+      }
+    }
+  },
+  "still": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 17,
+          "reason": "2026-12-21 new harness; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 5,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 3,
+          "reason": "2026-12-21 new harness; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1510,
+        "reason": "polls 2026-12-21: measured 1494 (highest of five runs), 1482 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
+      }
+    }
+  },
+  "backdrop": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 4,
+          "reason": "new scenario 2026-12-21: measured 3 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 3,
+          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-21: measured layouts on three runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 18,
+          "reason": "new scenario 2026-12-21: measured 14 on three runs plus 25% on elements restyled, since counts move with the T50 rate the host measures"
+        },
+        "largestRecalc": {
+          "max": 6,
+          "reason": "new scenario 2026-12-21: measured largest recalc on three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-21: measured layouts on three runs"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1554,
+        "reason": "polls 2026-12-21: new scenario, measured 1538 (highest of three runs) +16"
+      }
+    }
+  }
+}

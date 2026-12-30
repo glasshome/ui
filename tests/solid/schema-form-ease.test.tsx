@@ -283,4 +283,13 @@ describe("soleEntity", () => {
     ]);
     expect(soleEntity(data, "sensor", "power")).toBe("sensor.power");
   });
+
+  it.each(["constructor", "__proto__", "toString"])(
+    "names none for a domain or class called %s",
+    (name) => {
+      const data = home([view("sensor.power", { unitOfMeasurement: "W" })]);
+      expect(soleEntity(data, "sensor", name)).toBeUndefined();
+      expect(soleEntity(data, name)).toBeUndefined();
+    },
+  );
 });

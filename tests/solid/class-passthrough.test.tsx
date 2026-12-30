@@ -62,6 +62,7 @@ const NOT_PROBED: Record<string, string> = {
   MediaStoreError: "error class, not a component: no class prop to pass through",
   OptionChoice: "row of an OptionCard; the card owns the class",
   Toaster: "toast outlet, no class contract of its own",
+  ListTriad: "a state switch, renders the part its state names and no DOM element of its own",
   EntityDataContext: "a context provider, renders its children and no DOM element of its own",
   MediaStoreContext: "a context provider, renders its children and no DOM element of its own",
   MediaUrlsContext: "a context provider, renders its children and no DOM element of its own",
@@ -99,6 +100,16 @@ const RangeToggle = withClass(solid.RangeToggle);
 const StackedBar = withClass(solid.StackedBar);
 
 const CASES: Record<string, () => JSX.Element> = {
+  CreatorRow: () => <solid.CreatorRow class="probe" name="mira" />,
+  InfoStrip: () => (
+    <solid.InfoStrip class="probe" aria-label="Facts" items={[{ label: "Sizes", value: "2×2" }]} />
+  ),
+  PreviewStage: () => (
+    <solid.PreviewStage class="probe" aria-label="Preview">
+      <span />
+    </solid.PreviewStage>
+  ),
+  WidgetStage: () => <solid.WidgetStage class="probe" sizes={[]} />,
   BarList: () => <BarList class="probe" items={[{ label: "Lamp", value: 2 }]} />,
   EntitySelector: () => (
     <solid.EntityDataContext value={stubEntityData}>
@@ -341,6 +352,8 @@ const CASES: Record<string, () => JSX.Element> = {
     </solid.PreviewTileGroup>
   ),
   SlotButton: () => <solid.SlotButton class="probe" aria-label="Slot" />,
+  Face: () => <solid.Face class="probe" name="A" />,
+  IconTile: () => <solid.IconTile class="probe" icon="lucide:eye" label="A" />,
   FaceToggleGroup: () => (
     <solid.FaceToggleGroup class="probe" aria-label="Faces" value={[]} onChange={noop}>
       <solid.FaceToggle id="a" name="A" kind="person" />
@@ -350,6 +363,29 @@ const CASES: Record<string, () => JSX.Element> = {
     <solid.FaceToggleGroup aria-label="Faces" value={[]} onChange={noop}>
       <solid.FaceToggle class="probe" id="a" name="A" kind="person" />
     </solid.FaceToggleGroup>
+  ),
+  ConnectionLine: () => (
+    <solid.ConnectionLine
+      class="probe"
+      state="connected"
+      start={{ icon: "lucide:house", label: "A" }}
+      end={{ icon: "lucide:house", label: "B" }}
+      pressLabel="Link"
+    />
+  ),
+  LimitMeter: () => (
+    <solid.LimitMeter
+      class="probe"
+      label="Files"
+      used={1}
+      limit={2}
+      max={4}
+      limitLabel="Limit"
+      maxLabel="Max"
+      step={1}
+      format={String}
+      onLimit={noop}
+    />
   ),
   GlyphTile: () => (
     <solid.GlyphTileGroup aria-label="Tiles" value={null} onChange={noop}>

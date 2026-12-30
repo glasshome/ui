@@ -64,7 +64,9 @@ describe("the material tier", () => {
   });
 
   it("sheen scales sheen and shade, edge the rim, shadow the lift; tint scales the wash", () => {
-    expect(globals).toContain("oklch(1 0 0 / calc(var(--glass-light) * var(--_material-sheen)))");
+    expect(globals).toContain(
+      "oklch(1 0 0 / calc(var(--glass-light) * var(--_material-sheen) * var(--_glass-shine)))",
+    );
     expect(globals).toContain("oklch(0 0 0 / calc(var(--glass-shade) * var(--_material-sheen)))");
     expect(globals).toContain("0.22 * var(--glass-rim) +");
     expect(globals).toContain("calc(0.5 * var(--glass-rim) * var(--_material-edge))");

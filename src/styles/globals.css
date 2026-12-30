@@ -29,6 +29,17 @@
   }
 }
 
+/* Registered, so a band's cqw is measured at the band and not again inside a nested container. */
+@property --panel-column {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 480px;
+}
+/* An initial value takes no rem. */
+:root {
+  --panel-column: 30rem;
+}
+
 /* Only the panel that grows from its opener reads these, so moving it never restyles what it holds. */
 @property --anchored-above {
   syntax: "*";
@@ -117,6 +128,12 @@
   initial-value: 65%;
 }
 @property --glass-rim {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+/* How much of its white light a surface shows; a filled button holds it back for its words. */
+@property --_glass-shine {
   syntax: "<number>";
   inherits: false;
   initial-value: 1;
@@ -347,6 +364,13 @@
       --_material-edge, --_material-sheen, --_material-shadow, --_material-edge-width,
       --_material-edge-ink, --_material-edge-accent, --material-glow, color, background-color,
       border-color, box-shadow, opacity, transform, translate, scale, width, height;
+    /* A glass surface's shadow moves with its knobs; listed itself, it would fade the focus ring on the main thread. */
+    --_glass-surface-transition:
+      --glass-tone, --glass-wash, --glass-light, --glass-shade, --glass-rim, --glass-lift,
+      --glass-glow, --glass-drop, --glass-text, --_material-depth, --material-tint,
+      --_material-edge, --_material-sheen, --_material-shadow, --_material-edge-width,
+      --_material-edge-ink, --_material-edge-accent, --material-glow, color, background-color,
+      border-color, opacity, transform, translate, scale, width, height;
     /* biome-ignore-end lint/correctness/noMissingVarFunction: see above */
   }
 }
@@ -354,6 +378,9 @@
 @layer utilities {
   .transition-glass {
     transition-property: var(--glass-transition);
+  }
+  .transition-glass:where(.glass) {
+    transition-property: var(--_glass-surface-transition, var(--glass-transition));
   }
 }
 
@@ -364,7 +391,7 @@
 		 * Layered, so a surface that names its own transition keeps it; such a
 		 * surface says transition-glass, never transition-all: Chromium's `all`
 		 * does not cover registered custom properties. */
-    transition-property: var(--glass-transition);
+    transition-property: var(--_glass-surface-transition, var(--glass-transition));
     transition-duration: var(--duration-state);
     transition-timing-function: var(--ease-emphasis);
     --glass-base: var(--card);
@@ -442,6 +469,94 @@
   display: none;
 }
 
+/* --fill-light: the most light a tone may carry so white words read on it, worked out from each layer the
+ * formula paints over and under the tone. The words' box reaches 0.45 by 0.28 of the button from its middle. */
+:where(.glass-fill) {
+  --_fill-flat: calc(1 - var(--_material-face-raised));
+  --_fill-wash: calc(var(--fill-wash, 0.62) * var(--material-tint));
+  /* The sheen's middle, from the button's own, and how far it stays from the words. */
+  --_fill-sheen-x: calc(0.42 * var(--_material-light-sin) - 0.28 * var(--_material-light-cos));
+  --_fill-sheen-y: calc(0.42 * var(--_material-light-cos) + 0.28 * var(--_material-light-sin));
+  --_fill-sheen-off: hypot(
+    max(0, var(--_fill-sheen-x) - 0.45, -1 * var(--_fill-sheen-x) - 0.45),
+    max(0, var(--_fill-sheen-y) - 0.28, -1 * var(--_fill-sheen-y) - 0.28)
+  );
+  --_fill-sheen: calc(
+    var(--glass-light) * var(--_material-sheen) * (1 - var(--_fill-sheen-off) / 0.696) *
+      var(--_fill-flat)
+  );
+  /* 60% of the inner glow, of which 0.65 is left at the words' top. */
+  --_fill-glow: calc(
+    0.39 * var(--_material-inner-glow) * (1 - var(--_material-inner-glow-hue)) * var(--_fill-flat)
+  );
+  /* White takes a quarter of the light at most: past that no tone could show under it. */
+  --_fill-shine: min(1, 0.27 / max(0.01, 1 - (1 - var(--_fill-sheen)) * (1 - var(--_fill-glow))));
+  --_fill-over: calc(var(--_fill-glow) * var(--_fill-shine));
+  --_fill-lit: calc(
+    1 - (1 - var(--_fill-sheen) * var(--_fill-shine)) *
+      (1 - (0.02 * var(--_material-inset) + 0.004 * max(0, var(--_material-edge) - 1)) *
+        var(--_fill-flat)) *
+      (1 - var(--_fill-veil, 0))
+  );
+  /* 0.451 grey is where white reaches 4.5:1 with a hair to spare. The inset shades the words' top, a tall button's middle not. */
+  --_fill-room: min(
+    (0.451 - var(--_fill-over)) / (1 - var(--_fill-over)) /
+      (1 - 0.2 * var(--_material-inset) * var(--_material-inset) * var(--_fill-flat)),
+    (0.451 - 0.4 * var(--_fill-over)) / (1 - 0.4 * var(--_fill-over))
+  );
+  /* How far the wash has faded where the words are lightest, under the sheen or with none at their first letter: ink lays one flat fill, a strong wash hardly fades. */
+  --_fill-fades: calc(
+    clamp(
+        0,
+        0.5 + var(--_fill-sheen-x) * clamp(-1, 20 * sin(var(--_material-wash-angle)), 1),
+        0.07 + 0.15 * min(1, var(--_fill-sheen) / 0.07)
+      ) *
+      (1 - min(1, 1000 * var(--_material-ink-level))) * clamp(0, (0.9 - var(--_fill-wash)) * 5, 1)
+  );
+  /* What the far end keeps of the wash: past full tint the colour fills the button instead of growing lighter. */
+  --_fill-far: calc(
+    1 / var(--_material-wash-split) + (1 - 1 / var(--_material-wash-split)) *
+      clamp(0, var(--material-tint) - 1, 1)
+  );
+  /* The share of the words' ground the tone paints: its wash, and the glows that wear its hue. */
+  --_fill-near: max(
+    0.01,
+    var(--_material-face-raised),
+    1 -
+      (1 - min(1, var(--_fill-wash)) * (1 - var(--_fill-fades)) -
+        min(1, var(--_fill-wash) * var(--_fill-far)) * var(--_fill-fades)) *
+      (1 - 0.4 * var(--_material-inner-glow) * var(--_material-inner-glow-hue) /
+        (1 - var(--_fill-sheen)) / (1 - var(--_fill-glow))) *
+      (1 - 0.4 * var(--_material-glow-in))
+  );
+  /* 0.19 is the lightest dark card under it, with what a see-through one lets by. */
+  --fill-light: pow(
+    (0.245 + max(0, (var(--_fill-room) - var(--_fill-lit)) / (1 - var(--_fill-lit)) - 0.19) /
+        var(--_fill-near)) /
+      1.055,
+    2.4
+  );
+}
+/* A frosted card shines a little through the button on it. */
+@container not style(--_material-grain: none) {
+  :where(.glass-fill) {
+    --_fill-veil: 0.005;
+  }
+}
+@supports (color: light-dark(red, red)) {
+  :where(.glass-fill) {
+    --_fill-capped: oklch(from var(--fill-from) min(l, var(--fill-l)) c h);
+    /* What the screen shows of it: a clipped channel is lighter than the colour asked for. */
+    --_fill-shown: color(
+      from var(--_fill-capped) srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)
+    );
+    --fill-tone: color(
+      from var(--_fill-shown) xyz-d65 calc(x * min(1, var(--fill-light) / y))
+        calc(y * min(1, var(--fill-light) / y)) calc(z * min(1, var(--fill-light) / y))
+    );
+  }
+}
+
 /* The ONE glass formula. Neutral by default (--glass-tone transparent makes
  * every tone term inert); add .glass-tint for the tinted badge/alert look and
  * .glass-sink for a recessed field. Tone mixes are srgb: oklch drags a tone
@@ -467,7 +582,7 @@
   /* One property per term, so a term the theme zeroes is swapped for nothing below. */
   --_glass-sheen-img: radial-gradient(
     var(--glass-sheen, 120% 120%) at var(--_material-sheen-at),
-    oklch(1 0 0 / calc(var(--glass-light) * var(--_material-sheen))),
+    oklch(1 0 0 / calc(var(--glass-light) * var(--_material-sheen) * var(--_glass-shine))),
     transparent 58%
   );
   --_glass-shade-img: radial-gradient(
@@ -488,7 +603,7 @@
     color-mix(
       in oklab,
       color-mix(in srgb, var(--_material-hue) calc(var(--_material-inner-glow-hue) * 100%), white)
-        calc(var(--_material-inner-glow) * 60%),
+        calc(var(--_material-inner-glow) * var(--_glass-shine) * 60%),
       transparent
     );
   --_glass-inset-shadow:
@@ -529,7 +644,9 @@
       )
     ),
     linear-gradient(var(--glass-base), var(--glass-base)), var(--glass-frost, none);
+  /* The ring first: this rule is outside the layers, so a ring utility's own shadow never lands here. */
   box-shadow:
+    var(--tw-ring-shadow, 0 0 #0000),
     var(--glass-rim-shine, 0 0 #0000),
     inset 0 -2px 4px color-mix(in srgb, var(--glass-tone) var(--glass-glow), transparent),
     0 1px 3px color-mix(in srgb, var(--glass-tone) var(--glass-drop), transparent),
@@ -539,6 +656,10 @@
     var(--_glass-glow-in-shadow),
     var(--_glass-inner-glow-shadow),
     var(--_glass-inset-shadow);
+}
+.dark :where(.glass-fill) {
+  --glass-wash-2: calc(var(--glass-wash) * var(--_fill-far));
+  --_glass-shine: var(--_fill-shine);
 }
 @container style(--_material-sheen: 0) {
   :where(.glass) {
@@ -586,7 +707,7 @@
   [data-slot="toggle-group"] {
     border-color: transparent;
     background: var(--material-control-track);
-    box-shadow: var(--material-pressed);
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--material-pressed);
   }
   [data-slot="switch"][data-checked],
   [data-slot="slider-fill"],
@@ -595,8 +716,10 @@
   [data-sliding-indicator] {
     border-color: transparent;
     background: var(--material-control-fill);
-    box-shadow: 0 0 calc(var(--material-glow) * 0.5)
-      color-mix(in srgb, var(--material-accent) 65%, transparent);
+    box-shadow:
+      var(--tw-ring-shadow, 0 0 #0000),
+      0 0 calc(var(--material-glow) * 0.5)
+        color-mix(in srgb, var(--material-accent) 65%, transparent);
     color: oklch(1 0 0);
   }
   [data-slot="tabs-trigger"][data-selected],
@@ -607,6 +730,7 @@
   [data-slot="slider-thumb"] {
     --thumb-face-off: var(--material-accent);
     box-shadow:
+      var(--tw-ring-shadow, 0 0 #0000),
       calc(
           2px * (var(--_material-light-cos) - var(--_material-light-sin)) * var(--_material-relief)
         )
@@ -625,16 +749,26 @@
   [data-slot="button"]:where(.glass-control):not(:where(.glass-tint)) {
     border-color: transparent;
     background: var(--material-control-knob);
-    box-shadow: var(--material-raised);
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--material-raised);
   }
   [data-slot="button"]:where(.glass-tint) {
     border-color: transparent;
     background: var(--material-control-fill);
     box-shadow:
+      var(--tw-ring-shadow, 0 0 #0000),
       var(--material-raised),
       0 0 calc(var(--material-glow) * 0.5)
         color-mix(in srgb, var(--material-accent) 65%, transparent);
     color: oklch(1 0 0);
+  }
+  /* A filled button wears its own tone, held to where white words read. */
+  [data-slot="button"]:where(.glass-fill) {
+    --_raised-tone: var(--fill-tone, var(--glass-tone));
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--_raised-tone), black 50%),
+      var(--_raised-tone)
+    );
   }
 }
 
@@ -643,6 +777,16 @@
   @container style(--_material-two-tone: 1) {
     :where(.glass) {
       --glass-tone-2: oklch(from var(--glass-tone) l c calc(h + 60));
+    }
+    .dark :where(.glass-fill) {
+      --_fill-turned: oklch(from var(--glass-tone) l c calc(h + 60));
+      --_fill-turned-shown: color(
+        from var(--_fill-turned) srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)
+      );
+      --glass-tone-2: color(
+        from var(--_fill-turned-shown) xyz-d65 calc(x * min(1, var(--fill-light) / y))
+          calc(y * min(1, var(--fill-light) / y)) calc(z * min(1, var(--fill-light) / y))
+      );
     }
   }
 }
@@ -692,19 +836,24 @@
     contain: layout;
     background: none;
     border-color: transparent;
+    --_ink-ring: var(--tw-ring-shadow, 0 0 #0000);
     box-shadow: none;
     border-radius: calc(var(--ink-r) * 1.7) calc(var(--ink-r) * 0.5) calc(var(--ink-r) * 1.35)
       calc(var(--ink-r) * 0.65) / calc(var(--ink-r) * 0.55) calc(var(--ink-r) * 1.45)
       calc(var(--ink-r) * 0.7) calc(var(--ink-r) * 1.6);
   }
-  :where(.glass)::before,
-  :where(.glass)::after {
+  /* A field has no pseudos and a clipped surface keeps its own inside, so these wear the ring themselves. */
+  :where(.glass):where(input, textarea, .overflow-hidden) {
+    box-shadow: var(--_ink-ring);
+  }
+  :where(.glass:not(.glass-item))::before,
+  :where(.glass:not(.glass-item))::after {
     content: "";
     position: absolute;
     z-index: -1;
     pointer-events: none;
   }
-  :where(.glass)::before {
+  :where(.glass:not(.glass-item))::before {
     inset: -5px -3px -2px -6px;
     padding: 0;
     mask: none;
@@ -715,9 +864,11 @@
     background:
       linear-gradient(color-mix(in srgb, var(--surface-tone) var(--surface-wash), transparent) 0 0),
       linear-gradient(var(--glass-base) 0 0);
+    /* Round the fill, which strays past the surface and would cover a ring on it. */
+    box-shadow: var(--_ink-ring);
   }
   /* Under the surface's content (a knob rides over its track's line); the widget shell lifts it. */
-  :where(.glass)::after {
+  :where(.glass:not(.glass-item))::after {
     z-index: -1;
     inset: 0;
     border: 3px solid var(--ink-line);
@@ -731,6 +882,40 @@
     box-shadow:
       -2px 2px 0 -1.2px color-mix(in srgb, var(--ink-line) 55%, transparent),
       2px -1.5px 0 -1.4px color-mix(in srgb, var(--ink-line) 45%, transparent);
+  }
+  /* An item draws the line on itself, since every pseudo is one more element to restyle: border and
+   * inset shadow make the 3px line, and the mask keeps the grain to the edge, off the words. */
+  :where(.glass-item) {
+    --_ink-stroke: color-mix(
+      in srgb,
+      var(--ink-line) calc(var(--_material-ink-level) * 100%),
+      transparent
+    );
+    contain: none;
+    border-color: var(--_ink-stroke);
+    background:
+      linear-gradient(color-mix(in srgb, var(--surface-tone) var(--surface-wash), transparent) 0 0),
+      linear-gradient(var(--glass-base) 0 0);
+    box-shadow:
+      var(--tw-ring-shadow, 0 0 #0000),
+      inset 0 0 0 2px var(--_ink-stroke),
+      -2px 2px 0 -1.2px color-mix(in srgb, var(--_ink-stroke) 55%, transparent),
+      2px -1.5px 0 -1.4px color-mix(in srgb, var(--_ink-stroke) 45%, transparent);
+    mask:
+      linear-gradient(#000 0 0) center / calc(100% - var(--_ink-corner, 24px)) calc(100% - 4px)
+        no-repeat,
+      linear-gradient(#000 0 0) center / calc(100% - 4px) calc(100% - var(--_ink-corner, 24px))
+        no-repeat,
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 2.55'/></filter><rect width='120' height='120' filter='url(%23c)'/></svg>")
+        0 0 / 120px 120px repeat;
+    mask-clip: border-box, border-box, no-clip;
+  }
+  /* A card's focus ring stands inside the drawn line, which would otherwise swallow it. */
+  [data-slot="group-card-link"]:focus-visible {
+    outline-offset: -8px;
+  }
+  [data-slot="catalog-item-button"]:focus-visible ~ [data-slot="catalog-item-picture"] {
+    outline-offset: -8px;
   }
 }
 
@@ -775,8 +960,11 @@
   }
 }
 /* Ambient loops under an open modal re-blur its glass every frame (page-cover.ts); each selector ends in a class or attribute, as a trailing * restyles the whole page. */
-[data-page][data-covered] .glass-edge-orbit {
+[data-page][data-page-covered] .glass-edge-orbit {
   --_orbit-play: paused;
+}
+[data-page][data-page-covered] [data-slot="dock-cell"] {
+  animation-play-state: paused;
 }
 
 /**
@@ -1106,6 +1294,60 @@
   }
 }
 
+/* The thin lines of a panel. A part that draws nothing is skipped, so it leaves no line behind.
+ * The parent stands in :is() before :nth-child(), so no other element pays for the count. */
+@layer components {
+  [data-slot="panel-band"] {
+    padding-block: calc(var(--spacing) * 7);
+    row-gap: calc(var(--spacing) * 14);
+  }
+  :is([data-slot="panel-band"] > *):nth-child(n + 2 of :not(:empty, [hidden])) {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--spacing) * -7) 0 auto;
+      border-top: 1px solid var(--border);
+    }
+  }
+  [data-slot="panel-band"]:nth-child(1 of :not(:empty, [hidden])) {
+    padding-top: calc(var(--spacing) * 6);
+  }
+  [data-slot="panel-band"]:nth-child(n + 2 of :not(:empty, [hidden])) {
+    border-top: 1px solid var(--border);
+  }
+  @container panel (min-width: 42rem) {
+    [data-slot="panel-band"] {
+      --panel-column: calc(50cqw - var(--spacing) * 6);
+    }
+    [data-slot="panel-band"]:has(> :nth-child(2 of :not(:empty, [hidden]))) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: calc(var(--spacing) * 12);
+      align-items: start;
+    }
+    :is([data-slot="panel-band"] > *):nth-child(n)::before {
+      content: none;
+    }
+  }
+  /* Rows that ask for an answer keep their own edge, so the next one needs no line. */
+  :is([data-slot="row-list"] > *):nth-child(
+    n + 2 of :not(:empty, [hidden], [data-slot="ask-rows"])
+  ) {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: calc(var(--spacing) * 10) 0;
+      border-top: 1px solid var(--border);
+      pointer-events: none;
+    }
+  }
+  :is([data-slot="row-list"][data-plain] > *):nth-child(n)::before {
+    inset-inline-start: 0;
+  }
+}
+
 /* Dock paging from its slot count and its room alone: the first frame already
  * holds the whole-item strip, the bottom dot room and the dots, with no measure. */
 @layer components {
@@ -1279,7 +1521,7 @@ html[data-ambient="live"] [data-slot="ambient-scene"][data-plane="front"] {
 html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
   animation-play-state: running;
 }
-[data-page][data-covered] [data-slot="ambient-scene-layer"] {
+[data-page][data-page-covered] [data-slot="ambient-scene-layer"] {
   animation-play-state: paused;
 }
 /* Stays after the depth rules, which it ties on specificity; a still layer rests where the paused loop holds it at mount. */
@@ -1327,4 +1569,35 @@ html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
 }
 :where(.glass-control):not(:where(.glass)):not(:where(.surface, .glasshome-widget) *) {
   background-color: var(--card);
+}
+
+@keyframes connection-line-glint {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@keyframes icon-cell-fill {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.8);
+  }
+}
+
+@keyframes dashboard-preview-chip {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  12%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
 }

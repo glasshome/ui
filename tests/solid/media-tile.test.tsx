@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { contrast, painted } from "../harness/contrast.js";
 import { press } from "../press.js";
 
 import type { StoredMedia } from "../../src/solid/media-store.js";
@@ -19,6 +20,27 @@ const noop = () => {};
 afterEach(cleanup);
 
 describe("MediaTile", () => {
+  it.each(["light", "dark"])("the red bin reads over any photo, %s", (theme) => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    render(() => (
+      <MediaTile
+        item={image()}
+        thumbUrl="/api/media/a/thumb"
+        label="Use a"
+        deleteLabel="Delete a"
+        broken={false}
+        onSelect={noop}
+        onBroken={noop}
+        onDelete={noop}
+      />
+    ));
+    const bin = getComputedStyle(screen.getByRole("button", { name: "Delete a" }));
+    for (const photo of ["white", "gray", "black"]) {
+      const plate = painted(photo, bin.backgroundColor);
+      expect(contrast(painted(bin.color), plate), photo).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("badges an unused image, and only when asked", () => {
     render(() => (
       <MediaTile
@@ -33,6 +55,51 @@ describe("MediaTile", () => {
     ));
     const badge = screen.getByTestId("media-tile-unused");
     expect(badge.textContent).toBe("Unused");
+  });
+
+  it("marks the tile of an unused image, a used one stays plain", () => {
+    const tile = (usedBy: number) =>
+      render(() => (
+        <MediaTile
+          item={image(usedBy)}
+          thumbUrl="/api/media/a/thumb"
+          label="Use a"
+          broken={false}
+          markUnused
+          onSelect={noop}
+          onBroken={noop}
+        />
+      ));
+    tile(0);
+    const unused = document.querySelector('[data-slot="media-tile"]');
+    expect(unused?.hasAttribute("data-unused")).toBe(true);
+    cleanup();
+    tile(2);
+    expect(document.querySelector('[data-slot="media-tile"]')?.hasAttribute("data-unused")).toBe(
+      false,
+    );
+  });
+
+  it("keeps an unused picture clear under a word in the page's own colours", () => {
+    render(() => (
+      <MediaTile
+        item={image()}
+        thumbUrl="/api/media/a/thumb"
+        label="Use a"
+        broken={false}
+        markUnused
+        onSelect={noop}
+        onBroken={noop}
+      />
+    ));
+    const picture = document.querySelector('[data-slot="media-tile-image"]');
+    if (!picture) throw new Error("no picture");
+    expect(getComputedStyle(picture).opacity).toBe("1");
+    const word = screen.getByTestId("media-tile-unused");
+    const probe = document.createElement("span");
+    probe.className = "text-foreground";
+    word.after(probe);
+    expect(getComputedStyle(word).color).toBe(getComputedStyle(probe).color);
   });
 
   it("leaves a used image unbadged", () => {
@@ -159,5 +226,21 @@ describe("MediaTile", () => {
       />
     ));
     expect(screen.getByTestId("media-tile").hasAttribute("aria-pressed")).toBe(false);
+  });
+
+  it("names the delete control with deleteLabel when given", () => {
+    render(() => (
+      <MediaTile
+        item={{ ...image(), usedBy: 1 }}
+        thumbUrl="/t"
+        label="Picture 1"
+        broken={false}
+        deleteLabel="Delete picture 1"
+        onSelect={noop}
+        onBroken={noop}
+        onDelete={noop}
+      />
+    ));
+    expect(screen.getByRole("button", { name: "Delete picture 1" })).toBeTruthy();
   });
 });

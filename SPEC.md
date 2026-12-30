@@ -105,8 +105,19 @@ grey in dark mode.
 `--_material-ink-level` is above 0. The surface paints nothing itself and takes
 uneven radii scaled from `--radius`; `::before` lays the fill with its own radii
 and a nudge, so it strays over and under the line, and `::after` draws the line
-(opacity = the level) with two faint offset passes. No images or masks: it
-renders the same in every browser with style queries.
+(opacity = the level) with two faint offset passes.
+
+**The focus ring** is `ring-[3px] ring-ring` (`ring-destructive` on a red or invalid
+control), always the full token: a fainter one falls under 3:1. The formula draws it: a rule
+outside the layers beats the ring utility's `box-shadow`, so every such rule that
+gives something focusable a shadow lists `var(--tw-ring-shadow, 0 0 #0000)`
+first. In Ink the ring goes round the stray fill, up to 9px past the surface.
+
+An item (`glass-item`, in `SECTION_ROW_SURFACE`) draws the same line on its own
+border and inset shadow, with no pseudos: a grid holds dozens of items, and each
+pseudo is one more element to restyle. A mask keeps the grain on the edge, clear
+of the words. A small copy of an item (`<DashboardPreview>`) sets
+`--_ink-corner` to its own corner size.
 
 **Terms.** Beyond the dials, a material carries creator terms
 (`MaterialTerms` in `tokens/material.ts`, ranges in `MATERIAL_RANGES`), each
@@ -147,6 +158,10 @@ The class name never changes.
 |---|---|---|
 | `CARD_SURFACE` / `CARD_SURFACE_OPAQUE` | lib/card-classes.ts | panels; via `<Card>` |
 | `CARD_SURFACE_BASE` + `CARD_BLUR` | lib/card-classes.ts | perf-blur gating (dash SectionCard) |
+| `SECTION_SURFACE` | lib/card-classes.ts | a section that sits straight on the wallpaper (`<SectionCard steady>`, `<GroupCard>`, `<ListRow alone>`): the card recipe filled enough that its tint reads the same over any part of the picture, with no blur |
+| `SECTION_ROW_SURFACE` | lib/card-classes.ts | an item inside a section (`<SectionRow>`, `<ListRow>`, `<IconCell>`, `<IconTile>`): the card material at its own clarity with a 0.3 rim, `SECTION_INNER_RADIUS` and `SECTION_PADDING`, no blur of its own |
+| `PAGE_TITLE` | lib/page-classes.ts | the name of a page that sits straight on the wallpaper: bold, 28 px on a phone and 32 px from `sm`, the largest words on the screen; one per pane, inside a `@container/title` that takes the room the head leaves, where it steps down to 28 and 24 px so no word breaks |
+| `PAGE_HEAD_VEIL` | lib/page-classes.ts | under those titles: the theme's `--background` at 62%, eased away below the head, so a title clears 4.5:1 over a white or a black picture |
 | `OVERLAY_SURFACE` | lib/overlay-classes.ts | anything floating: menus, dialogs, sheets, tooltips |
 | `OVERLAY_SURFACE_BASE` + `OVERLAY_BLUR` | lib/overlay-classes.ts | perf-blur gating, same split as the card recipe |
 | `OVERLAY_SURFACE_OPAQUE` | lib/overlay-classes.ts | drag-animated overlays that cannot blur (BottomSheet) |
@@ -190,20 +205,25 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | a form inside a modal | `<Body as="form" id="…">` + a footer button with `form="…"` | a `display: contents` form wrapper inside the Body |
 | a glyph | `<Icon icon="lucide:plus" width={16}>` (inline svg from the host's `provideIcons` source) | `<iconify-icon>`, `@iconify-icon/solid` |
 | a status chip | `<Badge tone="var(--success)">` | `rounded-lg bg-green-500/10` |
+| a count that has to catch the eye (devices waiting, on a group card) | `<Badge tone="var(--material-accent)" fill>` | a tinted `Badge` that fades into the card, a solid pill drawn by hand |
+| a few faces in a stack (the people of a home on a card) | `<Face overlap decorative>` per face, in a flex row | a ring and a negative margin set on each face by hand |
 | a callout | `<Alert tone="warning">` | `border-amber-500/30 bg-amber-500/10` |
 | a button while the work its press started runs | `<Button busy={saving()}>`: keeps focus, so the popover or dialog around it stays open | `disabled={saving()}`, which drops focus to the page |
 | a button that is the choice already in effect (a worn theme's "In use") | `<Button current={worn()}>`: sets `aria-current`, keeps focus, ignores the press, dims without a progress cursor | `busy={worn()}`, which claims work is running, or `disabled={worn()}` |
 | a switch, select or text field while the work its change started runs | `<Switch busy={saving()}>` / `<Select busy={saving()}>` / `<Input busy={saving()}>`: keeps focus, ignores the press or edit | `disabled={saving()}` |
+| text edited where it stands (a person's name, a home's name) | `<InlineText value onCommit aria-label>`: a 44px field in the text's own type; Enter or blur keeps it, Escape or an emptied field puts it back | an `<input>` styled by hand, an Edit button opening a dialog for one word |
+| a short list of values, each removable, and one more typed in (a home's addresses) | `<Chip icon onRemove removeLabel busy>` for each, `<ChipAdd label aria-label onAdd busy>` last: a dashed chip that is the field, Enter adds and empties it when `onAdd` returns or resolves true, a rejection keeps the text as false does, Escape empties it unless an add is on its way; `busy` while a write is in flight | a `Badge` with an x placed by hand, an Add button that opens a dialog for one line |
 | a switch's name | `<Switch aria-label="…">`, or `aria-labelledby` naming its visible label: tsc refuses a Switch with neither | an unnamed `<Switch>` |
 | a menu row while the work its press started runs | `<DropdownMenuRadioItem busy={saving()}>` (any menu row): keeps focus, ignores the press, keeps the menu open | `disabled={saving()}` |
 | a labelled group inside a card | `<SectionGroup icon label count action>` | a hand-rolled `SectionIcon` + heading header row |
 | a titled group of form rows | `<FieldSet>` + `<FieldLegend>` (+ `<FieldDescription>`) | a tracked uppercase eyebrow |
 | rows that belong to the row above them | `<FieldSubGroup>` | a bare `<Separator>` and a left pad |
 | picking one of a few described choices | `<OptionCardGroup>` + `<OptionCard>` | a hand-rolled `role="radio"` card list |
-| picking one of a few results you can see (pictures, shapes, previews) | `<PreviewTileGroup>` + `<PreviewTile>`; `scroll` makes a phone row that is a grid from `sm`, `dashed` is the empty choice, `<PreviewTileAction>` the way to more (a glyph on a dashed face, or children as a picture on a solid one) | a grid of `aria-pressed` buttons by hand, a "More" tile that is a radio |
+| picking one of a few results you can see (pictures, shapes, previews) | `<PreviewTileGroup>` + `<PreviewTile>`; `scroll` makes a phone row that is a grid from `sm`, `dashed` is the empty choice, `shape="picture"` is a landscape picture with its name under it (themes), `<PreviewTileAction>` the way to more (a glyph on a dashed face, or children as a picture on a solid one) | a grid of `aria-pressed` buttons by hand, a "More" tile that is a radio |
 | where a catalog item comes from (official, community, built in) | `<SourceMarks official builtIn>`, in a tile through `<PreviewTile marks>` | a `badge-check` icon or a "Built in" byline by hand |
 | the icon a dock item will wear, or an empty place in the dock | `<IconPicker variant="slot">`, `<SlotButton dashed label>`: the dock's own slot shape (`DOCK_SLOT_SHAPE`) | a round or square button sized by hand beside an input |
-| picking one of a short row of places or kinds, a glyph over a name, tap again to clear | `<GlyphTileGroup>` + `<GlyphTile badge>`: a row on a phone, wrapping from `sm`. `<AreaPicker>` stays the searchable popover for a long list | a `ToggleGroup` of chips with an icon inside each segment |
+| picking one of a short row of places or kinds, a glyph over a name, tap again to clear | `<GlyphTileGroup>` + `<GlyphTile badge name>`: a row on a phone, wrapping from `sm`; `name` is the full accessible name behind a short word, `dimmed` + `describedBy` grey several groups under one line elsewhere. `fill` makes one sunk track whose options share the width, each option painting its own pick, so a track costs no observer. `<AreaPicker>` stays the searchable popover for a long list | a `ToggleGroup` of chips with an icon inside each segment |
+| the people and devices of a home, each opening its own detail | `<Face name mark onPress>` per person (`mark="crown"` for who runs the home, `"waiting"` for one not joined yet, `"own-look"` for one who picked a look of their own, each also said in words), `<AddItem shape="face">` last to add; a `ListRow` per device with its icon, name and arrow, and an `<AddItem shape="row">` last; a device waiting to be let in is a `SectionRow asks` in `AskRows` with its name over Refuse and Let in | a waiting device told apart by a badge alone |
 | turning people and screens on or off, some always on (who sees it) | `<FaceToggleGroup lockedIds>` + `<FaceToggle kind>`: an avatar over a name, a locked face reads on and says it always sees it | a `Switch` per person in a list |
 | one colour out of a few | `<SwatchPicker>` (+ a picker as its child) | round buttons by hand |
 | an editor that leaves the page live behind it | `<DockedPanel>` + its Header, Body, Footer | a modal with its scrim hidden |
@@ -215,12 +235,31 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | position inside a multi-step flow | `<StepIndicator count index>` | a hand-rolled row of dots |
 | tinted text alone | `glassToneText(tone)` | ad-hoc color-mix |
 | a metallic tier chip | `<TierBadge>` | gradients by hand |
+| a grid of things, each with its name under its icon, a ring when one waits to be updated, paused and marked when a rule holds it | `<IconCell icon name ring pressLabel onPress mark paused busy>`; `picture` takes the icon's place in a fixed 5:4 box and is never cropped; `square` for a grid of square pictures; an `<AddItem shape="cell">`, last, is the way to more | a button, a ring and a caption laid out by hand |
+| one widget in a list, or a ranked row of them | `<CatalogItem name icon hue picture by badge onOpen itemKey>`; `shape="rank"` with `rank` is a row with a small picture. The whole item is one button named by `name`, the hue is mixed into the fill, the icon stands in for a picture that fails. `fill` lets a picture cover its box: a wallpaper, a whole dashboard. `by` keeps one line: plain words are cut short, a mark beside them stays whole. `<CatalogItemSkeleton shape>` while it loads, `by={false}` and `rank={false}` where the items have no maker or number | a card around a picture, a second button inside the item |
+| a titled row of them that scrolls sideways | `<Shelf title state action lines loading skeleton>`: two, four or five whole items and a part of the next, by its own width; `lines={3}` stacks ranked rows, one, two or three columns of them; `HeroItem`s in it stand one or two. `--shelf-bleed` is the page's side padding, so the row runs to the page's edge. A long name keeps one line here | a `Carousel`, a scroll listener, a fade at the edge |
+| the grid behind See all | `CATALOG_COLUMNS` from the package root, inside a `@container` | column counts by window width |
+| a featured widget, large | `<HeroItem line wallpaper>` with `CatalogItem`'s other props, in a `Shelf`; without a picture the wallpaper stands bare and the icon beside the name is the only one | a banner by hand |
+| a widget's sizes on its own page | `<WidgetStage aria-label sizes wallpaper mode onModeChange modeLabel dotsLabel>`: each size's picture on the home's wallpaper, in the gap its cells leave, all at the one scale of `stageScale`. 25rem high by itself; a class sets another height. It fills its box, so the page rounds it. A pressed day and night button changes nothing by itself: the caller swaps the pictures and the wallpaper. `aria-label` names the stage, and `onModeChange` comes with `modeLabel`. A picture that fails to load is the caller's: the stage shows whatever `picture` draws. The size shown is kept while `sizes` change, so a page keys the stage by its widget | a picture scaled by hand, a second carousel |
+| a theme, a material or a dashboard on its own page | `<PreviewStage aria-label wallpaper mode onModeChange modeLabel controls>`: one large preview in the middle of a wallpaper, sized by the caller in `cqw` and `cqh`, the room it has. A preview taller than that scrolls inside the stage. `controls` is one choice at its foot, such as the screens a dashboard is made for. The day and night button is `WidgetStage`'s | a preview in a card, a second day and night button |
+| who made something | `<CreatorRow name avatar mark facts actions>`: a long name ends in an ellipsis with its mark whole, the actions stand beside it from 40rem and under it below that | an avatar and two lines laid out by hand |
+| a few facts side by side | `<InfoStrip aria-label items>`: a small label over a short value, set apart by space; an empty value leaves its item out, and it scrolls sideways under 40rem, fading the end that goes on; `aria-label` names it as a keyboard stop while it does. `--shelf-bleed` works as on a `Shelf` | hairlines between the facts, a box per fact, a stack of `FactRow` |
+| a storage or count against a cap, with a limit the person drags | `<LimitMeter label icon used limit limitLabel max maxLabel state step format onLimit busy>`: the bar is the use and is full at the limit; the limit is a slider on a line under it, named by `limitLabel`, with `maxLabel` at its end; `state` is a word and a tone, such as Almost full, for the badge and the bar; commits once at release or key release, `busy` while the write runs. A finger edits only by sliding the handle sideways, so a swipe over it scrolls the page | a `Slider` over a `Progress`, a commit on every move |
+| a stored picture that no widget uses | `<MediaTile markUnused>`: the picture clear, the word Unused and the red bin each on a small plate in the page's colour | an opacity class on a tile from the app |
+| a page that has a list beside it (a settings page) | `<Panel>` > `<PanelPage>` > `<PanelHead>` + `<PanelBody>`, one `<PanelBand>` per line of sections (one or two), `<PanelSection title state line action narrow>` in it; `<PanelAnchor media>` where a person or a thing is the title; `<RowList>` for rows, whose thin lines skip a row that draws nothing. Rows, cells and tiles are flat by themselves on it and keep their plates in a dialog opened from it; `<AskRows>` with `<SectionRow asks>` in it, first in a list, keeps its plates because they wait for an answer. `sheet` fills a phone's screen to the glass and keeps the page clear of the notch and the home bar, `clear` is the room a dock covers, counted from the window's bottom edge and never less than the home bar, `floor` the part of it under a floating dock where nothing is drawn. In a window under 480 px high the `<PanelPage>` scrolls, head and all | a card per section, a plate per row, a border drawn by the app |
+| the way to add one more, last in a set | `<AddItem shape="face\|cell\|wide\|square\|row" label name onPress busy ratio>`: one dashed outline and one plus, its word where the neighbours have their names | a dashed box by hand, a solid plus button in the section's head |
+| a page of sections on a wallpaper, with no list beside it | `<SectionCard steady>` for each, `<ListRow alone>` for a row that is a section by itself; inside, items are `<SectionRow>` | a second background, border or radius on a section or an item |
+| a setting that is on or off | `<SwitchRow>`: label and switch stay within 30rem of each other however wide the section is, and within its column on a `<Panel>` | a switch pushed to the far edge of a wide card |
+| a tier plate beside a tile's word (Make, Pro) | `<IconTile plate={<TierBadge …>}>` | a badge placed over the tile by hand |
+| a row's trailing value, whatever it is (a 0, a `Show`, a `Loading`) | `<ListRow meta>`: any JSX, an empty meta takes no room, and where both do not fit it wraps between its words before the name is shortened | a `meta` guarded by hand so a 0 vanishes |
+| a settings card whose picture is itself a control, or one control over its picture's corner | `<GroupCard live corner>`: both stack above the card's link and take their own taps | a button positioned over the card by hand, a second link |
+| a copy of a dashboard that keeps one shape whatever it holds, over a drawn wallpaper | `<DashboardPreview rows backdrop>`: `backdrop` frames the boxes like `wallpaper` | an aspect ratio set by hand, a wallpaper element under the preview |
 | the ambient motion window | `startMotionWindow()` | an app-local timer writing `data-motion` |
 | weather drifting behind content (snow) | `<AmbientScene scene intensity>` from `AMBIENT_SCENE_IDS`, mounted last in a positioned parent, above the backdrop layers and below the content; the snow is white, so it needs a dark or photo backdrop: it moves inside the motion window and rests still under reduced motion, `.reduce-blur` and a still preview | a falling-flake keyframe loop or a canvas in the app |
 | a press-and-hold | `createHold({ onHold, onArm, onDisarm })`, its `down`, `move`, `up`, `cancel` on the pointer handlers (it spends the press and its release) | a `setTimeout` beside a `pointerdown`; `HOLD_MS` or `spendLongPress` by hand |
 | copying text or an image | `<CopyButton>`, `useCopyText()`, `copyText()` / `copyImage()` (from the click; text still loading goes in as a promise) | `navigator.clipboard`, `document.execCommand("copy")` |
 | a built-in wallpaper | a row in dash's background registry (`features/background/background-registry.ts`) | a wallpaper in ui |
-| the app's navigation dock on any viewport edge, with paging and an arrival glow for newcomers | `<Dock placement="bottom\|left\|right" arrivedIds>`; a side edge pages vertically with the dots behind the icons on the outer side, taking no width; while editing, a six-dot grip at the start of the dock (top of a side dock, left end of a bottom one) carries it to another edge | a second dock component for the side, a glow keyframe in the app |
+| the app's navigation dock on any viewport edge, with paging and an arrival glow for newcomers | `<Dock placement="bottom\|left\|right" arrivedIds>`; a side edge pages vertically with the dots behind the icons on the outer side, taking no width; while editing, a six-dot grip at the start of the dock (top of a side dock, left end of a bottom one) carries it to another edge; `steady` on a page whose text scrolls under it: an opaque fill and no blur | a second dock component for the side, a glow keyframe in the app |
 | editing the dock in place: remove badges, an add slot, drag to reorder, carry the dock to another edge | `<Dock editing onRemove onAdd onReorder onMovePlacement>` and `DockItem.removable`; reorder reports the full id order once on release (Alt+arrows move the focused item) | a separate edit screen, drag handlers or a jiggle keyframe in the app |
 | tools beside the dock while a mode is on, or a control that belongs to the dock but is no item | `<Dock companion companionOpen>`: a second glass unit that grows out of the dock, above a bottom dock and under a side dock (so a side dock keeps its width), and adds to its measured size; `<Dock lead>`: inside the glass before the strip, never paged away | a bar positioned against `--dock-height` in the app, a chip that pages with the items |
 | a segmented pick in a column | `<ToggleGroup orientation="vertical">` | a column of buttons with a hand-drawn selection |
@@ -256,10 +295,19 @@ answer; every rule here makes that hunt shorter.
    (`--muted-foreground`, no fill); a changed or active one earns the tone. One
    accent per view. To lift one thing, quiet what surrounds it.
 5. **Glass means a unit.** A glass surface says "this floats on its own". Page
-   sections are cards; inside a surface that is already glass (dialog, sheet,
-   popover, card), group with `SectionGroup`, `FieldSet` and `Separator`, and
-   stop at one bordered row layer (`SectionRow`, `OptionCard`). A `Card` or
-   `SectionCard` never goes inside another glass surface.
+   sections are cards; a page that has a list beside it is one `Panel`, its
+   sections flat and parted by space and thin lines. Inside a surface that is
+   already glass (dialog, sheet, popover, card), group with `SectionGroup`,
+   `FieldSet` and `Separator`, and stop at one bordered row layer (`SectionRow`,
+   `OptionCard`). A `Card` or `SectionCard` never goes inside another glass
+   surface.
+6. **Every section has an anchor.** The eye lands on a title, a picture with
+   its name, or a person, at the section's left edge; the state stands right
+   beside it and the button where the content ends. A page has two left edges
+   at most, and the space between sections is at least twice the space between
+   a title and what it names.
+7. **A dashed outline means Add.** `AddItem` stands last in its set, in the
+   shape of its neighbours; nothing else on a page is dashed.
 
 ## Dialog anatomy
 
@@ -318,19 +366,28 @@ Motion is one system, not per-component flair. The rules are held by
    as its mode is on, provided the mode itself is bounded (dash leaves edit mode
    after three idle minutes). `.glass-edge-orbit` is that rim.
    An open modal pauses all of it under itself: once its open animation ends,
-   `coverPage()` sets `data-covered` on the app's `[data-page]` root (never
+   `coverPage()` sets `data-page-covered` on the app's `[data-page]` root (never
    `html`), and a sealed widget's modal reaches it through the realm. An app
-   without a `[data-page]` root gets no pause.
+   without a `[data-page]` root gets no pause. A scroll under that mark is the
+   modal's own, so `holdWhileScrolling` leaves the page's frost as it is.
 
 `HOLD_MOTION`: hold progress. A fill grows out of the touch while held, dissolves once the hold fires, and drains back faster if let go early (holding the dock to change modes).
 
 `DOCK_ARRIVE_MOTION`: a newcomer in the dock glows in the accent once and leaves nothing behind (`--duration-arrive`, zeroed under reduced motion).
 
-`DOCK_EDIT_MOTION`: in dock edit mode every item sways a hair, neighbours out of step, rotate only; the item under a finger stands still (`--duration-jiggle`, zeroed under reduced motion, where the remove badges and the dashed add slot still mark the mode).
+`DOCK_EDIT_MOTION`: in dock edit mode every item sways a hair, neighbours out of step, rotate only; the item under a finger stands still, and so does every item under an open modal (`--duration-jiggle`, zeroed under reduced motion, where the remove badges and the dashed add slot still mark the mode).
 
 `RISE_MOTION`: `MODAL_MOTION`'s twin for a surface that stays mounted; its closed state is a resting style, since a mount door's exit ends and leaves the element showing.
 
 `TRAVEL_MOTION`: a mounted surface that follows its subject from place to place, transitioning translate and clip-path (the spotlight's hole and bubble as the target changes).
+
+`DRILL_MOTION`: a page that drills in from the inline end (right in LTR, left in RTL) on translate alone, opaque the whole way, so the page under it never shows through. It enters on mount (`starting:`), unlike `RISE_MOTION`, which needs an element already mounted. It leaves the same path faster; closed is a resting style, reduced motion zeroes it through the duration tokens.
+
+`VEIL_MOTION`: a cover, or a page swapped in place, fades in once on opacity over `--duration-state` and rests; nothing runs after, and reduced motion turns it off.
+
+`WASH_MOTION`: a row the person was sent to takes a short tone wash on `--duration-state` that ends clear; nothing runs after, and reduced motion turns it off.
+
+`createPresence({ present, element, exitMs })` is the mount door for a surface the app itself mounts and unmounts: `mounted()` stays true while `phase()` is `closing`, so the surface can carry `data-closed` and leave on its door's path before it unmounts. The exit ends on the surface's own transition or animation end, or after `exitMs` (pass the door's `MOTION_EXIT_MS` entry, such as `MOTION_EXIT_MS.drill`), so under reduced motion the zeroed duration hides it at once and the timeout unmounts it.
 
 A new component with an open, pick or reveal state uses these doors before it
 gets any motion of its own; a motion need none of them covers is added to
@@ -342,7 +399,9 @@ gets any motion of its own; a motion need none of them covers is added to
   `Alert.tone` is the one semantic enum (`info|warning|success|destructive`);
   it keys the `ALERT_TONES` table.
 - `size` — one scale: `sm`, `md`, `lg`. `md` is the middle step and the
-  default on every sized control (`Button` adds `icon`, `xl`, `none`;
+  default on every sized control (`Button` adds `touch` (a 44px word button for a
+  page's own action, such as a group's footer), `icon`, `icon-lg` (a 44px
+  touch target for a page's own control, such as a group's back), `xl`, `none`;
   `Alert` has `sm` and `md`). `CONTROL_H` keys are `sm`, `md`, `lg`.
 - `value` + `onChange` — every value control (`InputOTP`, `PickerSearch`,
   `AreaPicker`, `EntitySelector`, `Select`, `Tabs`, `Slider`, ...) takes the
@@ -350,7 +409,9 @@ gets any motion of its own; a motion need none of them covers is added to
   that holds several takes `multiple` and a `value` array, never a second prop name.
 - `as` — polymorphic element/component. Never `component`.
 - `variant` — cva **style** axis only. Layout choices get their own prop
-  (`Tabs.layout = "stack" | "split"`).
+  (`Tabs.layout = "stack" | "split"`). `Button`'s `outline-destructive` is the
+  outline glass in red words, for a press that removes or leaves (a group's
+  Sign out, a title's Remove); the filled `destructive` is a dialog's confirm.
 - Every rendered part carries `data-slot="<component>-<part>"`
   (bottom-sheet's `data-sheet-*` attributes are functional drag hooks, not
   slots).

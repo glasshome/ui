@@ -172,7 +172,7 @@ describe("AmbientScene contract", () => {
 
   it("AS5 an open modal over the page pauses every layer, the window live", async () => {
     render(() => (
-      <div data-page="" data-covered="" style={{ position: "relative", height: "240px" }}>
+      <div data-page="" data-page-covered="" style={{ position: "relative", height: "240px" }}>
         <AmbientScene scene="snow" />
       </div>
     ));

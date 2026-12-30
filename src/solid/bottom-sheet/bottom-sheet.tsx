@@ -7,6 +7,7 @@ import {
   onCleanup,
   type ParentComponent,
   omit,
+  untrack,
 } from "solid-js";
 import { createSlot } from "../../lib/behavior/slot.js";
 import { useRequired } from "../../lib/context.js";
@@ -35,11 +36,11 @@ import {
   ModalLabelsProvider,
   useModalLabels,
 } from "../dialog-parts.js";
-import { attachDrag } from "./drag-controller.js";
+import { attachDrag, leaveFromHere } from "./drag-controller.js";
 import { createDismiss } from "../../lib/behavior/dismiss.js";
 import { createFocusScope, type InitialFocus } from "../../lib/behavior/focus-scope.js";
 import { createHideOutside } from "../../lib/behavior/hide-outside.js";
-import { registerLayer } from "../../lib/behavior/layer-stack.js";
+import { layerStack, registerLayer } from "../../lib/behavior/layer-stack.js";
 import { watchKeyboard } from "./keyboard.js";
 import { assertTransition, followOpen, type SheetState } from "./state-machine.js";
 
@@ -49,15 +50,29 @@ interface BottomSheetContextValue {
   open: () => boolean;
   setOpen: (next: boolean) => void;
   dismissible: () => boolean;
+  /** Its z-index, one over the sheet it opened on. */
+  level: () => number;
   contentRef: () => HTMLDivElement | undefined;
   setContentRef: (el: HTMLDivElement | undefined) => void;
   releaseContentRef: (el: HTMLDivElement) => void;
 }
 
+// A sheet that turns round cancels the move it was on, which ends nothing.
 const isSheetMotion = (e: MotionEvent) =>
-  "animationName" in e
+  !e.type.endsWith("cancel") &&
+  ("animationName" in e
     ? e.animationName === "bs-slide-up" || e.animationName === "bs-slide-down"
-    : e.propertyName === "transform";
+    : e.propertyName === "transform");
+
+/** Portals keep the order they were made in, so a sheet states that it opened later. */
+const nextLevel = () =>
+  layerStack
+    .layers()
+    .filter(({ kind }) => kind === "modal")
+    .reduce<number>(
+      (level, layer) => Math.max(level, Number(layer.element()?.style.zIndex ?? 0) + 1),
+      Z.sheet,
+    );
 
 const BottomSheetContext = createContext<BottomSheetContextValue>();
 
@@ -98,6 +113,10 @@ const BottomSheet: ParentComponent<BottomSheetRootProps> = (props) => {
   };
 
   const dismissible = () => props.dismissible !== false;
+  const level = createMemo<number>((prev) => {
+    if (state() === "closed") return 0;
+    return prev || untrack(nextLevel);
+  });
 
   return (
     <BottomSheetContext
@@ -107,6 +126,7 @@ const BottomSheet: ParentComponent<BottomSheetRootProps> = (props) => {
         open,
         setOpen,
         dismissible,
+        level,
         contentRef,
         setContentRef,
         releaseContentRef,
@@ -180,7 +200,7 @@ const BottomSheetOverlay: Component<ComponentProps<"div">> = (props) => {
         "data-[state=closing]:opacity-0 data-[state=open]:opacity-100",
         props.class,
       )}
-      style={{ "z-index": Z.sheet }}
+      style={{ "z-index": ctx.level() }}
       {...rest}
     />
   );
@@ -213,6 +233,7 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
     if (s !== "opening" && s !== "closing" && s !== "snapping") return;
     const node = el;
     if (!node) return;
+    if (s === "closing") leaveFromHere(node);
     return watchMotion(
       node,
       MOTION_EXIT_MS.sheet,
@@ -302,7 +323,7 @@ const BottomSheetContent: ParentComponent<BottomSheetContentProps> = (props) => 
         data-reduced-motion={prefersReducedMotion() ? "" : undefined}
         style={{
           ...(typeof props.style === "object" ? props.style : {}),
-          "z-index": Z.sheet,
+          "z-index": ctx.level(),
           "will-change": "transform",
           "touch-action": "none",
           "-webkit-tap-highlight-color": "transparent",

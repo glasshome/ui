@@ -125,16 +125,34 @@ export const touch: BrowserCommand<[action: keyof typeof TOUCH, x: number, y: nu
   });
 };
 
-/** A real wheel turn of `deltaY` pixels over a point of the test frame's viewport. */
-export const wheel: BrowserCommand<[x: number, y: number, deltaY: number]> = async (
+const PEN = { down: "mousePressed", move: "mouseMoved", up: "mouseReleased" } as const;
+
+/** A real pen, touching the glass, at a point of the test frame's viewport. */
+export const pen: BrowserCommand<[action: keyof typeof PEN, x: number, y: number]> = async (
   ctx,
+  action,
   x,
   y,
-  deltaY,
 ) => {
   const at = await toPage(ctx, x, y);
+  const cdp = await pointerSession(ctx.page);
+  await cdp.send("Input.dispatchMouseEvent", {
+    type: PEN[action],
+    ...at,
+    pointerType: "pen",
+    button: "left",
+    buttons: action === "up" ? 0 : 1,
+    clickCount: 1,
+  });
+};
+
+/** A real wheel turn of `deltaY` pixels, and `deltaX` sideways, over a point of the test frame's viewport. */
+export const wheel: BrowserCommand<
+  [x: number, y: number, deltaY: number, deltaX?: number]
+> = async (ctx, x, y, deltaY, deltaX = 0) => {
+  const at = await toPage(ctx, x, y);
   await ctx.page.mouse.move(at.x, at.y);
-  await ctx.page.mouse.wheel(0, deltaY);
+  await ctx.page.mouse.wheel(deltaX, deltaY);
 };
 
 /** An IME composition running in the focused control, so the next key is one `isComposing` marks. */

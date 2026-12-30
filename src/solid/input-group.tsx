@@ -14,14 +14,14 @@ const InputGroup: Component<ComponentProps<"div">> = (props) => {
       data-slot="input-group"
       role="group"
       class={cn(
-        `group/input-group relative flex w-full items-center rounded-md ${INPUT_SURFACE} transition-[color,box-shadow] outline-none`,
+        `group/input-group relative flex w-full items-center rounded-md ${INPUT_SURFACE} transition-[color] outline-none`,
         `${CONTROL_H.md} min-w-0 has-[>textarea]:h-auto`,
         "has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col",
         "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col",
         // The shell wears the focus and invalid state for the control inside
         // it; on glass the edge moves through the knob, never through border-*.
-        "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px] has-[[data-slot=input-group-control]:focus-visible]:[--glass-edge:var(--ring)]",
-        "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[[data-slot][aria-invalid=true]]:[--glass-edge:var(--destructive)]",
+        "has-[[data-slot=input-group-control]:focus-visible]:ring-ring has-[[data-slot=input-group-control]:focus-visible]:ring-[3px] has-[[data-slot=input-group-control]:focus-visible]:[--glass-edge:var(--ring)]",
+        "has-[[data-slot][aria-invalid=true]]:ring-destructive has-[[data-slot][aria-invalid=true]]:[--glass-edge:var(--destructive)]",
         props.class,
       )}
       {...rest}

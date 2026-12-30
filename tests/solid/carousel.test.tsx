@@ -191,3 +191,42 @@ describe("the dots are tabs", () => {
     expect(dots().map((dot) => dot.tabIndex)).toEqual([-1, 0, -1]);
   });
 });
+
+describe("dots on a picture", () => {
+  it("carry the caller's names, and the package's when it gives none", () => {
+    const Slides = (props: { named: boolean }) => (
+      <Carousel>
+        <CarouselContent>
+          <CarouselItem>a</CarouselItem>
+          <CarouselItem>b</CarouselItem>
+        </CarouselContent>
+        <CarouselDots
+          onPicture
+          dotLabel={props.named ? (index, count) => `Size ${index} of ${count}` : undefined}
+        />
+      </Carousel>
+    );
+    const names = () => screen.getAllByRole("tab").map((tab) => tab.getAttribute("aria-label"));
+    const { unmount } = render(() => <Slides named />);
+    expect(names()).toEqual(["Size 1 of 2", "Size 2 of 2"]);
+    unmount();
+    render(() => <Slides named={false} />);
+    expect(names()).toEqual(["Go to slide 1", "Go to slide 2"]);
+  });
+
+  it("are 44 px targets", () => {
+    render(() => (
+      <Carousel>
+        <CarouselContent>
+          <CarouselItem>a</CarouselItem>
+          <CarouselItem>b</CarouselItem>
+        </CarouselContent>
+        <CarouselDots onPicture />
+      </Carousel>
+    ));
+    for (const tab of screen.getAllByRole("tab")) {
+      const box = tab.getBoundingClientRect();
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
+  });
+});

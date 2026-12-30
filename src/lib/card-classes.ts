@@ -15,14 +15,18 @@ export const CARD_BLUR_LAYER = `glass-backdrop pointer-events-none absolute inse
 
 export const CARD_SURFACE = `${CARD_SURFACE_BASE} ${CARD_BLUR}`;
 
-/* Opaque fill, no blur: for busy/dark backgrounds and transform-animated
- * contexts where backdrop-blur can't run. */
+/* A section that must look the same over any part of the wallpaper: the card at 80%, with the
+ * material's own clarity over what is left. */
+export const SECTION_SURFACE = `${CARD_KNOBS} [--glass-base:color-mix(in_srgb,var(--card)_80%,color-mix(in_srgb,var(--card)_var(--material-clarity),transparent))] ${CARD_BLUR}`;
+
+/* Opaque fill, no blur: for busy/dark backgrounds, for a surface content scrolls under, and for
+ * transform-animated contexts where backdrop-blur can't run. */
 export const CARD_SURFACE_OPAQUE = CARD_KNOBS;
 
 /* Rows inside a section: the card material again, one step in, so a row never
- * reads as a flat plate on a glass panel. */
+ * reads as a flat plate on a glass panel. `glass-item` draws Ink on the element itself. */
 export const SECTION_ROW_SURFACE =
-  "glass [--glass-rim:0.3] [--glass-base:color-mix(in_srgb,var(--card)_var(--material-clarity),transparent)]";
+  "glass glass-item [--glass-rim:0.3] [--glass-base:color-mix(in_srgb,var(--card)_var(--material-clarity),transparent)]";
 
 /* Recessed track frame (tabs, segmented controls). */
 export const TRACK_SURFACE = "glass-control border border-border/50 bg-card/40";
@@ -41,4 +45,9 @@ export const CARD_INTERACTIVE =
 
 /* A row that activates as a whole. Two focus selectors, one look: the row may
  * be focusable itself, or hold an absolutely-positioned overlay button. */
-export const SECTION_ROW_INTERACTIVE = `${CARD_INTERACTIVE} ${PRESS_DIP} outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50`;
+export const SECTION_ROW_INTERACTIVE = `${CARD_INTERACTIVE} ${PRESS_DIP} outline-none focus-visible:ring-[3px] focus-visible:ring-ring has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring`;
+
+/* The same press on a panel, where a row has no plate: hover, press and focus draw a rounded wash
+ * that reaches past the row's words, so the words keep the panel's edge. */
+export const FLAT_ROW_INTERACTIVE =
+  "relative cursor-pointer touch-manipulation outline-none after:pointer-events-none after:absolute after:-inset-x-2 after:inset-y-0 after:rounded-lg hover:after:bg-foreground/5 active:after:bg-foreground/10 focus-visible:after:ring-[3px] focus-visible:after:ring-ring focus-visible:after:ring-inset has-[:focus-visible]:after:ring-[3px] has-[:focus-visible]:after:ring-ring has-[:focus-visible]:after:ring-inset";

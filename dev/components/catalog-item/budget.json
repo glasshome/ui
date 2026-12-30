@@ -1,0 +1,78 @@
+{
+  "items": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 118,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 50,
+          "reason": "2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 7,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 69,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 15,
+          "reason": "2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1440,
+        "reason": "polls 2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; highest of three runs (1424) +16"
+      }
+    }
+  },
+  "rank": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 75,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 40,
+          "reason": "2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 4,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 74,
+          "reason": "2026-12-25 new component; max of 3 drive runs plus 25% on elements restyled"
+        },
+        "largestRecalc": {
+          "max": 16,
+          "reason": "2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; max of 3 drive runs, exact"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+        }
+      }
+    },
+    "guest": {
+      "workPolls": {
+        "max": 1395,
+        "reason": "polls 2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; highest of three runs (1379) +16"
+      }
+    }
+  }
+}

@@ -761,7 +761,7 @@ describe("kept modal contract", () => {
     const panel = content();
     const first = document.activeElement;
     expect(panel.contains(first)).toBe(true);
-    expect(pageRoot.hasAttribute("data-covered")).toBe(true);
+    expect(pageRoot.hasAttribute("data-page-covered")).toBe(true);
 
     await input.press(button("Done"));
     await settle();
@@ -771,7 +771,7 @@ describe("kept modal contract", () => {
     expect(layerStack.layers()).toEqual([]);
     expect(beside.hasAttribute("aria-hidden")).toBe(false);
     expect(layer.querySelectorAll(EDGE_STOP)).toHaveLength(0);
-    expect(pageRoot.hasAttribute("data-covered")).toBe(false);
+    expect(pageRoot.hasAttribute("data-page-covered")).toBe(false);
 
     setTop(true);
     await settle();
@@ -789,7 +789,7 @@ describe("kept modal contract", () => {
     await settle();
     expect(content()).toBe(panel);
     expect(document.activeElement).toBe(first);
-    expect(pageRoot.hasAttribute("data-covered")).toBe(true);
+    expect(pageRoot.hasAttribute("data-page-covered")).toBe(true);
     await input.press(button("Done"));
     await settle();
     expect(document.activeElement).toBe(trigger);

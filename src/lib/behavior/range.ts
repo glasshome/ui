@@ -184,7 +184,8 @@ export interface DragOptions {
   disabled: Accessor<boolean>;
   start: (e: PointerEvent, rect: DOMRect) => void;
   move: (e: PointerEvent, rect: DOMRect) => void;
-  end: () => void;
+  /** `cancelled` when the browser took the pointer, as it does for a scroll. */
+  end: (cancelled: boolean) => void;
 }
 
 /** One primary-pointer drag at a time, captured on the pressed element, its rect read once per drag. */
@@ -192,13 +193,13 @@ export function createDrag(options: DragOptions) {
   let pointer: number | undefined;
   let rect: DOMRect | undefined;
 
-  const finish = (e: Pointer) => {
+  const finish = (e: Pointer, cancelled: boolean) => {
     if (e.pointerId !== pointer) return;
     pointer = undefined;
     rect = undefined;
     if (e.currentTarget.hasPointerCapture?.(e.pointerId))
       e.currentTarget.releasePointerCapture(e.pointerId);
-    options.end();
+    options.end(cancelled);
   };
 
   return {
@@ -213,7 +214,7 @@ export function createDrag(options: DragOptions) {
     onPointerMove: (e: Pointer) => {
       if (e.pointerId === pointer && rect) options.move(e, rect);
     },
-    onPointerUp: finish,
-    onPointerCancel: finish,
+    onPointerUp: (e: Pointer) => finish(e, false),
+    onPointerCancel: (e: Pointer) => finish(e, true),
   };
 }

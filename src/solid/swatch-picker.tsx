@@ -34,7 +34,7 @@ export function SwatchPicker(props: {
           >
             <span
               data-slot="swatch-picker-swatch"
-              class="border-foreground/15 transition-glass group-has-[:focus-visible]/swatch:ring-ring/50 group-data-[checked]/swatch:ring-foreground block aspect-square w-full max-w-9 rounded-full border duration-200 group-active/swatch:scale-90 group-has-[:focus-visible]/swatch:ring-[3px] group-data-[checked]/swatch:ring-2 group-data-[checked]/swatch:ring-offset-2 group-data-[checked]/swatch:ring-offset-transparent"
+              class="border-foreground/15 transition-glass group-has-[:focus-visible]/swatch:ring-ring group-data-[checked]/swatch:ring-foreground group-data-[checked]/swatch:group-has-[:focus-visible]/swatch:ring-ring block aspect-square w-full max-w-9 rounded-full border duration-200 group-active/swatch:scale-90 group-has-[:focus-visible]/swatch:ring-[3px] group-data-[checked]/swatch:ring-2 group-data-[checked]/swatch:ring-offset-2 group-data-[checked]/swatch:ring-offset-transparent group-data-[checked]/swatch:group-has-[:focus-visible]/swatch:ring-[5px]"
               style={{ background: color }}
             />
             <span class="sr-only">

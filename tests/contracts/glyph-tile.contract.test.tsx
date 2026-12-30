@@ -118,4 +118,63 @@ describe("GlyphTile contract", () => {
     await run(press("Office"));
     expect(pressed(), "tiles picked in the shadow root").toEqual(["Office"]);
   });
+
+  it("GT9 required keeps the pick on a second press, another tile still moves it", async () => {
+    const { run, pressed } = await mount("required");
+    await run(press("Night"));
+    expect(pressed()).toEqual(["Night"]);
+    await run(press("Auto"));
+    expect(pressed()).toEqual(["Auto"]);
+  });
+
+  it("GT10 fill puts the tiles in one row of equal width without scroll", async () => {
+    const { tile } = await mount("fill-five");
+    const names = ["Garage", "Kitchen", "Bedroom", "Office", "Hallway"];
+    const rects = names.map((name) => tile(name).getBoundingClientRect());
+    const widths = rects.map((r) => r.width);
+    expect(new Set(rects.map((r) => Math.round(r.top))).size).toBe(1);
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+    const group = findTarget(scenarioScope(), { role: "group", name: "Room" });
+    expect(group.scrollWidth).toBe(group.clientWidth);
+  });
+
+  it("GT11 reason describes the group, keeps tiles focusable and still reports a pick", async () => {
+    const { tile, run, pressed } = await mount("reason");
+    const group = findTarget(scenarioScope(), { role: "group", name: "Edge" });
+    const lineId = group.getAttribute("aria-describedby") ?? "";
+    expect(lineId).not.toBe("");
+    const line = group.parentElement?.querySelector(`[id="${lineId}"]`);
+    expect(line?.textContent).toBe("Widgets show up without moving.");
+    await run({ key: "Tab" });
+    expect(focusedElement()).toBe(tile("Day"));
+    await run(press("Auto"));
+    expect(pressed()).toEqual(["Auto"]);
+  });
+
+  it("GT12 name is the tile's accessible name while the label stays its visible word", async () => {
+    render(() => (
+      <GlyphTileGroup aria-label="Appear" value="up" onChange={() => {}}>
+        <GlyphTile value="up" icon="lucide:arrow-up" label="Up" name="Slide up" />
+      </GlyphTileGroup>
+    ));
+    await settle();
+    const named = findTarget(scenarioScope(), { role: "button", name: "Slide up" });
+    expect(named.textContent).toBe("Up");
+  });
+
+  it("GT13 dimmed with describedBy points the group at another line and draws none", async () => {
+    render(() => (
+      <div>
+        <GlyphTileGroup dimmed describedBy="why" aria-label="Leave" value="a" onChange={() => {}}>
+          <GlyphTile value="a" icon="lucide:home" label="A" />
+        </GlyphTileGroup>
+        <p id="why">Widgets show up without moving.</p>
+      </div>
+    ));
+    await settle();
+    const group = findTarget(scenarioScope(), { role: "group", name: "Leave" });
+    expect(group.getAttribute("aria-describedby")).toBe("why");
+    expect(group.hasAttribute("data-dimmed")).toBe(true);
+    expect(group.parentElement?.querySelector('[data-slot="glyph-tile-reason"]')).toBeNull();
+  });
 });

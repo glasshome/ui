@@ -77,6 +77,8 @@
 
   /* A newcomer's glow: shown at once, gone by the end, nothing left behind. */
   --animate-dock-arrive: dock-arrive var(--duration-arrive) var(--ease-emphasis) both;
+  /* A row a search result opened: a tone that is gone by the end. */
+  --animate-wash: wash var(--duration-state) var(--ease-emphasis) both;
   /* Edit mode's sway: a loop that lasts exactly as long as the mode. */
   --animate-dock-jiggle: dock-jiggle var(--duration-jiggle) ease-in-out infinite alternate;
 }
@@ -87,6 +89,15 @@
   }
   to {
     rotate: 1.4deg;
+  }
+}
+
+@keyframes wash {
+  from {
+    background-color: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+  to {
+    background-color: transparent;
   }
 }
 
@@ -347,7 +358,7 @@ html[data-motion="live"] [data-motion-reader] {
   --motion-play: running;
 }
 
-[data-page][data-covered] [data-motion-reader] {
+[data-page][data-page-covered] [data-motion-reader] {
   --motion-ambient: 0;
   --motion-play: paused;
 }
@@ -414,7 +425,7 @@ html[data-motion="live"] [data-motion-reader] {
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground relative m-0 min-h-screen min-w-[320px];

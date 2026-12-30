@@ -1,0 +1,2 @@
+document
+slider, Files, Limit, orientated horizontally, max value 100, min value 5, busy, current value 60 GB

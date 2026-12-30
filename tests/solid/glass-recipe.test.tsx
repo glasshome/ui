@@ -32,6 +32,22 @@ const radials = (el: Element) =>
 const FLAT_NO_SHEEN: Material = { v: 1, preset: "frosted", dials: { sheen: 0 } };
 const SHEEN: Material = { v: 1, preset: "frosted", dials: { sheen: 0.4 } };
 
+describe("Ink on an item", () => {
+  it("draws its line on the item itself, with no pseudo of its own", () => {
+    const item = glass(themed({ v: 1, preset: "chalk" }));
+    item.classList.add("glass-item");
+    expect(getComputedStyle(item, "::before").content).toBe("none");
+    expect(getComputedStyle(item, "::after").content).toBe("none");
+    expect(getComputedStyle(item).boxShadow).toContain("inset");
+  });
+
+  it("leaves every other surface its two passes", () => {
+    const card = glass(themed({ v: 1, preset: "chalk" }));
+    expect(getComputedStyle(card, "::before").content).toBe('""');
+    expect(getComputedStyle(card, "::after").content).toBe('""');
+  });
+});
+
 describe("the glass recipe draws only the terms its theme turns on", () => {
   it("draws no sheen, shade or relief gradient when the theme's sheen is 0 and the face is flat", () => {
     expect(radials(glass(themed(FLAT_NO_SHEEN)))).toBe(0);
