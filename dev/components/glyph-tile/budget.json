@@ -186,8 +186,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1133,
-        "reason": "polls 2026-12-20: new scenario, measured 1117 (highest of three runs) +16"
+        "max": 1149,
+        "reason": "polls 2026-12-30: measured 1133 (highest of three runs) +16; was 1133, which left 0; the owner agreed to the raise"
       }
     }
   },
@@ -244,8 +244,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1148,
-        "reason": "polls 2026-12-20: new scenario, measured 1132 (highest of three runs) +16"
+        "max": 1165,
+        "reason": "polls 2026-12-30: measured 1149 (highest of three runs) +16; was 1148, which left -1; the owner agreed to the raise"
       }
     }
   },
@@ -288,8 +288,8 @@
     ],
     "guest": {
       "workPolls": {
-        "max": 1129,
-        "reason": "polls 2026-12-20: new scenario, measured 1113 (highest of three runs) +16"
+        "max": 1146,
+        "reason": "polls 2026-12-30: measured 1130 (highest of three runs) +16; was 1129, which left -1; the owner agreed to the raise"
       }
     }
   },

@@ -32,8 +32,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 970,
-        "reason": "polls 2026-12-21: measured 954 (highest of six runs), 934 with a2514b5's IconTile and scenarios; the plate scenario's TierBadge import adds 5 to 10 to each mount of this module and the plate branch about 6; +16"
+        "max": 973,
+        "reason": "polls 2026-12-30: measured 957 (highest of three runs) +16; was 970, which left 13; the owner agreed to the raise"
       }
     }
   },
@@ -70,8 +70,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 929,
-        "reason": "polls 2026-12-21: measured 913 (highest of six runs), 899 with a2514b5's IconTile and scenarios; the plate scenario's TierBadge import adds 5 to 10 to each mount of this module and the plate branch about 6; +16"
+        "max": 946,
+        "reason": "polls 2026-12-30: measured 930 (highest of three runs) +16; was 929, which left -1; the owner agreed to the raise"
       }
     }
   },
@@ -108,8 +108,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 913,
-        "reason": "polls 2026-12-21: new scenario, measured 897 (highest of three runs) +16"
+        "max": 924,
+        "reason": "polls 2026-12-30: measured 908 (highest of three runs) +16; was 913, which left 5; the owner agreed to the raise"
       }
     }
   }

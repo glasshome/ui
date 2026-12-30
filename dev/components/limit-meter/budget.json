@@ -32,8 +32,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1071,
-        "reason": "polls 2026-12-22: grip Spinner on busy; highest of three runs (1055) +16"
+        "max": 1090,
+        "reason": "polls 2026-12-30: measured 1074 (highest of three runs) +16; was 1071, which left -3; the owner agreed to the raise"
       }
     }
   },
@@ -56,8 +56,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1071,
-        "reason": "polls 2026-12-22: grip Spinner on busy; highest of three runs (1055) +16"
+        "max": 1081,
+        "reason": "polls 2026-12-30: measured 1065 (highest of three runs) +16; was 1071, which left 6; the owner agreed to the raise"
       }
     }
   },
@@ -80,8 +80,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1072,
-        "reason": "polls 2026-12-25: new scenario, measured 1056 (highest of three runs) +16"
+        "max": 1081,
+        "reason": "polls 2026-12-30: measured 1065 (highest of three runs) +16; was 1072, which left 7; the owner agreed to the raise"
       }
     }
   },
@@ -104,8 +104,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1090,
-        "reason": "polls 2026-12-25: new scenario, measured 1074 (highest of three runs) +16"
+        "max": 1099,
+        "reason": "polls 2026-12-30: measured 1083 (highest of three runs) +16; was 1090, which left 7; the owner agreed to the raise"
       }
     }
   },
@@ -236,8 +236,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1089,
-        "reason": "polls 2026-12-22: grip Spinner on busy; highest of three runs (1073) +16"
+        "max": 1093,
+        "reason": "polls 2026-12-30: measured 1077 (highest of three runs) +16; was 1089, which left 12; the owner agreed to the raise"
       }
     }
   },
@@ -288,8 +288,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1097,
-        "reason": "polls 2026-12-22: grip Spinner on busy; highest of three runs (1081) +16"
+        "max": 1109,
+        "reason": "polls 2026-12-30: measured 1093 (highest of three runs) +16; was 1097, which left 4; the owner agreed to the raise"
       }
     }
   }

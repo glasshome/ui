@@ -47,8 +47,8 @@
     "mainThreadMotion": ["backgroundColor", "width"],
     "guest": {
       "workPolls": {
-        "max": 1683,
-        "reason": "polls 2026-12-26: new scenario, highest of three runs (1667) +16"
+        "max": 1691,
+        "reason": "polls 2026-12-30: measured 1675 (highest of three runs) +16; was 1683, which left 8; the owner agreed to the raise"
       }
     }
   },
@@ -71,8 +71,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1333,
-        "reason": "polls 2026-12-26: new scenario, highest of three runs (1317) +16"
+        "max": 1336,
+        "reason": "polls 2026-12-30: measured 1320 (highest of three runs) +16; was 1333, which left 13; the owner agreed to the raise"
       }
     }
   }

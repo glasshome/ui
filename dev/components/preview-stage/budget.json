@@ -46,8 +46,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1499,
-        "reason": "polls 2026-12-26: new scenario, highest of three runs (1483) +16"
+        "max": 1516,
+        "reason": "polls 2026-12-30: measured 1500 (highest of three runs) +16; was 1499, which left -1; the owner agreed to the raise"
       }
     }
   },
@@ -70,8 +70,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1074,
-        "reason": "polls 2026-12-26: new scenario, highest of three runs (1058) +16"
+        "max": 1084,
+        "reason": "polls 2026-12-30: measured 1068 (highest of three runs) +16; was 1074, which left 6; the owner agreed to the raise"
       }
     }
   }

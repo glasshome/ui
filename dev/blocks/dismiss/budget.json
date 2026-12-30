@@ -60,8 +60,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 805,
-        "reason": "polls 2026-12-30: measured 789 (highest of three runs) +16; was 797, which left 8, less than the count moves between runs"
+        "max": 806,
+        "reason": "polls 2026-12-30: measured 790 (highest of three runs) +16; was 805, which left 15; the owner agreed to the raise"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -132,8 +132,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 865,
-        "reason": "polls 2026-12-30: measured 849 (highest of three runs) +16; was 863, which left 14, less than the count moves between runs"
+        "max": 872,
+        "reason": "polls 2026-12-30: measured 856 (highest of three runs) +16; was 865, which left 9; the owner agreed to the raise"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -218,8 +218,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 880,
-        "reason": "polls 2026-12-30: measured 864 (highest of three runs) +16; was 866, which left 2, less than the count moves between runs"
+        "max": 887,
+        "reason": "polls 2026-12-30: measured 871 (highest of three runs) +16; was 880, which left 9; the owner agreed to the raise"
       },
       "domCalls": {
         "getComputedStyle": 0,

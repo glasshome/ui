@@ -32,8 +32,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1440,
-        "reason": "polls 2026-12-26 the maker's words have an element of their own, so a long name is cut and its mark stays; highest of three runs (1424) +16"
+        "max": 1446,
+        "reason": "polls 2026-12-30: measured 1430 (highest of three runs) +16; was 1440, which left 10; the owner agreed to the raise"
       }
     }
   },

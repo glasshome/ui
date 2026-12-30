@@ -32,8 +32,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 724,
-        "reason": "polls 2026-12-30: measured 708 (highest of three runs) +16; was 716, which left 8, less than the count moves between runs"
+        "max": 729,
+        "reason": "polls 2026-12-30: measured 713 (highest of three runs) +16; was 724, which left 11; the owner agreed to the raise"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -76,8 +76,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 720,
-        "reason": "polls 2026-12-30: measured 704 (highest of three runs) +16; was 712, which left 8, less than the count moves between runs"
+        "max": 730,
+        "reason": "polls 2026-12-30: measured 714 (highest of three runs) +16; was 720, which left 6; the owner agreed to the raise"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -134,8 +134,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 760,
-        "reason": "polls 2026-12-30: measured 744 (highest of three runs) +16; was 753, which left 9, less than the count moves between runs"
+        "max": 771,
+        "reason": "polls 2026-12-30: measured 755 (highest of three runs) +16; was 760, which left 5; the owner agreed to the raise"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -178,8 +178,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 719,
-        "reason": "polls 2026-12-30: measured 703 (highest of three runs) +16; was 711, which left 8, less than the count moves between runs"
+        "max": 729,
+        "reason": "polls 2026-12-30: measured 713 (highest of three runs) +16; was 719, which left 6; the owner agreed to the raise"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -266,8 +266,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 749,
-        "reason": "polls 2026-12-30: measured 733 (highest of three runs) +16; was 741, which left 8, less than the count moves between runs"
+        "max": 759,
+        "reason": "polls 2026-12-30: measured 743 (highest of three runs) +16; was 749, which left 6; the owner agreed to the raise"
       },
       "domCalls": {
         "getComputedStyle": 0,

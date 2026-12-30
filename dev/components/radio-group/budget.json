@@ -56,8 +56,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1197,
-        "reason": "polls 2026-12-08: measured 1181 (highest of five runs, steps settled on the engine going quiet) +16; was 1291"
+        "max": 1198,
+        "reason": "polls 2026-12-30: measured 1182 (highest of three runs) +16; was 1197, which left 15; the owner agreed to the raise"
       }
     }
   },
