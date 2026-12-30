@@ -88,8 +88,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 996,
-        "reason": "polls 2026-12-12: measured 980 (highest of three runs) +16; was 990; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+        "max": 999,
+        "reason": "polls 2026-12-30: measured 983 (highest of three runs) +16; was 996, which left 13; the owner agreed to the raise"
       },
       "domCalls": {
         "getComputedStyle": 0,

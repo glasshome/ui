@@ -33,8 +33,8 @@
     "mainThreadMotion": ["--glass-light"],
     "guest": {
       "workPolls": {
-        "max": 1408,
-        "reason": "polls 2026-12-26: new scenario, highest of three runs (1392) +16"
+        "max": 1417,
+        "reason": "polls 2026-12-30: measured 1401 (highest of three runs) +16; was 1408, which left 7; the owner agreed to the raise"
       }
     }
   }

@@ -18,8 +18,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 901,
-        "reason": "polls 2026-12-26: the strip follows its own overflow, highest of three runs (885) +16"
+        "max": 909,
+        "reason": "polls 2026-12-30: measured 893 (highest of three runs) +16; was 901, which left 8; the owner agreed to the raise"
       }
     }
   },
@@ -42,8 +42,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 908,
-        "reason": "polls 2026-12-26: new scenario, highest of three runs (892) +16"
+        "max": 916,
+        "reason": "polls 2026-12-30: measured 900 (highest of three runs) +16; was 908, which left 8; the owner agreed to the raise"
       }
     }
   }

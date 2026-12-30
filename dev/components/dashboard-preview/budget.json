@@ -46,8 +46,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1869,
-        "reason": "polls 2026-12-26: measured 1853 (highest of four runs) +16; 1842 without this day's ui changes, 1851 with the three parts of a widget's page and the Carousel's dots on a picture, 1853 with the tone filled buttons hold in dimmed materials; earlier, polls 2026-12-21: measured 1834 (highest of five runs), 1821 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
+        "max": 1876,
+        "reason": "polls 2026-12-30: measured 1860 (highest of three runs) +16; was 1869, which left 9; the owner agreed to the raise"
       }
     }
   },
@@ -84,8 +84,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1814,
-        "reason": "polls 2026-12-21: measured 1798 (highest of five runs), 1784 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
+        "max": 1831,
+        "reason": "polls 2026-12-30: measured 1815 (highest of three runs) +16; was 1814, which left -1; the owner agreed to the raise"
       }
     }
   },
@@ -217,8 +217,8 @@
     "mainThreadMotion": ["--glass-light"],
     "guest": {
       "workPolls": {
-        "max": 1702,
-        "reason": "polls 2026-12-21: measured 1686 (highest of five runs), 1665 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
+        "max": 1710,
+        "reason": "polls 2026-12-30: measured 1694 (highest of three runs) +16; was 1702, which left 8; the owner agreed to the raise"
       }
     }
   },
@@ -241,8 +241,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1510,
-        "reason": "polls 2026-12-21: measured 1494 (highest of five runs), 1482 with a2514b5's DashboardPreview and scenarios; the backdrop scenario's code adds 9 to each mount of this module (1630 to 1639) and the backdrop and rows props 4 to 9 (1643 to 1648); +16"
+        "max": 1529,
+        "reason": "polls 2026-12-30: measured 1513 (highest of three runs) +16; was 1510, which left -3; the owner agreed to the raise"
       }
     }
   },
@@ -279,8 +279,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 1554,
-        "reason": "polls 2026-12-21: new scenario, measured 1538 (highest of three runs) +16"
+        "max": 1573,
+        "reason": "polls 2026-12-30: measured 1557 (highest of three runs) +16; was 1554, which left -3; the owner agreed to the raise"
       }
     }
   }
