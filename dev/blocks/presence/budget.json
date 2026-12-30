@@ -120,8 +120,8 @@
     "mainThreadMotion": ["clipPath"],
     "guest": {
       "workPolls": {
-        "max": 809,
-        "reason": "polls 2026-12-12: measured 793 (highest of three runs) +16; was 803; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+        "max": 818,
+        "reason": "polls 2026-12-30: measured 802 (highest of three runs) +16; was 809, which left 7, less than the count moves between runs"
       },
       "domCalls": {
         "getComputedStyle": 0,

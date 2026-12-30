@@ -160,8 +160,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 783,
-        "reason": "polls 2026-12-08: measured 767 (highest of five runs, steps settled on the engine going quiet) +16; was 838"
+        "max": 785,
+        "reason": "polls 2026-12-30: measured 769 (highest of three runs) +16; was 783, which left 14, less than the count moves between runs"
       },
       "domCalls": {
         "getComputedStyle": 0,
@@ -260,8 +260,8 @@
     },
     "guest": {
       "workPolls": {
-        "max": 854,
-        "reason": "polls 2026-12-15: measured 838 (highest of 15 runs) +16; was 833; the mount row reads 632 or 637 with the same entries in, and the ui 2.2.0 to 2.3.0 and widget-sdk 2.1.1 to 2.1.3 pointers grew it 15 polls past the 2026-12-12 measure"
+        "max": 856,
+        "reason": "polls 2026-12-30: measured 840 (highest of three runs) +16; was 854, which left 14, less than the count moves between runs"
       },
       "domCalls": {
         "getComputedStyle": 0,
