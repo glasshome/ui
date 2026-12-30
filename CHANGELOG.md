@@ -22,6 +22,32 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.6.0](https://github.com/glasshome/ui/compare/v2.5.0...v2.6.0) (2026-12-30)
+
+
+### Features
+
+* the parts for the new Settings and widget browser ([075478e](https://github.com/glasshome/ui/commit/075478ea81173bc88f02d1b35a03b610d518f26c))
+
+
+### Bug Fixes
+
+* **button:** filled buttons read at every tint and wash a creator can set ([127d746](https://github.com/glasshome/ui/commit/127d74687e726cf35bf39f9710066df02c05c434))
+* **button:** on a raised face in light, a filled button wears its own colour ([971a108](https://github.com/glasshome/ui/commit/971a1085861e8083c0b4266805f986e11f7b80fb))
+* **focus:** the focus ring stands 3:1 or more in every theme, and shows on a picked swatch and preview tile ([b1fd3fc](https://github.com/glasshome/ui/commit/b1fd3fc082841bb1af5db9e1ef38d9afae555566))
+* **glass:** filled buttons read at every dial of the studio, and every glass control shows its focus ring ([66db3b7](https://github.com/glasshome/ui/commit/66db3b793290b805aaa862bb5a5e612317200622))
+* **info-strip:** a fact already on show keeps its place when another one arrives ([45546dc](https://github.com/glasshome/ui/commit/45546dcbadc5b4d75bad3430c84ffcbdfabd4c75))
+* opening and closing a modal writes to the page only what changed ([56f9bd5](https://github.com/glasshome/ui/commit/56f9bd51ca6d99dc5914f46618fcbf0e10b7a425))
+* **select:** the open list's focus ring follows the panel's corners ([36da37b](https://github.com/glasshome/ui/commit/36da37b1543d9ddff37623ae49fc970691c876f0))
+* **widget-stage:** the cells are built at once and drawn when the stage is measured ([5bf34cc](https://github.com/glasshome/ui/commit/5bf34cc18663e2a8a438693607f496a9317cfa89))
+* **widget-stage:** the picture's first drawn size is its own ([3664c3d](https://github.com/glasshome/ui/commit/3664c3d2dd13466c45eabe36af38a6d2d32c1ca9))
+
+
+### Performance Improvements
+
+* **glass:** the focus ring appears at once, inside every component's restyle budget ([f537303](https://github.com/glasshome/ui/commit/f53730308ed40a91debce7a1f536353145a9d39a))
+* **widget-stage:** the cells' places are built in one pass ([d674af8](https://github.com/glasshome/ui/commit/d674af885a5e35e4332ff7e156b55ffe8bbc6972))
+
 ## [2.5.0](https://github.com/glasshome/ui/compare/v2.4.3...v2.5.0) (2026-12-27)
 
 
