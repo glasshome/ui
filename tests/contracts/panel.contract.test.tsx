@@ -311,6 +311,28 @@ describe("Panel contract", () => {
     expect(bar.end - bare.end).toBeCloseTo(34, 0);
   });
 
+  it("P15 an action that leaves its title no room stands under it", async () => {
+    const wide = (px: number) => <div style={{ width: `${px}px`, height: "40px" }} />;
+    const view = render(() => (
+      <div style={{ width: "266px" }}>
+        <PanelAnchor title="Dock" action={wide(230)} />
+        <PanelAnchor title="Motion" action={wide(110)} />
+      </div>
+    ));
+    await settle();
+    const [dock, motion] = [...view.container.querySelectorAll("[data-slot=panel-anchor]")].map(
+      (anchor) => ({
+        title: box(find(anchor, "h2,h3")),
+        action: box(find(anchor, "[data-slot=panel-section-action]")),
+      }),
+    );
+    if (!dock || !motion) throw new Error("no anchors");
+    expect(dock.title.width).toBeGreaterThan(30);
+    expect(dock.action.top).toBeGreaterThanOrEqual(dock.title.bottom);
+    expect(dock.action.right).toBeLessThanOrEqual(box(view.container).left + 266);
+    expect(motion.action.top).toBeLessThan(motion.title.bottom);
+  });
+
   describe("in a window under 480 px high", () => {
     beforeEach(() => page.viewport(844, 390));
     afterEach(() => page.viewport(1024, 768));

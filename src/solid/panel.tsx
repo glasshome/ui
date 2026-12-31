@@ -132,11 +132,14 @@ export function PanelAnchor(props: PanelAnchorProps) {
   const line = children(() => props.line);
   const action = children(() => props.action);
   return (
-    <header data-slot="panel-anchor" class={cn("flex min-h-8 items-start gap-3", props.class)}>
+    <header
+      data-slot="panel-anchor"
+      class={cn("flex min-h-8 flex-wrap items-start gap-3", props.class)}
+    >
       <Show when={media()}>
         <span class="flex shrink-0 items-center">{media()}</span>
       </Show>
-      <div class="min-w-0 flex-1 self-center">
+      <div class="min-w-[min(100%,5rem)] flex-1 self-center">
         <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <Show when={typeof title() === "string"} fallback={title()}>
             <SectionTitle>{title()}</SectionTitle>
