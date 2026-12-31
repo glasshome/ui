@@ -18,6 +18,7 @@ const SHAPE = {
   wide: "aspect-[16/10]",
   tile: "aspect-[5/4]",
   /* A small landscape picture: the corner of an item in a section, since the wide corner is a circle at this size. The checked one also carries a check. */
+  // ui-text-ok: class names
   picture: `aspect-[16/10] ${SECTION_INNER_RADIUS}`,
 } as const;
 
