@@ -11,6 +11,7 @@ import {
   MATERIAL_PRESETS,
   type MaterialPresetId,
   resolveMaterial,
+  themeColorCssVars,
   type ThemePreset,
 } from "../../src/tokens";
 import { contrast, painted } from "./contrast";
@@ -32,12 +33,7 @@ export function theme(id: string): ThemePreset {
 }
 
 export const themeVars = (preset: ThemePreset, mode: Mode) =>
-  Object.fromEntries(
-    Object.entries(preset.colors[mode]).map(([name, value]) => [
-      `--${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
-      String(value),
-    ]),
-  );
+  themeColorCssVars(preset.colors[mode]);
 
 const dialled = ({ dials }: Material) =>
   Object.entries(dials ?? {})
