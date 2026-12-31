@@ -30,7 +30,7 @@
         }
       }
     },
-    "mainThreadMotion": ["color"],
+    "mainThreadMotion": ["backgroundColor", "color"],
     "guest": {
       "workPolls": {
         "max": 2035,
