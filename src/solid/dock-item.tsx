@@ -32,7 +32,7 @@ export const DockIconButton: Component<DockIconButtonProps> = (props) => {
       data-slot="dock-item-icon"
       class={cn(
         "flex items-center justify-center transition-colors duration-(--duration-state)",
-        props.lit ? "text-primary" : "text-foreground group-hover:text-primary/80",
+        props.lit ? "text-background" : "text-foreground",
       )}
     >
       {isElement() ? (
@@ -52,7 +52,7 @@ export const DockIconButton: Component<DockIconButtonProps> = (props) => {
         type="button"
         data-slot="dock-item"
         class={cn(
-          "group relative isolate transition-transform duration-(--duration-micro)",
+          "group hover:bg-foreground/10 relative isolate transition-[scale,background-color] duration-(--duration-micro)",
           DOCK_SLOT_SHAPE,
           PRESS_DIP,
           props.class,

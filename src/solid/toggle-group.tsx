@@ -48,7 +48,7 @@ type ToggleGroupProps = Omit<ComponentProps<"div">, "onChange"> &
     as?: ValidComponent;
     orientation?: Orientation;
     disabled?: boolean;
-    /** CSS colour for the selected segment's glass. Default `var(--material-accent)`. */
+    /** CSS colour for the selected segment's glass. Without one the choice wears the plain plate. */
     tone?: string;
     /** One row that scrolls sideways when it outgrows its container, instead of wrapping. */
     scroll?: boolean;
@@ -197,6 +197,7 @@ const ToggleGroup: ParentComponent<ToggleGroupProps> = (props) => {
           <SelectionScope
             ref={setScope}
             marker="pressed"
+            look={props.tone ? "glass" : "plate"}
             radius={SEGMENT_RADIUS}
             tone={props.tone}
             {...scopeMarks}
@@ -271,9 +272,8 @@ const ToggleGroupItem: Component<ToggleGroupItemProps> = (props) => {
         }),
         "relative isolate min-w-max flex-1 shrink-0 rounded-md px-4 shadow-none focus:z-10 focus-visible:z-10 data-[variant=outline]:border-l-0 data-[variant=outline]:first-of-type:border-l",
         // A hover fill would read as a second, squarer selection, so hover only tints the text.
-        context.sliding
-          ? "hover:text-(--material-accent)"
-          : "data-[pressed]:bg-muted data-[pressed]:text-foreground not-data-[pressed]:hover:text-(--material-accent)",
+        "not-data-[pressed]:hover:text-(--material-accent)",
+        !context.sliding && "selection-plate data-[pressed]:text-foreground",
         props.class,
       );
     },

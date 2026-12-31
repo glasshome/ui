@@ -19,6 +19,7 @@ export type ButtonVariant =
   | "outline"
   | "outline-destructive"
   | "ghost"
+  | "selected"
   | "link";
 export type ButtonSize = "sm" | "md" | "lg" | "touch" | "icon" | "icon-lg" | "xl" | "none";
 
@@ -41,6 +42,8 @@ export const buttonVariants: (props?: {
       // The outline glass in red words, for a press that removes or leaves.
       "outline-destructive": `${OUTLINE_SURFACE} text-destructive focus-visible:ring-destructive`,
       ghost: "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50",
+      // What is chosen where nothing frames it: filled with the text colour, never the colour of a press.
+      selected: "bg-foreground text-background hover:bg-foreground/90",
       link: "text-primary-tint-foreground underline-offset-4 hover:underline",
     },
     size: {

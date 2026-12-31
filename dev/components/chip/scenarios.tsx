@@ -1,5 +1,5 @@
 import { createSignal, For } from "solid-js";
-import { Chip, ChipAdd } from "../../../src/solid";
+import { Chip, ChipAdd, ChipButton } from "../../../src/solid";
 import { defineScenarios } from "../../harness/types";
 
 const Addresses = () => {
@@ -32,6 +32,27 @@ const Addresses = () => {
   );
 };
 
+const KINDS = ["All", "Climate", "Media"];
+
+const Kinds = () => {
+  const [kind, setKind] = createSignal("All");
+  return (
+    <div class="flex w-96 flex-wrap gap-2 py-2">
+      <For each={KINDS}>
+        {(name) => (
+          <ChipButton pressed={kind() === name} onClick={() => setKind(name)}>
+            {name}
+          </ChipButton>
+        )}
+      </For>
+      <ChipButton icon="lucide:search" data-word="light" onClick={() => setKind("Light")}>
+        Light
+      </ChipButton>
+      <span data-out="">{kind()}</span>
+    </div>
+  );
+};
+
 export default defineScenarios({
   component: "Chip",
   scenarios: [
@@ -51,6 +72,12 @@ export default defineScenarios({
         { key: "Enter" },
       ],
       keyboard: [{ key: "Tab" }, { key: "Tab" }, { type: "cabin.example.net" }, { key: "Enter" }],
+    },
+    {
+      id: "choice",
+      title: "One of a row of chips chosen",
+      render: Kinds,
+      steps: [{ press: { role: "button", name: "Media" } }],
     },
   ],
 });

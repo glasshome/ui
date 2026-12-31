@@ -90,14 +90,14 @@ export function FaceToggle(props: {
           initialSize={12}
           iconSize={18}
           icon={props.kind === "screen" ? "lucide:monitor-smartphone" : undefined}
-          class="group-data-[pressed]/face-toggle:ring-primary group-data-[pressed]/face-toggle:ring-offset-background rounded-full opacity-50 transition-opacity duration-(--duration-expand) group-active/face-toggle:scale-[0.97] group-data-[pressed]/face-toggle:opacity-100 group-data-[pressed]/face-toggle:ring-2 group-data-[pressed]/face-toggle:ring-offset-2"
+          class="group-data-[pressed]/face-toggle:ring-foreground group-data-[pressed]/face-toggle:ring-offset-background rounded-full opacity-50 transition-opacity duration-(--duration-expand) group-active/face-toggle:scale-[0.97] group-data-[pressed]/face-toggle:opacity-100 group-data-[pressed]/face-toggle:ring-2 group-data-[pressed]/face-toggle:ring-offset-2"
         />
         <Show
           when={isLocked()}
           fallback={
             <span
               data-slot="face-toggle-check"
-              class="bg-primary text-primary-foreground border-background absolute -right-1 -bottom-1 hidden size-4 items-center justify-center rounded-full border-2 group-data-[pressed]/face-toggle:flex"
+              class="bg-foreground text-background border-background absolute -right-1 -bottom-1 hidden size-4 items-center justify-center rounded-full border-2 group-data-[pressed]/face-toggle:flex"
             >
               <Icon icon="lucide:check" width={10} height={10} />
             </span>

@@ -704,7 +704,8 @@
   [data-slot="switch"],
   [data-slot="slider"],
   [data-slot="checkbox-box"],
-  [data-slot="toggle-group"] {
+  [data-slot="toggle-group"],
+  [data-slot="tabs-list"] {
     border-color: transparent;
     background: var(--material-control-track);
     box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--material-pressed);
@@ -712,8 +713,8 @@
   [data-slot="switch"][data-checked],
   [data-slot="slider-fill"],
   [data-slot="checkbox-box"]:where(.glass-tint),
-  [data-slot="toggle"][data-pressed],
-  [data-sliding-indicator] {
+  [data-slot="toggle"][data-pressed]:not(.selection-plate),
+  [data-sliding-indicator]:not([data-look="plate"], [data-look="ink"]) {
     border-color: transparent;
     background: var(--material-control-fill);
     box-shadow:
@@ -722,8 +723,8 @@
         color-mix(in srgb, var(--material-accent) 65%, transparent);
     color: oklch(1 0 0);
   }
-  [data-slot="tabs-trigger"][data-selected],
-  [data-slot="toggle-group-item"][data-pressed] {
+  [data-slot="tabs-trigger"][data-selected]:not([data-look="plate"] > *),
+  [data-slot="toggle-group-item"][data-pressed]:not([data-look="plate"] > *, .selection-plate) {
     color: oklch(1 0 0);
   }
   [data-slot="switch-thumb"],
@@ -1188,6 +1189,26 @@
   z-index: -1;
   pointer-events: none;
   --glass-tone: var(--selection-tone, var(--material-accent));
+}
+/* A choice among others: the plate on a track, or filled with the text colour where nothing frames it.
+ * The edge is an outline, since a joined segment has no left border and a new one would move it. */
+[data-sliding-indicator][data-look="plate"],
+.selection-plate[data-pressed] {
+  outline: 1px solid var(--selection-edge);
+  outline-offset: -1px;
+  background: var(--selection-plate);
+  box-shadow: var(--tw-ring-shadow, 0 0 #0000);
+}
+[data-sliding-indicator][data-look="ink"] {
+  background: var(--foreground);
+}
+@container style(--_material-face-raised: 1) {
+  [data-sliding-indicator][data-look="plate"],
+  .selection-plate[data-pressed] {
+    outline-color: color-mix(in srgb, var(--foreground) 62%, transparent);
+    background: var(--material-control-knob);
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--material-raised);
+  }
 }
 /* Hidden, not removed: a display swap would lay out on every selection change. */
 [data-selection-highlight] {

@@ -461,6 +461,7 @@ const Dock: Component<DockProps> = (props) => {
         >
           <SelectionScope
             marker="lit"
+            look="ink"
             radius={DOCK_SLOT_RADIUS}
             class={cn("flex items-center gap-0.5 sm:gap-1", vertical() && "flex-col")}
           >

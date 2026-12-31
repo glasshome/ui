@@ -185,4 +185,33 @@ describe("Chip contract", () => {
     await settle();
     expect(field().value).toBe("cabin");
   });
+
+  it("C10 a chip that is a button runs its press once", async () => {
+    const { run, out, scope } = await mount("choice");
+    const word = findTarget(scope(), { role: "button", name: "Light" }).getAttribute("data-word");
+    expect(word).toBe("light");
+    await run({ press: { role: "button", name: "Media" } });
+    expect(out()).toBe("Media");
+  });
+
+  it("C11 says it is pressed only where it is one of a choice", async () => {
+    const { scope } = await mount("choice");
+    const pressed = (name: string) =>
+      findTarget(scope(), { role: "button", name }).getAttribute("aria-pressed");
+    expect(pressed("All")).toBe("true");
+    expect(pressed("Media")).toBe("false");
+    expect(pressed("Light")).toBeNull();
+  });
+
+  it("C12 is drawn small and takes a press just outside its box", async () => {
+    const { run, out, scope } = await mount("choice");
+    const box = findTarget(scope(), { role: "button", name: "Media" }).getBoundingClientRect();
+    expect(box.height).toBeLessThan(40);
+    const x = box.x + box.width / 2;
+    await run({ pressAt: { x, y: box.top - 3 } });
+    expect(out()).toBe("Media");
+    await run({ press: { role: "button", name: "Climate" } });
+    await run({ pressAt: { x, y: box.bottom + 3 } });
+    expect(out()).toBe("Media");
+  });
 });

@@ -38,11 +38,9 @@ const toggleVariants: (props?: {
 /* The hover fill lives here, not in the shared variants: a ToggleGroupItem
  * takes its pressed paint from the group's selection highlight, and
  * `:not([data-pressed]):hover` (0,3,0) outranks any plain `:hover` the group
- * adds to cancel it. Unpressed only, because a background utility is a no-op
- * once `data-[pressed]:glass` engages, so the pressed hover bumps a knob. */
+ * adds to cancel it. Unpressed only: a pressed one keeps its plate. */
 const TOGGLE_HOVER: Record<"default" | "outline", string> = {
-  default:
-    "not-data-[pressed]:hover:bg-muted not-data-[pressed]:hover:text-muted-foreground data-[pressed]:hover:[--glass-wash:40%]",
+  default: "not-data-[pressed]:hover:bg-muted not-data-[pressed]:hover:text-muted-foreground",
   outline: "",
 };
 
@@ -84,7 +82,7 @@ function Toggle(props: ToggleProps) {
       class={cn(
         toggleVariants({ variant: props.variant, size: props.size }),
         TOGGLE_HOVER[props.variant ?? "default"],
-        "data-[pressed]:glass data-[pressed]:[--glass-tone:var(--material-accent)]",
+        "selection-plate",
         props.class,
       )}
       {...rest}

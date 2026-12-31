@@ -44,7 +44,7 @@ export function MediaTile(props: MediaTileProps) {
           FIELD_CHROME,
           SECTION_INNER_RADIUS,
           "relative block aspect-square w-full overflow-hidden",
-          props.selected && "ring-primary ring-2",
+          props.selected && "ring-foreground ring-2",
         )}
       >
         <Show

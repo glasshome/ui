@@ -221,6 +221,9 @@
   /* What overlayGlass (tokens/readability.ts) gives for this palette: the dock's and a glass panel's fill, and quiet text on it. */
   --overlay-glass-fill: 74%;
   --overlay-glass-muted: oklch(0.34 0 0);
+  /* What is chosen among others: a plate on its track, held apart by a thin edge. */
+  --selection-plate: oklch(1 0 0);
+  --selection-edge: color-mix(in srgb, var(--foreground) 55%, transparent);
   --accent: oklch(0.6 0.2 195);
   --accent-foreground: oklch(1 0 0);
   /* Semantic roles are one value per role, used as fill AND as text, so they
@@ -381,6 +384,7 @@ html[data-motion="live"] [data-motion-reader] {
   --muted-foreground: oklch(0.81 0 0);
   --overlay-glass-fill: 76%;
   --overlay-glass-muted: oklch(0.81 0 0);
+  --selection-plate: color-mix(in srgb, var(--foreground) 16%, transparent);
   --accent: oklch(0.6 0.2 195);
   --accent-foreground: oklch(1 0 0);
   --success: oklch(0.7 0.17 145);

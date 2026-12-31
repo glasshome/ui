@@ -151,7 +151,7 @@ export { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card.js";
 // One door for icons: an inline <svg> fed by the host's icon source.
 export { Icon, type IconData, type IconProps, type IconSource, provideIcons } from "./icon.js";
 export { IconPicker, type IconPickerProps } from "./icon-picker.js";
-export { Chip, ChipAdd } from "./chip.js";
+export { Chip, ChipAdd, ChipButton } from "./chip.js";
 export { InfoStrip, type InfoStripProps } from "./info-strip.js";
 export { InlineText } from "./inline-text.js";
 export { Input } from "./input.js";

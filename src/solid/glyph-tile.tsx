@@ -11,7 +11,7 @@ const GlyphContext = createContext<{ set: ToggleSet; fill: boolean }>();
 
 /**
  * Tiles that scroll sideways below `sm` and wrap from `sm` up. Tapping the picked tile again clears the pick, unless `required`.
- * `fill` makes one sunk track of equal tiles that share the width, the pick lit in the material's accent. `reason` greys the group and says why under it; tiles stay pickable.
+ * `fill` makes one sunk track of equal tiles that share the width, the pick on a plate. `reason` greys the group and says why under it; tiles stay pickable.
  * `dimmed` greys the group and `describedBy` names a line elsewhere that says why, for several groups under one line.
  */
 export function GlyphTileGroup(props: {
@@ -106,18 +106,20 @@ export function GlyphTile(props: {
         "transition-glass group/glyph-tile focus-visible:ring-ring relative flex shrink-0 touch-manipulation snap-start flex-col items-center justify-center gap-1.5 px-1 text-xs font-medium duration-(--duration-expand) outline-none focus-visible:ring-[3px] active:scale-[0.97]",
         fill
           ? "text-foreground/80 data-[pressed]:text-foreground isolate h-11 w-auto gap-1 rounded-xl duration-(--duration-state)"
-          : `${FIELD_CHROME} text-foreground h-17 w-22 rounded-2xl data-[pressed]:[--glass-base:color-mix(in_oklab,var(--primary)_16%,var(--input))] data-[pressed]:[--glass-edge:var(--primary)]`,
+          : `${FIELD_CHROME} text-foreground h-17 w-22 rounded-2xl data-[pressed]:[--glass-base:color-mix(in_oklab,var(--foreground)_8%,var(--input))] data-[pressed]:[--glass-edge:var(--foreground)]`,
         props.class,
       )}
     >
       <span
         aria-hidden="true"
         data-slot="glyph-tile-ring"
+        data-sliding-indicator={fill ? "" : undefined}
+        data-look={fill ? "plate" : undefined}
         class={cn(
           "pointer-events-none absolute inset-0 rounded-[inherit]",
           fill
-            ? "glass glass-tint -z-10 hidden [--glass-tone:var(--material-accent)] group-data-[pressed]/glyph-tile:block"
-            : "ring-primary transition-glass ring-inset group-data-[pressed]/glyph-tile:ring-2",
+            ? "-z-10 hidden group-data-[pressed]/glyph-tile:block"
+            : "ring-foreground transition-glass ring-inset group-data-[pressed]/glyph-tile:ring-2",
         )}
       />
       <Icon icon={props.icon} width={fill ? 20 : 22} height={fill ? 20 : 22} class="shrink-0" />
@@ -128,7 +130,7 @@ export function GlyphTile(props: {
         {(badge) => (
           <span
             data-slot="glyph-tile-badge"
-            class="bg-primary text-primary-foreground absolute top-1 right-1 z-10 hidden size-[18px] items-center justify-center rounded-full group-data-[pressed]/glyph-tile:flex"
+            class="bg-foreground text-background absolute top-1 right-1 z-10 hidden size-[18px] items-center justify-center rounded-full group-data-[pressed]/glyph-tile:flex"
           >
             <Icon icon={badge()} width={12} height={12} />
           </span>

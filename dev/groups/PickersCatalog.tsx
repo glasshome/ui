@@ -10,6 +10,7 @@ import {
   EntitySelector,
   Chip,
   ChipAdd,
+  ChipButton,
   Face,
   FaceToggle,
   FaceToggleGroup,
@@ -166,6 +167,15 @@ export function PickersCatalog() {
                 return true;
               }}
             />
+            <ChipButton pressed={chips().length > 1} onClick={() => setChips(chips().slice(0, 2))}>
+              All
+            </ChipButton>
+            <ChipButton
+              pressed={chips().length === 1}
+              onClick={() => setChips(chips().slice(0, 1))}
+            >
+              First
+            </ChipButton>
           </div>
         </Specimen>
 
