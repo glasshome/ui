@@ -1,6 +1,7 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { CLOSED_ROOTS } from "../../dev/harness/closed-roots";
+import { HomeLook } from "../../dev/harness/HomeLook";
 import { ScenarioStage } from "../../dev/harness/ScenarioStage";
 import {
   builtInMaterial,
@@ -49,7 +50,9 @@ describe("a mounted scenario", () => {
 describe("the stage", () => {
   const stage = (theme: string | null, material: string | null) => {
     render(() => (
-      <ScenarioStage component="Checkbox" id="default" theme={theme} material={material} />
+      <HomeLook theme={theme} material={material}>
+        <ScenarioStage component="Checkbox" id="default" />
+      </HomeLook>
     ));
     return settle();
   };

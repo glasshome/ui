@@ -3,6 +3,7 @@ import { bundled } from "virtual:gallery-icons";
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
 import { Dynamic, render } from "@solidjs/web";
 import { provideIcons, Toaster } from "../src/solid";
+import { HomeLook } from "./harness/HomeLook";
 import { ScenarioStage } from "./harness/ScenarioStage";
 import { scenarioIndex } from "./harness/registry";
 import { findEntry } from "./routes";
@@ -55,21 +56,18 @@ function StageEntry() {
   });
 
   return (
-    <div class="bg-background text-foreground min-h-screen">
-      <Show
-        when={isScenario()}
-        fallback={<Show when={entry()}>{(e) => <Dynamic component={e().component} />}</Show>}
-      >
-        <ScenarioStage
-          component={route().parts[1] ?? ""}
-          id={route().parts[2] ?? ""}
-          theme={route().theme}
-          material={route().material}
-        />
-      </Show>
-      <Toaster />
-      <script type="application/json" id="scenario-index" textContent={INDEX} />
-    </div>
+    <HomeLook theme={route().theme} material={route().material}>
+      <div class="bg-background text-foreground min-h-screen">
+        <Show
+          when={isScenario()}
+          fallback={<Show when={entry()}>{(e) => <Dynamic component={e().component} />}</Show>}
+        >
+          <ScenarioStage component={route().parts[1] ?? ""} id={route().parts[2] ?? ""} />
+        </Show>
+        <Toaster />
+        <script type="application/json" id="scenario-index" textContent={INDEX} />
+      </div>
+    </HomeLook>
   );
 }
 

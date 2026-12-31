@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { commands, page } from "vitest/browser";
 import { COMPONENTS } from "../../dev/harness/registry";
+import { HomeLook } from "../../dev/harness/HomeLook";
 import { ScenarioStage } from "../../dev/harness/ScenarioStage";
 import { runSteps, scenarioScope } from "../../dev/harness/steps";
 import { settleDom } from "../../dev/harness/settle";
@@ -28,9 +29,11 @@ export function visualMatrix(finger: boolean) {
       await commands.mouse("press", w - 1, h - 1);
       document.documentElement.classList.toggle("dark", theme === "dark");
       render(() => (
-        <div class="bg-background text-foreground min-h-screen">
-          <ScenarioStage component={component} id={scenario.id} theme={null} material={null} />
-        </div>
+        <HomeLook>
+          <div class="bg-background text-foreground min-h-screen">
+            <ScenarioStage component={component} id={scenario.id} />
+          </div>
+        </HomeLook>
       ));
       await settleDom();
       await document.fonts.ready;
