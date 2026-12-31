@@ -139,7 +139,7 @@ export function PanelAnchor(props: PanelAnchorProps) {
       <Show when={media()}>
         <span class="flex shrink-0 items-center">{media()}</span>
       </Show>
-      <div class="grid min-h-8 min-w-[min(100%,5rem)] grid-cols-1 flex-1 content-center self-center">
+      <div class="grid min-h-8 min-w-[min(100%,5rem)] flex-1 grid-cols-1 content-center self-center">
         <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <Show when={typeof title() === "string"} fallback={title()}>
             <SectionTitle>{title()}</SectionTitle>
