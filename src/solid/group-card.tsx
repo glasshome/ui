@@ -71,12 +71,12 @@ export function GroupCard(props: GroupCardProps) {
       </Show>
       <div
         data-slot="group-card-footer"
-        class="pointer-events-none relative z-20 flex min-h-[22px] flex-none items-center justify-between gap-2"
+        class="pointer-events-none relative z-20 flex min-h-[22px] flex-none items-center justify-between gap-1.5"
       >
         <span
           data-slot="group-card-label"
           aria-hidden="true"
-          class="text-foreground min-w-0 truncate text-base font-semibold"
+          class="text-foreground min-w-0 truncate text-base font-semibold tracking-tight"
         >
           {props.label}
         </span>
