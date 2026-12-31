@@ -13,6 +13,3 @@ Each line is one browser test in `tests/contracts/chip.contract.test.tsx`, named
 | C7 | `busy` | the remove press and Enter do nothing, and focus stays where it was |
 | C8 | `onAdd` returns a promise that rejects | the field keeps the text, as for false, and stops reading busy |
 | C9 | Escape while `onAdd`'s promise is on its way | the field keeps the text and the focus |
-| C10 | a ChipButton is pressed | one `button` named by its words, with its own attributes kept; `onClick` runs once |
-| C11 | a ChipButton with `pressed` unset, false or true | `aria-pressed` is absent, "false" or "true" |
-| C12 | a ChipButton | it is drawn under 40px tall, and a press 3px above or below it lands on it |
