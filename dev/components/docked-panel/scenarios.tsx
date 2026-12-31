@@ -56,13 +56,13 @@ export default defineScenarios({
       id: "glass",
       title: "The page shows through it",
       render: () => <Studio glass />,
-      steps: [done],
     },
     {
       id: "folded",
       title: "On a phone the handle folds it to its header",
       render: () => <Studio glass />,
       width: "phone",
+      phoneOnly: true,
       steps: [
         { press: { role: "button", name: "Hide panel" } },
         { press: { role: "button", name: "Show panel" } },

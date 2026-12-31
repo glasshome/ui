@@ -29,6 +29,8 @@ export interface Scenario {
   within?: Within;
   /** The viewport it needs; a ResponsiveDialog is a sheet only below `sm`. Unset runs at the runner's own. */
   width?: "phone";
+  /** Its steps press a part only a phone draws, so no picture is taken wider. */
+  phoneOnly?: true;
   steps?: Step[];
   /** The same journey as `steps`, by keys only. */
   keyboard?: Step[];

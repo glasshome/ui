@@ -73,20 +73,6 @@
           "max": 1,
           "reason": "new scenario 2026-12-31: highest of three runs"
         }
-      },
-      "1": {
-        "elementsRestyled": {
-          "max": 17,
-          "reason": "new scenario 2026-12-31: measured 13, highest of three runs, plus 25%"
-        },
-        "largestRecalc": {
-          "max": 3,
-          "reason": "new scenario 2026-12-31: highest of three runs"
-        },
-        "layouts": {
-          "max": 1,
-          "reason": "new scenario 2026-12-31: highest of three runs"
-        }
       }
     },
     "mainThreadMotion": ["backdropFilter"],
