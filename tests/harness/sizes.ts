@@ -1,7 +1,7 @@
 import { computeAccessibleName } from "dom-accessibility-api";
 
 /** The smallest target a press must reach, in CSS px; the tiers above it are in SPEC.md. */
-export const TARGET_FLOOR = 28;
+const TARGET_FLOOR = 28;
 const TEXT_FLOOR = 12;
 const REACH = TARGET_FLOOR / 2 - 0.5;
 

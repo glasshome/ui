@@ -79,7 +79,7 @@
     "guest": {
       "workPolls": {
         "max": 1240,
-        "reason": "2026-12-31: measured 1224 polls, highest of three runs, +16"
+        "reason": "2026-12-31: measured 1224 polls, the last of three runs, +16"
       }
     }
   },
