@@ -44,12 +44,17 @@ describe("ConnectionLine contract", () => {
   it("CL4 connected runs one pass of the glint and then draws nothing, connecting loops it faster", async () => {
     const glintIn = async (state: "connected" | "connecting") => {
       const started: Animation[] = [];
+      const start = Promise.withResolvers<void>();
       const note = (e: Event) => {
         const el = e.target as Element;
-        if (el.matches('[data-slot="connection-line-glint"]')) started.push(...el.getAnimations());
+        if (!el.matches('[data-slot="connection-line-glint"]')) return;
+        started.push(...el.getAnimations());
+        start.resolve();
       };
       document.addEventListener("animationstart", note);
       const { scope } = await mountScenario("ConnectionLine", state);
+      // The mount waits for no endless animation, whose start can land a frame after it.
+      await start.promise;
       document.removeEventListener("animationstart", note);
       expect(started, state).toHaveLength(1);
       const animation = started[0] as Animation;
