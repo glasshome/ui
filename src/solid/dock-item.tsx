@@ -74,7 +74,7 @@ export const DockIconButton: Component<DockIconButtonProps> = (props) => {
           <Badge
             role="status"
             tone="var(--primary)"
-            class="absolute top-0 right-0 h-4 min-w-4 justify-center px-1 pt-0.5 pb-0 font-mono text-[9px] leading-none font-medium tabular-nums"
+            class="absolute top-0 right-0 h-4 min-w-4 justify-center px-1 pt-0.5 pb-0 font-mono text-xs leading-none font-medium tabular-nums"
             aria-label={text("ui.dock.pending", { count: props.badge ?? 0 })}
           >
             {props.badge != null && props.badge > 9 ? "9+" : props.badge}

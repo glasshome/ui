@@ -192,7 +192,7 @@ export function PreviewTile(props: {
         <Show when={props.meta}>
           <span
             data-slot="preview-tile-meta"
-            class="text-muted-foreground -mt-1 truncate text-[11px] leading-tight"
+            class="text-muted-foreground -mt-1 truncate text-xs leading-tight"
           >
             {props.meta}
           </span>

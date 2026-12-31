@@ -144,7 +144,7 @@ export function PanelAnchor(props: PanelAnchorProps) {
           {state()}
         </div>
         <Show when={line()}>
-          <div class="text-muted-foreground text-[13px]">{line()}</div>
+          <div class="text-muted-foreground text-sm">{line()}</div>
         </Show>
       </div>
       <Show when={action()}>
