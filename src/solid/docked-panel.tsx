@@ -3,19 +3,21 @@ import { Show } from "solid-js";
 import { Layer } from "../lib/behavior/layer.js";
 import { usePortalMount } from "./portal-mount.js";
 import { Z_CLASS } from "../lib/layers.js";
-import { OVERLAY_SURFACE_OPAQUE } from "../lib/overlay-classes.js";
+import { OVERLAY_SURFACE_GLASS_MD, OVERLAY_SURFACE_OPAQUE } from "../lib/overlay-classes.js";
 import { cn } from "../lib/utils.js";
 import { createModalParts } from "./dialog-parts.js";
 import { useUiText } from "./locale.js";
 
 /* Non-modal: no scrim, no scroll lock, no focus trap, so the page behind stays
- * live. Opaque: an editor stays readable over any material, blur 0 included. Below md it docks to the bottom and a handle folds it to its header;
+ * live. Below md it docks to the bottom and a handle folds it to its header;
  * z-sheet keeps menus opened from inside it (z-overlay) above it. */
-const DOCKED_PANEL = `fixed ${Z_CLASS.sheet} flex flex-col overflow-hidden ${OVERLAY_SURFACE_OPAQUE} text-popover-foreground animate-in fade-in duration-300 max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[min(60dvh,38rem)] max-md:rounded-t-2xl max-md:slide-in-from-bottom-8 md:inset-y-3 md:right-3 md:w-[25rem] md:rounded-2xl md:slide-in-from-right-8 max-md:data-[collapsed]:[&_[data-slot=docked-panel-body]]:hidden max-md:data-[collapsed]:[&_[data-slot=docked-panel-footer]]:hidden [&_[data-slot=docked-panel-footer]]:flex-row`;
+const DOCKED_PANEL = `fixed ${Z_CLASS.sheet} flex flex-col overflow-hidden text-popover-foreground animate-in fade-in duration-300 max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[min(60dvh,38rem)] max-md:rounded-t-2xl max-md:slide-in-from-bottom-8 md:inset-y-3 md:right-3 md:w-[25rem] md:rounded-2xl md:slide-in-from-right-8 max-md:data-[collapsed]:[&_[data-slot=docked-panel-body]]:hidden max-md:data-[collapsed]:[&_[data-slot=docked-panel-footer]]:hidden [&_[data-slot=docked-panel-footer]]:flex-row`;
 
 export function DockedPanel(props: {
   open: boolean;
   "aria-label": string;
+  /** From md up the page shows through it, once it has arrived. */
+  glass?: boolean;
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   class?: string;
@@ -29,8 +31,16 @@ export function DockedPanel(props: {
         data-slot="docked-panel"
         aria-label={props["aria-label"]}
         data-collapsed={props.collapsed ? "" : undefined}
-        class={cn(DOCKED_PANEL, props.class)}
+        data-glass={props.glass ? "" : undefined}
+        class={cn(
+          props.glass ? OVERLAY_SURFACE_GLASS_MD : OVERLAY_SURFACE_OPAQUE,
+          DOCKED_PANEL,
+          props.class,
+        )}
       >
+        <Show when={props.glass}>
+          <span data-slot="docked-panel-veil" aria-hidden="true" />
+        </Show>
         <Show when={props.onCollapsedChange}>
           <button
             type="button"

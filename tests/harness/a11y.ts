@@ -125,6 +125,7 @@ export function interactiveState(scope: ParentNode[]) {
 
 declare module "vitest/browser" {
   interface BrowserCommands {
+    reduceTransparency(on: boolean): Promise<void>;
     emulateMedia(media: {
       reducedMotion?: "reduce" | "no-preference";
       colorScheme?: "light" | "dark";

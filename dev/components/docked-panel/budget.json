@@ -1,0 +1,153 @@
+{
+  "beside": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 49,
+          "reason": "new scenario 2026-12-31: measured 39, highest of three runs, plus 25%"
+        },
+        "largestRecalc": {
+          "max": 23,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 30,
+          "reason": "new scenario 2026-12-31: measured 24, highest of three runs, plus 25%"
+        },
+        "largestRecalc": {
+          "max": 3,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 44,
+          "reason": "new scenario 2026-12-31: measured 35, highest of three runs, plus 25%"
+        },
+        "largestRecalc": {
+          "max": 8,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        }
+      }
+    },
+    "mainThreadMotion": [
+      "--glass-wash",
+      "borderBottomColor",
+      "borderLeftColor",
+      "borderRightColor",
+      "borderTopColor"
+    ],
+    "guest": {
+      "workPolls": {
+        "max": 1283,
+        "reason": "new scenario 2026-12-31: measured 1267 polls, highest of three runs, +16"
+      }
+    }
+  },
+  "glass": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 55,
+          "reason": "new scenario 2026-12-31: measured 44, highest of three runs, plus 25%"
+        },
+        "largestRecalc": {
+          "max": 24,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 17,
+          "reason": "new scenario 2026-12-31: measured 13, highest of three runs, plus 25%"
+        },
+        "largestRecalc": {
+          "max": 3,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        }
+      }
+    },
+    "mainThreadMotion": ["backdropFilter"],
+    "guest": {
+      "workPolls": {
+        "max": 1269,
+        "reason": "new scenario 2026-12-31: measured 1253 polls, highest of three runs, +16"
+      }
+    }
+  },
+  "folded": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 57,
+          "reason": "new scenario 2026-12-31: measured 45, highest of three runs, plus 25%"
+        },
+        "largestRecalc": {
+          "max": 25,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 13,
+          "reason": "new scenario 2026-12-31: measured 10, highest of three runs, plus 25%"
+        },
+        "largestRecalc": {
+          "max": 8,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        }
+      },
+      "2": {
+        "elementsRestyled": {
+          "max": 19,
+          "reason": "new scenario 2026-12-31: measured 15, highest of three runs, plus 25%"
+        },
+        "largestRecalc": {
+          "max": 14,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2026-12-31: highest of three runs"
+        }
+      }
+    },
+    "mainThreadMotion": ["backdropFilter"],
+    "guest": {
+      "workPolls": {
+        "max": 1289,
+        "reason": "new scenario 2026-12-31: measured 1273 polls, highest of three runs, +16"
+      }
+    }
+  }
+}

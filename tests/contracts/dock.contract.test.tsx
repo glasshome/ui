@@ -1,10 +1,12 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { findAll, findTarget } from "../../dev/harness/steps";
 import { Dock } from "../../src/solid";
 import { press } from "../press.js";
-import { mountScenario } from "../harness/mount";
+import { contrast, painted } from "../harness/contrast";
+import { mountScenario, settle } from "../harness/mount";
+import { pixels } from "../harness/pixels";
 
 afterEach(cleanup);
 
@@ -101,5 +103,39 @@ describe("Dock contract", () => {
     setCovered(true);
     flush();
     expect(states()).toEqual(new Set(["paused"]));
+  });
+
+  it("DK7 icons read on the glass over white and over black in both themes", async () => {
+    const root = document.documentElement;
+    onTestFinished(() => root.classList.remove("dark"));
+    for (const theme of ["light", "dark"]) {
+      root.classList.toggle("dark", theme === "dark");
+      for (const wall of ["white", "black"]) {
+        const view = render(() => (
+          <div data-testid="wall" style={{ background: wall, padding: "40px" }}>
+            <Dock
+              items={[{ id: "a", icon: <i />, label: "Board 1" }]}
+              companion={<span style={{ width: "120px", height: "40px" }} />}
+              companionOpen
+            />
+          </div>
+        ));
+        await settle();
+        const at = await pixels(view.getByTestId("wall"));
+        const icon = view.container.querySelector('[data-slot="dock-item-icon"]');
+        if (!icon) throw new Error("no icon");
+        const ink = painted(getComputedStyle(icon).color);
+        for (const slot of ["dock-surface", "dock-companion"]) {
+          const box = view.container.querySelector(`[data-slot="${slot}"]`);
+          if (!box) throw new Error(`no ${slot}`);
+          const { left, top, height } = box.getBoundingClientRect();
+          const under = at(left + 4, top + height / 2);
+          expect(contrast(ink, under), `${slot} over ${wall}, ${theme}`).toBeGreaterThanOrEqual(
+            4.5,
+          );
+        }
+        cleanup();
+      }
+    }
   });
 });

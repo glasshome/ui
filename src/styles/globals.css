@@ -1571,6 +1571,37 @@ html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
   background-color: var(--card);
 }
 
+/* A blur over a panel in motion redraws every frame, so a glass panel travels solid and clears once it stands. */
+[data-slot="docked-panel"][data-glass] {
+  animation-name: enter, docked-panel-unblurred;
+}
+[data-slot="docked-panel-veil"] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--popover);
+  opacity: 0;
+  animation: docked-panel-clear calc(300ms + var(--duration-expand)) linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="docked-panel-veil"] {
+    animation: none;
+  }
+}
+@keyframes docked-panel-unblurred {
+  from,
+  to {
+    backdrop-filter: none;
+  }
+}
+@keyframes docked-panel-clear {
+  from,
+  60% {
+    opacity: 1;
+  }
+}
+
 @keyframes connection-line-glint {
   from {
     transform: translateX(-100%);
