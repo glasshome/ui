@@ -97,26 +97,39 @@ function readsOver(text: string, grounds: number[]): boolean {
   return grounds.every((ground) => contrastOf(word, ground) >= WORDS_MIN);
 }
 
-/** How much of the popover color a glass panel keeps, in percent, and the quiet text that reads on it over any wallpaper. */
+/** The color of a glass panel: the popover, or the first surface the page's own words read on when a look turns it round. */
+function glassBase(colors: ThemeColors, mode: "light" | "dark"): GlassBase {
+  const page = foregroundOn(colors.background, mode);
+  const goes = (["popover", "card"] as const).find(
+    (surface) => foregroundOn(colors[surface], mode) === page,
+  );
+  return goes ?? "background";
+}
+
+export type GlassBase = "popover" | "card" | "background";
+
+/** What a glass panel is made of, how many percent of it stay, and the quiet text that reads on it over any wallpaper. */
 export function overlayGlass(
   colors: ThemeColors,
   mode: "light" | "dark",
-): { fill: number; muted: string } {
-  const main = parseOklch(foregroundOn(colors.popover, mode));
+): { base: GlassBase; fill: number; muted: string } {
+  const base = glassBase(colors, mode);
+  const surface = colors[base];
+  const main = parseOklch(foregroundOn(surface, mode));
   const quiet = parseOklch(colors.mutedForeground);
-  if (!main || !quiet || !parseOklch(colors.popover)) {
-    return { fill: 100, muted: colors.mutedForeground };
+  if (!main || !quiet || !parseOklch(surface)) {
+    return { base, fill: 100, muted: colors.mutedForeground };
   }
-  const popover = oklchToHex(colors.popover);
+  const panel = oklchToHex(surface);
   const words = toOklch(main.l, main.c, main.h);
   let fill = GLASS_FILL[mode];
-  while (fill < 100 && !readsOver(words, overAnyWallpaper(popover, fill))) fill += 1;
+  while (fill < 100 && !readsOver(words, overAnyWallpaper(panel, fill))) fill += 1;
 
-  const grounds = overAnyWallpaper(popover, fill);
+  const grounds = overAnyWallpaper(panel, fill);
   let muted = colors.mutedForeground;
   for (let step = MUTED_STEP; step <= 1 && !readsOver(muted, grounds); step += MUTED_STEP) {
     const toward = (from: number, to: number) => Number((from + (to - from) * step).toFixed(4)); // ui-text-ok: color channel
     muted = toOklch(toward(quiet.l, main.l), toward(quiet.c, main.c), quiet.h);
   }
-  return { fill, muted };
+  return { base, fill, muted };
 }

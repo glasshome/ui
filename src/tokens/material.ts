@@ -298,6 +298,8 @@ export function resolveMaterial(
   const sin = round(Math.sin(turn));
   const [rimBottom, rimAround] = RIM[t.rim];
   return {
+    // Glass that cannot blur is no glass: what shows sharp through it would stand between the words.
+    ...(blur === 0 ? { "--overlay-glass-fill": "100%" } : {}),
     "--material-blur": `${blur}px`,
     "--material-clarity": `${clarity}%`,
     "--material-depth": `${t.depth}`,

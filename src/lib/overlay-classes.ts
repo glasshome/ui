@@ -23,15 +23,15 @@ export const OVERLAY_SURFACE = `${OVERLAY_SURFACE_BASE} ${OVERLAY_BLUR}`;
  * behind it would just be see-through. */
 export const OVERLAY_SURFACE_OPAQUE = `${OVERLAY_KNOBS} [--glass-base:var(--popover)]`;
 
-/* Glass a page keeps showing through: the theme solves the fill so words read over any wallpaper, and what
- * stands on it takes the panel's own words, quiet words and ring. No frost: its grey takes quiet words under 4.5. */
+/* Glass a page keeps showing through: the theme picks its color and solves the fill, so the page's words read on it
+ * over any wallpaper. No frost, white glow or inset shade: each takes quiet words under 4.5. */
 const GLASS_WORDS =
-  "text-popover-foreground [--foreground:var(--popover-foreground)] [--ring:var(--popover-foreground)]";
+  "text-foreground [--ring:var(--foreground)] [--_glass-shine:0] [--glass-inset:0]";
 
-export const OVERLAY_SURFACE_GLASS = `${OVERLAY_EDGE} ${OVERLAY_BLUR} ${GLASS_WORDS} [--muted-foreground:var(--overlay-glass-muted)] [--glass-base:color-mix(in_srgb,var(--popover)_var(--overlay-glass-fill),transparent)] [@media(prefers-reduced-transparency:reduce)]:[--glass-base:var(--popover)] not-supports-[backdrop-filter:blur(1px)]:[--glass-base:var(--popover)]`;
+export const OVERLAY_SURFACE_GLASS = `${OVERLAY_EDGE} ${OVERLAY_BLUR} ${GLASS_WORDS} [--muted-foreground:var(--overlay-glass-muted)] [--glass-base:color-mix(in_srgb,var(--overlay-glass-base)_var(--overlay-glass-fill),transparent)] [@media(prefers-reduced-transparency:reduce)]:[--glass-base:var(--overlay-glass-base)] not-supports-[backdrop-filter:blur(1px)]:[--glass-base:var(--overlay-glass-base)]`;
 
 /* The same glass from md up, opaque below it. */
-export const OVERLAY_SURFACE_GLASS_MD = `${OVERLAY_EDGE} ${GLASS_WORDS} [--glass-base:var(--popover)] md:[--muted-foreground:var(--overlay-glass-muted)] md:backdrop-blur-[var(--glass-blur,var(--material-blur,24px))] md:backdrop-saturate-[calc(var(--_material-vibrancy,1)*1.2)] md:backdrop-brightness-[calc(1+(var(--_material-vibrancy,1)-1)*0.2)] md:[--glass-base:color-mix(in_srgb,var(--popover)_var(--overlay-glass-fill),transparent)] md:[@media(prefers-reduced-transparency:reduce)]:[--glass-base:var(--popover)] md:not-supports-[backdrop-filter:blur(1px)]:[--glass-base:var(--popover)]`;
+export const OVERLAY_SURFACE_GLASS_MD = `${OVERLAY_EDGE} ${GLASS_WORDS} [--glass-base:var(--overlay-glass-base)] md:[--muted-foreground:var(--overlay-glass-muted)] md:backdrop-blur-[var(--glass-blur,var(--material-blur,24px))] md:backdrop-saturate-[calc(var(--_material-vibrancy,1)*1.2)] md:backdrop-brightness-[calc(1+(var(--_material-vibrancy,1)-1)*0.2)] md:[--glass-base:color-mix(in_srgb,var(--overlay-glass-base)_var(--overlay-glass-fill),transparent)] md:[@media(prefers-reduced-transparency:reduce)]:[--glass-base:var(--overlay-glass-base)] md:not-supports-[backdrop-filter:blur(1px)]:[--glass-base:var(--overlay-glass-base)]`;
 
 /* Touch screens only dim: a full-screen blur over moving widgets re-blurs every frame on a tablet GPU. */
 export const SCRIM_CLASS = "bg-scrim backdrop-blur-md pointer-coarse:backdrop-blur-none";

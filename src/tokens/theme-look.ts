@@ -18,13 +18,11 @@ export function themeModeVars(
 ): Record<string, string> {
   const c = ensureFullThemeColors(colors, mode);
   const material = resolveMaterial(look.material ?? FROSTED, look.blurMode ?? "dynamic", mode);
-  const glass =
-    material["--material-blur"] === "0px"
-      ? { fill: 100, muted: c.mutedForeground }
-      : overlayGlass(c, mode);
+  const glass = overlayGlass(c, mode);
+  const words = foregroundOn(c.background, mode);
   return {
     ...themeColorCssVars(c),
-    "--foreground": foregroundOn(c.background, mode),
+    "--foreground": words,
     "--primary-foreground": foregroundOn(c.primary, mode),
     "--secondary-foreground": foregroundOn(c.secondary, mode),
     "--accent-foreground": foregroundOn(c.accent, mode),
@@ -32,6 +30,11 @@ export function themeModeVars(
     "--popover-foreground": foregroundOn(c.popover, mode),
     "--destructive-foreground": "oklch(1 0 0)",
     "--radius": `${look.radius}rem`,
+    "--selection-plate":
+      mode === "light" && words === foregroundOn("oklch(1 0 0)", mode)
+        ? "oklch(1 0 0)"
+        : "color-mix(in srgb, var(--foreground) 16%, transparent)",
+    "--overlay-glass-base": `var(--${glass.base})`,
     "--overlay-glass-fill": `${glass.fill}%`,
     "--overlay-glass-muted": glass.muted,
     ...material,

@@ -165,7 +165,7 @@ The class name never changes.
 | `OVERLAY_SURFACE` | lib/overlay-classes.ts | anything floating: menus, dialogs, sheets, tooltips |
 | `OVERLAY_SURFACE_BASE` + `OVERLAY_BLUR` | lib/overlay-classes.ts | perf-blur gating, same split as the card recipe |
 | `OVERLAY_SURFACE_OPAQUE` | lib/overlay-classes.ts | drag-animated overlays that cannot blur (BottomSheet) |
-| `OVERLAY_SURFACE_GLASS` / `OVERLAY_SURFACE_GLASS_MD` | lib/overlay-classes.ts | a panel the page keeps showing through: the dock, and `<DockedPanel glass>` from `md` up. The theme solves its fill and quiet text (`overlayGlass` in `tokens/`), so words clear 4.5:1 over a white or a black picture; opaque without blur or with reduced transparency |
+| `OVERLAY_SURFACE_GLASS` / `OVERLAY_SURFACE_GLASS_MD` | lib/overlay-classes.ts | a panel the page keeps showing through: the dock, and `<DockedPanel glass>` from `md` up. The theme picks its color and solves its fill and quiet text (`overlayGlass` in `tokens/`; the popover, or the card or page where a look turns the popover round), so words clear 4.5:1 over a white or a black picture; opaque without blur or with reduced transparency |
 | `SCRIM_CLASS` | lib/overlay-classes.ts | modal backdrop (BottomSheet keeps its unblurred scrim for mobile perf) |
 | `INPUT_SURFACE` / `INPUT_CLASS` | lib/input-classes.ts | text fields + pickers (concave), found by a 3:1 edge |
 | `FIELD_CHROME` | lib/input-classes.ts | wells and rails that something fills (slider rail, progress, chart wells) |

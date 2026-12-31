@@ -138,6 +138,12 @@
   inherits: false;
   initial-value: 1;
 }
+/* How much of the material's inset shade a surface shows; glass that stays see-through gives it up for its words. */
+@property --glass-inset {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 /* Frost slot: one host-supplied background layer, composited at the bottom of the glass
  * formula; unset falls back to `none`. inherits:false keeps it out of nested glass. */
 @property --glass-frost {
@@ -607,12 +613,20 @@
       transparent
     );
   --_glass-inset-shadow:
-    inset 0 0 calc(var(--_material-inset) * 28px) oklch(0 0 0 / calc(var(--_material-inset) * 0.55)),
+    inset 0 0 calc(var(--_material-inset) * var(--glass-inset) * 28px)
+      oklch(0 0 0 / calc(var(--_material-inset) * var(--glass-inset) * 0.55)),
     inset
-      calc(var(--_material-inset) * 3px * (var(--_material-light-cos) - var(--_material-light-sin)))
-      calc(var(--_material-inset) * 3px * (var(--_material-light-sin) + var(--_material-light-cos)))
-      calc(var(--_material-inset) * 10px) calc(var(--_material-inset) * -4px)
-      oklch(1 0 0 / calc(var(--_material-inset) * 0.35));
+      calc(
+        var(--_material-inset) * var(--glass-inset) * 3px *
+          (var(--_material-light-cos) - var(--_material-light-sin))
+      )
+      calc(
+        var(--_material-inset) * var(--glass-inset) * 3px *
+          (var(--_material-light-sin) + var(--_material-light-cos))
+      )
+      calc(var(--_material-inset) * var(--glass-inset) * 10px)
+      calc(var(--_material-inset) * var(--glass-inset) * -4px)
+      oklch(1 0 0 / calc(var(--_material-inset) * var(--glass-inset) * 0.35));
   border: var(--_material-edge-width) solid
     color-mix(
       in srgb,
@@ -727,8 +741,8 @@
         color-mix(in srgb, var(--material-accent) 65%, transparent);
     color: oklch(1 0 0);
   }
-  [data-slot="tabs-trigger"][data-selected]:not([data-look="plate"] > *),
-  [data-slot="toggle-group-item"][data-pressed]:not([data-look="plate"] > *, .selection-plate) {
+  [data-slot="tabs-trigger"][data-selected]:not([data-look="plate"] *),
+  [data-slot="toggle-group-item"][data-pressed]:not([data-look="plate"] *, .selection-plate) {
     color: oklch(1 0 0);
   }
   [data-slot="switch-thumb"],
