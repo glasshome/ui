@@ -212,7 +212,7 @@ describe("MediaTile", () => {
       />
     ));
     expect(screen.getByTestId("media-tile").getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByTestId("media-tile").className).toContain("ring-primary");
+    expect(screen.getByTestId("media-tile").className).toContain("ring-foreground");
     unmount();
 
     render(() => (
