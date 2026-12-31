@@ -172,8 +172,8 @@ describe("checkbox and radio wear one material", () => {
 describe("field affordances reserve one column", () => {
   it("pads the number field for its spinner column", () => {
     const { container } = render(() => <NumberField value={3} />);
-    expect(classOf(container, '[data-slot="number-field"]')).toContain("pr-10");
-    expect(classOf(container, '[data-slot="number-field-spinner"]')).toContain("w-10");
+    expect(classOf(container, '[data-slot="number-field"]')).toContain("pr-18");
+    expect(classOf(container, '[data-slot="number-field-spinner"]')).toContain("w-16");
   });
 
   it("pads the password field for its reveal button and leading well", () => {
