@@ -11,8 +11,8 @@
           "reason": "2026-12-25 new component; max of 3 drive runs, exact"
         },
         "layouts": {
-          "max": 16,
-          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+          "max": 18,
+          "reason": "2026-12-31 every local drive run lays out 16 times, CI once 17; the owner agreed to 18"
         }
       },
       "1": {
@@ -73,8 +73,8 @@
           "reason": "2026-12-25 new component; max of 3 drive runs, exact"
         },
         "layouts": {
-          "max": 16,
-          "reason": "2026-12-25 new component; max of 3 drive runs, exact"
+          "max": 18,
+          "reason": "2026-12-31 every local drive run lays out 16 times, CI once 17; the owner agreed to 18"
         }
       },
       "1": {
