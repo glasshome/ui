@@ -115,27 +115,31 @@ function isCut(el: Element, box: DOMRect): boolean {
   return false;
 }
 
+function isUnderTargetFloor(target: Element): boolean {
+  if (target.closest(`${UNSEEN}, ${UNPRESSED}`) || !isDrawn(target)) return false;
+  return !isInSentence(target) && !reachesFloor(target);
+}
+
+const isUnderTextFloor = (el: Element) =>
+  !(el instanceof SVGElement) && Number.parseFloat(getComputedStyle(el).fontSize) < TEXT_FLOOR;
+
+function textFaults([el, text]: [Element, Text]): SizeFault[] {
+  if (el.closest(UNSEEN) || !isDrawn(el) || isClipped(el.getBoundingClientRect())) return [];
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const faults: SizeFault[] = [];
+  if (isUnderTextFloor(el)) faults.push({ rule: "text-floor", node: describe(el) });
+  if (isCut(el, range.getBoundingClientRect()))
+    faults.push({ rule: "text-cut", node: describe(el) });
+  return faults;
+}
+
 /** Targets under the floor, words under 12px and words cut without a sign, in everything drawn. */
 export function findSizeFaults(roots: ParentNode[]): SizeFault[] {
-  const faults: SizeFault[] = [];
-  for (const root of roots) {
-    for (const target of root.querySelectorAll(TARGETS)) {
-      if (target.closest(`${UNSEEN}, ${UNPRESSED}`) || !isDrawn(target)) continue;
-      if (isInSentence(target) || reachesFloor(target)) continue;
-      faults.push({ rule: "target-floor", node: describe(target) });
-    }
-    for (const [el, text] of textsIn(root)) {
-      if (el.closest(UNSEEN) || !isDrawn(el) || isClipped(el.getBoundingClientRect())) continue;
-      const range = document.createRange();
-      range.selectNodeContents(text);
-      if (
-        Number.parseFloat(getComputedStyle(el).fontSize) < TEXT_FLOOR &&
-        !(el instanceof SVGElement)
-      )
-        faults.push({ rule: "text-floor", node: describe(el) });
-      if (isCut(el, range.getBoundingClientRect()))
-        faults.push({ rule: "text-cut", node: describe(el) });
-    }
-  }
-  return faults;
+  return roots.flatMap((root) => [
+    ...[...root.querySelectorAll(TARGETS)]
+      .filter(isUnderTargetFloor)
+      .map((target): SizeFault => ({ rule: "target-floor", node: describe(target) })),
+    ...[...textsIn(root)].flatMap(textFaults),
+  ]);
 }

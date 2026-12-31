@@ -333,6 +333,23 @@ describe("Panel contract", () => {
     expect(motion.action.top).toBeLessThan(motion.title.bottom);
   });
 
+  it("P16 a title stands level with its neighbor's, its action beside it or under it", async () => {
+    const wide = (px: number) => <div style={{ width: `${px}px`, height: "32px" }} />;
+    const view = render(() => (
+      <div style={{ width: "266px" }}>
+        <PanelAnchor title="Dock" action={wide(230)} />
+        <PanelAnchor title="Motion" action={wide(110)} />
+        <PanelAnchor title="Style" />
+      </div>
+    ));
+    await settle();
+    const starts = [...view.container.querySelectorAll("[data-slot=panel-anchor]")].map(
+      (anchor) => box(find(anchor, "h2,h3")).top - box(anchor).top,
+    );
+    expect(starts).toHaveLength(3);
+    expect(Math.max(...starts) - Math.min(...starts)).toBeLessThan(0.5);
+  });
+
   describe("in a window under 480 px high", () => {
     beforeEach(() => page.viewport(844, 390));
     afterEach(() => page.viewport(1024, 768));
