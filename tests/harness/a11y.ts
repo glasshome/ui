@@ -5,6 +5,7 @@ import { findAll, type Input, runSteps } from "../../dev/harness/steps";
 import type { Step } from "../../dev/harness/types";
 import { trackPointer } from "./input";
 import { focusedElement, settle } from "./mount";
+import { findSizeFaults } from "./sizes";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -26,7 +27,7 @@ const GAP_FILES = import.meta.glob<Gap[]>(
   { eager: true, import: "default" },
 );
 
-/** Axe rules a scenario is known to break today in this theme, each naming its work item. */
+/** Axe and size rules a scenario is known to break today in this theme, each naming its work item. */
 export function knownGaps(folder: string, scenario: string, theme: Theme): string[] {
   const gaps =
     GAP_FILES[`../../dev/components/${folder}/a11y-gaps.json`] ??
@@ -65,6 +66,15 @@ export async function expectAxeClean(doc: Document, known: string[] = []): Promi
     ),
   );
   throw new Error(`axe violations:\n${lines.join("\n")}`);
+}
+
+/** Every target, word and cut the scenario draws; returns the known gaps it saw. */
+export function expectSizesClean(roots: ParentNode[], known: string[] = []): string[] {
+  const faults = findSizeFaults(roots);
+  const fresh = faults.filter((fault) => !known.includes(fault.rule));
+  if (fresh.length > 0)
+    throw new Error(`size faults:\n${fresh.map((f) => `${f.rule}: ${f.node}`).join("\n")}`);
+  return faults.map((fault) => fault.rule);
 }
 
 /** What the virtual screen reader says on mount, then after each step. */

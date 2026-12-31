@@ -71,7 +71,7 @@ export function PickerTrigger(props: PickerTriggerProps) {
           data-slot="picker-trigger-clear"
           aria-label={props.clearLabel ?? text("ui.picker-trigger.clear")}
           disabled={rest.disabled}
-          class="text-muted-foreground hover:text-foreground absolute top-1/2 right-9 flex -translate-y-1/2 items-center rounded-sm p-1 transition-colors disabled:pointer-events-none disabled:opacity-50"
+          class="text-muted-foreground hover:text-foreground absolute top-1/2 right-9 flex -translate-y-1/2 items-center rounded-sm p-1 transition-colors after:absolute after:-inset-1 disabled:pointer-events-none disabled:opacity-50"
           onClick={() => props.onClear?.()}
         >
           <Icon icon="lucide:circle-x" width={16} height={16} />

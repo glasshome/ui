@@ -254,9 +254,10 @@
   /* Field material (INPUT_SURFACE). The recess is the .glass-sink rim, not a
 	 * darker fill: on a light ground an --input-deep fill reads as the `disabled`
 	 * cue, so a form of light fields would read switched off. Light fields sit AT
-	 * the card and carry a solid --border edge, 1.39:1, at 1px instead of a slab. */
+	 * the card. The edge is what finds an empty field or a control that is off:
+	 * 3:1 against the card, held by tests/harness/control-edges.test.tsx. */
   --field: var(--card);
-  --field-edge: var(--border);
+  --field-edge: color-mix(in srgb, var(--foreground) 53%, transparent);
   /* The off knob: inert metal in the recessed well, quieter than the lit one
 	 * (--material-control-knob) on its accent track. */
   --thumb-face-off: oklch(0.62 0.015 250);
@@ -403,9 +404,9 @@ html[data-motion="live"] [data-motion-reader] {
   --ring: oklch(0.6 0.2 195);
   --scrim: color-mix(in oklab, var(--background) 70%, transparent);
   /* Dark fields keep the dug-out fill (it reads as depth here, not as disabled)
-	 * and the glass formula's own soft edge. See the light block. */
+	 * and a lighter share of the text color for the same 3:1. See the light block. */
   --field: var(--input);
-  --field-edge: color-mix(in srgb, var(--border) 60%, transparent);
+  --field-edge: color-mix(in srgb, var(--foreground) 50%, transparent);
   --thumb-face-off: oklch(0.45 0.015 250);
   --chart-1: oklch(0.8003 0.1821 151.711);
   --chart-3: oklch(0.8077 0.1035 19.5706);

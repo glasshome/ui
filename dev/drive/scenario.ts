@@ -54,8 +54,17 @@ export async function readIndex(page: Page, stageUrl: string): Promise<IndexedCo
 export const findComponent = (index: IndexedComponent[], name: string) =>
   index.find((c) => c.slug === name || c.component.toLowerCase() === name.toLowerCase());
 
-export const stageHash = (slug: string, id: string, theme: Theme, material?: string) =>
-  `#/components/${slug}/${id}?theme=${theme}${material ? `&material=${material}` : ""}`;
+/** A theme and a material of a home; unset is Midnight Glass. */
+export interface HomeWear {
+  home?: string;
+  material?: string;
+}
+
+export function stageHash(slug: string, id: string, theme: Theme, wear: HomeWear = {}): string {
+  const query = new URLSearchParams({ theme });
+  for (const [name, value] of Object.entries(wear)) if (value) query.set(name, value);
+  return `#/components/${slug}/${id}?${query}`;
+}
 
 export const describeTarget = (t: Target) =>
   t.name === undefined ? t.role : `${t.role} "${t.name}"`;

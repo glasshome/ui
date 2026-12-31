@@ -49,7 +49,7 @@ export function DockedPanel(props: {
               props.collapsed ? text("ui.docked-panel.show") : text("ui.docked-panel.hide")
             }
             aria-expanded={props.collapsed ? "false" : "true"}
-            class="mx-auto flex h-6 w-full shrink-0 items-center justify-center md:hidden"
+            class="mx-auto flex h-7 w-full shrink-0 items-center justify-center md:hidden"
             onClick={() => props.onCollapsedChange?.(!props.collapsed)}
           >
             <span class="bg-foreground/25 h-1.5 w-10 rounded-full" />

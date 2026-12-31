@@ -1,7 +1,7 @@
 import { type Component, omit } from "solid-js";
 import { type ComponentProps } from "@solidjs/web";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
-import { CONTROL_ON, FIELD_CHROME, FOCUS_RING } from "../lib/input-classes.js";
+import { CONTROL_OFF, CONTROL_ON, FOCUS_RING } from "../lib/input-classes.js";
 import { THUMB_CLASS } from "../lib/thumb-classes.js";
 import { cn } from "../lib/utils.js";
 
@@ -51,7 +51,7 @@ const Switch: Component<SwitchProps> = (props) => {
         // the slider rail; checked matches the slider fill. A `border-input`
         // utility here would beat `:where(.glass)` and flatten the rim.
         `group/switch peer transition-glass relative inline-flex h-7 w-14 shrink-0 cursor-pointer items-center rounded-xl duration-200 ease-out disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress aria-busy:opacity-50 ${FOCUS_RING}`,
-        checked() ? CONTROL_ON : FIELD_CHROME,
+        checked() ? CONTROL_ON : CONTROL_OFF,
         props.class,
       )}
       onClick={() => {

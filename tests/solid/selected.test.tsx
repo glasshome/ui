@@ -2,7 +2,7 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { For } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { HomeLook } from "../../dev/harness/HomeLook";
 import { CARD_SURFACE } from "../../src";
 import {
   ChipButton,
@@ -14,18 +14,12 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "../../src/solid";
-import { type Material, resolveMaterial, THEME_PRESETS } from "../../src/tokens";
+import { resolveMaterial, THEME_PRESETS } from "../../src/tokens";
 import { contrast, painted } from "../harness/contrast";
-import { AA, type Mode, PRESET_IDS, theme, themeVars } from "../harness/filled-buttons";
+import { AA } from "../harness/filled-buttons";
+import { EDGE, edgeContrast, MATERIALS, materialSheet, nameOf } from "../harness/material-sheet";
 import { settle } from "../harness/mount";
 import { pixels } from "../harness/pixels";
-
-const EDGE = 3;
-const MATERIALS: Material[] = [
-  ...PRESET_IDS.map((preset): Material => ({ v: 1, preset })),
-  { v: 1, preset: "frosted", dials: { face: "raised" } },
-];
-const nameOf = (material: Material) => (material.dials ? "raised" : material.preset);
 
 afterEach(() => {
   cleanup();
@@ -63,32 +57,6 @@ function Kit() {
   );
 }
 
-async function sheet(id: string, mode: Mode) {
-  document.documentElement.classList.toggle("dark", mode === "dark");
-  await page.viewport(1200, 900);
-  const view = render(() => (
-    <div
-      data-testid="sheet"
-      class="grid grid-cols-3 gap-3 p-3"
-      style={{ ...themeVars(theme(id), mode), background: "var(--background)" }}
-    >
-      <For each={MATERIALS}>
-        {(material) => (
-          <div
-            data-material={nameOf(material)}
-            class={`flex flex-col gap-4 p-4 ${CARD_SURFACE}`}
-            style={resolveMaterial(material, "dynamic", mode)}
-          >
-            <Kit />
-          </div>
-        )}
-      </For>
-    </div>
-  ));
-  await settle();
-  return view.getByTestId("sheet");
-}
-
 const chosen = (el: Element) =>
   el.querySelector<HTMLElement>('[data-pressed], [data-selected], [aria-pressed="true"]') ??
   undefined;
@@ -97,7 +65,7 @@ describe.each(["light", "dark"] as const)("a selected choice in a %s theme", (mo
   it.each(THEME_PRESETS.map((preset) => preset.id))(
     "stands out by its edge, and its words read, under %s",
     async (id) => {
-      const root = await sheet(id, mode);
+      const root = await materialSheet(id, mode, Kit);
       const at = await pixels(root);
       const weak: string[] = [];
       const kinds = root.querySelectorAll<HTMLElement>("[data-kind]");
@@ -108,11 +76,7 @@ describe.each(["light", "dark"] as const)("a selected choice in a %s theme", (mo
         const name = `${kind.closest("[data-material]")?.getAttribute("data-material")} ${kind.dataset.kind}`;
         const box = item.getBoundingClientRect();
         const middle = box.top + box.height / 2;
-        const beside = at(box.right + 3, middle);
-        let edge = 0;
-        for (const dx of [-3, -2, -1, 0, 1]) {
-          edge = Math.max(edge, contrast(at(box.right + dx, middle), beside));
-        }
+        const edge = edgeContrast(at, item);
         if (edge < EDGE) weak.push(`${name} edge ${edge.toFixed(2)}`);
         const ink = painted(getComputedStyle(item).color);
         const words = contrast(ink, at(box.left + 6, middle));
@@ -127,27 +91,25 @@ describe.each(["light", "dark"] as const)("a selected choice in a %s theme", (mo
     async (id) => {
       document.documentElement.classList.toggle("dark", mode === "dark");
       const view = render(() => (
-        <div
-          data-testid="sheet"
-          class="flex w-fit flex-col gap-3 p-6"
-          style={{ ...themeVars(theme(id), mode), background: "var(--background)" }}
-        >
-          <For each={MATERIALS}>
-            {(material) => (
-              <div
-                data-material={nameOf(material)}
-                style={resolveMaterial(material, "dynamic", mode)}
-              >
-                <Dock
-                  items={[
-                    { id: "a", icon: <i />, label: "Board 1", isActive: true },
-                    { id: "b", icon: <i />, label: "Board 2" },
-                  ]}
-                />
-              </div>
-            )}
-          </For>
-        </div>
+        <HomeLook theme={id}>
+          <div data-testid="sheet" class="bg-background flex w-fit flex-col gap-3 p-6">
+            <For each={MATERIALS}>
+              {(material) => (
+                <div
+                  data-material={nameOf(material)}
+                  style={resolveMaterial(material, "dynamic", mode)}
+                >
+                  <Dock
+                    items={[
+                      { id: "a", icon: <i />, label: "Board 1", isActive: true },
+                      { id: "b", icon: <i />, label: "Board 2" },
+                    ]}
+                  />
+                </div>
+              )}
+            </For>
+          </div>
+        </HomeLook>
       ));
       await settle();
       const at = await pixels(view.getByTestId("sheet"));

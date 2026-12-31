@@ -1,4 +1,4 @@
-// One entry, no chrome (stage.html#/screens/settings-shape?theme=dark); the theme rides in the hash because a class on the parent's documentElement stops at the iframe.
+// One entry, no chrome (stage.html#/screens/settings-shape?theme=dark&home=retrowave); the theme rides in the hash because a class on the parent's documentElement stops at the iframe.
 import { bundled } from "virtual:gallery-icons";
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
 import { Dynamic, render } from "@solidjs/web";
@@ -15,6 +15,8 @@ const INDEX = JSON.stringify(scenarioIndex());
 
 interface StageRoute {
   parts: string[];
+  /** Light or dark. */
+  mode: string | null;
   theme: string | null;
   material: string | null;
 }
@@ -24,7 +26,8 @@ function readRoute(): StageRoute {
   const params = new URLSearchParams(query);
   return {
     parts: path.split("/").filter(Boolean),
-    theme: params.get("theme"),
+    mode: params.get("theme"),
+    theme: params.get("home"),
     material: params.get("material"),
   };
 }
@@ -41,8 +44,8 @@ function StageEntry() {
   const route = useStageRoute();
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
   const dark = () => {
-    const theme = route().theme;
-    return theme === null ? prefersDark.matches : theme === "dark";
+    const mode = route().mode;
+    return mode === null ? prefersDark.matches : mode === "dark";
   };
   const isScenario = () => route().parts[0] === "components" && route().parts.length === 3;
   const entry = () => findEntry(route().parts[0] ?? "", route().parts[1] ?? "");
@@ -60,8 +63,8 @@ function StageEntry() {
         <ScenarioStage
           component={route().parts[1] ?? ""}
           id={route().parts[2] ?? ""}
+          theme={route().theme}
           material={route().material}
-          dark={dark()}
         />
       </Show>
       <Toaster />

@@ -4,6 +4,7 @@ import { cleanup, render, screen } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { press } from "../press.js";
+import { findSizeFaults } from "../harness/sizes.js";
 import { setViewportWidth } from "../viewport.js";
 import { DockedPanel, DockedPanelBody } from "../../src/solid/docked-panel.js";
 import { PreviewTile, PreviewTileGroup } from "../../src/solid/preview-tile.js";
@@ -91,6 +92,20 @@ describe("SwatchPicker", () => {
     expect(
       screen.getByRole("radiogroup", { name: "Accent" }).contains(screen.getByText("Any")),
     ).toBe(true);
+  });
+
+  it("eight in a 240px panel are still 28px to press", () => {
+    render(() => (
+      <div class="m-6" style={{ width: "240px" }}>
+        <SwatchPicker
+          aria-label="Accent"
+          colors={Array.from({ length: 8 }, (_, i) => `rgb(${i * 30}, 90, 90)`)}
+          value={null}
+          onChange={() => {}}
+        />
+      </div>
+    ));
+    expect(findSizeFaults([document])).toEqual([]);
   });
 });
 

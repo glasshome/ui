@@ -710,6 +710,10 @@
     background: var(--material-control-track);
     box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--material-pressed);
   }
+  [data-slot="switch"]:not([data-checked]),
+  [data-slot="checkbox-box"]:not(:where(.glass-tint)) {
+    border-color: var(--glass-edge);
+  }
   [data-slot="switch"][data-checked],
   [data-slot="slider-fill"],
   [data-slot="checkbox-box"]:where(.glass-tint),
@@ -843,8 +847,8 @@
       calc(var(--ink-r) * 0.65) / calc(var(--ink-r) * 0.55) calc(var(--ink-r) * 1.45)
       calc(var(--ink-r) * 0.7) calc(var(--ink-r) * 1.6);
   }
-  /* A field has no pseudos and a clipped surface keeps its own inside, so these wear the ring themselves. */
-  :where(.glass):where(input, textarea, .overflow-hidden) {
+  /* A clipped surface keeps its pseudos inside, so it wears the ring itself. */
+  :where(.glass.overflow-hidden) {
     box-shadow: var(--_ink-ring);
   }
   :where(.glass:not(.glass-item))::before,
@@ -885,8 +889,9 @@
       2px -1.5px 0 -1.4px color-mix(in srgb, var(--ink-line) 45%, transparent);
   }
   /* An item draws the line on itself, since every pseudo is one more element to restyle: border and
-   * inset shadow make the 3px line, and the mask keeps the grain to the edge, off the words. */
-  :where(.glass-item) {
+   * inset shadow make the 3px line, and the mask keeps the grain to the edge, off the words.
+   * A field has no pseudos to draw with, so it does the same. */
+  :where(.glass-item, .glass:where(input, textarea)) {
     --_ink-stroke: color-mix(
       in srgb,
       var(--ink-line) calc(var(--_material-ink-level) * 100%),
@@ -1205,7 +1210,7 @@
 @container style(--_material-face-raised: 1) {
   [data-sliding-indicator][data-look="plate"],
   .selection-plate[data-pressed] {
-    outline-color: color-mix(in srgb, var(--foreground) 62%, transparent);
+    outline-color: color-mix(in srgb, var(--foreground) 66%, transparent);
     background: var(--material-control-knob);
     box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--material-raised);
   }

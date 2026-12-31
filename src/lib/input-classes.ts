@@ -17,6 +17,9 @@ export const INPUT_SURFACE =
  * in the light theme. */
 export const FIELD_CHROME = "glass glass-sink [--glass-base:var(--input)] [--glass-light:0.04]";
 
+/* The same well as a switch, checkbox or radio that is off: its edge is all that finds it. */
+export const CONTROL_OFF = `${FIELD_CHROME} [--glass-edge:var(--field-edge)]`;
+
 /* A control that is on: the material's accent, strong enough to carry the state
  * on its own, so the knob riding it can stay plain. */
 export const CONTROL_ON =

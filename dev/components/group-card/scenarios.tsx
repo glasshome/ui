@@ -23,6 +23,7 @@ const WithControls = () => {
       <GroupCard href="#look" label="Look" picture={<Picture />} meta={<span>Dark</span>}>
         <button
           type="button"
+          class="h-7"
           aria-pressed={sun() ? "true" : "false"}
           onClick={() => setSun(!sun())}
         >
@@ -51,6 +52,7 @@ const Live = () => {
         corner={
           <button
             type="button"
+            class="h-7"
             aria-pressed={sun() ? "true" : "false"}
             onClick={() => setSun(!sun())}
           >

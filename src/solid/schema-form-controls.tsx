@@ -73,7 +73,7 @@ export function StringListField(props: {
                   type="button"
                   aria-label={text("ui.schema-form.remove", { name: item })}
                   onClick={() => props.onChange(props.value.filter((v) => v !== item))}
-                  class="hover:text-destructive cursor-pointer rounded-sm"
+                  class="hover:text-destructive relative cursor-pointer rounded-sm after:absolute after:-inset-2"
                 >
                   <Icon icon="lucide:x" width={12} height={12} aria-hidden="true" />
                 </button>

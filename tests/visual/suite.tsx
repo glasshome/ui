@@ -29,12 +29,7 @@ export function visualMatrix(finger: boolean) {
       document.documentElement.classList.toggle("dark", theme === "dark");
       render(() => (
         <div class="bg-background text-foreground min-h-screen">
-          <ScenarioStage
-            component={component}
-            id={scenario.id}
-            material={null}
-            dark={theme === "dark"}
-          />
+          <ScenarioStage component={component} id={scenario.id} theme={null} material={null} />
         </div>
       ));
       await settleDom();
