@@ -22,6 +22,13 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.8.0](https://github.com/glasshome/ui/compare/v2.7.1...v2.8.0) (2027-01-01)
+
+
+### Features
+
+* the docked panel works as dash's side panel ([176c378](https://github.com/glasshome/ui/commit/176c37856d1576b11069f217f4ded00b0a122c0a))
+
 ## [2.7.1](https://github.com/glasshome/ui/compare/v2.7.0...v2.7.1) (2027-01-01)
 
 
