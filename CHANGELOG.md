@@ -22,6 +22,16 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.7.1](https://github.com/glasshome/ui/compare/v2.7.0...v2.7.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* a copy's focus names why it runs outside Solid ([da55de8](https://github.com/glasshome/ui/commit/da55de83c3e5361c736d1433c0fab907b44fc0da))
+* the root entry loads no Solid, and toasts use the page's own font ([0cd9306](https://github.com/glasshome/ui/commit/0cd9306a659f9f8ca32287a17a9e840fd8343285))
+* the root entry loads no Solid, so a page script can copy text without it ([5132c96](https://github.com/glasshome/ui/commit/5132c967c284a196020ce9cceb72a4ac96e5fab0))
+* toasts use the page's own font ([64ae01d](https://github.com/glasshome/ui/commit/64ae01d79ea8dcaa490d049701e3da9467915cf0))
+
 ## [2.7.0](https://github.com/glasshome/ui/compare/v2.6.0...v2.7.0) (2027-01-01)
 
 
