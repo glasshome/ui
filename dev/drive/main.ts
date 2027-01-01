@@ -138,6 +138,7 @@ async function runScenario(
       index,
       step,
       settled: settled.settled,
+      ...(settled.unsettled === undefined ? {} : { unsettled: settled.unsettled }),
       settleMs: Math.round(settled.settleMs),
       screenshot,
       ax: await axTree(cdp),
@@ -217,7 +218,7 @@ function printHuman(report: RunReport) {
   for (const s of report.steps) {
     const p = s.perf;
     console.log(
-      `  ${s.index} ${describeStep(s.step)}${s.settled ? "" : " (not settled)"}: ${p.recalcs} recalcs, ${p.elementsRestyled} restyled, ${p.layouts} layouts, ${p.paints} paints, ${p.longFrames} long frames, input to paint ${p.inputToPaintMs ?? "-"} ms`,
+      `  ${s.index} ${describeStep(s.step)}${s.settled ? "" : ` (not settled: ${s.unsettled})`}: ${p.recalcs} recalcs, ${p.elementsRestyled} restyled, ${p.layouts} layouts, ${p.paints} paints, ${p.longFrames} long frames, input to paint ${p.inputToPaintMs ?? "-"} ms`,
     );
   }
   for (const e of report.errors) console.log(`  page error: ${e}`);
