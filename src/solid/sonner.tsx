@@ -215,7 +215,7 @@ const Toaster: Component<ToasterProps> = (rawProps) => {
         mobileOffset={props.mobileOffset}
         gap={8}
         visibleToasts={3}
-        class="toaster group"
+        class="toaster group [font-family:inherit]!"
         toastOptions={{ unstyled: true }}
       />
     </CloseButtonContext>

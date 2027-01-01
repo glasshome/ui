@@ -1,4 +1,5 @@
-import { focusWithoutTracking } from "./behavior/focus-scope.js";
+import { focusedIn } from "./behavior/focused.js";
+
 /** The one door to the clipboard. Call it from the click: browsers refuse a
  *  copy more than a few seconds after it. Text still loading goes in as a
  *  promise so a ClipboardItem write keeps the gesture (Safari). */
@@ -66,7 +67,8 @@ function copyViaSelection(text: string): boolean {
   // copied nothing.
   (previous?.parentElement ?? document.body).append(area);
   try {
-    if (!focusWithoutTracking(area)) return false;
+    focus(area);
+    if (focusedIn(area) !== area) return false;
     area.select();
     area.setSelectionRange(0, text.length);
     return document.execCommand("copy");
@@ -74,8 +76,13 @@ function copyViaSelection(text: string): boolean {
     return false;
   } finally {
     area.remove();
-    focusWithoutTracking(previous);
+    focus(previous);
   }
+}
+
+function focus(el: HTMLElement | null): void {
+  // oxlint-disable-next-line solid/bare-focus -- a copy runs in a press, which no effect tracks, and a page script copies without Solid
+  el?.focus({ preventScroll: true });
 }
 
 function deepActiveElement(): HTMLElement | null {

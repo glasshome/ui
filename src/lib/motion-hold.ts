@@ -1,4 +1,4 @@
-import { PRESENCE_TIMEOUT_MS } from "./behavior/presence.js";
+import { PRESENCE_TIMEOUT_MS } from "./behavior/presence-timing.js";
 
 export const SCROLL_SETTLE_MS = 500;
 // A touch whose target leaves the DOM never sends its touchend to window.

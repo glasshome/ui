@@ -1,12 +1,8 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { createEffect, createSignal, flush, onCleanup, Show } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  createPresence,
-  type MotionEvent,
-  PRESENCE_TIMEOUT_MS,
-  type Presence,
-} from "../../src/lib/behavior/presence";
+import { createPresence, type MotionEvent, type Presence } from "../../src/lib/behavior/presence";
+import { PRESENCE_TIMEOUT_MS } from "../../src/lib/behavior/presence-timing";
 import { useFakeTime } from "../../src/testing";
 
 afterEach(() => {

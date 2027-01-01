@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { settleDom } from "../../dev/harness/settle";
 import type { Input } from "../../dev/harness/steps";
-import { PRESENCE_TIMEOUT_MS } from "../../src/lib/behavior/presence";
+import { PRESENCE_TIMEOUT_MS } from "../../src/lib/behavior/presence-timing";
 import { HOLD_GRACE_MS, HOLD_MS } from "../../src/lib/hold-timing";
 import { useFakeTime } from "../../src/testing/index.js";
 
