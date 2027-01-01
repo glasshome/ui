@@ -22,6 +22,27 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.7.0](https://github.com/glasshome/ui/compare/v2.6.0...v2.7.0) (2027-01-01)
+
+
+### Features
+
+* a neutral look for what is chosen, quiet glass and clear edges ([bf9987d](https://github.com/glasshome/ui/commit/bf9987d3845d6875c142b64ad0af1603c7f0a785))
+* **dock:** the dock and a glass docked panel wear glass that reads over any wallpaper ([0f55839](https://github.com/glasshome/ui/commit/0f558390ff544130e8a1d6bd41a0983fcbcbea9e))
+* **selection:** a choice wears a neutral plate, and the theme's color is left to presses and what is on ([e5ef280](https://github.com/glasshome/ui/commit/e5ef280b07f46d74c2714f2d7bf07318d25c2305))
+* **sizes:** nothing pressed is under 28px, and an empty field or a control that is off is found by its edge ([559e912](https://github.com/glasshome/ui/commit/559e91220f1471f201d17fd6428e3f5135769ac4))
+* **tokens:** Glass ships without gloss, and materials compare by what they draw ([a4c9eb0](https://github.com/glasshome/ui/commit/a4c9eb0069d187339ccaa044aecde21ec70e961b))
+* **tokens:** overlayGlass solves a glass panel's fill and quiet text ([3f4ba20](https://github.com/glasshome/ui/commit/3f4ba20399e172ac040c1c80eee8073d313a7d6e))
+* **type:** every word ui draws sits on a size step, 12px at least ([7a815c1](https://github.com/glasshome/ui/commit/7a815c124d6f2412f3ac2b4eb3642bd80150d81f))
+
+
+### Bug Fixes
+
+* **glass:** choices, the dock and quiet words read in a home's own colors and in every material ([f9d37b4](https://github.com/glasshome/ui/commit/f9d37b442407a1058ee79c47ba574f353ba2ed39))
+* **group-card:** a long name keeps its last letters beside its badge ([792584d](https://github.com/glasshome/ui/commit/792584dda2f3e651a8a0457d9f74b1d13bfbd3c3))
+* **panel:** a header's action stands under a title it leaves no room ([eda7e7b](https://github.com/glasshome/ui/commit/eda7e7b68bc7e48ca937d59195f21362635a609c))
+* **panel:** a title whose action stands under it is level with its neighbor ([9670d8c](https://github.com/glasshome/ui/commit/9670d8c5a70803a25a7d2952e99d43fbb923af8c))
+
 ## [2.6.0](https://github.com/glasshome/ui/compare/v2.5.0...v2.6.0) (2026-12-30)
 
 
