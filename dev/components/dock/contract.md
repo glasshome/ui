@@ -11,3 +11,6 @@ Each line is one browser test in `tests/contracts/dock.contract.test.tsx`, named
 | DK5 | `steady` | the bar's fill is opaque, so nothing under it shows |
 | DK6 | `editing`, with a modal over the page (`[data-page][data-page-covered]`) | the items stop swaying |
 | DK7 | not `steady`, over white and over black | icons read at 4.5 on the bar and on its companion, in both themes |
+| DK8 | `editing` with `editLook="plain"` | no "Remove" button shows and nothing sways; without it both are there |
+| DK9 | `editing` with an `open` item | that item is a `button` named by the whole label, wider than its neighbours, and a press runs `onEdit` |
+| DK10 | `companionBeside`, in 60 rem and in less | the companion stands right of the dock in one row; in less it stands above |
