@@ -67,7 +67,7 @@ function copyViaSelection(text: string): boolean {
   // copied nothing.
   (previous?.parentElement ?? document.body).append(area);
   try {
-    area.focus({ preventScroll: true });
+    focus(area);
     if (focusedIn(area) !== area) return false;
     area.select();
     area.setSelectionRange(0, text.length);
@@ -76,8 +76,13 @@ function copyViaSelection(text: string): boolean {
     return false;
   } finally {
     area.remove();
-    previous?.focus({ preventScroll: true });
+    focus(previous);
   }
+}
+
+function focus(el: HTMLElement | null): void {
+  // oxlint-disable-next-line solid/bare-focus -- a copy runs in a press, which no effect tracks, and a page script copies without Solid
+  el?.focus({ preventScroll: true });
 }
 
 function deepActiveElement(): HTMLElement | null {
