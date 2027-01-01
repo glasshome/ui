@@ -103,12 +103,34 @@ function installTextContent(): void {
   });
 }
 
+/** Solid tells a listener's reads from those of the effect that moved the focus by it. */
+function installCurrentEvent(): void {
+  // The global EventTarget is the runtime's own; nodes stand on happy-dom's.
+  const proto = Object.getPrototypeOf(Node.prototype) as EventTarget;
+  const dispatch = Reflect.get(proto, "dispatchEvent") as (
+    this: EventTarget,
+    event: Event,
+  ) => boolean;
+  proto.dispatchEvent = function (this: EventTarget, event: Event): boolean {
+    const outer: unknown = Reflect.get(globalThis, "event");
+    // test-change-ok a browser keeps window.event during a dispatch and happy-dom does not
+    Reflect.set(globalThis, "event", event);
+    try {
+      return dispatch.call(this, event);
+    } finally {
+      // test-change-ok the other half: a browser puts the outer event back
+      Reflect.set(globalThis, "event", outer);
+    }
+  };
+}
+
 export function installHappyDomFidelity(): void {
   // A shared-module suite runs every file's setup against the same window.
   const marked = Event.prototype as { [INSTALLED]?: true };
   if (marked[INSTALLED]) return;
   marked[INSTALLED] = true;
   installEventRetargeting();
+  installCurrentEvent();
   installShadowRecorder();
   installTextContent();
 }

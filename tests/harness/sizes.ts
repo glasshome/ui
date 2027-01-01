@@ -66,6 +66,16 @@ function drawnReach(el: Element): [number, number] {
   return [width, height];
 }
 
+/** Whether a list that scrolls up and down shows only part of `box`. */
+function isAtListEdge(el: Element, box: DOMRect): boolean {
+  for (let around = el.parentElement; around; around = around.parentElement) {
+    if (!/auto|scroll/.test(getComputedStyle(around).overflowY)) continue;
+    const edge = around.getBoundingClientRect();
+    if (box.top < edge.top || box.bottom > edge.bottom) return true;
+  }
+  return false;
+}
+
 function reachesFloor(target: Element): boolean {
   const own = target.getBoundingClientRect();
   const parts = pressedFor(target);
@@ -83,8 +93,12 @@ function reachesFloor(target: Element): boolean {
     [0, REACH],
   ].map(([dx = 0, dy = 0]) => root.elementFromPoint(x + dx, y + dy));
   const isOwn = (hit: Element | null) => parts.some((part) => part.contains(hit));
-  // Below the fold or under an open layer a press finds nothing, so the box itself answers.
-  if (!isOwn(hits[0] ?? null) || hits.some((hit) => isUnderLayer(target, hit)))
+  // Below the fold, at a list's edge or under an open layer a press finds nothing, so the box itself answers.
+  if (
+    !isOwn(hits[0] ?? null) ||
+    isAtListEdge(drawn, box) ||
+    hits.some((hit) => isUnderLayer(target, hit))
+  )
     return Math.min(...drawnReach(drawn)) >= TARGET_FLOOR;
   return hits.every(isOwn);
 }
@@ -142,4 +156,97 @@ export function findSizeFaults(roots: ParentNode[]): SizeFault[] {
       .map((target): SizeFault => ({ rule: "target-floor", node: describe(target) })),
     ...[...textsIn(root)].flatMap(textFaults),
   ]);
+}
+
+/** What an eye crosses between a label and its control, in CSS px. */
+const LABEL_REACH = 200;
+const FIELD = 'textarea, input:not([type="checkbox"], [type="radio"], [type="range"])';
+
+export interface LayoutFault {
+  rule: "label-far" | "controls-overlap" | "control-covered";
+  node: string;
+}
+
+interface Control {
+  el: Element;
+  /** The part of it that is on show. */
+  box: DOMRect;
+  /** The bar or the window it travels with; a list passes under its own bar. */
+  layer: Element | null;
+}
+
+function crossing(a: DOMRect, b: DOMRect): DOMRect {
+  const left = Math.max(a.left, b.left);
+  const top = Math.max(a.top, b.top);
+  return new DOMRect(
+    left,
+    top,
+    Math.max(0, Math.min(a.right, b.right) - left),
+    Math.max(0, Math.min(a.bottom, b.bottom) - top),
+  );
+}
+
+function controlOnShow(el: Element): Control[] {
+  if (el.closest(UNSEEN) || !isDrawn(el)) return [];
+  let box = el.getBoundingClientRect();
+  let layer: Element | null = null;
+  for (let around = el.parentElement; around; around = around.parentElement) {
+    const { overflowX, position } = getComputedStyle(around);
+    if (overflowX !== "visible") box = crossing(box, around.getBoundingClientRect());
+    if (position === "sticky" || position === "fixed") layer ??= around;
+  }
+  return isClipped(box) ? [] : [{ el, box, layer }];
+}
+
+function labelsOf(el: Element): Element[] {
+  const ids = el.getAttribute("aria-labelledby")?.split(/\s+/) ?? [];
+  const named = ids.flatMap((id) => el.ownerDocument.getElementById(id) ?? []);
+  return named.length > 0 ? named : [...((el as HTMLInputElement).labels ?? [])];
+}
+
+function wordsBox(el: Element): DOMRect | undefined {
+  const [first] = textsIn(el);
+  if (!first) return;
+  const range = document.createRange();
+  range.selectNodeContents(first[1]);
+  return range.getBoundingClientRect();
+}
+
+function farFromLabel({ el, box }: Control): boolean {
+  return labelsOf(el).some((label) => {
+    const words = label.contains(el) || isDrawn(label) ? wordsBox(label) : undefined;
+    if (!words || isClipped(words)) return false;
+    const across = Math.max(0, box.left - words.right, words.left - box.right);
+    const down = Math.max(0, box.top - words.bottom, words.top - box.bottom);
+    return Math.hypot(across, down) > LABEL_REACH;
+  });
+}
+
+function overlap(a: Control, b: Control): boolean {
+  if (a.layer !== b.layer || a.el.contains(b.el) || b.el.contains(a.el)) return false;
+  if (a.el.matches(FIELD) || b.el.matches(FIELD)) return false;
+  return !isClipped(crossing(a.box, b.box));
+}
+
+function liesOver(cover: Element, box: DOMRect): boolean {
+  const shared = crossing(box, cover.getBoundingClientRect());
+  if (isClipped(shared)) return false;
+  const { x, y, width, height } = shared;
+  const root = cover.getRootNode() as Document | ShadowRoot;
+  return cover.contains(root.elementFromPoint(x + width / 2, y + height / 2));
+}
+
+/** Labels far from their control, controls over each other, and controls under one of `covers`, as the page stands. */
+export function findLayoutFaults(root: ParentNode, covers: Element[]): LayoutFault[] {
+  const controls = [...root.querySelectorAll(TARGETS)].flatMap(controlOnShow);
+  const fault = (rule: LayoutFault["rule"], { el }: Control) => ({ rule, node: describe(el) });
+  return [
+    ...controls.filter(farFromLabel).map((control) => fault("label-far", control)),
+    ...controls
+      .filter((control, at) => controls.slice(0, at).some((other) => overlap(control, other)))
+      .map((control) => fault("controls-overlap", control)),
+    ...controls
+      .filter(({ box }) => covers.some((cover) => isDrawn(cover) && liesOver(cover, box)))
+      .map((control) => fault("control-covered", control)),
+  ];
 }

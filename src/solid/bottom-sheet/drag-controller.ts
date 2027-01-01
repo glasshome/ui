@@ -35,7 +35,7 @@ interface DragHandle {
 }
 
 interface DragOptions {
-  el: HTMLDivElement;
+  el: HTMLElement;
   getState: () => SheetState;
   setState: (s: SheetState) => void;
   requestClose: () => void;

@@ -1615,6 +1615,22 @@ html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
 [data-slot="docked-panel"][data-glass] {
   animation-name: enter, docked-panel-unblurred;
 }
+/* Set while it is a sheet that a swipe down closes: a body at its top leaves that swipe to the sheet. */
+[data-slot="docked-panel"][data-sheet-content] {
+  touch-action: none;
+}
+[data-slot="docked-panel"][data-sheet-content] [data-slot$="-body"]:not([data-scrolled]) {
+  touch-action: pan-down pinch-zoom;
+}
+@supports not (touch-action: pan-down) {
+  [data-slot="docked-panel"][data-sheet-content] [data-slot$="-body"]:not([data-scrolled]) {
+    touch-action: none;
+  }
+}
+[data-slot="docked-panel"][data-keyboard-open] {
+  bottom: var(--bs-keyboard-offset);
+  max-height: calc(85dvh - var(--bs-keyboard-offset));
+}
 [data-slot="docked-panel-veil"] {
   position: absolute;
   inset: 0;

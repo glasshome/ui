@@ -109,6 +109,7 @@ const ToastBody: Component<{
   return (
     <div
       data-slot="toast"
+      data-top-layer
       role={props.kind === "error" ? "alert" : "status"}
       class={cn(
         ALERT_CLASS,
