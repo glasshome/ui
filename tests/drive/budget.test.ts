@@ -89,4 +89,15 @@ describe("checkBudget", () => {
       "keyboard-nav step 2 has no budget",
     ]);
   });
+
+  it("a step that never settled fails with what still moved, whatever its counts", () => {
+    const unsettled: StepReport = {
+      ...step(1, { elementsRestyled: 0 }),
+      settled: false,
+      unsettled: "2 animations still running",
+    };
+    expect(checkBudget(report([step(0), unsettled]), BUDGET)).toEqual([
+      "keyboard-nav step 1 never settled: 2 animations still running",
+    ]);
+  });
 });

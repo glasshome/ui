@@ -37,9 +37,11 @@ export function checkBudget(report: RunReport, budget: Budget): string[] {
   const scenario = budget[report.scenario];
   if (!scenario) return [`${report.scenario} has no budget`];
   const allowed = scenario.mainThreadMotion ?? [];
-  return report.steps.flatMap(({ index, perf, mainThreadMotion }) => {
+  return report.steps.flatMap(({ index, perf, mainThreadMotion, settled, unsettled }) => {
     const limits = scenario.steps[String(index)];
     if (!limits) return [`${report.scenario} step ${index} has no budget`];
+    // An unsettled step's counts follow how long the host ran it, so no number from it means anything.
+    if (!settled) return [`${report.scenario} step ${index} never settled: ${unsettled}`];
     return [
       ...GATED.filter((field) => perf[field] > limits[field].max).map(
         (field) =>
