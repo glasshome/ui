@@ -156,8 +156,8 @@
     "mainThreadMotion": ["backdropFilter"],
     "guest": {
       "workPolls": {
-        "max": 1289,
-        "reason": "new scenario 2026-12-31: measured 1273 polls, highest of three runs, +16"
+        "max": 1311,
+        "reason": "2027-01-01: measured 1295 polls, highest of three runs, +16; was 1289 with a mouse, a finger tap costs 10 more, the owner agreed to the raise"
       }
     }
   }
