@@ -36,6 +36,8 @@ export interface StepReport {
   index: number;
   step: Step | null;
   settled: boolean;
+  /** What still moved when the settle wait ran out. */
+  unsettled?: string;
   settleMs: number;
   screenshot: string;
   ax: string;

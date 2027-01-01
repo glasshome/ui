@@ -1,4 +1,5 @@
 import type { CDPSession } from "playwright";
+import { HOLD_ENDLESS } from "./hold-endless";
 
 const BUDGET_MS = 2000;
 const QUIET_MS = 34;
@@ -11,8 +12,12 @@ export const MUTATIONS = [
 ] as const;
 // Each getAnimations() call restyles every animating element, and an animation frame request draws one, so the wait awaits `finished` once instead of polling.
 const UNTIL_DONE = `function (ms) {
-  const running = this.getAnimations().filter((a) => a.playState === "running");
-  const done = Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+  const all = this.getAnimations();
+  let running = all.filter((a) => a.playState === "running");
+  const done = (${HOLD_ENDLESS})(all).then(() => {
+    running = all.filter((a) => a.playState === "running" && !a.effect?.target?.closest("[data-dormant]"));
+    return Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+  });
   return Promise.race([done, new Promise((r) => setTimeout(r, ms))]).then(() => running.length);
 }`;
 
@@ -37,10 +42,12 @@ export async function closedRoots(cdp: CDPSession): Promise<string[]> {
 interface Settled {
   settled: boolean;
   settleMs: number;
+  /** What still moved when the wait ran out. */
+  unsettled?: string;
 }
 
 /**
- * Waits until nothing animates and two frames' time passes without a DOM mutation, or the budget runs out.
+ * Waits until no finite animation runs and two frames' time passes without a DOM mutation, or the budget runs out.
  * Mutations come from CDP DOM events, live; a trace only hands its events over once it stops.
  */
 export async function createSettler(cdp: CDPSession) {
@@ -69,6 +76,7 @@ export async function createSettler(cdp: CDPSession) {
   return async function settle(budgetMs = BUDGET_MS): Promise<Settled> {
     const start = performance.now();
     const roots = await closedRoots(cdp);
+    let unsettled = "";
     while (performance.now() - start < budgetMs) {
       const before = mutations;
       const left = Math.max(0, budgetMs - (performance.now() - start));
@@ -77,7 +85,11 @@ export async function createSettler(cdp: CDPSession) {
       if (animating === 0 && mutations === before) {
         return { settled: true, settleMs: performance.now() - start };
       }
+      unsettled =
+        animating > 0
+          ? `${animating} animation${animating === 1 ? "" : "s"} still running`
+          : "the DOM kept changing";
     }
-    return { settled: false, settleMs: performance.now() - start };
+    return { settled: false, settleMs: performance.now() - start, unsettled };
   };
 }
