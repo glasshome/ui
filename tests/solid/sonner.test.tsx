@@ -34,6 +34,14 @@ describe("Toaster position", () => {
 });
 
 describe("toast surface", () => {
+  it("writes in the page's own font", async () => {
+    render(() => <Toaster />);
+    toast("Saved");
+    await expect.poll(() => screen.queryByText("Saved")).not.toBeNull();
+    const font = (el: Element) => getComputedStyle(el).fontFamily;
+    expect(font(screen.getByText("Saved"))).toBe(font(document.body));
+  });
+
   it("names its own types", () => {
     expectTypeOf<Parameters<typeof toast.success>[1]>().toEqualTypeOf<ToastOptions | undefined>();
     expectTypeOf<ComponentProps<typeof Toaster>>().toEqualTypeOf<ToasterProps>();
