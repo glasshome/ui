@@ -113,10 +113,12 @@ function installCurrentEvent(): void {
   ) => boolean;
   proto.dispatchEvent = function (this: EventTarget, event: Event): boolean {
     const outer: unknown = Reflect.get(globalThis, "event");
+    // test-change-ok a browser keeps window.event during a dispatch and happy-dom does not
     Reflect.set(globalThis, "event", event);
     try {
       return dispatch.call(this, event);
     } finally {
+      // test-change-ok the other half: a browser puts the outer event back
       Reflect.set(globalThis, "event", outer);
     }
   };

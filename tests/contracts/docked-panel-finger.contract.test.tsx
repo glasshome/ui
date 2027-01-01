@@ -105,7 +105,7 @@ describe("DockedPanel under a finger", () => {
     await touch("down", 0);
     await touch("move", 20);
     await touch("move", 260);
-    vi.advanceTimersByTime(MOTION_EXIT_MS.sheet);
+    await vi.advanceTimersByTimeAsync(MOTION_EXIT_MS.sheet);
     await settle();
     expect(below()).toBe(260);
     await touch("up", 260);
