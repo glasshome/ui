@@ -14,8 +14,14 @@ import { forwardRef } from "../lib/behavior/solid.js";
 /** The attribute (without `data-`) that marks the active item: Kobalte's, or the caller's own. */
 type SelectionMarker = "pressed" | "selected" | "highlighted" | "lit";
 
+/** `glass` is tinted, for a tone or a pointer's highlight; `plate` is a choice on a track; `ink` is one on glass. */
+type SelectionLook = "glass" | "plate" | "ink";
+
+const lookClass = (look: SelectionLook) => (look === "glass" ? "glass glass-tint" : undefined);
+
 interface SelectionContextValue {
   marker: SelectionMarker;
+  look: SelectionLook;
   report: (item: HTMLElement, active: boolean) => void;
 }
 
@@ -51,9 +57,10 @@ export function SelectionHighlight(props: { active: boolean }) {
           ref={span}
           data-selection-highlight=""
           data-on={on().marker}
+          data-look={on().look}
           data-sliding-indicator=""
           aria-hidden="true"
-          class="glass glass-tint"
+          class={lookClass(on().look)}
         />
       )}
     </Show>
@@ -206,6 +213,8 @@ function createFlight(root: HTMLElement, flyer: HTMLElement, radius: () => strin
 
 interface SelectionScopeProps extends Omit<ComponentProps<"div">, "style"> {
   marker: SelectionMarker;
+  /** How the highlight looks. Default `glass`. */
+  look?: SelectionLook;
   /** CSS colour for the highlight's glass. Default `var(--material-accent)`. */
   tone?: string;
   /** The items' corner radius as CSS, which the flyer takes in flight. */
@@ -218,7 +227,8 @@ interface SelectionScopeProps extends Omit<ComponentProps<"div">, "style"> {
  * one flyer animates from the old item to the new one and hands off to its resting highlight.
  */
 export function SelectionScope(props: SelectionScopeProps) {
-  const rest = omit(props, "marker", "tone", "radius", "class", "style", "children", "ref");
+  const rest = omit(props, "marker", "look", "tone", "radius", "class", "style", "children", "ref");
+  const look = () => props.look ?? "glass";
   let root: HTMLDivElement | undefined;
   let flyer: HTMLSpanElement | undefined;
   const setRoot = (el: HTMLDivElement) => {
@@ -287,6 +297,7 @@ export function SelectionScope(props: SelectionScopeProps) {
     <div
       ref={setRoot}
       data-selection-scope=""
+      data-look={look()}
       class={cn("relative isolate", props.class)}
       style={props.tone ? { ...props.style, "--selection-tone": props.tone } : props.style}
       {...rest}
@@ -296,6 +307,9 @@ export function SelectionScope(props: SelectionScopeProps) {
           get marker() {
             return props.marker;
           },
+          get look() {
+            return look();
+          },
           report,
         }}
       >
@@ -304,9 +318,10 @@ export function SelectionScope(props: SelectionScopeProps) {
       <span
         ref={flyer}
         data-selection-flyer=""
+        data-look={look()}
         data-sliding-indicator=""
         aria-hidden="true"
-        class="glass glass-tint"
+        class={lookClass(look())}
       />
     </div>
   );

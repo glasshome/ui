@@ -1,0 +1,2 @@
+document
+button, Hide panel, expanded

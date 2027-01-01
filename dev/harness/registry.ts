@@ -75,10 +75,11 @@ export const scenarioIndex = (): IndexedComponent[] =>
 export function scenarioPath(
   component: string,
   id: string,
-  query: { theme?: "light" | "dark"; material?: string } = {},
+  query: { theme?: "light" | "dark"; home?: string; material?: string } = {},
 ): string {
   const params = new URLSearchParams();
   if (query.theme) params.set("theme", query.theme);
+  if (query.home) params.set("home", query.home);
   if (query.material) params.set("material", query.material);
   const search = params.toString();
   return `#/components/${kebab(component)}/${id}${search ? `?${search}` : ""}`;

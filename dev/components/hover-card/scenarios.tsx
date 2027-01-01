@@ -6,7 +6,7 @@ const Credits = () => (
   <p style={{ "margin-top": "120px", "margin-left": "40px" }}>
     Thanks to{" "}
     <HoverCard openDelay={0}>
-      <HoverCardTrigger as="button" type="button">
+      <HoverCardTrigger as="button" type="button" class="h-7">
         12 creators
       </HoverCardTrigger>
       <HoverCardContent>
@@ -14,7 +14,10 @@ const Credits = () => (
         <p class="text-muted-foreground text-xs">Everyone who published a widget.</p>
       </HoverCardContent>
     </HoverCard>{" "}
-    and <button type="button">Other</button>
+    and{" "}
+    <button type="button" class="h-7">
+      Other
+    </button>
   </p>
 );
 

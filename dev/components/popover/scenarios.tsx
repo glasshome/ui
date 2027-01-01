@@ -13,13 +13,17 @@ const Filters = () => (
     }}
   >
     <Popover>
-      <PopoverTrigger>Filters</PopoverTrigger>
+      <PopoverTrigger class="h-7">Filters</PopoverTrigger>
       <PopoverContent>
         <p class="mb-2 text-sm">Show widgets that work with</p>
-        <button type="button">Lights</button>
+        <button type="button" class="h-7">
+          Lights
+        </button>
       </PopoverContent>
     </Popover>
-    <button type="button">Other</button>
+    <button type="button" class="h-7">
+      Other
+    </button>
   </div>
 );
 

@@ -9,7 +9,9 @@ Each component that has a folder under `dev/components/<slug>/` can be seen, dri
 | `scenarios.tsx` | `defineScenarios({ component, scenarios })`. Each scenario has an `id` (kebab-case), a `title`, `render`, and optionally `within` (`page`, `dialog`, `sheet`, `shadow-root`), `steps` (pointer and key input) and `keyboard` (the same journey by keyboard only). | `tests/harness/scenarios.test.tsx` |
 | `contract.md` | One table row per behaviour, with an id such as `T1`. A row that fails today says "Gap:" and names its work item. | `tests/harness/contracts-covered.test.ts`: every id has an `it("T1 ...")` in `tests/contracts/<slug>.contract.test.tsx` |
 | `budget.json` | Per scenario: `steps` (per step index: `elementsRestyled`, `largestRecalc` and `layouts`, each `{ max, reason }`), `mainThreadMotion` (property names, absent when none) and `guest` (`workPolls` and the four guest DOM call counts). | Host steps: `bun gov ops ui drive --all --check` (gate `ui-harness`). Guest: `packages/private/widget-realm/tests/dom/ui-scenarios.*.test.ts` (gate `test-widget-realm`) |
-| `a11y-gaps.json` (optional) | `[{ scenario, rule, item, theme?, hover? }]`: axe rules a scenario breaks today at some step, in one theme or both, each naming its work item. `hover: true` limits the entry to browsers that report `(hover: hover)`, where a `hover:` style applies. The entry fails once no step breaks it. | `tests/harness/a11y.ts` |
+| `a11y-gaps.json` (optional) | `[{ scenario, rule, item, theme?, hover? }]`: rules a scenario breaks today at some step, in one theme or both, each naming its work item: an axe rule, or `target-floor` (a press area under 28px), `text-floor` (words under 12px) and `text-cut` (words cut without an ellipsis) from `tests/harness/sizes.ts`. Blocks draw bare buttons and are not measured for size. `hover: true` limits the entry to browsers that report `(hover: hover)`, where a `hover:` style applies. The entry fails once no step breaks it. | `tests/harness/a11y.ts` |
+
+Every scenario is dressed as a home: `HomeLook` writes the stylesheet a home on Midnight Glass gets, dials included, and `--home` or the gallery page's Theme list picks another. So a check measures what a home shows.
 
 Every new scenario needs a budget: a missing scenario or step is an overrun.
 
@@ -26,7 +28,7 @@ A behaviour block under `src/lib/behavior/<name>.ts` is a subject like a compone
 ## Commands, from the dash root
 
 - `bun gov ops ui list` lists components and scenario ids.
-- `bun gov ops ui preview <slug> [ids...] [--after-steps] [--against <ref>]` writes a contact sheet PNG in both themes. `--changed` previews every component the working tree touched.
+- `bun gov ops ui preview <slug> [ids...] [--after-steps] [--against <ref>] [--home <theme>] [--material <preset>]` writes a contact sheet PNG, day and night. `--changed` previews every component the working tree touched.
 - `bun gov ops ui drive <slug> <id> [--t50]` drives one scenario and writes a report per step: screenshot, accessibility tree, focus path, `data-*` markers, style and layout counts.
 - `bun gov ops ui drive <slug> <id> --against <ref> --check` compares two builds step by step and writes `compare.html`.
 

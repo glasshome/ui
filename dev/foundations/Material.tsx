@@ -1,10 +1,10 @@
 import { createSignal, For, onCleanup } from "solid-js";
 import { CARD_SURFACE } from "../../src";
 import { Badge, Button, Switch } from "../../src/solid";
-import { FROSTED, type Material, resolveMaterial } from "../../src/tokens";
+import { type Material, QUIET_GLASS, resolveMaterial } from "../../src/tokens";
 
 const SAMPLES: [name: string, material: Material][] = [
-  ["Glass", FROSTED],
+  ["Glass", QUIET_GLASS],
   ["Frosted", { v: 1, preset: "frost" }],
   ["Paper", { v: 1, preset: "paper" }],
   ["Neon", { v: 1, preset: "neon" }],

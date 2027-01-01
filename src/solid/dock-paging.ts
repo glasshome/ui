@@ -1,3 +1,5 @@
+export type DockPlacement = "bottom" | "left" | "right";
+
 /** The page a scroll position sits on, counting a half-page as turned. */
 export function pageOf(scrollLeft: number, viewport: number): number {
   if (viewport <= 0) return 0;

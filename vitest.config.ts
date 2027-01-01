@@ -13,6 +13,7 @@ import {
   fitWindow,
   mouse,
   pen,
+  reduceTransparency,
   touch,
   wheel,
 } from "./tests/commands";
@@ -76,6 +77,7 @@ const BROWSER = {
     fitWindow,
     mouse,
     pen,
+    reduceTransparency,
     touch,
     wheel,
   },

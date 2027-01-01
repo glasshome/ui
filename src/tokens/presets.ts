@@ -1,4 +1,4 @@
-import type { Material } from "./material.js";
+import { type Material, QUIET_GLASS } from "./material.js";
 import {
   type BackgroundConfig,
   deriveDarkFromLight,
@@ -110,6 +110,7 @@ export const THEME_PRESETS: ThemePreset[] = [
       vignette: 0.65,
       blur: 4,
     }),
+    material: QUIET_GLASS,
   },
   preset(
     "sunrise-studio",
@@ -165,7 +166,7 @@ export const THEME_PRESETS: ThemePreset[] = [
       card: "oklch(0.25 0.02 160)",
       background: "oklch(0.15 0.02 165)",
     },
-    { v: 1, preset: "frosted", dials: { clarity: 82 } },
+    { ...QUIET_GLASS, dials: { ...QUIET_GLASS.dials, clarity: 82 } },
   ),
   preset(
     "lavender-dreams",
@@ -217,7 +218,7 @@ export const THEME_PRESETS: ThemePreset[] = [
       card: "oklch(0.24 0.03 265)",
       background: "oklch(0.13 0.03 268)",
     },
-    { v: 1, preset: "frosted" },
+    QUIET_GLASS,
   ),
   preset(
     "monochrome-pro",

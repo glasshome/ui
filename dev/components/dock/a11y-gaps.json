@@ -3,5 +3,10 @@
     "scenario": "pages",
     "rule": "target-size",
     "item": "2026-11-19-page-dots-under-target-size"
+  },
+  {
+    "scenario": "pages",
+    "rule": "target-floor",
+    "item": "2026-11-19-page-dots-under-target-size"
   }
 ]

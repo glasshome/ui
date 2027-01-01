@@ -10,3 +10,4 @@ Each line is one browser test in `tests/contracts/dock.contract.test.tsx`, named
 | DK4 | `steady` | the bar has no backdrop filter; without it the bar has one |
 | DK5 | `steady` | the bar's fill is opaque, so nothing under it shows |
 | DK6 | `editing`, with a modal over the page (`[data-page][data-page-covered]`) | the items stop swaying |
+| DK7 | not `steady`, over white and over black | icons read at 4.5 on the bar and on its companion, in both themes |

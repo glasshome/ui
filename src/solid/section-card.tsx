@@ -187,7 +187,7 @@ export function FactRow(props: { label: JSX.Element; children: JSX.Element; clas
 }
 
 const LIST_ROW_CURRENT =
-  "[--glass-edge:var(--material-accent)] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-2 after:ring-(--material-accent) after:ring-inset";
+  "[--glass-edge:var(--foreground)] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-2 after:ring-foreground after:ring-inset";
 
 /**
  * One item in a settings list. Fixed slots so every list reads the same

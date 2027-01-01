@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { page } from "vitest/browser";
 import { CLOSED_ROOTS } from "../../dev/harness/closed-roots";
+import { HomeLook } from "../../dev/harness/HomeLook";
 import { loadScenario } from "../../dev/harness/load-scenario";
 import { settleDom } from "../../dev/harness/settle";
 import { SCENARIO_WIDTHS } from "../../dev/harness/types";
@@ -35,7 +36,11 @@ export async function mountScenario(component: string, id: string) {
   if (!scenario) throw new Error(`no scenario ${component}/${id}`);
   if (scenario.width) await page.viewport(...SCENARIO_WIDTHS[scenario.width]);
   const Frame = await loadWithin(scenario.within ?? "page");
-  const { container } = render(() => <Frame>{scenario.render()}</Frame>);
+  const { container } = render(() => (
+    <HomeLook>
+      <Frame>{scenario.render()}</Frame>
+    </HomeLook>
+  ));
   await settle();
   return { root: container, scope: scenarioScope, scenario };
 }

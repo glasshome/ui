@@ -2,12 +2,13 @@ import { cleanup } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { commands, page } from "vitest/browser";
 import { CLOSED_ROOTS } from "../../dev/harness/closed-roots";
-import { BLOCKS, COMPONENTS, kebab } from "../../dev/harness/registry";
+import { BLOCKS, COMPONENTS, findComponent, kebab } from "../../dev/harness/registry";
 import { runSteps } from "../../dev/harness/steps";
 import { type Scenario, usesFinger } from "../../dev/harness/types";
 import {
   expectAxeClean,
   expectGapsSeen,
+  expectSizesClean,
   interactiveState,
   knownGaps,
   spokenTranscript,
@@ -100,12 +101,18 @@ function matrix(CASES: Case[]) {
       document.documentElement.classList.toggle("dark", theme === "dark");
       await commands.emulateMedia({ colorScheme: theme });
       const { scope } = await mount(component, scenario);
-      const seen = await expectAxeClean(document, gaps);
+      // A block draws no face of its own: its scenarios are bare buttons.
+      const drawn = findComponent(component)?.kind !== "block";
+      const check = async () => [
+        ...(await expectAxeClean(document, gaps)),
+        ...(drawn ? expectSizesClean(scope(), gaps) : []),
+      ];
+      const seen = await check();
       const pointer = trackPointer(input);
       await runSteps(scope, scenario.steps ?? [], pointer.input, async () => {
         await pointer.rehover();
         await settle();
-        seen.push(...(await expectAxeClean(document, gaps)));
+        seen.push(...(await check()));
       });
       expectGapsSeen(gaps, seen);
     });

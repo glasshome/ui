@@ -68,7 +68,7 @@
         }
       }
     },
-    "mainThreadMotion": ["--glass-light", "--glass-tone", "boxShadow"],
+    "mainThreadMotion": ["--glass-light", "backgroundColor"],
     "guest": {
       "workPolls": {
         "max": 1056,
@@ -145,6 +145,6 @@
         }
       }
     },
-    "mainThreadMotion": ["--glass-light", "--glass-tone", "boxShadow"]
+    "mainThreadMotion": ["--glass-light", "backgroundColor"]
   }
 }

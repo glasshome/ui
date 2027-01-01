@@ -2,28 +2,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { DEFAULT_THEME_ID, getPreset } from "../src/tokens/presets";
-import type { ThemeColors } from "../src/tokens/theme-colors";
+import { themeColorCssVars } from "../src/tokens/theme-colors";
 import { parseThemeBlock } from "../src/tokens/theme-css";
 
 const css = readFileSync(
   path.resolve(path.dirname(new URL(import.meta.url).pathname), "../src/styles/theme.css"),
   "utf8",
 );
-
-const KEYS: Record<string, keyof ThemeColors> = {
-  "--primary": "primary",
-  "--accent": "accent",
-  "--secondary": "secondary",
-  "--border": "border",
-  "--card": "card",
-  "--background": "background",
-  "--muted": "muted",
-  "--muted-foreground": "mutedForeground",
-  "--input": "input",
-  "--ring": "ring",
-  "--destructive": "destructive",
-  "--popover": "popover",
-};
 
 const preset = getPreset(DEFAULT_THEME_ID);
 if (!preset) throw new Error(`preset missing: ${DEFAULT_THEME_ID}`);
@@ -34,9 +19,8 @@ for (const [mode, block] of [
   ["dark", ".dark"],
 ] as const) {
   const vars = parseThemeBlock(css, block);
-  for (const [cssKey, tokenKey] of Object.entries(KEYS)) {
+  for (const [cssKey, tokenValue] of Object.entries(themeColorCssVars(preset.colors[mode]))) {
     const cssValue = vars[cssKey];
-    const tokenValue = preset.colors[mode][tokenKey];
     if (cssValue !== tokenValue) {
       console.error(`${mode} ${cssKey}: css="${cssValue}" tokens="${tokenValue}"`);
       drift++;

@@ -1,0 +1,12 @@
+[
+  {
+    "scenario": "dots",
+    "rule": "target-floor",
+    "item": "2026-11-19-page-dots-under-target-size"
+  },
+  {
+    "scenario": "swipe",
+    "rule": "target-floor",
+    "item": "2026-11-19-page-dots-under-target-size"
+  }
+]

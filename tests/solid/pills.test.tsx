@@ -2,9 +2,8 @@ import { cleanup, render } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ICON_BUTTON_CLASS } from "../../src/lib/button-variants.js";
-import { CARD_SURFACE } from "../../src/lib/card-classes.js";
 import { FIELD_CHROME } from "../../src/lib/input-classes.js";
-import { FLOATING_PANEL } from "../../src/lib/overlay-classes.js";
+import { FLOATING_PANEL, OVERLAY_SURFACE_GLASS } from "../../src/lib/overlay-classes.js";
 import { CHIP, ICON_PILL } from "../../src/lib/pill-classes.js";
 import { cn } from "../../src/lib/utils.js";
 import { Badge } from "../../src/solid/badge.js";
@@ -118,10 +117,10 @@ describe("Dock", () => {
     expect(button).not.toBeNull();
   });
 
-  it("wears the shared card surface", () => {
+  it("wears the shared overlay glass", () => {
     const { container } = render(() => <Dock items={items} />);
     const surface = slot(container, "dock-surface");
-    expect(surface.className).toContain(cn(CARD_SURFACE, "[--glass-lift:0.55]"));
+    expect(surface.className).toContain(cn(OVERLAY_SURFACE_GLASS, "[--glass-lift:0.55]"));
   });
 });
 

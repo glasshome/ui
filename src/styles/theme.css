@@ -218,6 +218,13 @@
   --secondary-foreground: oklch(0.25 0.01 250);
   --muted: oklch(0.9702 0.008 250);
   --muted-foreground: oklch(0.34 0 0);
+  /* What overlayGlass (tokens/readability.ts) gives for this palette: the dock's and a glass panel's fill, and quiet text on it. */
+  --overlay-glass-base: var(--popover);
+  --overlay-glass-fill: 74%;
+  --overlay-glass-muted: oklch(0.34 0 0);
+  /* What is chosen among others: a plate on its track, held apart by a thin edge. */
+  --selection-plate: oklch(1 0 0);
+  --selection-edge: color-mix(in srgb, var(--foreground) 55%, transparent);
   --accent: oklch(0.6 0.2 195);
   --accent-foreground: oklch(1 0 0);
   /* Semantic roles are one value per role, used as fill AND as text, so they
@@ -248,9 +255,10 @@
   /* Field material (INPUT_SURFACE). The recess is the .glass-sink rim, not a
 	 * darker fill: on a light ground an --input-deep fill reads as the `disabled`
 	 * cue, so a form of light fields would read switched off. Light fields sit AT
-	 * the card and carry a solid --border edge, 1.39:1, at 1px instead of a slab. */
+	 * the card. The edge is what finds an empty field or a control that is off:
+	 * 3:1 against the card, held by tests/harness/control-edges.test.tsx. */
   --field: var(--card);
-  --field-edge: var(--border);
+  --field-edge: color-mix(in srgb, var(--foreground) 53%, transparent);
   /* The off knob: inert metal in the recessed well, quieter than the lit one
 	 * (--material-control-knob) on its accent track. */
   --thumb-face-off: oklch(0.62 0.015 250);
@@ -376,6 +384,11 @@ html[data-motion="live"] [data-motion-reader] {
   --secondary-foreground: oklch(0.9551 0 0);
   --muted: oklch(0.22 0.02 250);
   --muted-foreground: oklch(0.81 0 0);
+  --overlay-glass-base: var(--popover);
+  --overlay-glass-fill: 76%;
+  --overlay-glass-muted: oklch(0.81 0 0);
+  --selection-plate: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --selection-edge: color-mix(in srgb, var(--foreground) 55%, transparent);
   --accent: oklch(0.6 0.2 195);
   --accent-foreground: oklch(1 0 0);
   --success: oklch(0.7 0.17 145);
@@ -394,9 +407,9 @@ html[data-motion="live"] [data-motion-reader] {
   --ring: oklch(0.6 0.2 195);
   --scrim: color-mix(in oklab, var(--background) 70%, transparent);
   /* Dark fields keep the dug-out fill (it reads as depth here, not as disabled)
-	 * and the glass formula's own soft edge. See the light block. */
+	 * and a lighter share of the text color for the same 3:1. See the light block. */
   --field: var(--input);
-  --field-edge: color-mix(in srgb, var(--border) 60%, transparent);
+  --field-edge: color-mix(in srgb, var(--foreground) 50%, transparent);
   --thumb-face-off: oklch(0.45 0.015 250);
   --chart-1: oklch(0.8003 0.1821 151.711);
   --chart-3: oklch(0.8077 0.1035 19.5706);

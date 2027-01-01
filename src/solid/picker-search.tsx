@@ -67,7 +67,7 @@ export function PickerSearch(props: PickerSearchProps) {
           type="button"
           data-slot="picker-search-clear"
           aria-label={props.clearLabel}
-          class="text-muted-foreground hover:text-foreground shrink-0 rounded-sm p-1 transition-colors"
+          class="text-muted-foreground hover:text-foreground relative shrink-0 rounded-sm p-1 transition-colors after:absolute after:-inset-1"
           onClick={() => {
             props.onChange?.("");
             focusWithoutTracking(input, { preventScroll: false });

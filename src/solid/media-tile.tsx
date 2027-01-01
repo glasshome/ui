@@ -44,7 +44,7 @@ export function MediaTile(props: MediaTileProps) {
           FIELD_CHROME,
           SECTION_INNER_RADIUS,
           "relative block aspect-square w-full overflow-hidden",
-          props.selected && "ring-primary ring-2",
+          props.selected && "ring-foreground ring-2",
         )}
       >
         <Show
@@ -77,7 +77,7 @@ export function MediaTile(props: MediaTileProps) {
         <span
           data-slot="media-tile-unused"
           data-testid="media-tile-unused"
-          class="bg-background/75 text-foreground pointer-events-none absolute bottom-1.5 left-1.5 max-w-[calc(100%-var(--spacing)*3)] truncate rounded-md px-1.5 py-0.5 text-[11px] leading-tight font-medium"
+          class="bg-background/75 text-foreground pointer-events-none absolute bottom-1.5 left-1.5 max-w-[calc(100%-var(--spacing)*3)] truncate rounded-md px-1.5 py-0.5 text-xs leading-tight font-medium"
         >
           {text("ui.media-tile.unused")}
         </span>

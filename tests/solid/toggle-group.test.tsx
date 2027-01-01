@@ -47,7 +47,7 @@ describe("ToggleGroup", () => {
     for (const item of container.querySelectorAll<HTMLElement>('[data-slot="toggle-group-item"]')) {
       expect(item.className).toContain("not-data-[pressed]:hover:text-(--material-accent)");
       expect(item.className).not.toContain("hover:bg-muted");
-      expect(item.className).toContain("data-[pressed]:bg-muted");
+      expect(item.className).toContain("selection-plate");
     }
   });
 

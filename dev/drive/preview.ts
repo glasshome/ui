@@ -1,17 +1,18 @@
-// bun run preview <component> [scenario...] [--width phone|tablet|desktop|all] [--material <preset>]
-//                 [--after-steps] [--against <git-ref>] [--out <dir>]
+// bun run preview <component> [scenario...] [--width phone|tablet|desktop|all] [--home <theme>]
+//                 [--material <preset>] [--after-steps] [--against <git-ref>] [--out <dir>]
 // bun run preview --changed [--since <ref>]   every component touched since <ref> (origin/main)
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { type Browser, chromium } from "playwright";
-import { MATERIAL_PRESETS } from "../../src/tokens";
+import { getAllPresets, MATERIAL_PRESETS } from "../../src/tokens";
 import { type IndexedComponent, type IndexedScenario, usesFinger } from "../harness/types";
 import { PREVIEWS, sweepRuns } from "./cache";
 import {
   componentSlugs,
   findComponent,
+  type HomeWear,
   oneOf,
   prepare,
   readIndex,
@@ -96,7 +97,7 @@ function columnsFor(width: string): Column[] {
 }
 
 /** Shoots the scenario's box plus anything it portals to the body, such as an open list or a dialog. */
-async function shoot(browser: Browser, shot: Shot, afterSteps: boolean, material?: string) {
+async function shoot(browser: Browser, shot: Shot, afterSteps: boolean, wear: HomeWear) {
   const [w, h] = WIDTHS[shot.column.width];
   const steps = afterSteps ? (shot.scenario.steps ?? []) : [];
   const context = await browser.newContext({
@@ -110,7 +111,7 @@ async function shoot(browser: Browser, shot: Shot, afterSteps: boolean, material
   await serveGallery(page, shot.build.dir);
   const cdp = await context.newCDPSession(page);
   const settle = await createSettler(cdp);
-  const hash = stageHash(shot.component.slug, shot.scenario.id, shot.column.theme, material);
+  const hash = stageHash(shot.component.slug, shot.scenario.id, shot.column.theme, wear);
   await page.goto(`${ORIGIN}/stage.html${hash}`);
   await page.locator("[data-scenario]").waitFor({ state: "attached", timeout: 30_000 });
   await page.evaluate(() => document.fonts.ready);
@@ -166,7 +167,7 @@ async function sheetFor(
   slug: string,
   wanted: string[],
   columns: Column[],
-  opts: { out: string; afterSteps: boolean; material?: string },
+  opts: { out: string; afterSteps: boolean; wear: HomeWear },
 ): Promise<string> {
   const head = builds.find((b) => b.name === "head");
   const component = head && findComponent(head.index, slug);
@@ -197,7 +198,7 @@ async function sheetFor(
     }
   }
   await inParallel(shots, PARALLEL_PAGES, (shot) =>
-    shoot(browser, shot, opts.afterSteps, opts.material),
+    shoot(browser, shot, opts.afterSteps, opts.wear),
   );
 
   const cells: Cell[] = shots.map((s) => ({ label: s.scenario.id, png: s.png }));
@@ -223,6 +224,7 @@ export async function preview(argv: string[]): Promise<number> {
     allowPositionals: true,
     options: {
       width: { type: "string", default: "phone" },
+      home: { type: "string" },
       material: { type: "string" },
       "after-steps": { type: "boolean", default: false },
       against: { type: "string" },
@@ -232,10 +234,12 @@ export async function preview(argv: string[]): Promise<number> {
     },
   });
   const columns = columnsFor(values.width);
-  const material = values.material;
-  if (material !== undefined && !Object.hasOwn(MATERIAL_PRESETS, material)) {
-    throw new UsageError(`--material takes one of: ${Object.keys(MATERIAL_PRESETS).join(", ")}`);
-  }
+  const homes = getAllPresets().map((preset) => preset.id);
+  const { home, material } = values;
+  const wear: HomeWear = {
+    home: home && oneOf(home, homes, "home"),
+    material: material && oneOf(material, Object.keys(MATERIAL_PRESETS), "material"),
+  };
   const [wanted, ...ids] = positionals;
   let slugs: string[];
   if (values.changed) {
@@ -268,7 +272,7 @@ export async function preview(argv: string[]): Promise<number> {
     }
     builds.push(await indexBuild("head", headDir, browser));
     for (const slug of slugs) {
-      const opts = { out, afterSteps: values["after-steps"], material };
+      const opts = { out, afterSteps: values["after-steps"], wear };
       console.log(await sheetFor(browser, builds, slug, values.changed ? [] : ids, columns, opts));
     }
   } finally {

@@ -18,14 +18,15 @@ import {
   TabsList,
   TabsTrigger,
 } from "../../src/solid";
-import { MATERIAL_PRESETS } from "../../src/tokens";
+import { DEFAULT_THEME_ID, getAllPresets, MATERIAL_PRESETS } from "../../src/tokens";
 import type { RunReport, StepReport } from "../drive/types";
 import { STAGE_WIDTHS, type StageWidth, WidthPicker } from "../Stage";
 import { contractRows, findComponent, kebab, scenarioPath } from "./registry";
 import type { Scenario, Step } from "./types";
 
-const NO_MATERIAL = "None";
-const MATERIALS = [NO_MATERIAL, ...Object.keys(MATERIAL_PRESETS)];
+const THEME_MATERIAL = "The theme's own";
+const MATERIALS = [THEME_MATERIAL, ...Object.keys(MATERIAL_PRESETS)];
+const HOMES = getAllPresets().map(({ id, name }) => ({ value: id, label: name }));
 const THEMES = ["light", "dark"] as const;
 const MIN_CELL_HEIGHT = 96;
 
@@ -201,13 +202,15 @@ function ScenarioRow(props: {
   slug: string;
   scenario: Scenario;
   width: StageWidth;
+  home: string;
   material: string;
 }): JSX.Element {
   const fullHeight = () => props.scenario.within === "dialog" || props.scenario.within === "sheet";
   const href = (theme: (typeof THEMES)[number]) =>
     `/stage.html${scenarioPath(props.slug, props.scenario.id, {
       theme,
-      material: props.material === NO_MATERIAL ? undefined : props.material,
+      home: props.home,
+      material: props.material === THEME_MATERIAL ? undefined : props.material,
     })}`;
   return (
     <SectionCard title={props.scenario.title} subtitle={props.scenario.id}>
@@ -232,7 +235,8 @@ export function ComponentPage(props: { component: string }) {
   const entry = () => findComponent(props.component);
   const slug = () => kebab(props.component);
   const [width, setWidth] = createSignal(STAGE_WIDTHS[0] as StageWidth);
-  const [material, setMaterial] = createSignal(NO_MATERIAL);
+  const [home, setHome] = createSignal(DEFAULT_THEME_ID);
+  const [material, setMaterial] = createSignal(THEME_MATERIAL);
 
   return (
     <div class="flex flex-col gap-6">
@@ -242,6 +246,13 @@ export function ComponentPage(props: { component: string }) {
         toolbar={
           <div class="flex flex-wrap items-center gap-3">
             <WidthPicker value={width()} onChange={setWidth} />
+            <Select
+              value={home()}
+              onChange={setHome}
+              options={HOMES}
+              aria-label="Theme"
+              class="w-44"
+            />
             <Select
               value={material()}
               onChange={setMaterial}
@@ -279,7 +290,13 @@ export function ComponentPage(props: { component: string }) {
       </SectionCard>
       <For each={entry()?.scenarios ?? []}>
         {(scenario) => (
-          <ScenarioRow slug={slug()} scenario={scenario} width={width()} material={material()} />
+          <ScenarioRow
+            slug={slug()}
+            scenario={scenario}
+            width={width()}
+            home={home()}
+            material={material()}
+          />
         )}
       </For>
     </div>

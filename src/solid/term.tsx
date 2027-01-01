@@ -39,7 +39,7 @@ export function Term(props: { term: TermDefinition; children?: JSX.Element; clas
                 href={href()}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-primary-tint-foreground mt-1 inline-flex items-center gap-1 self-start text-xs font-medium underline-offset-4 hover:underline"
+                class="text-primary-tint-foreground relative mt-1 inline-flex items-center gap-1 self-start text-xs font-medium underline-offset-4 after:absolute after:-inset-2 hover:underline"
               >
                 {text("ui.term.learn-more")}
                 <Icon icon="lucide:arrow-up-right" width={12} height={12} />

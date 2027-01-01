@@ -152,6 +152,7 @@ export { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card.js";
 export { Icon, type IconData, type IconProps, type IconSource, provideIcons } from "./icon.js";
 export { IconPicker, type IconPickerProps } from "./icon-picker.js";
 export { Chip, ChipAdd } from "./chip.js";
+export { ChipButton } from "./chip-button.js";
 export { InfoStrip, type InfoStripProps } from "./info-strip.js";
 export { InlineText } from "./inline-text.js";
 export { Input } from "./input.js";

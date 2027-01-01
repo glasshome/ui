@@ -220,6 +220,7 @@ describe("OptionCard", () => {
     expect(className).not.toContain("border-border");
   });
 
+  // test-change-ok the title moved from 15px to the 16px step
   it("gives the row one padding and the text one size", () => {
     const { container } = render(() => (
       <OptionCardGroup value={null} onChange={() => {}}>
@@ -232,7 +233,7 @@ describe("OptionCard", () => {
       "font-semibold",
     );
     expect(container.querySelector('[data-slot="option-card-title"]')?.className).toContain(
-      "text-[15px]",
+      "text-base",
     );
     const description = container.querySelector('[data-slot="option-card-description"]')?.className;
     expect(description).toContain("text-sm");

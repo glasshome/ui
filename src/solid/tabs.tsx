@@ -225,6 +225,7 @@ const TabsList: Component<TabsListProps> = (props) => {
 			    w-full alone squeezed them past the rounded edge, unreachable. */}
       <SelectionScope
         marker="selected"
+        look="plate"
         radius={SEGMENT_RADIUS}
         class="flex h-full w-max min-w-full items-center gap-1"
       >
@@ -348,7 +349,7 @@ const TabsTrigger: Component<TabsTriggerProps> = (props) => {
       return cn(
         SEGMENT_ITEM,
         PRESS_DIP,
-        "not-data-[selected]:hover:text-foreground relative isolate data-[selected]:text-(--material-accent)",
+        "not-data-[selected]:hover:text-foreground data-[selected]:text-foreground relative isolate",
         props.icon && !props.inline && "h-auto flex-1 flex-col gap-1 py-2 text-xs",
         props.class,
       );

@@ -4,10 +4,12 @@ import { defineScenarios } from "../../harness/types";
 const Tip = () => (
   <div style={{ display: "flex", gap: "24px", "margin-top": "120px", "margin-left": "40px" }}>
     <Tooltip>
-      <TooltipTrigger>Save</TooltipTrigger>
+      <TooltipTrigger class="h-7">Save</TooltipTrigger>
       <TooltipContent>Save changes</TooltipContent>
     </Tooltip>
-    <button type="button">Other</button>
+    <button type="button" class="h-7">
+      Other
+    </button>
   </div>
 );
 

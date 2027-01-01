@@ -5,8 +5,15 @@
 
 export * from "./hex.js";
 export * from "./material.js";
-export { getAllPresets, getPreset, THEME_PRESETS, type ThemePreset } from "./presets.js";
+export {
+  DEFAULT_THEME_ID,
+  getAllPresets,
+  getPreset,
+  THEME_PRESETS,
+  type ThemePreset,
+} from "./presets.js";
 export * from "./readability.js";
 export * from "./theme-colors.js";
+export * from "./theme-look.js";
 export { contrastRatio } from "./theme-css.js";
 export * from "./theme-recipe.js";

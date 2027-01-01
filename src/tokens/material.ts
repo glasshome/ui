@@ -140,7 +140,20 @@ export const MATERIAL_PRESETS: Record<MaterialPresetId, MaterialSpec> = {
   chalk: { blur: 0, clarity: 100, depth: 0.3, tint: 0.7, glow: 0, ink: 1, ...PLAIN, inkLift: 1 },
 };
 
+/** What a stored theme that names no material wears; it keeps the gloss those homes chose. */
 export const FROSTED: Material = { v: 1, preset: "frosted" };
+
+/** Glass as it ships now: no gloss, a thin edge, a low shadow. Dials, since the preset itself is what stored themes name. */
+export const QUIET_GLASS: Material = {
+  v: 1,
+  preset: "frosted",
+  dials: { blur: 26, sheen: 0, edge: 0.6, shadow: 0.6 },
+};
+
+/** What choosing a built-in material gives. */
+export function builtInMaterial(id: MaterialPresetId): Material {
+  return id === "frosted" ? QUIET_GLASS : { v: 1, preset: id };
+}
 
 type NumericTerm = {
   [K in keyof MaterialTerms]: MaterialTerms[K] extends number ? K : never;
@@ -212,6 +225,21 @@ export function materialTerms(material: Material): MaterialTerms {
   return terms;
 }
 
+/** Whether two materials draw the same, however their dials are written. */
+export function sameMaterial(a: Material, b: Material): boolean {
+  if (a.preset !== b.preset) return false;
+  const [x, y] = [materialTerms(a), materialTerms(b)];
+  return (Object.keys(x) as (keyof MaterialTerms)[]).every((term) => x[term] === y[term]);
+}
+
+/** Whether a material is a built-in one as it ships, today's or the one before. */
+export function isUntuned(material: Material): boolean {
+  return (
+    sameMaterial(material, { v: 1, preset: material.preset }) ||
+    sameMaterial(material, builtInMaterial(material.preset))
+  );
+}
+
 export function materialDials(material: Material): MaterialDials {
   const { blur, clarity, depth, tint, glow, ink } = materialTerms(material);
   return { blur, clarity, depth, tint, glow, ink };
@@ -270,6 +298,8 @@ export function resolveMaterial(
   const sin = round(Math.sin(turn));
   const [rimBottom, rimAround] = RIM[t.rim];
   return {
+    // Glass that cannot blur is no glass: what shows sharp through it would stand between the words.
+    ...(blur === 0 ? { "--overlay-glass-fill": "100%" } : {}),
     "--material-blur": `${blur}px`,
     "--material-clarity": `${clarity}%`,
     "--material-depth": `${t.depth}`,

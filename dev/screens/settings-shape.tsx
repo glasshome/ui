@@ -331,7 +331,7 @@ export default function SettingsShape() {
     <DemoHost>
       <div
         data-screen="settings-shape"
-        class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 sm:gap-6 sm:p-6"
+        class="mx-auto flex w-full max-w-[35rem] flex-col gap-4 p-4 sm:gap-6 sm:p-6"
       >
         <PageHeader
           icon="lucide:settings"

@@ -11,7 +11,7 @@ import {
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
-import { FIELD_CHROME } from "../lib/input-classes.js";
+import { CONTROL_OFF } from "../lib/input-classes.js";
 import { cn } from "../lib/utils.js";
 import { VISUALLY_HIDDEN } from "../lib/visually-hidden.js";
 import { Icon } from "./icon.js";
@@ -164,7 +164,7 @@ const Checkbox = (props: CheckboxProps) => {
         id={`${id()}-label`}
         {...state}
         data-slot="checkbox-label"
-        class="group inline-flex cursor-pointer items-center gap-2.5 select-none data-[disabled]:cursor-not-allowed"
+        class="group relative isolate inline-flex cursor-pointer items-center gap-2.5 select-none after:absolute after:-inset-1 after:-z-10 data-[disabled]:cursor-not-allowed"
       >
         <input
           ref={setInput}
@@ -198,7 +198,7 @@ const Checkbox = (props: CheckboxProps) => {
             "peer-focus-visible:ring-ring peer-focus-visible:ring-[3px] peer-focus-visible:[--glass-edge:var(--ring)]",
             checked()
               ? "glass glass-tint text-foreground [--glass-tone:var(--material-accent)]"
-              : FIELD_CHROME,
+              : CONTROL_OFF,
             props.disabled && "cursor-not-allowed opacity-40",
             props.class,
           )}

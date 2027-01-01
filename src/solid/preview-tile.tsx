@@ -18,14 +18,15 @@ const SHAPE = {
   wide: "aspect-[16/10]",
   tile: "aspect-[5/4]",
   /* A small landscape picture: the corner of an item in a section, since the wide corner is a circle at this size. The checked one also carries a check. */
-  picture: `aspect-[16/10] ${SECTION_INNER_RADIUS} group-data-[checked]/preview-tile:after:ring-(--material-accent)`,
+  // ui-text-ok: class names
+  picture: `aspect-[16/10] ${SECTION_INNER_RADIUS}`,
 } as const;
 
 /* The face is the affordance: the radio control is suppressed and a ring on
  * the face carries the picked state, the focus ring rides the same edge.
  * Rings are drawn inside the face, above the picture: an outer ring is cut off where a scroll area clips the grid. */
 const TILE_FACE =
-  "relative w-full overflow-hidden rounded-lg border border-border/60 transition-glass duration-200 group-active/preview-tile:scale-[0.97] group-data-[checked]/preview-tile:border-transparent after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-inset after:transition-glass group-data-[checked]/preview-tile:after:ring-2 group-data-[checked]/preview-tile:after:ring-primary group-has-[:focus-visible]/preview-tile:after:ring-[3px] group-has-[:focus-visible]/preview-tile:after:ring-ring group-data-[checked]/preview-tile:group-has-[:focus-visible]/preview-tile:after:ring-[5px] group-data-[checked]/preview-tile:group-has-[:focus-visible]/preview-tile:after:ring-ring";
+  "relative w-full overflow-hidden rounded-lg border border-border/60 transition-glass duration-200 group-active/preview-tile:scale-[0.97] group-data-[checked]/preview-tile:border-transparent after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:ring-inset after:transition-glass group-data-[checked]/preview-tile:after:ring-2 group-data-[checked]/preview-tile:after:ring-foreground group-has-[:focus-visible]/preview-tile:after:ring-[3px] group-has-[:focus-visible]/preview-tile:after:ring-ring group-data-[checked]/preview-tile:group-has-[:focus-visible]/preview-tile:after:ring-[5px] group-data-[checked]/preview-tile:group-has-[:focus-visible]/preview-tile:after:ring-ring";
 
 const SM_COLUMNS = {
   2: "sm:grid-cols-2",
@@ -164,7 +165,7 @@ export function PreviewTile(props: {
         <Show when={props.shape === "picture"}>
           <span
             data-slot="preview-tile-check"
-            class="text-primary-foreground absolute end-1.5 top-1.5 z-10 grid size-5 place-items-center rounded-full bg-(--material-accent) group-not-data-[checked]/preview-tile:invisible"
+            class="text-background bg-foreground absolute end-1.5 top-1.5 z-10 grid size-5 place-items-center rounded-full group-not-data-[checked]/preview-tile:invisible"
           >
             <Icon icon="lucide:check" width={12} height={12} />
           </span>
@@ -192,7 +193,7 @@ export function PreviewTile(props: {
         <Show when={props.meta}>
           <span
             data-slot="preview-tile-meta"
-            class="text-muted-foreground -mt-1 truncate text-[11px] leading-tight"
+            class="text-muted-foreground -mt-1 truncate text-xs leading-tight"
           >
             {props.meta}
           </span>

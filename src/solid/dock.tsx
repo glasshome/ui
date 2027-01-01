@@ -7,20 +7,21 @@ import {
   For,
   onCleanup,
   onSettled,
-  Repeat,
   Show,
   omit,
   untrack,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
-import { CARD_SURFACE, CARD_SURFACE_OPAQUE } from "../lib/card-classes.js";
+import { CARD_SURFACE_OPAQUE } from "../lib/card-classes.js";
 import { DOCK_SLOT_RADIUS, DOCK_SLOT_SHAPE } from "../lib/dock-slot-classes.js";
 import { DOCK_EDIT_MOTION, HOLD_MOTION, PRESS_DIP } from "../lib/motion-classes.js";
+import { OVERLAY_SURFACE_GLASS } from "../lib/overlay-classes.js";
 import { cn } from "../lib/utils.js";
 import { createCompanionHidden } from "./dock-companion.js";
 import { createDockReorder, DockMoveGrip } from "./dock-edit.js";
 import { DockIconButton } from "./dock-item.js";
-import { onceLaidOut, pageOf, pageOffset } from "./dock-paging.js";
+import { DockPages } from "./dock-pages.js";
+import { type DockPlacement, onceLaidOut, pageOf, pageOffset } from "./dock-paging.js";
 import { Icon } from "./icon.js";
 import { useUiText } from "./locale.js";
 import { SelectionScope } from "./selection.js";
@@ -39,13 +40,11 @@ interface DockItem {
   removable?: boolean;
 }
 
-type DockPlacement = "bottom" | "left" | "right";
-
 interface DockProps extends Omit<ComponentProps<"div">, "style"> {
   style?: JSX.CSSProperties;
   items: DockItem[];
   dockMode?: "floating" | "docked";
-  /** Content scrolls under the dock: a steadier fill that keeps the icons readable, and no backdrop blur. */
+  /** Content scrolls under the dock: an opaque fill and no backdrop blur. */
   steady?: boolean;
   /** The viewport edge the dock sits on; a side edge pages its strip vertically. */
   placement?: DockPlacement;
@@ -99,7 +98,10 @@ const Dock: Component<DockProps> = (props) => {
   );
   const placement = () => props.placement ?? "bottom";
   const vertical = () => placement() !== "bottom";
-  const surface = () => [props.steady ? CARD_SURFACE_OPAQUE : CARD_SURFACE, "[--glass-lift:0.55]"];
+  const surface = () => [
+    props.steady ? CARD_SURFACE_OPAQUE : OVERLAY_SURFACE_GLASS,
+    "[--glass-lift:0.55]",
+  ];
   const gripShown = () => Boolean(props.editing && props.onMovePlacement);
   // The drain plays where the fill grew, so the point outlives the hold.
   let surfaceRef: HTMLDivElement | undefined;
@@ -459,6 +461,7 @@ const Dock: Component<DockProps> = (props) => {
         >
           <SelectionScope
             marker="lit"
+            look="ink"
             radius={DOCK_SLOT_RADIUS}
             class={cn("flex items-center gap-0.5 sm:gap-1", vertical() && "flex-col")}
           >
@@ -530,38 +533,15 @@ const Dock: Component<DockProps> = (props) => {
         <Show when={gripShown()}>
           <DockMoveGrip placement={placement()} onMove={(next) => props.onMovePlacement?.(next)} />
         </Show>
-        <div
-          ref={dotsRef}
-          data-slot="dock-pages"
-          class={cn(
-            "pointer-events-auto absolute flex justify-center",
-            {
-              bottom: "inset-x-0 bottom-1.5",
-              // 10px from the glass rim, which draws a 1px border.
-              left: "inset-y-0 left-[9px] -z-1 flex-col items-center",
-              right: "inset-y-0 right-[9px] -z-1 flex-col items-center",
-            }[placement()],
-          )}
-        >
-          <Repeat count={slots()}>
-            {(i) => (
-              <button
-                ref={dotRef()}
-                type="button"
-                data-slot="dock-page"
-                aria-label={text("ui.dock.page", { page: i + 1 })}
-                aria-current={page() === i ? "true" : undefined}
-                inert={i >= pages() || pages() < 2}
-                onClick={() => goToPage(i)}
-                style={{ "--dock-page": i }}
-                class={cn(
-                  "transition-glass rounded-full",
-                  page() === i ? "bg-foreground/70" : "bg-foreground/25",
-                )}
-              />
-            )}
-          </Repeat>
-        </div>
+        <DockPages
+          ref={(el) => (dotsRef = el)}
+          placement={placement()}
+          slots={slots()}
+          pages={pages()}
+          page={page()}
+          dotRef={dotRef}
+          onTurn={goToPage}
+        />
       </div>
       <Show when={companion()}>
         <div

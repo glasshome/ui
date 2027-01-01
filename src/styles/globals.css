@@ -138,6 +138,12 @@
   inherits: false;
   initial-value: 1;
 }
+/* How much of the material's inset shade a surface shows; glass that stays see-through gives it up for its words. */
+@property --glass-inset {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 /* Frost slot: one host-supplied background layer, composited at the bottom of the glass
  * formula; unset falls back to `none`. inherits:false keeps it out of nested glass. */
 @property --glass-frost {
@@ -607,12 +613,20 @@
       transparent
     );
   --_glass-inset-shadow:
-    inset 0 0 calc(var(--_material-inset) * 28px) oklch(0 0 0 / calc(var(--_material-inset) * 0.55)),
+    inset 0 0 calc(var(--_material-inset) * var(--glass-inset) * 28px)
+      oklch(0 0 0 / calc(var(--_material-inset) * var(--glass-inset) * 0.55)),
     inset
-      calc(var(--_material-inset) * 3px * (var(--_material-light-cos) - var(--_material-light-sin)))
-      calc(var(--_material-inset) * 3px * (var(--_material-light-sin) + var(--_material-light-cos)))
-      calc(var(--_material-inset) * 10px) calc(var(--_material-inset) * -4px)
-      oklch(1 0 0 / calc(var(--_material-inset) * 0.35));
+      calc(
+        var(--_material-inset) * var(--glass-inset) * 3px *
+          (var(--_material-light-cos) - var(--_material-light-sin))
+      )
+      calc(
+        var(--_material-inset) * var(--glass-inset) * 3px *
+          (var(--_material-light-sin) + var(--_material-light-cos))
+      )
+      calc(var(--_material-inset) * var(--glass-inset) * 10px)
+      calc(var(--_material-inset) * var(--glass-inset) * -4px)
+      oklch(1 0 0 / calc(var(--_material-inset) * var(--glass-inset) * 0.35));
   border: var(--_material-edge-width) solid
     color-mix(
       in srgb,
@@ -704,16 +718,21 @@
   [data-slot="switch"],
   [data-slot="slider"],
   [data-slot="checkbox-box"],
-  [data-slot="toggle-group"] {
+  [data-slot="toggle-group"],
+  [data-slot="tabs-list"] {
     border-color: transparent;
     background: var(--material-control-track);
     box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--material-pressed);
   }
+  [data-slot="switch"]:not([data-checked]),
+  [data-slot="checkbox-box"]:not(:where(.glass-tint)) {
+    border-color: var(--glass-edge);
+  }
   [data-slot="switch"][data-checked],
   [data-slot="slider-fill"],
   [data-slot="checkbox-box"]:where(.glass-tint),
-  [data-slot="toggle"][data-pressed],
-  [data-sliding-indicator] {
+  [data-slot="toggle"][data-pressed]:not(.selection-plate),
+  [data-sliding-indicator]:not([data-look="plate"], [data-look="ink"]) {
     border-color: transparent;
     background: var(--material-control-fill);
     box-shadow:
@@ -722,8 +741,8 @@
         color-mix(in srgb, var(--material-accent) 65%, transparent);
     color: oklch(1 0 0);
   }
-  [data-slot="tabs-trigger"][data-selected],
-  [data-slot="toggle-group-item"][data-pressed] {
+  [data-slot="tabs-trigger"][data-selected]:not([data-look="plate"] *),
+  [data-slot="toggle-group-item"][data-pressed]:not([data-look="plate"] *, .selection-plate) {
     color: oklch(1 0 0);
   }
   [data-slot="switch-thumb"],
@@ -842,8 +861,8 @@
       calc(var(--ink-r) * 0.65) / calc(var(--ink-r) * 0.55) calc(var(--ink-r) * 1.45)
       calc(var(--ink-r) * 0.7) calc(var(--ink-r) * 1.6);
   }
-  /* A field has no pseudos and a clipped surface keeps its own inside, so these wear the ring themselves. */
-  :where(.glass):where(input, textarea, .overflow-hidden) {
+  /* A clipped surface keeps its pseudos inside, so it wears the ring itself. */
+  :where(.glass.overflow-hidden) {
     box-shadow: var(--_ink-ring);
   }
   :where(.glass:not(.glass-item))::before,
@@ -884,8 +903,9 @@
       2px -1.5px 0 -1.4px color-mix(in srgb, var(--ink-line) 45%, transparent);
   }
   /* An item draws the line on itself, since every pseudo is one more element to restyle: border and
-   * inset shadow make the 3px line, and the mask keeps the grain to the edge, off the words. */
-  :where(.glass-item) {
+   * inset shadow make the 3px line, and the mask keeps the grain to the edge, off the words.
+   * A field has no pseudos to draw with, so it does the same. */
+  :where(.glass-item, .glass:where(input, textarea)) {
     --_ink-stroke: color-mix(
       in srgb,
       var(--ink-line) calc(var(--_material-ink-level) * 100%),
@@ -1188,6 +1208,26 @@
   z-index: -1;
   pointer-events: none;
   --glass-tone: var(--selection-tone, var(--material-accent));
+}
+/* A choice among others: the plate on a track, or filled with the text colour where nothing frames it.
+ * The edge is an outline, since a joined segment has no left border and a new one would move it. */
+[data-sliding-indicator][data-look="plate"],
+.selection-plate[data-pressed] {
+  outline: 1px solid var(--selection-edge);
+  outline-offset: -1px;
+  background: var(--selection-plate);
+  box-shadow: var(--tw-ring-shadow, 0 0 #0000);
+}
+[data-sliding-indicator][data-look="ink"] {
+  background: var(--foreground);
+}
+@container style(--_material-face-raised: 1) {
+  [data-sliding-indicator][data-look="plate"],
+  .selection-plate[data-pressed] {
+    outline-color: color-mix(in srgb, var(--foreground) 66%, transparent);
+    background: var(--material-control-knob);
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--material-raised);
+  }
 }
 /* Hidden, not removed: a display swap would lay out on every selection change. */
 [data-selection-highlight] {
@@ -1569,6 +1609,37 @@ html[data-ambient="live"] [data-slot="ambient-scene-layer"] {
 }
 :where(.glass-control):not(:where(.glass)):not(:where(.surface, .glasshome-widget) *) {
   background-color: var(--card);
+}
+
+/* A blur over a panel in motion redraws every frame, so a glass panel travels solid and clears once it stands. */
+[data-slot="docked-panel"][data-glass] {
+  animation-name: enter, docked-panel-unblurred;
+}
+[data-slot="docked-panel-veil"] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--popover);
+  opacity: 0;
+  animation: docked-panel-clear calc(300ms + var(--duration-expand)) linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="docked-panel-veil"] {
+    animation: none;
+  }
+}
+@keyframes docked-panel-unblurred {
+  from,
+  to {
+    backdrop-filter: none;
+  }
+}
+@keyframes docked-panel-clear {
+  from,
+  60% {
+    opacity: 1;
+  }
 }
 
 @keyframes connection-line-glint {

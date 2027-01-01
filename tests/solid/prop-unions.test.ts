@@ -14,7 +14,7 @@ import { SelectTrigger } from "../../src/solid/select.js";
 import { Toggle } from "../../src/solid/toggle.js";
 import { ToggleGroup, ToggleGroupItem } from "../../src/solid/toggle-group.js";
 
-// test-change-ok Button gains the outline-destructive variant
+// test-change-ok Button gains the selected variant
 type Variant =
   | "default"
   | "destructive"
@@ -22,6 +22,7 @@ type Variant =
   | "outline"
   | "outline-destructive"
   | "ghost"
+  | "selected"
   | "link"
   | undefined;
 // test-change-ok Button gains the touch size

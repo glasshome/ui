@@ -155,7 +155,7 @@ export function OptionCard(props: {
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
             <span
               data-slot="option-card-title"
-              class="text-[15px] leading-snug font-semibold wrap-break-word"
+              class="text-base leading-snug font-semibold wrap-break-word"
             >
               {props.title}
             </span>

@@ -165,9 +165,11 @@ The class name never changes.
 | `OVERLAY_SURFACE` | lib/overlay-classes.ts | anything floating: menus, dialogs, sheets, tooltips |
 | `OVERLAY_SURFACE_BASE` + `OVERLAY_BLUR` | lib/overlay-classes.ts | perf-blur gating, same split as the card recipe |
 | `OVERLAY_SURFACE_OPAQUE` | lib/overlay-classes.ts | drag-animated overlays that cannot blur (BottomSheet) |
+| `OVERLAY_SURFACE_GLASS` / `OVERLAY_SURFACE_GLASS_MD` | lib/overlay-classes.ts | a panel the page keeps showing through: the dock, and `<DockedPanel glass>` from `md` up. The theme picks its color and solves its fill and quiet text (`overlayGlass` in `tokens/`; the popover, or the card or page where a look turns the popover round), so words clear 4.5:1 over a white or a black picture; opaque without blur or with reduced transparency |
 | `SCRIM_CLASS` | lib/overlay-classes.ts | modal backdrop (BottomSheet keeps its unblurred scrim for mobile perf) |
-| `INPUT_SURFACE` / `INPUT_CLASS` | lib/input-classes.ts | text fields + pickers (concave) |
-| `FIELD_CHROME` | lib/input-classes.ts | toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) |
+| `INPUT_SURFACE` / `INPUT_CLASS` | lib/input-classes.ts | text fields + pickers (concave), found by a 3:1 edge |
+| `FIELD_CHROME` | lib/input-classes.ts | wells and rails that something fills (slider rail, progress, chart wells) |
+| `CONTROL_OFF` / `CONTROL_ON` | lib/input-classes.ts | a switch, checkbox or radio at rest and on: the same well with a field's 3:1 edge, then the material's accent |
 | `TRACK_SURFACE` | lib/card-classes.ts | segmented tracks (tabs, toggle groups) |
 | `buttonVariants` / `OUTLINE_SURFACE` | lib/button-variants.ts | buttons and toggles: clear glass, a see-through card fill over a blur scaled from the material tier; opaque under reduce-blur |
 
@@ -178,11 +180,22 @@ dug-out. Applying the same idea downward in the light theme puts a 0.9 fill
 under a 0.995 card — a nine-point drop, which is the cue this library (and every
 browser) spends on `disabled`, so a form of nine fields reads switched off. So
 `INPUT_SURFACE` takes its knobs from a theme-owned pair, `--field` /
-`--field-edge`: light fields sit AT the card with a solid `--border` edge (the
-boundary still measures 1.33:1 against the card, exactly what the fill drop used
-to carry), dark fields keep `--input` and the formula's soft 60% edge. Controls
-that must read as an *empty well* rather than a fillable field — the toggle
-chrome and rails — stay on `--input` in both themes via `FIELD_CHROME`.
+`--field-edge`: light fields sit AT the card, dark fields keep `--input`, and
+the edge stands 3:1 or more against the card in every theme and material
+(`tests/harness/control-edges.test.tsx`). Controls that must read as an *empty
+well* rather than a fillable field stay on `--input` in both themes: one that is
+off wears the same edge (`CONTROL_OFF`), a rail that a fill or a knob rides
+keeps the quiet one (`FIELD_CHROME`).
+
+**A chosen thing is neutral.** The theme's color says "press this" or "this is
+on". What is chosen among others says "you are here", in the text's own color:
+
+| Where | Chosen |
+|---|---|
+| `ToggleGroup`, `Tabs`, `Toggle` | a plate with a thin edge (`--selection-plate`, `--selection-edge`, 3:1 against the track) |
+| a dock item, `<ChipButton pressed>`, `<Button variant="selected">` | filled with the text color, the page color on it |
+| a picture or card (`PreviewTile`, `OptionCard`, a swatch) | a ring in the text color |
+| `<ToggleGroup tone>`, a menu's or picker's highlight | the tone; the highlight follows the pointer and names no choice |
 
 Semantic roles (`--success`, `--warning`, `--destructive`, `--ring`) are one
 value each, worn as fill and as text, so each theme tunes its own: the light
@@ -226,7 +239,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | the people and devices of a home, each opening its own detail | `<Face name mark onPress>` per person (`mark="crown"` for who runs the home, `"waiting"` for one not joined yet, `"own-look"` for one who picked a look of their own, each also said in words), `<AddItem shape="face">` last to add; a `ListRow` per device with its icon, name and arrow, and an `<AddItem shape="row">` last; a device waiting to be let in is a `SectionRow asks` in `AskRows` with its name over Refuse and Let in | a waiting device told apart by a badge alone |
 | turning people and screens on or off, some always on (who sees it) | `<FaceToggleGroup lockedIds>` + `<FaceToggle kind>`: an avatar over a name, a locked face reads on and says it always sees it | a `Switch` per person in a list |
 | one colour out of a few | `<SwatchPicker>` (+ a picker as its child) | round buttons by hand |
-| an editor that leaves the page live behind it | `<DockedPanel>` + its Header, Body, Footer | a modal with its scrim hidden |
+| an editor that leaves the page live behind it | `<DockedPanel>` + its Header, Body, Footer; `glass` when the page's look is what is edited | a modal with its scrim hidden |
 | tabs above a stack of toggle groups | `<TabsTrigger icon>` | an `<Icon>` placed inside the trigger by hand |
 | a tab row on its own, a glyph beside each word | `<TabsTrigger icon inline>` | an `<Icon>` placed inside the trigger by hand |
 | picking one area, or several | `<AreaPicker>` (`multiple` with `value: string[]` + `onChange` for several) | a hand-rolled checkbox list of areas |
@@ -278,8 +291,10 @@ answer; every rule here makes that hunt shorter.
 
 1. **Edges place things.** Every element sits on at least two edges: a side of
    its surface, or an edge another element makes (an avatar's bottom, the row
-   above). Text leads on the left, values and actions trail on the right;
-   centre only what nobody needs to read. Empty space is resolved by moving
+   above). Text leads on the left, values and actions trail on the right, close
+   enough to read as one line: a row with one control stops at 30rem, on a side
+   panel a label and its control stand at most 200px apart.
+   Centre only what nobody needs to read. Empty space is resolved by moving
    content onto an edge or making a new edge (a `Separator`, an aligned row),
    never by adding content to fill it or hiding actions in an overflow menu.
 2. **Density is fixed by difference.** A long uniform list is
@@ -296,7 +311,9 @@ answer; every rule here makes that hunt shorter.
    accent per view. To lift one thing, quiet what surrounds it.
 5. **Glass means a unit.** A glass surface says "this floats on its own". Page
    sections are cards; a page that has a list beside it is one `Panel`, its
-   sections flat and parted by space and thin lines. Inside a surface that is
+   sections flat and parted by space and thin lines. A panel that floats over a
+   page and lets it through is glass too, and what stands on it is flat: rows and
+   groups with no card of their own. Inside a surface that is
    already glass (dialog, sheet, popover, card), group with `SectionGroup`,
    `FieldSet` and `Separator`, and stop at one bordered row layer (`SectionRow`,
    `OptionCard`). A `Card` or `SectionCard` never goes inside another glass
@@ -308,6 +325,28 @@ answer; every rule here makes that hunt shorter.
    a title and what it names.
 7. **A dashed outline means Add.** `AddItem` stands last in its set, in the
    shape of its neighbours; nothing else on a page is dashed.
+
+## Text and target sizes
+
+Text sits on eight steps: 12, 14, 16, 18, 20, 24, 28 and 32px, by Tailwind's
+name where it has one (`text-xs`, `text-[1.75rem]`). Nothing a person reads is
+under 12px, and only words or numbers that are part of a drawing leave the steps.
+Gate `ui-drift` holds it.
+
+What is pressed takes the size of its job, so a row stays a row:
+
+| Tier | Drawn | For |
+|---|---|---|
+| Main | 44 to 56px | the one main action, dock items |
+| Everyday | 36 to 40px | a row's controls, chips, head buttons |
+| Quiet | 28 to 32px, 8px free around it | clear, sort, more |
+
+28px is the least a press may land on. A control drawn smaller keeps its drawing
+and takes a hit area (`relative after:absolute after:-inset-1`; behind the words,
+`isolate after:-z-10`, when the control holds words that can be pressed too). A
+press that is costly when it is wrong moves up a tier or asks first. A link inside
+a sentence is text. `tests/harness/sizes.ts` measures every scenario; a target
+that stays small has a row in its `a11y-gaps.json`.
 
 ## Dialog anatomy
 

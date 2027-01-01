@@ -224,7 +224,7 @@ export function TableSortHeader(props: {
       onClick={props.onClick}
       data-slot="table-sort-header"
       class={cn(
-        "text-muted-foreground hover:text-foreground h-auto gap-1 px-1.5 py-0.5 text-xs font-medium",
+        "text-muted-foreground hover:text-foreground relative h-auto gap-1 px-1.5 py-0.5 text-xs font-medium after:absolute after:-inset-1",
         props.align === "end" ? "justify-end" : "justify-start",
         props.class,
       )}

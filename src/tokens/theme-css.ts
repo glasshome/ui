@@ -15,8 +15,8 @@ export function parseThemeBlock(css: string, block: string): Record<string, stri
   return vars;
 }
 
-function luminance(oklch: string): number {
-  const hex = oklchToHex(oklch);
+/** WCAG relative luminance of a `#rrggbb` color. */
+export function luminanceOf(hex: string): number {
   const [r, g, b] = [1, 3, 5]
     .map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255)
     .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as [
@@ -27,8 +27,11 @@ function luminance(oklch: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+export function contrastOf(x: number, y: number): number {
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
 /** WCAG contrast between two oklch() literals. */
 export function contrastRatio(a: string, b: string): number {
-  const [x, y] = [luminance(a), luminance(b)];
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  return contrastOf(luminanceOf(oklchToHex(a)), luminanceOf(oklchToHex(b)));
 }

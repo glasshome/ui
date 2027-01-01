@@ -29,7 +29,7 @@ type GroupCardProps = {
 const CARD = `${SECTION_SURFACE} ${CARD_INTERACTIVE} ${PRESS_DIP} ${SECTION_OUTER_RADIUS} ${SECTION_PADDING} relative isolate flex flex-col overflow-hidden [contain:layout_style_paint]`;
 /** On the link, since a material may draw on the card's pseudos. The open ring is a shadow and focus an outline, so an open card shows both; in another colour, since a theme's ring can be its accent. */
 const LINK =
-  "focus-visible:outline-foreground absolute inset-0 z-10 rounded-[inherit] outline-none ring-(--material-accent) ring-inset focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-solid aria-[current=page]:ring-[3px] aria-[current=page]:focus-visible:-outline-offset-8";
+  "focus-visible:outline-ring absolute inset-0 z-10 rounded-[inherit] outline-none ring-foreground ring-inset focus-visible:outline-[3px] focus-visible:-outline-offset-3 focus-visible:outline-solid aria-[current=page]:ring-[3px] aria-[current=page]:focus-visible:-outline-offset-8";
 const PICTURE = `${SECTION_INNER_RADIUS} relative overflow-hidden [&>*]:size-full [&>img]:object-cover`;
 
 /** One navigation card of a settings home: a picture, interactive parts, the group's name bottom left, a quiet fact bottom right. */
@@ -39,7 +39,7 @@ export function GroupCard(props: GroupCardProps) {
   const controls = children(() => props.children);
   const corner = children(() => props.corner);
   const card = () =>
-    `${CARD} ${wide() ? "w-full gap-2.5" : "h-[128px] gap-1.5"}${props.current ? " [--glass-edge:var(--material-accent)]" : ""}`;
+    `${CARD} ${wide() ? "w-full gap-2.5" : "h-[128px] gap-1.5"}${props.current ? " [--glass-edge:var(--foreground)]" : ""}`;
   return (
     <div data-slot="group-card" class={props.class ? cn(card(), props.class) : card()}>
       <div
@@ -71,12 +71,12 @@ export function GroupCard(props: GroupCardProps) {
       </Show>
       <div
         data-slot="group-card-footer"
-        class="pointer-events-none relative z-20 flex min-h-[22px] flex-none items-center justify-between gap-2"
+        class="pointer-events-none relative z-20 flex min-h-[22px] flex-none items-center justify-between gap-1.5"
       >
         <span
           data-slot="group-card-label"
           aria-hidden="true"
-          class="text-foreground min-w-0 truncate text-[15px] font-semibold"
+          class="text-foreground min-w-0 truncate text-base font-semibold tracking-tight"
         >
           {props.label}
         </span>

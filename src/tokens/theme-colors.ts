@@ -136,20 +136,27 @@ export function deriveDarkFromLight(light: ThemeBaseColors): ThemeColors {
   return resolveThemeColors(darkBase, "dark");
 }
 
-const THEME_COLOR_KEYS: (keyof ThemeColors)[] = [
-  "primary",
-  "accent",
-  "secondary",
-  "border",
-  "card",
-  "background",
-  "muted",
-  "mutedForeground",
-  "input",
-  "ring",
-  "destructive",
-  "popover",
-];
+const COLOR_VARS: Record<keyof ThemeColors, `--${string}`> = {
+  primary: "--primary",
+  accent: "--accent",
+  secondary: "--secondary",
+  border: "--border",
+  card: "--card",
+  background: "--background",
+  muted: "--muted",
+  mutedForeground: "--muted-foreground",
+  input: "--input",
+  ring: "--ring",
+  destructive: "--destructive",
+  popover: "--popover",
+};
+
+const THEME_COLOR_KEYS = Object.keys(COLOR_VARS) as (keyof ThemeColors)[];
+
+/** A theme's colors under the names theme.css gives them. */
+export function themeColorCssVars(colors: ThemeColors): Record<string, string> {
+  return Object.fromEntries(THEME_COLOR_KEYS.map((key) => [COLOR_VARS[key], colors[key]]));
+}
 
 /**
  * Ensure a potentially partial colors object (from old DB data) has all fields.

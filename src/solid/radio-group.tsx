@@ -13,7 +13,7 @@ import { useRequired } from "../lib/context.js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { createControllableSignal } from "../lib/behavior/controllable.js";
 import { callEventHandler, forwardRef } from "../lib/behavior/solid.js";
-import { FIELD_CHROME } from "../lib/input-classes.js";
+import { CONTROL_OFF } from "../lib/input-classes.js";
 import { cn } from "../lib/utils.js";
 import { VISUALLY_HIDDEN } from "../lib/visually-hidden.js";
 
@@ -304,7 +304,7 @@ const RadioGroupItem = (props: RadioGroupItemProps) => {
             data-slot="radio-group-item-control"
             class={cn(
               "transition-glass relative flex aspect-square size-7 shrink-0 items-center justify-center overflow-hidden rounded-full duration-(--duration-expand) ease-out active:scale-90",
-              FIELD_CHROME,
+              CONTROL_OFF,
               (checked() || resting()) &&
                 "[.peer:focus-visible~label_&]:ring-ring [.peer:focus-visible~label_&]:ring-[3px]",
               "data-[invalid]:ring-destructive data-[disabled]:opacity-40 data-[invalid]:[--glass-edge:var(--destructive)]",

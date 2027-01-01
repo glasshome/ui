@@ -172,6 +172,14 @@ export const emulateMedia: BrowserCommand<[media: Media]> = async (ctx, media) =
   await ctx.page.emulateMedia(media);
 };
 
+/** The system's Reduce Transparency setting, which Playwright's own media emulation has no name for. */
+export const reduceTransparency: BrowserCommand<[on: boolean]> = async (ctx, on) => {
+  const cdp = await pointerSession(ctx.page);
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: on ? [{ name: "prefers-reduced-transparency", value: "reduce" }] : [],
+  });
+};
+
 interface FrameNode {
   frame: { id: string; url: string };
   childFrames?: FrameNode[];

@@ -32,7 +32,7 @@ export const DockIconButton: Component<DockIconButtonProps> = (props) => {
       data-slot="dock-item-icon"
       class={cn(
         "flex items-center justify-center transition-colors duration-(--duration-state)",
-        props.lit ? "text-primary" : "text-foreground group-hover:text-primary/80",
+        props.lit ? "text-background" : "text-foreground",
       )}
     >
       {isElement() ? (
@@ -52,7 +52,7 @@ export const DockIconButton: Component<DockIconButtonProps> = (props) => {
         type="button"
         data-slot="dock-item"
         class={cn(
-          "group relative isolate transition-transform duration-(--duration-micro)",
+          "group hover:bg-foreground/10 relative isolate transition-[scale,background-color] duration-(--duration-micro)",
           DOCK_SLOT_SHAPE,
           PRESS_DIP,
           props.class,
@@ -74,7 +74,7 @@ export const DockIconButton: Component<DockIconButtonProps> = (props) => {
           <Badge
             role="status"
             tone="var(--primary)"
-            class="absolute top-0 right-0 h-4 min-w-4 justify-center px-1 pt-0.5 pb-0 font-mono text-[9px] leading-none font-medium tabular-nums"
+            class="absolute top-0 right-0 h-4 min-w-4 justify-center px-1 pt-0.5 pb-0 font-mono text-xs leading-none font-medium tabular-nums"
             aria-label={text("ui.dock.pending", { count: props.badge ?? 0 })}
           >
             {props.badge != null && props.badge > 9 ? "9+" : props.badge}
