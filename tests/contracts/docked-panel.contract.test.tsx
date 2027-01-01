@@ -2,7 +2,16 @@ import { cleanup, render, screen } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { findTarget } from "../../dev/harness/steps";
-import { DockedPanel, DockedPanelBody } from "../../src/solid";
+import { createSignal } from "solid-js";
+import {
+  Button,
+  DockedPanel,
+  DockedPanelBody,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../../src/solid";
 import { contrast, painted } from "../harness/contrast";
 import { mountScenario, settle } from "../harness/mount";
 import { pixels } from "../harness/pixels";
@@ -162,5 +171,125 @@ describe("DockedPanel contract", () => {
         cleanup();
       }
     }
+  });
+
+  it("DP10 with docksFrom lg it is a sheet at 1023 px and docked at 1024", async () => {
+    onTestFinished(() => setViewportWidth(1024));
+    render(() => (
+      <DockedPanel open glass docksFrom="lg" onCollapsedChange={() => {}} aria-label="Studio">
+        <DockedPanelBody>Colors</DockedPanelBody>
+      </DockedPanel>
+    ));
+    const handle = () => html(region().querySelector("button") ?? region());
+    await setViewportWidth(1023);
+    const sheet = region().getBoundingClientRect();
+    expect([sheet.left, sheet.width, sheet.bottom]).toEqual([0, 1023, innerHeight]);
+    expect(handle().checkVisibility()).toBe(true);
+    expect(getComputedStyle(region()).backdropFilter).toBe("none");
+    await setViewportWidth(1024);
+    const docked = region().getBoundingClientRect();
+    expect(docked.width).toBe(400);
+    expect(1024 - docked.right).toBeCloseTo(docked.top, 1);
+    expect(innerHeight - docked.bottom).toBeCloseTo(docked.top, 1);
+    expect(handle().checkVisibility()).toBe(false);
+    expect(getComputedStyle(region()).backdropFilter).toContain("blur(");
+  });
+
+  it("DP11 width and right move the docked panel only", async () => {
+    onTestFinished(() => setViewportWidth(1024));
+    render(() => (
+      <DockedPanel open docksFrom="lg" width="21rem" right="5rem" aria-label="Studio">
+        <DockedPanelBody>Colors</DockedPanelBody>
+      </DockedPanel>
+    ));
+    await settle();
+    const docked = region().getBoundingClientRect();
+    expect([docked.right, docked.width]).toEqual([1024 - 80, 336]);
+    await setViewportWidth(1023);
+    const sheet = region().getBoundingClientRect();
+    expect([sheet.left, sheet.width]).toEqual([0, 1023]);
+  });
+
+  /** A panel with a menu in it beside a page with a field; counts what it was asked. */
+  async function asked(options: { escape?: boolean; outside?: boolean }) {
+    const seen = { escape: 0, outside: 0, window: 0 };
+    const [prevents, setPrevents] = createSignal(false);
+    const onWindow = (event: KeyboardEvent) => {
+      if (event.key === "Escape") seen.window += 1;
+    };
+    window.addEventListener("keydown", onWindow);
+    onTestFinished(() => window.removeEventListener("keydown", onWindow));
+    render(() => (
+      <>
+        <input
+          aria-label="Page field"
+          onKeyDown={(event) => {
+            if (prevents()) event.preventDefault();
+          }}
+        />
+        <Button>Page button</Button>
+        <DockedPanel
+          open
+          aria-label="Studio"
+          onEscape={options.escape ? () => (seen.escape += 1) : undefined}
+          onOutside={options.outside ? () => (seen.outside += 1) : undefined}
+        >
+          <DockedPanelBody>
+            <DropdownMenu>
+              <DropdownMenuTrigger>More</DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem>Rename</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </DockedPanelBody>
+        </DockedPanel>
+      </>
+    ));
+    await settle();
+    return { seen, setPrevents };
+  }
+
+  it("DP12 Escape with the focus on the page calls onEscape once and goes no further", async () => {
+    const { seen } = await asked({ escape: true });
+    screen.getByRole("textbox", { name: "Page field" }).focus();
+    await userEvent.keyboard("{Escape}");
+    expect(seen).toEqual({ escape: 1, outside: 0, window: 0 });
+  });
+
+  it("DP13 an open menu takes the first Escape, and a prevented one calls nothing", async () => {
+    const { seen, setPrevents } = await asked({ escape: true });
+    await press(screen.getByRole("button", { name: "More" }));
+    await settle();
+    expect(screen.getByRole("menu")).toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+    await settle();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(seen.escape).toBe(0);
+    await userEvent.keyboard("{Escape}");
+    expect(seen.escape).toBe(1);
+    setPrevents(true);
+    screen.getByRole("textbox", { name: "Page field" }).focus();
+    await userEvent.keyboard("{Escape}");
+    expect(seen.escape).toBe(1);
+  });
+
+  it("DP14 without onOutside a press on the page calls nothing", async () => {
+    const { seen } = await asked({ escape: true });
+    await press(screen.getByRole("button", { name: "Page button" }));
+    expect(seen).toEqual({ escape: 0, outside: 0, window: 0 });
+  });
+
+  it("DP15 with onOutside a press and a focus outside each call it once", async () => {
+    const { seen } = await asked({ outside: true });
+    await press(screen.getByRole("button", { name: "More" }));
+    await settle();
+    await press(screen.getByRole("menuitem", { name: "Rename" }));
+    await settle();
+    expect(seen.outside).toBe(0);
+    await press(screen.getByRole("button", { name: "Page button" }));
+    expect(seen.outside).toBe(1);
+    screen.getByRole("button", { name: "More" }).focus();
+    screen.getByRole("textbox", { name: "Page field" }).focus();
+    expect(seen.outside).toBe(2);
   });
 });

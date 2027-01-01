@@ -13,3 +13,9 @@ Each line is one browser test in `tests/contracts/docked-panel.contract.test.tsx
 | DP7 | `glass`, with reduced motion | it is glass at once |
 | DP8 | `glass`, with reduced transparency | nothing shows through it |
 | DP9 | `glass`, over white and over black | words and quiet words read at 4.5 in both themes |
+| DP10 | `docksFrom="lg"` | it is a sheet over the whole width at 1023 px and stands at the side at 1024; its glass and its handle follow |
+| DP11 | `width` and `right` | they move the docked panel and change nothing about the sheet |
+| DP12 | `onEscape`, Escape with the focus on the page | it is called once, and no listener on the window hears the key |
+| DP13 | `onEscape`, a menu is open inside, or the page prevented the Escape | the menu takes the first Escape and the panel the next; a prevented one calls nothing |
+| DP14 | no `onOutside` | a press on the page calls nothing |
+| DP15 | `onOutside` | a press and a focus outside each call it once, and a press in a menu opened from the panel does not |

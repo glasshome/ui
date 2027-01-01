@@ -83,6 +83,31 @@
       }
     }
   },
+  "narrow": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 55,
+          "reason": "new scenario 2027-01-01: measured 44, highest of three runs, plus 25%"
+        },
+        "largestRecalc": {
+          "max": 24,
+          "reason": "new scenario 2027-01-01: highest of three runs"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "new scenario 2027-01-01: highest of three runs"
+        }
+      }
+    },
+    "mainThreadMotion": ["backdropFilter"],
+    "guest": {
+      "workPolls": {
+        "max": 1255,
+        "reason": "new scenario 2027-01-01: measured 1239 polls, highest of three runs, +16"
+      }
+    }
+  },
   "folded": {
     "steps": {
       "0": {

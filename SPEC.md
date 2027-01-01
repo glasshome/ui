@@ -165,7 +165,7 @@ The class name never changes.
 | `OVERLAY_SURFACE` | lib/overlay-classes.ts | anything floating: menus, dialogs, sheets, tooltips |
 | `OVERLAY_SURFACE_BASE` + `OVERLAY_BLUR` | lib/overlay-classes.ts | perf-blur gating, same split as the card recipe |
 | `OVERLAY_SURFACE_OPAQUE` | lib/overlay-classes.ts | drag-animated overlays that cannot blur (BottomSheet) |
-| `OVERLAY_SURFACE_GLASS` / `OVERLAY_SURFACE_GLASS_MD` | lib/overlay-classes.ts | a panel the page keeps showing through: the dock, and `<DockedPanel glass>` from `md` up. The theme picks its color and solves its fill and quiet text (`overlayGlass` in `tokens/`; the popover, or the card or page where a look turns the popover round), so words clear 4.5:1 over a white or a black picture; opaque without blur or with reduced transparency |
+| `OVERLAY_SURFACE_GLASS` / `OVERLAY_SURFACE_GLASS_MD` / `_LG` | lib/overlay-classes.ts | a panel the page keeps showing through: the dock, and `<DockedPanel glass>` while docked. The theme picks its color and solves its fill and quiet text (`overlayGlass` in `tokens/`; the popover, or the card or page where a look turns the popover round), so words clear 4.5:1 over a white or a black picture; opaque without blur or with reduced transparency |
 | `SCRIM_CLASS` | lib/overlay-classes.ts | modal backdrop (BottomSheet keeps its unblurred scrim for mobile perf) |
 | `INPUT_SURFACE` / `INPUT_CLASS` | lib/input-classes.ts | text fields + pickers (concave), found by a 3:1 edge |
 | `FIELD_CHROME` | lib/input-classes.ts | wells and rails that something fills (slider rail, progress, chart wells) |
@@ -239,7 +239,7 @@ role clears 4.5:1 against `--background`/`--card`/`--popover`/`--muted` (3:1 for
 | the people and devices of a home, each opening its own detail | `<Face name mark onPress>` per person (`mark="crown"` for who runs the home, `"waiting"` for one not joined yet, `"own-look"` for one who picked a look of their own, each also said in words), `<AddItem shape="face">` last to add; a `ListRow` per device with its icon, name and arrow, and an `<AddItem shape="row">` last; a device waiting to be let in is a `SectionRow asks` in `AskRows` with its name over Refuse and Let in | a waiting device told apart by a badge alone |
 | turning people and screens on or off, some always on (who sees it) | `<FaceToggleGroup lockedIds>` + `<FaceToggle kind>`: an avatar over a name, a locked face reads on and says it always sees it | a `Switch` per person in a list |
 | one colour out of a few | `<SwatchPicker>` (+ a picker as its child) | round buttons by hand |
-| an editor that leaves the page live behind it | `<DockedPanel>` + its Header, Body, Footer; `glass` when the page's look is what is edited | a modal with its scrim hidden |
+| an editor that leaves the page live behind it | `<DockedPanel>` + its Header, Body, Footer; `glass` when the page's look is what is edited; `docksFrom`, `width` and `right` place it, `onEscape` and `onOutside` close it | a modal with its scrim hidden |
 | tabs above a stack of toggle groups | `<TabsTrigger icon>` | an `<Icon>` placed inside the trigger by hand |
 | a tab row on its own, a glyph beside each word | `<TabsTrigger icon inline>` | an `<Icon>` placed inside the trigger by hand |
 | picking one area, or several | `<AreaPicker>` (`multiple` with `value: string[]` + `onChange` for several) | a hand-rolled checkbox list of areas |

@@ -30,8 +30,9 @@ const GLASS_WORDS =
 
 export const OVERLAY_SURFACE_GLASS = `${OVERLAY_EDGE} ${OVERLAY_BLUR} ${GLASS_WORDS} [--muted-foreground:var(--overlay-glass-muted)] [--glass-base:color-mix(in_srgb,var(--overlay-glass-base)_var(--overlay-glass-fill),transparent)] [@media(prefers-reduced-transparency:reduce)]:[--glass-base:var(--overlay-glass-base)] not-supports-[backdrop-filter:blur(1px)]:[--glass-base:var(--overlay-glass-base)]`;
 
-/* The same glass from md up, opaque below it. */
+/* The same glass from md or lg up, opaque below it. */
 export const OVERLAY_SURFACE_GLASS_MD = `${OVERLAY_EDGE} ${GLASS_WORDS} [--glass-base:var(--overlay-glass-base)] md:[--muted-foreground:var(--overlay-glass-muted)] md:backdrop-blur-[var(--glass-blur,var(--material-blur,24px))] md:backdrop-saturate-[calc(var(--_material-vibrancy,1)*1.2)] md:backdrop-brightness-[calc(1+(var(--_material-vibrancy,1)-1)*0.2)] md:[--glass-base:color-mix(in_srgb,var(--overlay-glass-base)_var(--overlay-glass-fill),transparent)] md:[@media(prefers-reduced-transparency:reduce)]:[--glass-base:var(--overlay-glass-base)] md:not-supports-[backdrop-filter:blur(1px)]:[--glass-base:var(--overlay-glass-base)]`;
+export const OVERLAY_SURFACE_GLASS_LG = `${OVERLAY_EDGE} ${GLASS_WORDS} [--glass-base:var(--overlay-glass-base)] lg:[--muted-foreground:var(--overlay-glass-muted)] lg:backdrop-blur-[var(--glass-blur,var(--material-blur,24px))] lg:backdrop-saturate-[calc(var(--_material-vibrancy,1)*1.2)] lg:backdrop-brightness-[calc(1+(var(--_material-vibrancy,1)-1)*0.2)] lg:[--glass-base:color-mix(in_srgb,var(--overlay-glass-base)_var(--overlay-glass-fill),transparent)] lg:[@media(prefers-reduced-transparency:reduce)]:[--glass-base:var(--overlay-glass-base)] lg:not-supports-[backdrop-filter:blur(1px)]:[--glass-base:var(--overlay-glass-base)]`;
 
 /* Touch screens only dim: a full-screen blur over moving widgets re-blurs every frame on a tablet GPU. */
 export const SCRIM_CLASS = "bg-scrim backdrop-blur-md pointer-coarse:backdrop-blur-none";

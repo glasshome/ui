@@ -1,23 +1,86 @@
 import { type JSX } from "@solidjs/web";
 import { Show } from "solid-js";
+import { createDismiss } from "../lib/behavior/dismiss.js";
+import { registerLayer } from "../lib/behavior/layer-stack.js";
 import { Layer } from "../lib/behavior/layer.js";
 import { usePortalMount } from "./portal-mount.js";
 import { Z_CLASS } from "../lib/layers.js";
-import { OVERLAY_SURFACE_GLASS_MD, OVERLAY_SURFACE_OPAQUE } from "../lib/overlay-classes.js";
+import {
+  OVERLAY_SURFACE_GLASS_LG,
+  OVERLAY_SURFACE_GLASS_MD,
+  OVERLAY_SURFACE_OPAQUE,
+} from "../lib/overlay-classes.js";
 import { cn } from "../lib/utils.js";
 import { createModalParts } from "./dialog-parts.js";
 import { useUiText } from "./locale.js";
 
 /* Non-modal: no scrim, no scroll lock, no focus trap, so the page behind stays
- * live. Below md it docks to the bottom and a handle folds it to its header;
- * z-sheet keeps menus opened from inside it (z-overlay) above it. */
-const DOCKED_PANEL = `fixed ${Z_CLASS.sheet} flex flex-col overflow-hidden text-popover-foreground animate-in fade-in duration-300 max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[min(60dvh,38rem)] max-md:rounded-t-2xl max-md:slide-in-from-bottom-8 md:inset-y-3 md:right-3 md:w-[25rem] md:rounded-2xl md:slide-in-from-right-8 max-md:data-[collapsed]:[&_[data-slot=docked-panel-body]]:hidden max-md:data-[collapsed]:[&_[data-slot=docked-panel-footer]]:hidden [&_[data-slot=docked-panel-footer]]:flex-row`;
+ * live. Below the width it docks from it is a sheet and a handle folds it to its
+ * header; z-sheet keeps menus opened from inside it (z-overlay) above it. */
+const PANEL = `fixed ${Z_CLASS.sheet} flex flex-col overflow-hidden text-popover-foreground animate-in fade-in duration-300 [&_[data-slot=docked-panel-footer]]:flex-row`;
+const DOCKS = {
+  md: {
+    panel:
+      "max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[min(60dvh,38rem)] max-md:rounded-t-2xl max-md:slide-in-from-bottom-8 md:inset-y-3 md:right-[var(--docked-panel-right,--spacing(3))] md:w-[var(--docked-panel-width,25rem)] md:rounded-2xl md:slide-in-from-right-8 max-md:data-[collapsed]:[&_[data-slot=docked-panel-body]]:hidden max-md:data-[collapsed]:[&_[data-slot=docked-panel-footer]]:hidden",
+    glass: OVERLAY_SURFACE_GLASS_MD,
+    handle: "md:hidden",
+  },
+  lg: {
+    panel:
+      "max-lg:inset-x-0 max-lg:bottom-0 max-lg:max-h-[min(60dvh,38rem)] max-lg:rounded-t-2xl max-lg:slide-in-from-bottom-8 lg:inset-y-3 lg:right-[var(--docked-panel-right,--spacing(3))] lg:w-[var(--docked-panel-width,25rem)] lg:rounded-2xl lg:slide-in-from-right-8 max-lg:data-[collapsed]:[&_[data-slot=docked-panel-body]]:hidden max-lg:data-[collapsed]:[&_[data-slot=docked-panel-footer]]:hidden",
+    glass: OVERLAY_SURFACE_GLASS_LG,
+    handle: "lg:hidden",
+  },
+};
+
+/** A panel without it registers no layer, so it costs what it always did. */
+function PanelDismiss(props: {
+  panel: () => HTMLElement | undefined;
+  onEscape?: () => void;
+  onOutside?: () => void;
+}) {
+  const layer = registerLayer({
+    element: () => props.panel(),
+    open: () => true,
+    kind: "popover",
+    escape: () => props.onEscape !== undefined,
+  });
+  // A press also moves the focus, in the same task.
+  let told = false;
+  createDismiss({
+    layer,
+    escapeFrom: "document",
+    outsidePress: () => props.onOutside !== undefined,
+    focusOutside: () => props.onOutside !== undefined,
+    onDismiss: (reason, event) => {
+      if (reason === "escape") {
+        if (!event.defaultPrevented) props.onEscape?.();
+        return;
+      }
+      if (told) return;
+      told = true;
+      setTimeout(() => (told = false), 0);
+      props.onOutside?.();
+    },
+  });
+  return null;
+}
 
 export function DockedPanel(props: {
   open: boolean;
   "aria-label": string;
-  /** From md up the page shows through it, once it has arrived. */
+  /** Docked, the page shows through it, once it has arrived. */
   glass?: boolean;
+  /** The window width from which it stands at the side; below it, a sheet. */
+  docksFrom?: "md" | "lg";
+  /** Its width while docked, any CSS length. */
+  width?: string;
+  /** Its distance from the right edge while docked, any CSS length. */
+  right?: string;
+  /** Escape from anywhere on the page, unless a layer above the panel takes it. */
+  onEscape?: () => void;
+  /** A press or a focus outside it, once per press. */
+  onOutside?: () => void;
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   class?: string;
@@ -25,16 +88,25 @@ export function DockedPanel(props: {
 }) {
   const portalMount = usePortalMount();
   const text = useUiText();
+  const docks = () => DOCKS[props.docksFrom ?? "md"];
+  let panel: HTMLElement | undefined;
   return (
     <Layer mount={portalMount} when={props.open}>
       <aside
+        ref={(el) => (panel = el)}
         data-slot="docked-panel"
         aria-label={props["aria-label"]}
         data-collapsed={props.collapsed ? "" : undefined}
         data-glass={props.glass ? "" : undefined}
+        style={
+          props.width || props.right
+            ? { "--docked-panel-width": props.width, "--docked-panel-right": props.right }
+            : undefined
+        }
         class={cn(
-          props.glass ? OVERLAY_SURFACE_GLASS_MD : OVERLAY_SURFACE_OPAQUE,
-          DOCKED_PANEL,
+          props.glass ? docks().glass : OVERLAY_SURFACE_OPAQUE,
+          PANEL,
+          docks().panel,
           props.class,
         )}
       >
@@ -49,13 +121,16 @@ export function DockedPanel(props: {
               props.collapsed ? text("ui.docked-panel.show") : text("ui.docked-panel.hide")
             }
             aria-expanded={props.collapsed ? "false" : "true"}
-            class="mx-auto flex h-7 w-full shrink-0 items-center justify-center md:hidden"
+            class={`mx-auto flex h-7 w-full shrink-0 items-center justify-center ${docks().handle}`}
             onClick={() => props.onCollapsedChange?.(!props.collapsed)}
           >
             <span class="bg-foreground/25 h-1.5 w-10 rounded-full" />
           </button>
         </Show>
         {props.children}
+        <Show when={props.onEscape || props.onOutside}>
+          <PanelDismiss panel={() => panel} onEscape={props.onEscape} onOutside={props.onOutside} />
+        </Show>
       </aside>
     </Layer>
   );
