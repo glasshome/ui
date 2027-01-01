@@ -1,4 +1,5 @@
 import { type Accessor, createMemo, createSignal, createEffect } from "solid-js";
+import { PRESENCE_TIMEOUT_MS } from "./presence-timing.js";
 
 export type PresencePhase = "opening" | "open" | "closing" | "closed";
 export type MotionEvent = AnimationEvent | TransitionEvent;
@@ -16,8 +17,6 @@ export interface Presence {
   phase: Accessor<PresencePhase>;
   dormant: Accessor<boolean>;
 }
-
-export const PRESENCE_TIMEOUT_MS = 1000;
 
 const END_EVENTS = [
   "animationend",

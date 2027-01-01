@@ -25,6 +25,7 @@ const READS_FILES_NO_DOM = [
   "tests/tokens/**",
   "tests/styles/**",
   "tests/gallery-coverage.test.ts",
+  "tests/root-entry.test.ts",
   "tests/harness/contracts-covered.test.ts",
   "tests/behavior/server-import.test.ts",
   "tests/drive/{trace,budget,cache}.test.ts",
