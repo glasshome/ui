@@ -72,8 +72,8 @@ export default defineScenarios({
       width: "phone",
       phoneOnly: true,
       steps: [
-        { press: { role: "button", name: "Hide panel" } },
-        { press: { role: "button", name: "Show panel" } },
+        { touch: { role: "button", name: "Hide panel" } },
+        { touch: { role: "button", name: "Show panel" } },
       ],
     },
   ],
