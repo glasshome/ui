@@ -19,3 +19,6 @@ Each line is one browser test in `tests/contracts/docked-panel.contract.test.tsx
 | DP13 | `onEscape`, a menu is open inside, or the page prevented the Escape | the menu takes the first Escape and the panel the next; a prevented one calls nothing |
 | DP14 | no `onOutside` | a press on the page calls nothing |
 | DP15 | `onOutside` | a press and a focus outside each call it once, and a press in a menu opened from the panel does not |
+| DP16 | `onSwipeAway`, a swipe down on the sheet | the sheet follows the finger, leaves, and then it is called once |
+| DP17 | `onSwipeAway`, let go near its place, or the owner keeps it open | the sheet comes back to its place |
+| DP18 | `onSwipeAway`, the body has scrolled, or the panel is docked | the swipe moves nothing but the list |

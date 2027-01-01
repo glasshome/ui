@@ -153,7 +153,7 @@ export const ANCHORED_PANEL = `${OVERLAY_SURFACE} ${ANCHORED_MOTION} ${ANCHORED_
 
 export const MODAL_SCRIM = `${SCRIM_MOTION} fixed inset-0 ${Z_CLASS.overlay} ${SCRIM_CLASS} ${SCRIM_CONTAIN}`;
 
-const MODAL_HEADER_INSET = `${HEAD_INSET} in-data-[slot=bottom-sheet-content]:px-4 [[data-slot=bottom-sheet-handle]+&]:pt-1`;
+const MODAL_HEADER_INSET = `${HEAD_INSET} in-[[data-slot=bottom-sheet-content],[data-slot=docked-panel]]:px-4 [[data-slot=bottom-sheet-handle]+&]:pt-1 [[data-sheet-content]>[data-slot=docked-panel-grip]+&]:pt-1`;
 const MODAL_HEADER = `flex items-start gap-4 ${MODAL_HEADER_INSET}`;
 /* A head's line runs under the action: the action centres on the title row and its
  * negative margins keep that row as tall as the title. */
@@ -177,13 +177,13 @@ const MODAL_HEADER_ACTION = "flex shrink-0 items-center gap-2";
  *   drag arbitration without taking two-finger zoom away.
  * - The reserved scrollbar lives inside the right inset, so the content column
  *   ends where the Header's and Footer's do. */
-const MODAL_BODY = `${SCROLL_AREA} ${SCROLL_INSET} relative flex flex-1 flex-col gap-4 [touch-action:pan-y_pinch-zoom] pt-6 pb-6 [[data-slot$='-header']~&]:pt-3 [&:has(~[data-slot$='-footer'])]:pb-3 in-data-[slot=bottom-sheet-content]:pl-4 in-data-[slot=bottom-sheet-content]:pr-[calc(var(--spacing)*4-var(--scrollbar-gutter,var(--scrollbar-w)))] [[data-slot=bottom-sheet-handle]+&]:pt-1`;
+const MODAL_BODY = `${SCROLL_AREA} ${SCROLL_INSET} relative flex flex-1 flex-col gap-4 [touch-action:pan-y_pinch-zoom] pt-6 pb-6 [[data-slot$='-header']~&]:pt-3 [&:has(~[data-slot$='-footer'])]:pb-3 in-[[data-slot=bottom-sheet-content],[data-slot=docked-panel]]:pl-4 in-[[data-slot=bottom-sheet-content],[data-slot=docked-panel]]:pr-[calc(var(--spacing)*4-var(--scrollbar-gutter,var(--scrollbar-w)))] [[data-slot=bottom-sheet-handle]+&]:pt-1 [[data-sheet-content]>[data-slot=docked-panel-grip]+&]:pt-1`;
 
 // Out of flow, so content keeps its gap and its first child; it marks where the scroll starts.
 const MODAL_BODY_TOP = "pointer-events-none absolute inset-x-0 top-0 h-px";
 
 const MODAL_FOOTER =
-  "flex shrink-0 flex-col-reverse gap-2 px-6 pt-3 pb-6 sm:flex-row sm:justify-end in-data-[slot=bottom-sheet-content]:px-4";
+  "flex shrink-0 flex-col-reverse gap-2 px-6 pt-3 pb-6 sm:flex-row sm:justify-end in-[[data-slot=bottom-sheet-content],[data-slot=docked-panel]]:px-4";
 
 export const MODAL_TITLE = "font-semibold text-foreground text-lg leading-none tracking-tight";
 export const MODAL_DESCRIPTION = "text-muted-foreground text-sm";
@@ -271,7 +271,7 @@ export function createModalParts(slot: string): ModalParts {
     const watchTop = () => {
       const box = el;
       // Only a sheet reads it, so a dialog scrolls without a write.
-      if (!box?.closest(".bs-content") || !top || observer) return;
+      if (!box?.closest("[data-sheet-content]") || !top || observer) return;
       observer = new IntersectionObserver(
         (entries) => {
           const entry = entries[entries.length - 1];
