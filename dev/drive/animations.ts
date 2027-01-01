@@ -1,4 +1,5 @@
 import type { CDPSession } from "playwright";
+import { HOLD_ENDLESS } from "./hold-endless";
 import { closedRoots, MUTATIONS } from "./settle";
 
 const SAMPLES = [0.25, 0.5, 0.75, 1];
@@ -7,9 +8,11 @@ const TWO_FRAMES = "new Promise((r) => requestAnimationFrame(() => requestAnimat
 const LAYOUT = "void document.documentElement.offsetHeight";
 const COMPOSITED = ["transform", "translate", "rotate", "scale", "opacity", "filter"];
 const NOT_PROPERTIES = ["offset", "computedOffset", "easing", "composite"];
-// Every point in one task: a timer that ends an exit cannot land between two.
-const DRAW = `function (samples, ...roots) {
-  const timed = [...new Set([this, ...roots].flatMap((root) => root.getAnimations()))]
+// Every point in one task: a timer that ends an exit cannot land between two. Holding the endless ones awaits only when there are some.
+const DRAW = `async function (samples, ...roots) {
+  const animations = () => [...new Set([this, ...roots].flatMap((root) => root.getAnimations()))];
+  const endless = await (${HOLD_ENDLESS})(animations());
+  const timed = animations()
     .map((animation) => ({ animation, end: Number(animation.effect?.getComputedTiming().endTime) }))
     .filter(({ animation, end }) => Number.isFinite(end) && end > 0 && animation.playState !== "finished");
   for (const at of samples) {
@@ -18,7 +21,7 @@ const DRAW = `function (samples, ...roots) {
   }
   return {
     drawn: timed.length,
-    properties: [...new Set(timed.flatMap(({ animation }) =>
+    properties: [...new Set([...endless, ...timed.map(({ animation }) => animation)].flatMap((animation) =>
       (animation.effect?.getKeyframes() ?? []).flatMap((k) => Object.keys(k))))],
   };
 }`;
@@ -28,7 +31,7 @@ interface Drawn {
   properties: string[];
 }
 
-/** Holds the document timeline still and lays each finite animation out at four fixed points, so its counts never follow the frames the host manages. */
+/** Holds the document timeline still, lays each finite animation out at four fixed points and holds each endless one at its frame, so no count follows the frames the host manages. */
 export async function createAnimationStepper(cdp: CDPSession) {
   let mutations = 0;
   for (const event of MUTATIONS) cdp.on(event, () => mutations++);
@@ -43,6 +46,7 @@ export async function createAnimationStepper(cdp: CDPSession) {
       objectId: page.objectId,
       functionDeclaration: DRAW,
       arguments: [{ value: SAMPLES }, ...roots.map((objectId) => ({ objectId }))],
+      awaitPromise: true,
       returnByValue: true,
     });
     return result.value;
@@ -55,7 +59,7 @@ export async function createAnimationStepper(cdp: CDPSession) {
       await evaluate(LAYOUT);
     },
     release: () => cdp.send("Animation.setPlaybackRate", { playbackRate: 1 }),
-    /** Lays out what the step started and what those animations start as they end; returns the properties they animate on the main thread. */
+    /** Lays out what the step started and what those animations start as they end; returns the properties they and any endless one animate on the main thread. */
     async play(): Promise<string[]> {
       const animated = new Set<string>();
       for (let round = 0; round < ROUNDS; round++) {
