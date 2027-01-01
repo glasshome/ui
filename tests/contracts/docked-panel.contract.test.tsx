@@ -11,6 +11,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Toaster,
+  toast,
 } from "../../src/solid";
 import { contrast, painted } from "../harness/contrast";
 import { mountScenario, settle } from "../harness/mount";
@@ -291,5 +293,14 @@ describe("DockedPanel contract", () => {
     screen.getByRole("button", { name: "More" }).focus();
     screen.getByRole("textbox", { name: "Page field" }).focus();
     expect(seen.outside).toBe(2);
+  });
+
+  it("DP16 a press on a notification is not a press outside", async () => {
+    const { seen } = await asked({ outside: true });
+    render(() => <Toaster closeButton />);
+    toast("Saved", { action: { label: "Undo", onClick: () => {} } });
+    await settle();
+    await press(screen.getByRole("button", { name: "Undo" }));
+    expect(seen.outside).toBe(0);
   });
 });
