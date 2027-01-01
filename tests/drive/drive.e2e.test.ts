@@ -66,10 +66,19 @@ describe("drive", () => {
     expect(open?.markers.some((m) => m.part.startsWith("option "))).toBe(true);
   });
 
-  it("a step with an infinite animation reports settled false within 2.5 s", () => {
-    const step = report("spinner", "default").steps[1];
-    expect(step?.settled).toBe(false);
-    expect(step?.settleMs).toBeLessThanOrEqual(2500);
+  it("a scenario with an endless animation settles at every step", () => {
+    const steps = report("spinner", "default").steps;
+    expect(steps.map((s) => [s.settled, s.unsettled])).toEqual(steps.map(() => [true, undefined]));
+  });
+
+  it("an endless animation's frames stay out of the mount's counts, run after run", () => {
+    const counts = () => {
+      const [mount] = report("shelf", "loading").steps;
+      return { settled: mount?.settled, restyled: mount?.perf.elementsRestyled };
+    };
+    const first = counts();
+    expect(first.settled).toBe(true);
+    expect(counts()).toEqual(first);
   });
 
   it("the cpu rate is 1 during load", () => {
