@@ -22,3 +22,4 @@ Each line is one browser test in `tests/contracts/docked-panel.contract.test.tsx
 | DP16 | `onSwipeAway`, a swipe down on the sheet | the sheet follows the finger, leaves, and then it is called once |
 | DP17 | `onSwipeAway`, let go near its place, or the owner keeps it open | the sheet comes back to its place |
 | DP18 | `onSwipeAway`, the body has scrolled, or the panel is docked | the swipe moves nothing but the list |
+| DP19 | `onSwipeAway`, let go exactly in its place and taken again at once | the sheet stays with the finger |

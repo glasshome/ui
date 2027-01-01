@@ -81,7 +81,6 @@ function followFinger(el: HTMLElement, onAway: () => void): () => void {
   let state: SheetState = "open";
   let stopWatching: (() => void) | undefined;
   const arrive = (done: () => void) => {
-    stopWatching?.();
     stopWatching = watchMotion(el, MOTION_EXIT_MS.sheet, done, isMove);
   };
   const rest = () => {
@@ -96,10 +95,12 @@ function followFinger(el: HTMLElement, onAway: () => void): () => void {
     getState: () => state,
     setState: (next) => {
       state = next;
+      stopWatching?.();
       if (next === "snapping") arrive(rest);
     },
     requestClose: () => {
       state = "closing";
+      stopWatching?.();
       leaveFromHere(el);
       arrive(() => {
         onAway();

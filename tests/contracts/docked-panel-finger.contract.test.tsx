@@ -1,8 +1,10 @@
 import { cleanup, render } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
-import { afterEach, describe, expect, it, onTestFinished } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { commands } from "vitest/browser";
 import { DockedPanel, DockedPanelBody } from "../../src/solid";
+import { useFakeTime } from "../../src/testing/index.js";
+import { MOTION_EXIT_MS } from "../../src/lib/motion-classes.js";
 import { settle } from "../harness/mount";
 import { setViewportWidth } from "../viewport.js";
 
@@ -91,5 +93,21 @@ describe("DockedPanel under a finger", () => {
     await docked.touch("up", 260);
     await settle();
     expect([sheet.seen.away, docked.seen.away]).toEqual([0, 0]);
+  });
+
+  it("DP19 let go in its place and taken again at once, the sheet stays with the finger", async () => {
+    const { below, touch } = await swiped({ stays: true });
+    useFakeTime({ toFake: ["setTimeout", "clearTimeout"] });
+    await touch("down", 0);
+    await touch("move", 20);
+    await touch("move", 0);
+    await touch("up", 0);
+    await touch("down", 0);
+    await touch("move", 20);
+    await touch("move", 260);
+    vi.advanceTimersByTime(MOTION_EXIT_MS.sheet);
+    await settle();
+    expect(below()).toBe(260);
+    await touch("up", 260);
   });
 });
