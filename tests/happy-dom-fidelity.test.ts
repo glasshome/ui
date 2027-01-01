@@ -116,3 +116,23 @@ describe("textContent", () => {
     expect(span.childNodes.length).toBe(0);
   });
 });
+
+describe("the window's current event", () => {
+  const current = () => Reflect.get(globalThis, "event") as Event | undefined;
+
+  it("is the one being heard, the outer one again after an inner, and none between", () => {
+    const button = document.body.appendChild(document.createElement("button"));
+    const field = document.body.appendChild(document.createElement("input"));
+    const heard: (string | undefined)[] = [];
+    field.addEventListener("focusin", () => heard.push(current()?.type));
+    button.addEventListener("click", () => {
+      field.focus();
+      heard.push(current()?.type);
+    });
+    button.click();
+    expect(heard).toEqual(["focusin", "click"]);
+    expect(current()).toBeUndefined();
+    button.remove();
+    field.remove();
+  });
+});
