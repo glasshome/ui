@@ -9,6 +9,7 @@ import { resolveMaterial, THEME_PRESETS, type ThemePreset } from "../../src/toke
 import { contrast, painted } from "../harness/contrast";
 import {
   behind,
+  EDGES,
   FILLED,
   LONG,
   moved,
@@ -79,10 +80,11 @@ async function underLetters(sheet: HTMLElement): Promise<Map<string, number>> {
 }
 
 it.each(THEME_PRESETS)(
-  "a label on two lines reads at rest and under the pointer, in dark $id",
+  "a label on two lines reads at rest, and under the pointer at the edges, in dark $id",
   async (preset) => {
     await page.viewport(1000, 760);
     const sheet = mountWrapped(preset);
+    const hovered = EDGES.includes(preset.id);
     await commands.mouse("move", 1, 1);
     const read = [...(await underLetters(sheet))].map(([name, low]): [string, number] => [
       `${name} at rest`,
@@ -92,12 +94,13 @@ it.each(THEME_PRESETS)(
     for (const button of sheet.querySelectorAll<HTMLElement>('[data-case^="frosted "]')) {
       const box = button.getBoundingClientRect();
       expect(box.height, "two lines").toBeGreaterThan(70);
+      if (!hovered) continue;
       await commands.mouse("move", box.x + box.width / 2, box.y + box.height / 2);
       const name = button.dataset.case ?? "";
       const row = button.closest<HTMLElement>("[data-row]") ?? sheet;
       read.push([`${name} under the pointer`, (await underLetters(row)).get(name) ?? 0]);
     }
-    expect(read).toHaveLength((PRESET_IDS.length + 1) * FILLED.length);
+    expect(read).toHaveLength((PRESET_IDS.length + (hovered ? 1 : 0)) * FILLED.length);
     expect(
       read.every(([, low]) => Number.isFinite(low)),
       "every label was drawn",

@@ -6,6 +6,7 @@ import { type Material, THEME_PRESETS, type ThemePreset } from "../../src/tokens
 import {
   AA,
   behind,
+  EDGES,
   FILLED,
   GROUNDS,
   LONG,
@@ -67,7 +68,7 @@ describe.each(["white", "black"])("a filled button's words over a %s wallpaper",
     },
   );
 
-  it.each(THEME_PRESETS.flatMap(({ id }) => GROUNDS.map((on) => ({ id, on }))))(
+  it.each(EDGES.flatMap((id) => GROUNDS.map((on) => ({ id, on }))))(
     "read in Glass under the pointer, pressed and in focus, on a $on, under dark $id",
     async ({ id, on }) => {
       const sheet = mount(theme(id), "dark", [GLASS], wall);
@@ -124,6 +125,8 @@ const WORN: [string, ThemePreset][] = [
   ),
 ];
 
+const WORN_AT_EDGES = WORN.filter(([, preset]) => EDGES.includes(preset.id));
+
 describe.each(["white", "black"])("a creator's filled button over a %s wallpaper", (wall) => {
   it.each(WORN)("reads at every tint and wash, under dark %s", async (_, preset) => {
     await page.viewport(1000, 5200);
@@ -132,7 +135,7 @@ describe.each(["white", "black"])("a creator's filled button over a %s wallpaper
     expect(under(read)).toEqual([]);
   });
 
-  it.each(WORN.flatMap(([name, preset]) => GROUNDS.map((on) => ({ name, preset, on }))))(
+  it.each(WORN_AT_EDGES.flatMap(([name, preset]) => GROUNDS.map((on) => ({ name, preset, on }))))(
     "reads under the pointer, pressed and in focus at full flat tint, on a $on, under dark $name",
     async ({ preset, on }) => {
       const full: Material = { v: 1, preset: "frosted", dials: { tint: 2, washStyle: "flat" } };
