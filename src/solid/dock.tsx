@@ -10,10 +10,9 @@ import {
   untrack,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
-import { ariaBool } from "../lib/aria.js";
 import { CARD_SURFACE_OPAQUE } from "../lib/card-classes.js";
-import { DOCK_SLOT_RADIUS, DOCK_SLOT_SHAPE } from "../lib/dock-slot-classes.js";
-import { DOCK_EDIT_MOTION, HOLD_MOTION, PRESS_DIP } from "../lib/motion-classes.js";
+import { DOCK_SLOT_RADIUS } from "../lib/dock-slot-classes.js";
+import { DOCK_EDIT_MOTION, HOLD_MOTION } from "../lib/motion-classes.js";
 import { OVERLAY_SURFACE_GLASS } from "../lib/overlay-classes.js";
 import { cn } from "../lib/utils.js";
 import { DockCompanion } from "./dock-companion.js";
@@ -21,6 +20,7 @@ import { createDockReorder, DockMoveGrip } from "./dock-edit.js";
 import { DockIconButton } from "./dock-item.js";
 import { createDockMeasure } from "./dock-measure.js";
 import { DockPages } from "./dock-pages.js";
+import { DockAddSlot, DockLead } from "./dock-parts.js";
 import { type DockPlacement, onceLaidOut, pageOf, pageOffset } from "./dock-paging.js";
 import { Icon } from "./icon.js";
 import { useUiText } from "./locale.js";
@@ -180,10 +180,6 @@ const Dock: Component<DockProps> = (props) => {
   });
   const openItem = (id: string) =>
     props.editing && props.open?.id === id ? props.open : undefined;
-  const pressedState = (id: string) => {
-    const pressed = openItem(id)?.pressed;
-    return pressed === undefined ? undefined : ariaBool(pressed);
-  };
   const cellStyle = (id: string): JSX.CSSProperties => {
     const slots = reorder.preview();
     const style: JSX.CSSProperties = {};
@@ -350,20 +346,9 @@ const Dock: Component<DockProps> = (props) => {
           </div>
         </Show>
         <Show when={lead()}>
-          <div
-            ref={measure.partRef(setLeadSize)}
-            data-slot="dock-lead"
-            class={cn(
-              "flex shrink-0 items-center gap-0.5 sm:gap-1",
-              vertical() ? "flex-col pb-1 sm:pb-2" : "pr-1 sm:pr-2",
-            )}
-          >
+          <DockLead vertical={vertical()} measureRef={measure.partRef(setLeadSize)}>
             {lead()}
-            <span
-              aria-hidden="true"
-              class={cn("bg-foreground/15 rounded-full", vertical() ? "h-px w-6" : "h-6 w-px")}
-            />
-          </div>
+          </DockLead>
         </Show>
         <div
           ref={(el) => {
@@ -423,7 +408,6 @@ const Dock: Component<DockProps> = (props) => {
                     arrived={arrivedSet().has(item().id)}
                     data-drop-target={item().isDropTarget ? "" : undefined}
                     data-dock-id={item().id}
-                    aria-pressed={pressedState(item().id)}
                     data-claim={props.editing && props.onReorder ? "prevent:mousedown" : undefined}
                   />
                   <Show
@@ -446,24 +430,12 @@ const Dock: Component<DockProps> = (props) => {
               )}
             </For>
             <Show when={props.editing && props.onAdd}>
-              <button
-                type="button"
-                data-slot="dock-add"
-                aria-label={text("ui.dock.add")}
-                onClick={() => props.onAdd?.()}
-                style={{ order: props.items.length }}
-                class={cn(
-                  "shrink-0 transition-colors duration-(--duration-state)",
-                  badges()
-                    ? "text-muted-foreground border-foreground/30 hover:text-foreground hover:border-foreground/60 border-2 border-dashed"
-                    : "text-foreground hover:bg-foreground/10",
-                  DOCK_SLOT_SHAPE,
-                  PRESS_DIP,
-                  needsScroll() && "snap-start",
-                )}
-              >
-                <Icon icon="lucide:plus" width={20} height={20} />
-              </button>
+              <DockAddSlot
+                dashed={badges()}
+                snaps={needsScroll()}
+                order={props.items.length}
+                onAdd={() => props.onAdd?.()}
+              />
             </Show>
           </SelectionScope>
         </div>

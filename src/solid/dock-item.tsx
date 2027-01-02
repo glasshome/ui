@@ -20,7 +20,7 @@ export interface DockIconButtonProps extends ComponentProps<"button"> {
   /** Plays the arrival glow once. */
   arrived?: boolean;
   /** Edited by a press: draws a pencil after the icon, and the name before it. */
-  open?: { name?: string };
+  open?: { name?: string; pressed?: boolean };
   /** Gives the ref that measures what `open` draws. */
   openRef?: () => (el: Element) => void;
 }
@@ -81,6 +81,9 @@ export const DockIconButton: Component<DockIconButtonProps> = (props) => {
         }
         aria-label={props.label}
         aria-current={props.isActive ? "page" : undefined}
+        aria-pressed={
+          props.open?.pressed === undefined ? undefined : props.open.pressed ? "true" : "false"
+        }
         data-lit={props.lit ? "" : undefined}
         data-arrived={props.arrived ? "" : undefined}
         {...rest}
