@@ -1,6 +1,7 @@
 import { createSignal, For, Match, Show, Switch as SwitchFlow } from "solid-js";
 import { Badge } from "./badge.js";
 import { Checkbox } from "./checkbox.js";
+import { FieldDescription } from "./field.js";
 import { Icon } from "./icon.js";
 import { Input } from "./input.js";
 import { useUiText } from "./locale.js";
@@ -14,6 +15,14 @@ import {
 } from "./schema-form-schema.js";
 import { Select } from "./select.js";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
+
+export function FieldHint(props: { id?: string; text?: string }) {
+  return (
+    <Show when={props.text}>
+      {(text) => <FieldDescription id={props.id}>{text()}</FieldDescription>}
+    </Show>
+  );
+}
 
 export function ChoicesControl(props: {
   prop: ExtendedJSONSchema;

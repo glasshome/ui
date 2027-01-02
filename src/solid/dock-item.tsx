@@ -1,6 +1,5 @@
 import { type Component, omit, Show } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
-import { ariaBool } from "../lib/aria.js";
 import { Polymorphic } from "../lib/behavior/polymorphic.js";
 import { DOCK_SLOT_SHAPE } from "../lib/dock-slot-classes.js";
 import { DOCK_ARRIVE_MOTION, PRESS_DIP } from "../lib/motion-classes.js";
@@ -40,10 +39,7 @@ export const DockIconButton: Component<DockIconButtonProps> = (props) => {
     "open",
     "openRef",
   );
-  const pressed = () => {
-    const open = props.open?.pressed;
-    return open === undefined ? undefined : ariaBool(open);
-  };
+  const pressed = () => props.open?.pressed;
   const isElement = () => typeof props.icon !== "function";
 
   const icon = (
@@ -83,7 +79,7 @@ export const DockIconButton: Component<DockIconButtonProps> = (props) => {
         }
         aria-label={props.label}
         aria-current={props.isActive ? "page" : undefined}
-        aria-pressed={pressed()}
+        aria-pressed={pressed() === undefined ? undefined : pressed() ? "true" : "false"}
         data-lit={props.lit ? "" : undefined}
         data-arrived={props.arrived ? "" : undefined}
         {...rest}
