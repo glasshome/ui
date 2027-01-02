@@ -52,7 +52,10 @@ export function createDockMeasure(vertical: Accessor<boolean>) {
   };
   const partRef = (set: (size: Size) => void) => {
     let part: Element | undefined;
-    if (observer) onSettled(() => void (part && readPart(part)));
+    if (observer)
+      onSettled(() => {
+        if (part) readPart(part);
+      });
     return watchedRef(
       (el) => {
         part = el;
