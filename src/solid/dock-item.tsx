@@ -4,9 +4,7 @@ import { Polymorphic } from "../lib/behavior/polymorphic.js";
 import { DOCK_SLOT_SHAPE } from "../lib/dock-slot-classes.js";
 import { DOCK_ARRIVE_MOTION, PRESS_DIP } from "../lib/motion-classes.js";
 import { cn } from "../lib/utils.js";
-import { Badge } from "./badge.js";
-import { Icon } from "./icon.js";
-import { useUiText } from "./locale.js";
+import { DockCount, DockOpenMark } from "./dock-parts.js";
 import { SelectionHighlight } from "./selection.js";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.js";
 
@@ -26,7 +24,6 @@ export interface DockIconButtonProps extends ComponentProps<"button"> {
 }
 
 export const DockIconButton: Component<DockIconButtonProps> = (props) => {
-  const text = useUiText();
   // Kobalte's button root narrows `type`; Solid's ComponentProps<"button"> also
   // admits "menu", so it is split off rather than spread.
   const rest = omit(
@@ -93,36 +90,8 @@ export const DockIconButton: Component<DockIconButtonProps> = (props) => {
           <span data-slot="dock-item-arrival" aria-hidden="true" class={DOCK_ARRIVE_MOTION} />
         </Show>
         {icon}
-        <Show when={props.open}>
-          <span data-slot="dock-open">
-            <span
-              ref={props.openRef?.()}
-              class={cn(
-                "flex w-max items-center gap-2 pr-2",
-                props.lit ? "text-background" : "text-foreground",
-              )}
-            >
-              <Show when={props.open?.name}>
-                <span data-slot="dock-open-name" class="max-w-30 truncate text-sm font-semibold">
-                  {props.open?.name}
-                </span>
-              </Show>
-              <Icon icon="lucide:pencil" width={15} height={15} />
-            </span>
-          </span>
-        </Show>
-        <Show when={typeof props.badge === "number" && props.badge > 0}>
-          {/* Inside the item box: an overhanging badge inflates the bar's
-           * scrollWidth and trips the overflow-to-scroll check below. */}
-          <Badge
-            role="status"
-            tone="var(--primary)"
-            class="absolute top-0 right-0 h-4 min-w-4 justify-center px-1 pt-0.5 pb-0 font-mono text-xs leading-none font-medium tabular-nums"
-            aria-label={text("ui.dock.pending", { count: props.badge ?? 0 })}
-          >
-            {props.badge != null && props.badge > 9 ? "9+" : props.badge}
-          </Badge>
-        </Show>
+        <DockOpenMark open={props.open} lit={props.lit ?? false} measureRef={props.openRef?.()} />
+        <DockCount count={props.badge ?? 0} />
       </TooltipTrigger>
       <TooltipContent class="hidden sm:block">{props.label}</TooltipContent>
     </Tooltip>

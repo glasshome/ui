@@ -12,7 +12,7 @@ import {
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import { CARD_SURFACE_OPAQUE } from "../lib/card-classes.js";
 import { DOCK_SLOT_RADIUS } from "../lib/dock-slot-classes.js";
-import { DOCK_EDIT_MOTION, HOLD_MOTION } from "../lib/motion-classes.js";
+import { DOCK_EDIT_MOTION } from "../lib/motion-classes.js";
 import { OVERLAY_SURFACE_GLASS } from "../lib/overlay-classes.js";
 import { cn } from "../lib/utils.js";
 import { DockCompanion } from "./dock-companion.js";
@@ -20,10 +20,8 @@ import { createDockReorder, DockMoveGrip } from "./dock-edit.js";
 import { DockIconButton } from "./dock-item.js";
 import { createDockMeasure } from "./dock-measure.js";
 import { DockPages } from "./dock-pages.js";
-import { DockAddSlot, DockLead } from "./dock-parts.js";
+import { DockAddSlot, DockHoldFill, DockLead, DockRemoveBadge } from "./dock-parts.js";
 import { type DockPlacement, onceLaidOut, pageOf, pageOffset } from "./dock-paging.js";
-import { Icon } from "./icon.js";
-import { useUiText } from "./locale.js";
 import { SelectionScope } from "./selection.js";
 
 interface DockItem {
@@ -93,7 +91,6 @@ const partSize = () =>
   createSignal<ResizeObserverSize | undefined>(undefined, { ownedWrite: true });
 
 const Dock: Component<DockProps> = (props) => {
-  const text = useUiText();
   const rest = omit(
     props,
     "items",
@@ -126,7 +123,6 @@ const Dock: Component<DockProps> = (props) => {
   ];
   const badges = () => props.editLook !== "plain";
   const gripShown = () => Boolean(props.editing && props.onMovePlacement);
-  // The drain plays where the fill grew, so the point outlives the hold.
   let surfaceRef: HTMLDivElement | undefined;
   let dotsRef: HTMLDivElement | undefined;
   const measure = createDockMeasure(vertical);
@@ -142,22 +138,16 @@ const Dock: Component<DockProps> = (props) => {
     if (vertical()) return `${length}px`;
     return beside() ? `clamp(0px, (100cqw - 60rem + 1px) * 1000, ${length}px)` : "0px";
   };
-  const holdPoint = createMemo<{ x: number; y: number; r: number }>((drained) => {
-    const h = props.hold;
-    if (!h) return drained ?? { x: 0, y: 0, r: 0 };
-    const w = measure.surfaceSize()?.inlineSize ?? 0;
-    const ht = measure.surfaceSize()?.blockSize ?? 0;
-    // Reaches the farthest corner exactly at full scale, so the fill ends as the hold does.
-    return {
-      x: h.x,
-      y: h.y,
-      r: Math.hypot(Math.max(h.x, w - h.x), Math.max(h.y, ht - h.y)),
-    };
-  });
   const dockMode = () => props.dockMode ?? "floating";
   let containerRef!: HTMLDivElement;
   const needsScroll = () => pages() > 1;
   const [page, setPage] = createSignal(0);
+  const stripScroll = () => {
+    if (!needsScroll()) return "overflow-visible";
+    return vertical()
+      ? "scrollbar-hide snap-y snap-mandatory overflow-y-auto overscroll-y-contain scroll-smooth"
+      : "scrollbar-hide snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth";
+  };
   const slots = () => props.items.length + (props.editing && props.onAdd ? 1 : 0);
 
   // A memo: the items list is rebuilt on every hover change, and only a new active item may scroll the strip.
@@ -316,26 +306,7 @@ const Dock: Component<DockProps> = (props) => {
             : { bottom: "rounded-t-xl", left: "rounded-r-xl", right: "rounded-l-xl" }[placement()],
         )}
       >
-        <div
-          aria-hidden="true"
-          class="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
-        >
-          <span
-            data-slot="dock-flood"
-            data-hold={props.hold && !props.hold.fired ? "" : undefined}
-            data-fired={props.hold?.fired ? "" : undefined}
-            class={cn(
-              "bg-primary/45 absolute -translate-x-1/2 -translate-y-1/2 rounded-full",
-              HOLD_MOTION,
-            )}
-            style={{
-              left: `${holdPoint().x}px`,
-              top: `${holdPoint().y}px`,
-              width: `${holdPoint().r * 2}px`,
-              height: `${holdPoint().r * 2}px`,
-            }}
-          />
-        </div>
+        <DockHoldFill hold={props.hold} size={measure.surfaceSize()} />
         <Show when={props.glow}>
           <div
             data-slot="dock-glow"
@@ -365,11 +336,7 @@ const Dock: Component<DockProps> = (props) => {
             // A carried item moves its snap point, and the strip would chase it.
             "flex items-center gap-0.5 data-[reordering]:snap-none sm:gap-1",
             vertical() && "flex-col",
-            needsScroll()
-              ? vertical()
-                ? "scrollbar-hide snap-y snap-mandatory overflow-y-auto overscroll-y-contain scroll-smooth"
-                : "scrollbar-hide snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth"
-              : "overflow-visible",
+            stripScroll(),
           )}
         >
           <SelectionScope
@@ -413,18 +380,10 @@ const Dock: Component<DockProps> = (props) => {
                   <Show
                     when={props.editing && badges() && props.onRemove && item().removable !== false}
                   >
-                    <button
-                      type="button"
-                      data-slot="dock-item-remove"
-                      aria-label={text("ui.dock.remove", { name: item().label })}
-                      onClick={() => props.onRemove?.(item().id)}
-                      class={cn(
-                        "bg-card border-foreground/25 text-destructive absolute top-0 left-0 z-10 flex size-5 items-center justify-center rounded-full border shadow-sm",
-                        "before:absolute before:-top-2 before:right-0 before:bottom-0 before:-left-2",
-                      )}
-                    >
-                      <Icon icon="lucide:minus" width={12} height={12} />
-                    </button>
+                    <DockRemoveBadge
+                      name={item().label}
+                      onRemove={() => props.onRemove?.(item().id)}
+                    />
                   </Show>
                 </div>
               )}
