@@ -198,7 +198,9 @@ function ShownField(props: FieldProps) {
         {props.prop.title || props.name}
       </FieldLabel>
       <Show when={props.prop.description}>
-        {(description) => <FieldDescription>{description()}</FieldDescription>}
+        {(description) => (
+          <FieldDescription id={`${props.id}-hint`}>{description()}</FieldDescription>
+        )}
       </Show>
     </>
   );
@@ -310,6 +312,7 @@ function FieldControl(props: FieldProps) {
           <Switch
             id={props.id}
             aria-labelledby={props.labelledBy ?? `${props.id}-label`}
+            aria-describedby={props.prop.description ? `${props.id}-hint` : undefined}
             checked={Boolean(current() ?? false)}
             onChange={(checked) => props.onChange(checked)}
           />

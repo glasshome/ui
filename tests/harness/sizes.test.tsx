@@ -218,6 +218,20 @@ describe("a layout", () => {
     ).toEqual(["label-far"]);
   });
 
+  it("whose label is short counts the line under it that explains the control", () => {
+    expect(
+      laid(() => (
+        <div class="flex items-start">
+          <div class="w-60">
+            <label for="snow">Snow</label>
+            <p id="hint">A line under the name that follows the time</p>
+          </div>
+          <input id="snow" aria-describedby="hint" type="checkbox" />
+        </div>
+      )),
+    ).toEqual([]);
+  });
+
   it("with two controls over each other is at fault once", () => {
     expect(
       laid(() => (
@@ -282,6 +296,22 @@ describe("a layout", () => {
 
   it("with any other button on a picker is at fault", () => {
     expect(laid(picker("button"))).toEqual(["controls-overlap"]);
+  });
+
+  const pressableRow = (press: string) => () => (
+    <div class="relative flex h-11 items-center">
+      <button type="button" aria-label="Lights" class={`absolute ${press}`} />
+      <span class="pointer-events-none relative flex-1">Lights</span>
+      <button type="button" aria-label="Remove lights" class="relative size-9" />
+    </div>
+  );
+
+  it("with a row that is pressed as a whole keeps its own buttons on top", () => {
+    expect(laid(pressableRow("inset-0"))).toEqual([]);
+  });
+
+  it("with an empty button over part of a row is at fault", () => {
+    expect(laid(pressableRow("inset-y-0 right-0 w-20"))).toEqual(["controls-overlap"]);
   });
 
   const covered = (top: string) => () => (

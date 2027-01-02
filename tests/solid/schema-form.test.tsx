@@ -809,6 +809,28 @@ describe("boolean fields", () => {
       expect(view.getByRole("switch", { name }), name).toBeTruthy();
   });
 
+  it("tie the line under the label to the switch it explains", () => {
+    const view = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: {
+            on: { type: "boolean", title: "Porch", description: "Follows the sun" },
+            off: { type: "boolean", title: "Attic" },
+          },
+        }}
+        data={{}}
+        onChange={() => {}}
+      />
+    ));
+    const explained = (name: string) => {
+      const id = view.getByRole("switch", { name }).getAttribute("aria-describedby");
+      return id && document.getElementById(id)?.textContent;
+    };
+    expect(explained("Porch")).toBe("Follows the sun");
+    expect(explained("Attic")).toBeNull();
+  });
+
   it("say Off and On beside their switch", async () => {
     const [data, setData] = createSignal<Record<string, unknown>>({ on: false });
     const view = render(() => (
