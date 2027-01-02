@@ -10,6 +10,7 @@ import {
   untrack,
 } from "solid-js";
 import { type ComponentProps, type JSX } from "@solidjs/web";
+import { ariaBool } from "../lib/aria.js";
 import { CARD_SURFACE_OPAQUE } from "../lib/card-classes.js";
 import { DOCK_SLOT_RADIUS, DOCK_SLOT_SHAPE } from "../lib/dock-slot-classes.js";
 import { DOCK_EDIT_MOTION, HOLD_MOTION, PRESS_DIP } from "../lib/motion-classes.js";
@@ -44,6 +45,8 @@ interface DockOpenItem {
   label: string;
   /** Left out where there is no room for a word; the pencil stays. */
   name?: string;
+  /** Whether what the press opens is open now. */
+  pressed?: boolean;
   onEdit: () => void;
 }
 
@@ -177,6 +180,10 @@ const Dock: Component<DockProps> = (props) => {
   });
   const openItem = (id: string) =>
     props.editing && props.open?.id === id ? props.open : undefined;
+  const pressedState = (id: string) => {
+    const pressed = openItem(id)?.pressed;
+    return pressed === undefined ? undefined : ariaBool(pressed);
+  };
   const cellStyle = (id: string): JSX.CSSProperties => {
     const slots = reorder.preview();
     const style: JSX.CSSProperties = {};
@@ -416,6 +423,7 @@ const Dock: Component<DockProps> = (props) => {
                     arrived={arrivedSet().has(item().id)}
                     data-drop-target={item().isDropTarget ? "" : undefined}
                     data-dock-id={item().id}
+                    aria-pressed={pressedState(item().id)}
                     data-claim={props.editing && props.onReorder ? "prevent:mousedown" : undefined}
                   />
                   <Show

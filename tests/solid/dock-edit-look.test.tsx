@@ -83,6 +83,19 @@ describe("the open item while editing", () => {
     expect(onEdit).toHaveBeenCalledOnce();
   });
 
+  it("says whether what it opens is open", async () => {
+    const [pressed, setPressed] = createSignal(false);
+    render(() => (
+      <Dock editing editLook="plain" items={items(2)} open={open("d0", { pressed: pressed() })} />
+    ));
+    await settle();
+    const button = screen.getByRole("button", { name: "Living room, edit" });
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+    setPressed(true);
+    flush();
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("goes back to a plain item when editing ends", async () => {
     const [editing, setEditing] = createSignal(true);
     const view = render(() => (
