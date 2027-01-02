@@ -96,6 +96,25 @@ describe("the open item while editing", () => {
     expect(button.getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("has the whole width of its name before the first frame it is drawn in", async () => {
+    const [editing, setEditing] = createSignal(false);
+    const { item, box } = await mount(800, {
+      items: items(3),
+      open: open("d0"),
+      get editing() {
+        return editing();
+      },
+    });
+    setEditing(true);
+    flush();
+    await Promise.resolve();
+    const first = item("d0").getBoundingClientRect().width;
+    const name = box("dock-open-name");
+    expect(name.right).toBeLessThanOrEqual(box("dock-open").right);
+    await settle();
+    expect(item("d0").getBoundingClientRect().width).toBe(first);
+  });
+
   it("goes back to a plain item when editing ends", async () => {
     const [editing, setEditing] = createSignal(true);
     const view = render(() => (

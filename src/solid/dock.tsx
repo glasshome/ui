@@ -88,7 +88,10 @@ interface DockProps extends Omit<ComponentProps<"div">, "style"> {
 const DOCK_PAGE_MS = 300;
 
 const partSize = () =>
-  createSignal<ResizeObserverSize | undefined>(undefined, { ownedWrite: true });
+  createSignal<ResizeObserverSize | undefined>(undefined, {
+    ownedWrite: true,
+    equals: (a, b) => a?.inlineSize === b?.inlineSize && a?.blockSize === b?.blockSize,
+  });
 
 const Dock: Component<DockProps> = (props) => {
   const rest = omit(
