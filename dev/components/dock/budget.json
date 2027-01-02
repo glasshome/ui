@@ -94,12 +94,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 35,
-          "reason": "baseline 2027-01-01, max of 3 runs (28) plus 25%"
+          "max": 44,
+          "reason": "baseline 2027-01-02, max of 3 runs (35) plus 25%"
         },
         "largestRecalc": {
-          "max": 4,
-          "reason": "baseline 2027-01-01, max of 3 runs"
+          "max": 5,
+          "reason": "baseline 2027-01-02, max of 3 runs: the open item's corner pencil is one element more"
         },
         "layouts": {
           "max": 1,
@@ -133,12 +133,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 35,
-          "reason": "baseline 2027-01-01, max of 3 runs (28) plus 25%"
+          "max": 44,
+          "reason": "baseline 2027-01-02, max of 3 runs (35) plus 25%"
         },
         "largestRecalc": {
-          "max": 4,
-          "reason": "baseline 2027-01-01, max of 3 runs"
+          "max": 5,
+          "reason": "baseline 2027-01-02, max of 3 runs: the open item's corner pencil is one element more"
         },
         "layouts": {
           "max": 1,
@@ -172,12 +172,12 @@
       },
       "1": {
         "elementsRestyled": {
-          "max": 35,
-          "reason": "baseline 2027-01-01, max of 3 runs (28) plus 25%"
+          "max": 44,
+          "reason": "baseline 2027-01-02, max of 3 runs (35) plus 25%"
         },
         "largestRecalc": {
-          "max": 4,
-          "reason": "baseline 2027-01-01, max of 3 runs"
+          "max": 5,
+          "reason": "baseline 2027-01-02, max of 3 runs: the open item's corner pencil is one element more"
         },
         "layouts": {
           "max": 1,
