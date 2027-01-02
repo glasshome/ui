@@ -113,7 +113,7 @@ export function FaceToggle(props: {
       </span>
       <span
         data-slot="face-toggle-name"
-        class="text-muted-foreground group-data-[pressed]/face-toggle:text-foreground max-w-full truncate transition-colors duration-(--duration-expand)"
+        class="text-muted-foreground group-data-[pressed]/face-toggle:text-foreground line-clamp-2 max-w-full text-center wrap-break-word transition-colors duration-(--duration-expand)"
       >
         {props.name}
       </span>

@@ -95,7 +95,7 @@ export {
 export { ConfirmDialog, type ConfirmDialogProps } from "./confirm-dialog.js";
 export type { ModalHeadProps, ModalMedia, ModalSize } from "./dialog-parts.js";
 export type { DockIconButtonProps } from "./dock-item.js";
-export type { DockItem, DockPlacement, DockProps } from "./dock.js";
+export type { DockItem, DockOpenItem, DockPlacement, DockProps } from "./dock.js";
 export { Dock } from "./dock.js";
 export {
   DockedPanel,

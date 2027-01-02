@@ -53,6 +53,7 @@ export function placeBubble(
   bubble: { width: number; height: number },
   gap: number,
   margin: number,
+  within: "head" | "foot" = "head",
 ): {
   x: number;
   y: number;
@@ -69,9 +70,11 @@ export function placeBubble(
   }
   const rawX = target.x + target.width / 2 - bubble.width / 2;
   if (target.height > viewport.height / 2) {
+    const inside =
+      within === "foot" ? target.y + target.height - gap - bubble.height : target.y + gap;
     return {
       x: clamp(rawX, margin, viewport.width - bubble.width - margin),
-      y: clamp(target.y + gap, margin, viewport.height - bubble.height - margin),
+      y: clamp(inside, margin, viewport.height - bubble.height - margin),
       side: "inside",
       tail: null,
     };

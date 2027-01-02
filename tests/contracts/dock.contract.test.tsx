@@ -138,4 +138,52 @@ describe("Dock contract", () => {
       }
     }
   });
+
+  it("DK8 the plain look draws no remove badge and holds every item still", () => {
+    const looks = (editLook: "badges" | "plain") => {
+      const view = render(() => (
+        <Dock
+          editing
+          editLook={editLook}
+          onRemove={() => {}}
+          items={[{ id: "a", icon: <i />, label: "Board 1" }]}
+        />
+      ));
+      const remove = view.queryAllByRole("button", { name: /^Remove/ }).length;
+      const sways = view.container
+        .getAnimations({ subtree: true })
+        .some((a) => a.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY);
+      cleanup();
+      return { remove, sways };
+    };
+    expect(looks("badges")).toEqual({ remove: 1, sways: true });
+    expect(looks("plain")).toEqual({ remove: 0, sways: false });
+  });
+
+  it("DK9 the open item is named by its whole label, wider, and a press edits it", async () => {
+    const { scope } = await mountScenario("Dock", "editing");
+    await settle();
+    const button = (name: string) => findTarget(scope(), { role: "button", name });
+    const width = (name: string) => button(name).getBoundingClientRect().width;
+    expect(width("Living room, edit")).toBeGreaterThan(width("Kitchen") * 2);
+    await press(button("Living room, edit"));
+    expect(findAll(scope(), { role: "button", name: "Living room, close" })).toHaveLength(1);
+  });
+
+  it("DK10 the companion stands beside a dock with room, and above one without", async () => {
+    const boxes = async (id: string) => {
+      const { scope } = await mountScenario("Dock", id);
+      await settle();
+      const box = (name: string) =>
+        findTarget(scope(), { role: "button", name }).getBoundingClientRect();
+      const found = { item: box("Kitchen"), tool: box("Done") };
+      cleanup();
+      return found;
+    };
+    const row = await boxes("editing");
+    expect(row.tool.left).toBeGreaterThan(row.item.right);
+    expect(row.tool.top).toBeLessThan(row.item.bottom);
+    const stacked = await boxes("editing-narrow");
+    expect(stacked.tool.bottom).toBeLessThan(stacked.item.top);
+  });
 });

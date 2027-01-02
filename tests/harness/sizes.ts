@@ -212,19 +212,43 @@ function wordsBox(el: Element): DOMRect | undefined {
   return range.getBoundingClientRect();
 }
 
+function explainersOf(el: Element): Element[] {
+  const ids = el.getAttribute("aria-describedby")?.split(/\s+/) ?? [];
+  return ids.flatMap((id) => el.ownerDocument.getElementById(id) ?? []);
+}
+
+/** The eye starts from the label, or from the line under it where that one ends nearer. */
 function farFromLabel({ el, box }: Control): boolean {
-  return labelsOf(el).some((label) => {
-    const words = label.contains(el) || isDrawn(label) ? wordsBox(label) : undefined;
-    if (!words || isClipped(words)) return false;
-    const across = Math.max(0, box.left - words.right, words.left - box.right);
-    const down = Math.max(0, box.top - words.bottom, words.top - box.bottom);
-    return Math.hypot(across, down) > LABEL_REACH;
-  });
+  const gaps = (words: Element[]) =>
+    words.flatMap((of) => {
+      const at = of.contains(el) || isDrawn(of) ? wordsBox(of) : undefined;
+      if (!at || isClipped(at)) return [];
+      const across = Math.max(0, box.left - at.right, at.left - box.right);
+      const down = Math.max(0, box.top - at.bottom, at.top - box.bottom);
+      return Math.hypot(across, down);
+    });
+  const labels = gaps(labelsOf(el));
+  return labels.length > 0 && Math.min(...labels, ...gaps(explainersOf(el))) > LABEL_REACH;
+}
+
+/** A picker keeps a gap for its clear button, which cannot nest in the button that opens it. */
+const clears = (button: Element, field: Element) =>
+  button.matches('[data-slot="picker-trigger-clear"]') && button.previousElementSibling === field;
+
+/** An empty press that fills its row from behind, so the row's own buttons lie on top of it. */
+function fillsRowOf(press: Control, { el }: Control): boolean {
+  const row = press.el.parentElement;
+  if (press.el.childNodes.length > 0 || !row?.contains(el)) return false;
+  const { width, height } = row.getBoundingClientRect();
+  const own = press.el.getBoundingClientRect();
+  return Math.abs(own.width - width) < 3 && Math.abs(own.height - height) < 3;
 }
 
 function overlap(a: Control, b: Control): boolean {
   if (a.layer !== b.layer || a.el.contains(b.el) || b.el.contains(a.el)) return false;
   if (a.el.matches(FIELD) || b.el.matches(FIELD)) return false;
+  if (clears(a.el, b.el) || clears(b.el, a.el)) return false;
+  if (fillsRowOf(a, b) || fillsRowOf(b, a)) return false;
   return !isClipped(crossing(a.box, b.box));
 }
 

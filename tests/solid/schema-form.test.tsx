@@ -809,6 +809,28 @@ describe("boolean fields", () => {
       expect(view.getByRole("switch", { name }), name).toBeTruthy();
   });
 
+  it("tie the line under the label to the switch it explains", () => {
+    const view = render(() => (
+      <SchemaForm
+        schema={{
+          type: "object",
+          properties: {
+            on: { type: "boolean", title: "Porch", description: "Follows the sun" },
+            off: { type: "boolean", title: "Attic" },
+          },
+        }}
+        data={{}}
+        onChange={() => {}}
+      />
+    ));
+    const explained = (name: string) => {
+      const id = view.getByRole("switch", { name }).getAttribute("aria-describedby");
+      return id && document.getElementById(id)?.textContent;
+    };
+    expect(explained("Porch")).toBe("Follows the sun");
+    expect(explained("Attic")).toBeNull();
+  });
+
   it("say Off and On beside their switch", async () => {
     const [data, setData] = createSignal<Record<string, unknown>>({ on: false });
     const view = render(() => (
@@ -970,6 +992,39 @@ describe("choices with icons", () => {
     expect(view.getByText("Table lamp")).toBeTruthy();
     const checked = view.container.querySelector('[data-slot="option-card"][data-checked]');
     expect(checked?.textContent).toContain("Floor lamp");
+  });
+
+  it("stands them three in a row in a panel's width, no word broken", () => {
+    const names = ["Table lamp", "Floor lamp", "Mushroom lamp", "Ceiling light"];
+    const view = render(() => (
+      <div style={{ width: "300px" }}>
+        <SchemaForm
+          schema={{
+            type: "object",
+            properties: {
+              lamp: {
+                type: "string",
+                title: "Lamp",
+                enum: names,
+                icons: Object.fromEntries(names.map((name) => [name, "mdi:lamp"])),
+              },
+            },
+          }}
+          data={{ lamp: "Table lamp" }}
+          onChange={() => {}}
+        />
+      </div>
+    ));
+    const tops = [...view.container.querySelectorAll('[data-slot="option-card"]')].map((card) =>
+      Math.round(card.getBoundingClientRect().top),
+    );
+    expect(tops.filter((top) => top === tops[0])).toHaveLength(3);
+    const word = document.createRange();
+    const text = view.getByText("Mushroom lamp").firstChild;
+    if (!text) throw new Error("no words");
+    word.setStart(text, 0);
+    word.setEnd(text, "Mushroom".length);
+    expect(word.getClientRects()).toHaveLength(1);
   });
 
   it("picking a card writes its value", async () => {
