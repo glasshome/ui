@@ -33,8 +33,8 @@
     "mainThreadMotion": ["backgroundColor", "color"],
     "guest": {
       "workPolls": {
-        "max": 2035,
-        "reason": "polls 2026-12-12: measured 2019 (highest of three runs) +16; was 2031; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+        "max": 2024,
+        "reason": "polls 2027-01-01: measured 2008 (highest of three runs) +16; was 2035; the dock measures its parts in one place"
       }
     }
   },
@@ -71,8 +71,125 @@
     },
     "guest": {
       "workPolls": {
-        "max": 4276,
-        "reason": "polls 2026-12-12: measured 4260 (highest of three runs) +16; was 4251; widget settings that read at a glance (ui#211, widget-sdk#115): the guest image took the SDK's advanced and placeholder options and kind nouns and ui's fold, choices and dialog head, and most rows grew 6 to 8 polls; a row main had moved since its last re-set took that growth too"
+        "max": 3689,
+        "reason": "polls 2027-01-01: measured 3673 (highest of three runs) +16; was 4276; the dock measures its parts in one place"
+      }
+    }
+  },
+  "editing": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 5,
+          "reason": "baseline 2027-01-01, max of 3 runs (4) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 3,
+          "reason": "baseline 2027-01-01, max of 3 runs"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "baseline 2027-01-01, max of 3 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 44,
+          "reason": "baseline 2027-01-02, max of 3 runs (35) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 5,
+          "reason": "baseline 2027-01-02, max of 3 runs: the open item's corner pencil is one element more"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2027-01-01, max of 3 runs"
+        }
+      }
+    },
+    "mainThreadMotion": ["backgroundColor"],
+    "guest": {
+      "workPolls": {
+        "max": 2086,
+        "reason": "baseline 2027-01-01: measured 2070 (highest of three runs) +16"
+      }
+    }
+  },
+  "editing-narrow": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 5,
+          "reason": "baseline 2027-01-01, max of 3 runs (4) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 3,
+          "reason": "baseline 2027-01-01, max of 3 runs"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "baseline 2027-01-01, max of 3 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 44,
+          "reason": "baseline 2027-01-02, max of 3 runs (35) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 5,
+          "reason": "baseline 2027-01-02, max of 3 runs: the open item's corner pencil is one element more"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2027-01-01, max of 3 runs"
+        }
+      }
+    },
+    "mainThreadMotion": ["backgroundColor"],
+    "guest": {
+      "workPolls": {
+        "max": 2075,
+        "reason": "baseline 2027-01-01: measured 2059 (highest of three runs) +16"
+      }
+    }
+  },
+  "editing-side": {
+    "steps": {
+      "0": {
+        "elementsRestyled": {
+          "max": 5,
+          "reason": "baseline 2027-01-01, max of 3 runs (4) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 3,
+          "reason": "baseline 2027-01-01, max of 3 runs"
+        },
+        "layouts": {
+          "max": 2,
+          "reason": "baseline 2027-01-01, max of 3 runs"
+        }
+      },
+      "1": {
+        "elementsRestyled": {
+          "max": 44,
+          "reason": "baseline 2027-01-02, max of 3 runs (35) plus 25%"
+        },
+        "largestRecalc": {
+          "max": 5,
+          "reason": "baseline 2027-01-02, max of 3 runs: the open item's corner pencil is one element more"
+        },
+        "layouts": {
+          "max": 1,
+          "reason": "baseline 2027-01-01, max of 3 runs"
+        }
+      }
+    },
+    "mainThreadMotion": ["backgroundColor"],
+    "guest": {
+      "workPolls": {
+        "max": 2074,
+        "reason": "baseline 2027-01-01: measured 2058 (highest of three runs) +16"
       }
     }
   }

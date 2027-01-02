@@ -55,6 +55,14 @@ describe("FaceToggleGroup", () => {
     expect(value()).toEqual(["m2"]);
   });
 
+  it("shows the whole of a two-word name, on two lines", () => {
+    render(() => <Faces />);
+    const name = face("Kitchen tablet").querySelector('[data-slot="face-toggle-name"]');
+    if (!name) throw new Error("no name");
+    expect(name.scrollWidth).toBe(name.clientWidth);
+    expect(name.scrollHeight).toBe(name.clientHeight);
+  });
+
   it("shows a person by an initial and a screen by a device glyph", () => {
     render(() => <Faces />);
     expect(face("Maya").textContent).toContain("M");

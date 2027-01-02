@@ -21,15 +21,7 @@ import { Button } from "./button.js";
 import { Card } from "./card.js";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.js";
 import { EntitySelector } from "./entity-selector.js";
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from "./field.js";
+import { Field, FieldContent, FieldError, FieldLabel, FieldLegend, FieldSet } from "./field.js";
 import { Icon } from "./icon.js";
 import { IconPicker } from "./icon-picker.js";
 import { ImagePicker } from "./image-picker.js";
@@ -40,7 +32,7 @@ import { imagePreset, useMediaUrls } from "./media-store.js";
 import { NumberField } from "./number-field.js";
 import { Select } from "./select.js";
 import { Switch } from "./switch.js";
-import { ChoicesControl, EnumControl, StringListField } from "./schema-form-controls.js";
+import { ChoicesControl, EnumControl, FieldHint, StringListField } from "./schema-form-controls.js";
 import { controlKind, LABEL_TARGET } from "./schema-form-kinds.js";
 import { MoreSettings } from "./schema-form-more.js";
 import { type ShowCondition, showRules } from "../lib/show-condition.js";
@@ -197,9 +189,7 @@ function ShownField(props: FieldProps) {
       <FieldLabel id={labelId()} for={target() === "for" ? props.id : undefined}>
         {props.prop.title || props.name}
       </FieldLabel>
-      <Show when={props.prop.description}>
-        {(description) => <FieldDescription>{description()}</FieldDescription>}
-      </Show>
+      <FieldHint id={`${props.id}-hint`} text={props.prop.description} />
     </>
   );
   const error = () => (
@@ -310,6 +300,7 @@ function FieldControl(props: FieldProps) {
           <Switch
             id={props.id}
             aria-labelledby={props.labelledBy ?? `${props.id}-label`}
+            aria-describedby={props.prop.description ? `${props.id}-hint` : undefined}
             checked={Boolean(current() ?? false)}
             onChange={(checked) => props.onChange(checked)}
           />
@@ -350,9 +341,7 @@ function FieldControl(props: FieldProps) {
           <Show when={props.bare !== true}>
             <FieldLegend variant="label">{props.prop.title || props.name}</FieldLegend>
           </Show>
-          <Show when={props.prop.description}>
-            {(description) => <FieldDescription>{description()}</FieldDescription>}
-          </Show>
+          <FieldHint text={props.prop.description} />
           <For each={propertiesOf(props.prop)}>
             {([subKey, subProp]) => (
               <LabeledField

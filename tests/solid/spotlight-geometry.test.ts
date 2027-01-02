@@ -61,6 +61,13 @@ describe("placeBubble", () => {
     expect(p.x).toBe(100 + 100 - 144);
   });
 
+  it("sits at the foot of a tall target when its head is in use", () => {
+    const page = { x: 700, y: 20, width: 288, height: 700 };
+    const p = placeBubble(viewport, page, bubble, 12, 12, "foot");
+    expect(p.side).toBe("inside");
+    expect(p.y).toBe(20 + 700 - 12 - 120);
+  });
+
   it("points the tail at the anchor's centre, above", () => {
     const p = placeBubble(viewport, { x: 400, y: 700, width: 200, height: 60 }, bubble, 12, 12);
     expect(p.tail).toEqual({ x: 144 });

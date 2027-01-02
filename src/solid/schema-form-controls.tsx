@@ -1,6 +1,7 @@
 import { createSignal, For, Match, Show, Switch as SwitchFlow } from "solid-js";
 import { Badge } from "./badge.js";
 import { Checkbox } from "./checkbox.js";
+import { FieldDescription } from "./field.js";
 import { Icon } from "./icon.js";
 import { Input } from "./input.js";
 import { useUiText } from "./locale.js";
@@ -14,6 +15,14 @@ import {
 } from "./schema-form-schema.js";
 import { Select } from "./select.js";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
+
+export function FieldHint(props: { id?: string; text?: string }) {
+  return (
+    <Show when={props.text}>
+      {(text) => <FieldDescription id={props.id}>{text()}</FieldDescription>}
+    </Show>
+  );
+}
 
 export function ChoicesControl(props: {
   prop: ExtendedJSONSchema;
@@ -126,11 +135,16 @@ export function EnumControl(props: {
             aria-labelledby={props.labelledBy}
             value={text()}
             onChange={(val) => props.onChange(val)}
-            class="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]"
+            class="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))]"
           >
             <For each={values()}>
               {(value) => (
-                <OptionCard value={value} title={enumLabel(value)} icon={icons()[value]} />
+                <OptionCard
+                  layout="cell"
+                  value={value}
+                  title={enumLabel(value)}
+                  icon={icons()[value]}
+                />
               )}
             </For>
           </OptionCardGroup>

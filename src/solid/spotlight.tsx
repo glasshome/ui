@@ -26,6 +26,8 @@ interface SpotlightProps {
   scrim: boolean;
   blocking?: boolean;
   pad?: number;
+  /** Which end of a target taller than half the window the bubble sits in. Defaults to its head. */
+  within?: "head" | "foot";
   onSkip?: () => void;
   class?: string;
   children: JSX.Element;
@@ -126,7 +128,14 @@ const Spotlight: Component<SpotlightProps> = (props) => {
   });
 
   const place = () =>
-    placeBubble(viewport(), anchorBox(), bubbleSize(), BUBBLE_GAP_WITH_TAIL, VIEWPORT_MARGIN);
+    placeBubble(
+      viewport(),
+      anchorBox(),
+      bubbleSize(),
+      BUBBLE_GAP_WITH_TAIL,
+      VIEWPORT_MARGIN,
+      props.within,
+    );
 
   return (
     <Layer mount={portalMount}>
