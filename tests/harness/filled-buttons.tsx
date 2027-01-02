@@ -11,6 +11,7 @@ import {
   MATERIAL_PRESETS,
   type MaterialPresetId,
   resolveMaterial,
+  THEME_PRESETS,
   themeColorCssVars,
   type ThemePreset,
 } from "../../src/tokens";
@@ -31,6 +32,11 @@ export function theme(id: string): ThemePreset {
   if (!found) throw new Error(`no theme ${id}`);
   return found;
 }
+
+const cardLight = ({ colors }: ThemePreset) => contrast(painted(colors.dark.card), [0, 0, 0]);
+const byCard = THEME_PRESETS.toSorted((a, b) => cardLight(a) - cardLight(b));
+/** The themes with the darkest and the lightest dark card: each state a button is used in is tried under these two. */
+export const EDGES = [byCard[0]?.id, byCard.at(-1)?.id].filter((id) => id !== undefined);
 
 export const themeVars = (preset: ThemePreset, mode: Mode) =>
   themeColorCssVars(preset.colors[mode]);
