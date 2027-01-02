@@ -262,6 +262,28 @@ describe("a layout", () => {
     ).toEqual([]);
   });
 
+  const picker = (slot: string) => () => (
+    <div class="relative w-60">
+      <button type="button" class="h-11 w-full">
+        Living room
+      </button>
+      <button
+        type="button"
+        data-slot={slot}
+        aria-label="Clear"
+        class="absolute top-1 right-9 size-7"
+      />
+    </div>
+  );
+
+  it("with a picker's own clear button in the gap it keeps for it is right", () => {
+    expect(laid(picker("picker-trigger-clear"))).toEqual([]);
+  });
+
+  it("with any other button on a picker is at fault", () => {
+    expect(laid(picker("button"))).toEqual(["controls-overlap"]);
+  });
+
   const covered = (top: string) => () => (
     <>
       <button type="button" class="h-11 w-24">

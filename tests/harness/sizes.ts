@@ -222,9 +222,14 @@ function farFromLabel({ el, box }: Control): boolean {
   });
 }
 
+/** A picker keeps a gap for its clear button, which cannot nest in the button that opens it. */
+const clears = (button: Element, field: Element) =>
+  button.matches('[data-slot="picker-trigger-clear"]') && button.previousElementSibling === field;
+
 function overlap(a: Control, b: Control): boolean {
   if (a.layer !== b.layer || a.el.contains(b.el) || b.el.contains(a.el)) return false;
   if (a.el.matches(FIELD) || b.el.matches(FIELD)) return false;
+  if (clears(a.el, b.el) || clears(b.el, a.el)) return false;
   return !isClipped(crossing(a.box, b.box));
 }
 

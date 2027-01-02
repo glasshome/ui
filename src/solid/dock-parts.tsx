@@ -128,26 +128,22 @@ export const DockOpenMark: Component<{
   measureRef: ((el: Element) => void) | undefined;
 }> = (props) => (
   <Show when={props.open}>
-    {(open) => (
-      <span data-slot="dock-open">
-        <span
-          ref={props.measureRef}
-          class={cn(
-            "flex w-max items-center gap-2 pr-2",
-            props.lit ? "text-background" : "text-foreground",
-          )}
-        >
-          <Show when={open().name}>
-            {(name) => (
-              <span data-slot="dock-open-name" class="max-w-30 truncate text-sm font-semibold">
-                {name()}
-              </span>
-            )}
-          </Show>
-          <Icon icon="lucide:pencil" width={15} height={15} />
-        </span>
+    <span data-slot="dock-open">
+      <span
+        ref={props.measureRef}
+        class={cn(
+          "flex w-max items-center gap-2 pr-2",
+          props.lit ? "text-background" : "text-foreground",
+        )}
+      >
+        <Show when={props.open?.name}>
+          <span data-slot="dock-open-name" class="max-w-30 truncate text-sm font-semibold">
+            {props.open?.name}
+          </span>
+        </Show>
+        <Icon icon="lucide:pencil" width={15} height={15} />
       </span>
-    )}
+    </span>
   </Show>
 );
 
