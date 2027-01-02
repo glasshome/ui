@@ -1455,6 +1455,11 @@
     width: var(--dock-open-extra);
     overflow: hidden;
   }
+  /* A name drawn before it is measured has no room yet, and the corner would show its pencil for that frame. */
+  [data-slot="dock"]:not([data-open-measured])
+    :is([data-slot="dock-open"], [data-slot="dock-open-corner"]) {
+    visibility: hidden;
+  }
   /* The pencil sits in the item's corner where the strip has no room for it beside the icon. */
   [data-slot="dock-open-corner"] {
     width: clamp(0px, var(--spacing) * 4 - var(--dock-open-extra, 0px) * 1000, var(--spacing) * 4);

@@ -88,10 +88,7 @@ interface DockProps extends Omit<ComponentProps<"div">, "style"> {
 const DOCK_PAGE_MS = 300;
 
 const partSize = () =>
-  createSignal<ResizeObserverSize | undefined>(undefined, {
-    ownedWrite: true,
-    equals: (a, b) => a?.inlineSize === b?.inlineSize && a?.blockSize === b?.blockSize,
-  });
+  createSignal<ResizeObserverSize | undefined>(undefined, { ownedWrite: true });
 
 const Dock: Component<DockProps> = (props) => {
   const rest = omit(
@@ -272,6 +269,7 @@ const Dock: Component<DockProps> = (props) => {
       data-slot="dock"
       data-placement={placement()}
       data-grip={gripShown() ? "" : undefined}
+      data-open-measured={openSize() ? "" : undefined}
       class={cn(
         "flex max-w-full items-center justify-center",
         // A side dock writes vertically (globals.css), so its row runs down the edge. Its room

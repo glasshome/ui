@@ -45,30 +45,15 @@ export function createDockMeasure(vertical: Accessor<boolean>) {
         countPages();
       },
     );
-  // The observer answers a frame after a part is drawn, and that frame would show it with no room.
-  const readPart = (el: Element) => {
-    const { width, height } = el.getBoundingClientRect();
-    if (width > 0) parts.get(el)?.({ inlineSize: width, blockSize: height });
-  };
-  const partRef = (set: (size: Size) => void) => {
-    let part: Element | undefined;
-    if (observer)
-      onSettled(() => {
-        if (part) readPart(part);
-      });
-    return watchedRef(
+  const partRef = (set: (size: Size) => void) =>
+    watchedRef(
+      (el) => parts.set(el, set),
       (el) => {
-        part = el;
-        parts.set(el, set);
-      },
-      (el) => {
-        part = undefined;
         parts.delete(el);
         pending.delete(el);
         set(undefined);
       },
     );
-  };
   onSettled(() => {
     let frame = 0;
     observer = new ResizeObserver((entries) => {
@@ -94,7 +79,6 @@ export function createDockMeasure(vertical: Accessor<boolean>) {
       });
     });
     for (const [el, options] of watched) observer.observe(el, options);
-    for (const el of parts.keys()) readPart(el);
     return () => {
       cancelAnimationFrame(frame);
       observer?.disconnect();

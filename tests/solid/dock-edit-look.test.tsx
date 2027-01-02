@@ -96,23 +96,26 @@ describe("the open item while editing", () => {
     expect(button.getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("has the whole width of its name before the first frame it is drawn in", async () => {
+  it("shows its name only once the item has room for it", async () => {
     const [editing, setEditing] = createSignal(false);
-    const { item, box } = await mount(800, {
+    const { item, all, box } = await mount(800, {
       items: items(3),
       open: open("d0"),
       get editing() {
         return editing();
       },
     });
+    const shown = (slot: string) => all(slot).map((el) => getComputedStyle(el).visibility);
     setEditing(true);
     flush();
-    await Promise.resolve();
-    const first = item("d0").getBoundingClientRect().width;
-    const name = box("dock-open-name");
-    expect(name.right).toBeLessThanOrEqual(box("dock-open").right);
+    expect(item("d0").getBoundingClientRect().width).toBe(item("d1").getBoundingClientRect().width);
+    expect([...shown("dock-open-name"), ...shown("dock-open-corner")]).toEqual([
+      "hidden",
+      "hidden",
+    ]);
     await settle();
-    expect(item("d0").getBoundingClientRect().width).toBe(first);
+    expect(shown("dock-open-name")).toEqual(["visible"]);
+    expect(box("dock-open-name").right).toBeLessThanOrEqual(box("dock-open").right);
   });
 
   it("goes back to a plain item when editing ends", async () => {
