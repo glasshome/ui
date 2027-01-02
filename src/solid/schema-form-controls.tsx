@@ -126,11 +126,16 @@ export function EnumControl(props: {
             aria-labelledby={props.labelledBy}
             value={text()}
             onChange={(val) => props.onChange(val)}
-            class="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]"
+            class="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))]"
           >
             <For each={values()}>
               {(value) => (
-                <OptionCard value={value} title={enumLabel(value)} icon={icons()[value]} />
+                <OptionCard
+                  layout="cell"
+                  value={value}
+                  title={enumLabel(value)}
+                  icon={icons()[value]}
+                />
               )}
             </For>
           </OptionCardGroup>

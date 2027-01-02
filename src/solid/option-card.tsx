@@ -12,6 +12,10 @@ import { isItemActivation, RadioGroup, RadioGroupItem, useRadioGroup } from "./r
 /* Tone without .glass-tint: the card holds body copy, which must stay foreground-coloured. */
 const OPTION_CARD_CHROME = `${CARD_SURFACE} group/option-card relative cursor-pointer overflow-hidden rounded-xl transition-glass duration-(--duration-expand) [&:not([style*=--glass-tone])]:[--glass-tone:var(--primary)] [--glass-wash:9%] hover:[--glass-wash:16%] has-[:focus-visible]:[--glass-edge:var(--ring)] has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring data-[checked]:[--glass-wash:30%] data-[checked]:[--glass-edge:oklch(from_var(--glass-tone)_l_c_h/0.75)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50`;
 
+/* Many options a picture tells apart: small cells in the text colour, the chosen one in a ring of it. */
+const OPTION_CELL_CHROME =
+  "data-[checked]:outline-2 data-[checked]:-outline-offset-1 data-[checked]:outline-foreground";
+
 /* Sub-options live inside the card: the card grows (a grid row morphing
  * 0fr -> 1fr on the morph token) while it is picked, and the content settles
  * in behind the growing edge. Nothing appears below the card. */
@@ -97,6 +101,8 @@ export function OptionCard(props: {
   iconImage?: string;
   /** Per-option tone (setup's brand colours); the theme primary when absent. */
   accentVar?: string;
+  /** `cell` stacks a bare icon over a small title, for a grid of many. */
+  layout?: "row" | "cell";
   /** Drop the check when picking the card is itself the next step. */
   ornament?: "check" | "none";
   /** Fires on every click, including a re-pick of the already-checked card,
@@ -115,6 +121,8 @@ export function OptionCard(props: {
 }) {
   const group = useRadioGroup();
   const text = useUiText();
+  const cell = () => props.layout === "cell";
+  const tone = () => props.accentVar ?? (cell() ? "var(--foreground)" : undefined);
   const checked = () => group.isSelectedValue(props.value);
   const [choices, setChoices] = createSignal<string[]>([]);
   const choice: ChoiceContext = {
@@ -133,10 +141,8 @@ export function OptionCard(props: {
       data-slot="option-card"
       data-checked={checked() ? "" : undefined}
       data-disabled={props.disabled ? "" : undefined}
-      class={cn(OPTION_CARD_CHROME, props.class)}
-      style={
-        props.accentVar ? ({ "--glass-tone": props.accentVar } as JSX.CSSProperties) : undefined
-      }
+      class={cn(OPTION_CARD_CHROME, cell() && OPTION_CELL_CHROME, props.class)}
+      style={tone() ? ({ "--glass-tone": tone() } as JSX.CSSProperties) : undefined}
     >
       <RadioGroupItem
         value={props.value}
@@ -149,13 +155,29 @@ export function OptionCard(props: {
         class="relative w-full cursor-pointer overflow-hidden rounded-[inherit] text-left"
       >
         {/* On the header row, not the card: a grown card keeps its rows clear. */}
-        <Ornament kind={props.ornament ?? "check"} />
-        <div data-slot="option-card-row" class="flex w-full items-center gap-3.5 p-3.5">
-          <OptionIconWell icon={props.icon} image={props.iconImage} />
-          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <Ornament kind={props.ornament ?? (cell() ? "none" : "check")} />
+        <div
+          data-slot="option-card-row"
+          class={cn(
+            "flex w-full items-center",
+            cell() ? "min-h-18 flex-col gap-1.5 px-1 pt-3 pb-2 text-center" : "gap-3.5 p-3.5",
+          )}
+        >
+          <Show
+            when={cell() && props.icon}
+            fallback={<OptionIconWell icon={props.icon} image={props.iconImage} />}
+          >
+            {(icon) => <Icon icon={icon()} width={24} height={24} aria-hidden="true" />}
+          </Show>
+          <div class={cn("flex min-w-0 flex-col gap-0.5", cell() ? "w-full" : "flex-1")}>
             <span
               data-slot="option-card-title"
-              class="text-base leading-snug font-semibold wrap-break-word"
+              class={cn(
+                "wrap-break-word",
+                cell()
+                  ? "text-xs leading-tight font-medium hyphens-auto"
+                  : "text-base leading-snug font-semibold",
+              )}
             >
               {props.title}
             </span>

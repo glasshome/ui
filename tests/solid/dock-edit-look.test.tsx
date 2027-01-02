@@ -145,6 +145,17 @@ describe("the open item while editing", () => {
     expect(Math.abs(end - bar.getBoundingClientRect().right)).toBeLessThan(1);
   });
 
+  it("keeps a small pencil on the open item where the strip pages, and only there", async () => {
+    const paged = await mount(340, { items: items(20), open: open("d0") });
+    const corner = paged.box("dock-open-corner");
+    const item = paged.item("d0").getBoundingClientRect();
+    expect(corner.width).toBeGreaterThan(12);
+    expect(corner.right).toBeLessThanOrEqual(item.right + 1);
+    paged.unmount();
+    const roomy = await mount(800, { items: items(3), open: open("d0") });
+    expect(roomy.box("dock-open-corner").width).toBe(0);
+  });
+
   it("reorders around the wide item by drag and by Alt and an arrow", async () => {
     const onReorder = vi.fn();
     const { item } = await mount(800, { items: items(4), open: open("d0"), onReorder });

@@ -994,6 +994,39 @@ describe("choices with icons", () => {
     expect(checked?.textContent).toContain("Floor lamp");
   });
 
+  it("stands them three in a row in a panel's width, no word broken", () => {
+    const names = ["Table lamp", "Floor lamp", "Mushroom lamp", "Ceiling light"];
+    const view = render(() => (
+      <div style={{ width: "300px" }}>
+        <SchemaForm
+          schema={{
+            type: "object",
+            properties: {
+              lamp: {
+                type: "string",
+                title: "Lamp",
+                enum: names,
+                icons: Object.fromEntries(names.map((name) => [name, "mdi:lamp"])),
+              },
+            },
+          }}
+          data={{ lamp: "Table lamp" }}
+          onChange={() => {}}
+        />
+      </div>
+    ));
+    const tops = [...view.container.querySelectorAll('[data-slot="option-card"]')].map((card) =>
+      Math.round(card.getBoundingClientRect().top),
+    );
+    expect(tops.filter((top) => top === tops[0])).toHaveLength(3);
+    const word = document.createRange();
+    const text = view.getByText("Mushroom lamp").firstChild;
+    if (!text) throw new Error("no words");
+    word.setStart(text, 0);
+    word.setEnd(text, "Mushroom".length);
+    expect(word.getClientRects()).toHaveLength(1);
+  });
+
   it("picking a card writes its value", async () => {
     const onChange = vi.fn();
     const view = render(() => (

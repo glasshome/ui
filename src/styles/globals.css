@@ -1455,6 +1455,10 @@
     width: var(--dock-open-extra);
     overflow: hidden;
   }
+  /* The pencil sits in the item's corner where the strip has no room for it beside the icon. */
+  [data-slot="dock-open-corner"] {
+    width: clamp(0px, var(--spacing) * 4 - var(--dock-open-extra, 0px) * 1000, var(--spacing) * 4);
+  }
   [data-slot="dock-page"] {
     --dock-dot-left: calc(
       var(--dock-content) + var(--dock-gap) - var(--dock-page) *

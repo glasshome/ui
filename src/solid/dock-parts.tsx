@@ -144,6 +144,12 @@ export const DockOpenMark: Component<{
         <Icon icon="lucide:pencil" width={15} height={15} />
       </span>
     </span>
+    <span
+      data-slot="dock-open-corner"
+      class="bg-background text-foreground absolute right-0.5 bottom-0.5 grid h-4 place-items-center overflow-hidden rounded-full"
+    >
+      <Icon icon="lucide:pencil" width={10} height={10} />
+    </span>
   </Show>
 );
 
