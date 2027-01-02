@@ -22,6 +22,28 @@ Hand-written; drop this section once release-please cuts the version from the co
 
 * **input-classes:** add `FIELD_CHROME`, the recipe SPEC.md already documented. Toggle chrome and rails (checkbox box, radio ring, switch track, slider rail, chart wells) wear it and stay keyed to `--input` in both themes, so they keep reading as empty wells now that fields do not.
 
+## [2.9.0](https://github.com/glasshome/ui/compare/v2.8.0...v2.9.0) (2027-01-02)
+
+
+### Features
+
+* a plain editing look for the dock, the open item with its name, and its companion beside it ([933e6f0](https://github.com/glasshome/ui/commit/933e6f0f3b0083b57ecb3d53a6ca8baab14082a9))
+* dock editing parts and a setup form that fits a side page ([10ca50d](https://github.com/glasshome/ui/commit/10ca50d3b1ef63c533cd13fbff408436a52e511b))
+* **dock:** the open item can say whether its page is open ([d1d1052](https://github.com/glasshome/ui/commit/d1d10521a4845c1152c26c7c8b28b82abb1fd581))
+* **schema-form:** picture choices stand in a grid; the open dashboard keeps its pencil where the dock pages ([e9ddc02](https://github.com/glasshome/ui/commit/e9ddc02ffea2bd809a132523aa3123f5866d44d9))
+* **spotlight:** a bubble can sit at the foot of a tall target ([73101f2](https://github.com/glasshome/ui/commit/73101f2920089b6b52d0eadfa5d3df7df9e2ab9b))
+
+
+### Bug Fixes
+
+* **dock:** an open item that is taken away no longer stops the dock; a picker's clear button is part of its field ([b2ee8e5](https://github.com/glasshome/ui/commit/b2ee8e56a16e65884635703b9511a58def31ef5a))
+* **dock:** show a name only once its room is measured ([07d3f5f](https://github.com/glasshome/ui/commit/07d3f5f1f5cb8d291234eb7cd1f914aa9cd53789))
+* **dock:** the open item has room for its name in the first frame ([7e2fb43](https://github.com/glasshome/ui/commit/7e2fb43db544430a30438a64e1ef5d6c731bc274))
+* **dock:** the open item reads its pressed state once ([7ffd3d5](https://github.com/glasshome/ui/commit/7ffd3d59d4aff68eb2d03b4fa5e8027236b3946a))
+* **face-toggle:** a name takes two lines before it is cut ([70481d9](https://github.com/glasshome/ui/commit/70481d9f0eea8ad4a2de9128a13344e57fb88de5))
+* **motion:** the home's reduced motion starts no transition at all, as the system setting does ([9da1eec](https://github.com/glasshome/ui/commit/9da1eec89c7467a45ed5fa88b6f16132169dc893))
+* **schema-form:** a switch reads the line that explains it; the layout check knows a row pressed as a whole ([977d1e3](https://github.com/glasshome/ui/commit/977d1e33c924e337bcd7bc31e0262f9da43c2f6e))
+
 ## [2.8.0](https://github.com/glasshome/ui/compare/v2.7.1...v2.8.0) (2027-01-01)
 
 
